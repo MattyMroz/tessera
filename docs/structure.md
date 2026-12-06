@@ -12,7 +12,7 @@ Faktyczne drzewo repo po etapie E2 i reguły, według których rośnie. Ustaleni
 
 ```text
 tessera/
-├── AGENTS.md                      # instrukcje dla agentów (jedyny plik, bez CLAUDE.md)
+├── AGENTS.md                      # instrukcje dla agentów (jedyny plik instrukcji)
 ├── README.md
 ├── LICENSE                        # (po N3) treść = decyzja właściciela
 ├── package.json                   # bun workspaces ["packages/*", "apps/*"] + catalog wspólnych wersji;
