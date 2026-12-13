@@ -16,6 +16,8 @@ SKIP=no-commit-to-branch prek run --all-files   # hooki commitów na całym drze
 - IMPORTANT: testy tylko `bunx vitest run`, NIGDY `bun run test`.
 - Playwright tylko headless, 19 workerów (20 rdzeni logicznych bez jednego; decyzja właściciela 03.11) i jedno powtórzenie testu, który padł pod obciążeniem (`playwright.config.ts`); test, który pada dwa razy, to błąd. Pliki mierzące czas i klatki (`TIMED`: budżety, przycisk, menu, skala, Switch, dialog potwierdzenia, oraz `jump.spec.ts`) biegną po reszcie w projektach `*-timed` z jednym workerem, bo pod obciążeniem padają także w powtórce. WebKit ma 6 workerów: na Windows liczy animacje na głównym wątku, więc przy 19 testy klatek (tooltip, popup, symetria) padają. Gdy naraz idzie kilka ciężkich rzeczy, `--workers=6`.
 - Hook pre-push uruchamia cztery pierwsze kroki `bun run check` (typecheck, build, lint, vitest), w tej samej kolejności: build przed lintem, bo wtyczka ESLint konsumenta jest czytana z `dist`. Testy przeglądarkowe laboratorium biegną w CI (repo publiczne, minuty GitHuba za darmo; decyzja właściciela 03.11); merge do `main` tylko przy zielonym CI. Instalacja po klonie: `git config --local core.autocrlf false`, `prek install`, a w `apps/docs` `bunx playwright install chromium webkit` (bez przeglądarek `check` pada na ostatnim kroku; CI instaluje je sam).
+- Lokalnie nie uruchamiasz pełnego `bun run check`, bo pełne testy przeglądarkowe są za ciężkie i za długie, żeby puszczać je za każdym razem; zamiast tego szybkie bramki (`bun run typecheck`, `bun run build`, `bun run lint`, `bunx vitest run --maxWorkers=6`) i w `apps/docs` Playwright tylko dla speców zmienianego elementu (`bunx playwright test tests/<element>.spec.ts`). Całość rozstrzyga zielone CI przed merge.
+- Zmiana silnika albo przepisu dotyka wszystkich elementów, więc lokalnie dokładasz specy przekrojowe `interaction`, `symmetry`, `scale` i `lab`.
 
 ## Twarde reguły
 
@@ -37,7 +39,20 @@ SKIP=no-commit-to-branch prek run --all-files   # hooki commitów na całym drze
 
 ## Praca nad elementem (decyzja właściciela 03.11)
 
-Jeden element naraz; następny dopiero po akceptacji właściciela i `/compact`. Pełny proces: skill `tessera-element` (`.claude/skills/tessera-element/SKILL.md`), wczytywany przy każdej pracy nad elementem i po każdym `/compact`. Kolejność kroków i bramki żyją tylko w skillu: co budujemy (karta z referencji) → warianty na żywo → plan → kod → dowody → ocena właściciela → zapis; każdy krok kończy się decyzją właściciela.
+Jeden element naraz; następny dopiero po akceptacji właściciela i `/compact`. Pełny proces: skill `tessera-element` (`.claude/skills/tessera-element/SKILL.md`), wczytywany przy każdej pracy nad elementem i po każdym `/compact`. Kolejność kroków i bramki żyją tylko w skillu: co budujemy (karta z referencji) → warianty na żywo → plan → kod → dowody → ocena właściciela → zapis; każdy krok kończy się decyzją właściciela. Skilla nie testujesz osobno na agencie: sprawdza go praca nad następnym elementem, a porażka wraca jako jego poprawka.
+
+## Wygląd, ruch i dowody
+
+- Każdy element interaktywny używa wszystkich silników: wejście hovera w jednej klatce, gaśnięcie `hover-out` 150 ms, krok wciśnięcia, drabinka stanów, promień z silnika `shape` i ruch tylko z kategorii silnika `motion`; element bez któregoś z nich jest błędny, bo wyłączony tor Switcha miał spoczynek równy hoverowi i wciśnięciu, a błąd złapał właściciel, nie testy.
+- Grupę wciśnięcia i czasy ruchu każdego elementu pilnuje `interaction.spec.ts`; wejścia hovera, drabinki stanów i promienia z `shape` nie pilnuje żaden strażnik, więc sprawdzasz je sam.
+- Gdy właściciel wskaże post z X jako wzór ruchu, odtwarzasz ruch 1:1 z klatek posta (kolejność, nakładanie, czasy), bez własnych wariantów inspirowanych innymi postami, bo własne warianty tooltipa nakładały teksty, których wzór nie nakłada.
+- Przed planem ruchu Sonnet mierzy klatki wzoru, a prowadzący sam ogląda zestawienie klatek wzoru.
+- Nowy wariant ruchu pokazujesz obok poprzedniej wersji, nie zamiast niej.
+- Wygląd bierzesz z wzoru (MangaShift desktop, referencje z X), nie wymyślasz go; kodu z MangaShift nie przenosisz, bo Tessera ma własny model warstw.
+- Każdą zmianę wyglądu oglądasz na własnym powiększonym zrzucie Playwright, zanim napiszesz właścicielowi, że jest, bo kolejne nieobejrzane wersje Selecta miały domyślny znak Base UI, pudełko radia zamiast kropki i rozciągnięty szewron.
+- Wynik albo propozycję dajesz właścicielowi dopiero po zielonych bramkach lokalnych, przeczytaniu kodu u źródła i obejrzeniu zrzutów z bliska (DSF 1 / 1,25 / 1,5, jasny i ciemny), bo zielone bramki przepuściły błędy wyglądu, które wyszły dopiero na zrzutach.
+- Poprawka ruchu albo interakcji zaczyna się od testu, który odtwarza dokładnie ruch ze zgłoszenia właściciela (szybki i wolny, kilka powiększeń) i jest czerwony; bez czerwonego testu nie ma poprawki, bo testy z wolnym ruchem myszy przechodziły, a u właściciela podmenu nadal mrugało.
+- Dowodem poprawki ruchu jest film z prawdziwych klatek przed i po (screencast CDP i ffmpeg, kursor dorysowany) z licznikiem klatek; zgłoszenie zamyka słowo właściciela po obejrzeniu filmu.
 
 ## Model warstw
 
