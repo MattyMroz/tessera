@@ -1,15 +1,9 @@
 import { writeInstance } from '../../parts/instance'
-import { bandStretch, numberIn, TAP_SLOP } from '../../parts/range'
+import { bandStretch, TAP_SLOP } from '../../parts/range'
 import { readMotion } from '../../sliding/motion'
+import { perPixel, settle, SHIFT_FACTOR, within, type Scale } from './number-field-values'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
-
-export type Scale = {
-  readonly min: number | undefined
-  readonly max: number | undefined
-  readonly step: number
-  readonly filled: boolean
-}
 
 export type ScrubOptions = {
   scale(): Scale
@@ -33,16 +27,14 @@ type Grip = {
   moved: boolean
 }
 
+type Hold = { start(event: PointerEvent): boolean; stop(): void }
+
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const PRIMARY_BUTTON = 0
-const SHIFT_FACTOR = 10
 const HOLD_DELAY = 400
 const HOLD_PACE = 60
 const STRETCH_SHARE = 0.175
-const LEAST_LETTERS = 4
-const LETTERS_WITHOUT_RANGE = 5
-const SPACED_UNIT = /^[\p{L}\p{Sc}]/u
 const FIELD = "[data-slot='input']"
 const STEP = "[data-slot='step']"
 const LOCKED = ':disabled, [readonly]'
@@ -50,67 +42,13 @@ const SPENT = "[aria-disabled='true']"
 const RTL = ':dir(rtl)'
 const PRESSING = 'data-pressing'
 
-// ── Values ────────────────────────────────────────────────────────────────────
+// ── Buttons ───────────────────────────────────────────────────────────────────
 
-function decimalsOf(step: number): number {
-  const [, decimals = ''] = String(step).split('.')
-  return decimals.length
+function stepAt(target: EventTarget | null): HTMLElement | null {
+  return target instanceof Element ? target.closest<HTMLElement>(STEP) : null
 }
 
-function within(value: number, { min, max }: Scale): number {
-  return Math.min(max ?? Number.POSITIVE_INFINITY, Math.max(min ?? Number.NEGATIVE_INFINITY, value))
-}
-
-export function settle(value: number, scale: Scale): number {
-  const origin = scale.min ?? 0
-  const stop = Math.round((within(value, scale) - origin) / scale.step)
-  return Number(within(origin + stop * scale.step, scale).toFixed(decimalsOf(scale.step)))
-}
-
-export function textOf(value: number, { step }: Scale): string {
-  return value.toFixed(decimalsOf(step))
-}
-
-export function isSpaced(unit: string): boolean {
-  return SPACED_UNIT.test(unit)
-}
-
-export function spokenText(shown: string, unit: string | undefined): string {
-  if (unit === undefined) return shown
-  return isSpaced(unit) ? `${shown} ${unit}` : `${shown}${unit}`
-}
-
-export function typedValue(text: string, scale: Scale): number | null {
-  const typed = numberIn(text)
-  return typed === null ? null : settle(typed, scale)
-}
-
-export function keySteps(key: string, shift: boolean): number {
-  if (key === 'ArrowUp') return shift ? SHIFT_FACTOR : 1
-  if (key === 'ArrowDown') return shift ? -SHIFT_FACTOR : -1
-  if (key === 'PageUp') return SHIFT_FACTOR
-  return key === 'PageDown' ? -SHIFT_FACTOR : 0
-}
-
-export function shareOf(value: number, { min, max }: Scale): number {
-  if (min === undefined || max === undefined || max <= min) return 0
-  return Math.min(1, Math.max(0, (value - min) / (max - min)))
-}
-
-export function lettersOf(shown: string, scale: Scale, tight: boolean): number {
-  const { min, max } = scale
-  if (min === undefined || max === undefined) return Math.max(shown.length, LETTERS_WITHOUT_RANGE)
-  return Math.max(textOf(min, scale).length, textOf(max, scale).length, tight ? 1 : LEAST_LETTERS)
-}
-
-function perPixel({ min, max, step, filled }: Scale, width: number, shift: boolean): number {
-  const spread = min === undefined || max === undefined ? Number.POSITIVE_INFINITY : (max - min) / width
-  return filled ? spread : Math.min(step, spread) * (shift ? SHIFT_FACTOR : 1)
-}
-
-// ── Hold ──────────────────────────────────────────────────────────────────────
-
-function connectHold(root: HTMLElement, { onHold, onStep, onStepped }: ScrubOptions): { start: (event: PointerEvent) => boolean; stop: () => void } {
+function connectHold(root: HTMLElement, { onHold, onStep, onStepped }: ScrubOptions): Hold {
   let timer: ReturnType<typeof setTimeout> | undefined
   let button: HTMLElement | undefined
   let value = 0
@@ -131,21 +69,22 @@ function connectHold(root: HTMLElement, { onHold, onStep, onStepped }: ScrubOpti
     timer = setTimeout(() => repeat(steps, HOLD_PACE), wait)
   }
 
-  const start = (event: PointerEvent): boolean => {
-    const pressed = event.target instanceof Element ? event.target.closest<HTMLElement>(STEP) : null
-    if (!pressed) return false
-    stop()
-    if (pressed.matches(SPENT) || root.querySelector(FIELD)?.matches(LOCKED)) return true
-    button = pressed
-    button.addEventListener('pointerleave', stop)
-    root.ownerDocument.addEventListener('pointerup', stop)
-    root.ownerDocument.addEventListener('pointercancel', stop)
-    onHold()
-    repeat(Number(pressed.dataset.step) * (event.shiftKey ? SHIFT_FACTOR : 1), HOLD_DELAY)
-    return true
+  return {
+    start(event) {
+      const pressed = stepAt(event.target)
+      if (!pressed) return false
+      stop()
+      if (pressed.matches(SPENT) || root.querySelector(FIELD)?.matches(LOCKED)) return true
+      button = pressed
+      button.addEventListener('pointerleave', stop)
+      root.ownerDocument.addEventListener('pointerup', stop)
+      root.ownerDocument.addEventListener('pointercancel', stop)
+      onHold()
+      repeat(Number(pressed.dataset.step) * (event.shiftKey ? SHIFT_FACTOR : 1), HOLD_DELAY)
+      return true
+    },
+    stop,
   }
-
-  return { start, stop }
 }
 
 // ── Scrub ─────────────────────────────────────────────────────────────────────
@@ -246,8 +185,7 @@ export function connectScrub(root: HTMLElement, options: ScrubOptions): () => vo
   }
 
   const keepFocus = (event: MouseEvent): void => {
-    const stepping = event.target instanceof Element && event.target.closest(STEP) !== null
-    if (event.button === PRIMARY_BUTTON && (stepping || !editing())) event.preventDefault()
+    if (event.button === PRIMARY_BUTTON && (stepAt(event.target) !== null || !editing())) event.preventDefault()
   }
 
   root.addEventListener('pointerdown', down)

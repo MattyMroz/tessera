@@ -16,7 +16,7 @@
     display: contents;
   }
 
-  [data-component='field'] > [data-component='textarea'] > [data-recipe='control'] {
+  [data-component='field'] > [data-component='textarea'] > [data-slot='control'] {
     grid-column: 1 / -1;
   }
 

@@ -2,10 +2,12 @@
 
 import { Button } from '@mattymroz/tessera/button'
 import { Card } from '@mattymroz/tessera/card'
+import { Input } from '@mattymroz/tessera/input'
 import { Kbd } from '@mattymroz/tessera/kbd'
 import { Text } from '@mattymroz/tessera/text'
 import { Tooltip } from '@mattymroz/tessera/tooltip'
-import Disk from 'lucide-react/icons/save'
+import Save from 'lucide-react/icons/save'
+import Search from 'lucide-react/icons/search'
 
 const SHORTCUTS = [
   { action: 'Find', keys: ['Ctrl', 'F'] },
@@ -24,22 +26,16 @@ export function Preview() {
   )
 }
 
-export function Separate() {
+export function Joined() {
   return <Kbd keys={['Ctrl', 'Shift', 'S']} />
 }
 
-export function Together() {
-  return <Kbd>Ctrl Shift S</Kbd>
+export function Apart() {
+  return <Kbd variant="apart" keys={['Ctrl', 'Shift', 'S']} />
 }
 
-export function SideBySide() {
-  return (
-    <span className="flex gap-inset">
-      <Kbd>Ctrl</Kbd>
-      <Kbd>Shift</Kbd>
-      <Kbd>S</Kbd>
-    </span>
-  )
+export function Plus() {
+  return <Kbd variant="plus" keys={['Ctrl', 'Shift', 'S']} />
 }
 
 export function Plain() {
@@ -80,7 +76,15 @@ export function InTooltip() {
         </>
       }
     >
-      <Button variant="soft" aria-label="Save" icon={<Disk />} />
+      <Button variant="soft" aria-label="Save" icon={<Save />} />
     </Tooltip>
+  )
+}
+
+export function InSearch() {
+  return (
+    <div className="flex w-full max-w-72 flex-col">
+      <Input aria-label="Search" placeholder="Search" start={<Search />} end={<Kbd size="sm" keys={['Ctrl', 'K']} />} />
+    </div>
   )
 }

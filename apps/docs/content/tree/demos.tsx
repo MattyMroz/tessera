@@ -139,7 +139,7 @@ export function Layers() {
 }
 
 export function Controlled() {
-  const [expanded, setExpanded] = useState<readonly string[]>([])
+  const [expanded, setExpanded] = useState<readonly string[]>(['brand'])
   return (
     <div className="flex h-72 w-64 flex-col gap-group">
       <div className="flex gap-inset">

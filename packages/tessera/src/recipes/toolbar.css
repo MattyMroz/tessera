@@ -1,9 +1,15 @@
 @layer components {
-  [data-toolbar] {
+  [data-recipe='toolbar'] {
+    grid-template: 100% / 100%;
+    inline-size: fit-content;
     max-inline-size: 100%;
     max-block-size: 100%;
-    overflow: auto;
-    scrollbar-width: none;
+
+    & [data-slot='bar'] {
+      max-block-size: 100%;
+      overflow: auto;
+      scrollbar-width: none;
+    }
 
     & [data-slot='tool'] {
       color: var(--ts-color-secondary-label);
@@ -21,7 +27,7 @@
       background: color-mix(in oklab, var(--ts-state-selected-fill-color) calc(var(--ts-state-selected-fill) * 100%), transparent);
     }
 
-    &[data-toolbar='raised'] [data-slot='tool'][data-inked]:not([data-disabled]) {
+    &[data-variant='raised'] [data-slot='tool'][data-inked]:not([data-disabled]) {
       color: var(--ts-color-on-tint);
     }
 
@@ -43,15 +49,15 @@
   }
 
   @media (forced-colors: active) {
-    [data-toolbar] [data-slot='tool'][aria-checked='true'] {
+    [data-recipe='toolbar'] [data-slot='tool'][aria-checked='true'] {
       color: HighlightText;
     }
 
-    [data-toolbar] [data-slot='tool'][aria-pressed='true'] {
+    [data-recipe='toolbar'] [data-slot='tool'][aria-pressed='true'] {
       color: HighlightText;
     }
 
-    [data-toolbar] [data-slot='tool'][aria-pressed='true']::before {
+    [data-recipe='toolbar'] [data-slot='tool'][aria-pressed='true']::before {
       background: Highlight;
     }
   }

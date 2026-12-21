@@ -245,7 +245,7 @@ export function Marks() {
 export function Rows() {
   const [chapter, setChapter] = useState('Winter')
   return (
-    <div className="w-full max-w-48">
+    <div className="w-48 max-w-full">
       <Nav aria-label="Chapters">
         {CHAPTERS.map((title) => (
           <ContextMenu key={title}>

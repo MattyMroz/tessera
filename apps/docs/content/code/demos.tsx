@@ -8,11 +8,37 @@ import Copy from 'lucide-react/icons/copy'
 import X from 'lucide-react/icons/x'
 import { useState } from 'react'
 
+const JSON_PARTS = /("[^"]*":|"[^"]*"|\d+|[{}[\],])/
+const kindOf = (part: string) =>
+  part.endsWith(':') ? 'name' : part.startsWith('"') ? 'string' : Number(part) ? 'number' : 'sign'
+
 const REPORT = `{
   "name": "weekly-report",
   "every": "monday",
+  "copies": 2,
   "to": ["anna@example.com"]
 }`
+
+const COLORED_REPORT = REPORT.split(JSON_PARTS).map((part, index) => (
+  <span key={index} data-slot="token" data-token={kindOf(part)}>
+    {part}
+  </span>
+))
+
+const PARTS = [
+  ['comment', '// Two copies every Monday\n'],
+  ['word', 'export const'],
+  ['plain', ' weekly '],
+  ['sign', '= <'],
+  ['name', 'Report'],
+  ['plain', ' every'],
+  ['sign', '='],
+  ['string', '"monday"'],
+  ['plain', ' copies'],
+  ['sign', '={'],
+  ['number', '2'],
+  ['sign', '} />'],
+] as const
 
 const COMMAND = 'bun add @mattymroz/tessera'
 
@@ -27,7 +53,7 @@ const SHOWN_FOR = 1600
 export function Preview() {
   return (
     <div className="flex w-full max-w-88 flex-col gap-card">
-      <CodeBlock title="report.json">{REPORT}</CodeBlock>
+      <CodeBlock title="report.json">{COLORED_REPORT}</CodeBlock>
       <Text as="p">
         Change <Code>every</Code> to send it on another day.
       </Text>
@@ -38,7 +64,7 @@ export function Preview() {
 export function WithHeader() {
   return (
     <div className="w-full max-w-80">
-      <CodeBlock title="report.json">{REPORT}</CodeBlock>
+      <CodeBlock title="report.json">{COLORED_REPORT}</CodeBlock>
     </div>
   )
 }
@@ -46,7 +72,7 @@ export function WithHeader() {
 export function Alone() {
   return (
     <div className="w-full max-w-80">
-      <CodeBlock>{REPORT}</CodeBlock>
+      <CodeBlock>{COLORED_REPORT}</CodeBlock>
     </div>
   )
 }
@@ -56,6 +82,20 @@ export function Inline() {
     <Text as="p">
       Set <Code>every</Code> to <Code>monday</Code> to send it once a week.
     </Text>
+  )
+}
+
+export function Colors() {
+  return (
+    <div className="w-full max-w-md">
+      <CodeBlock title="weekly.tsx">
+        {PARTS.map(([kind, text], index) => (
+          <span key={index} data-slot="token" data-token={kind}>
+            {text}
+          </span>
+        ))}
+      </CodeBlock>
+    </div>
   )
 }
 

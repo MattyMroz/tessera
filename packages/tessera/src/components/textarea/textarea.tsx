@@ -21,8 +21,6 @@ export type TextareaProps = Unstyled<ComponentProps<'textarea'>> &
     formatCount?: FormatCount
   }
 
-const INVALID = { 'aria-invalid': true } as const
-
 // ── Parts ─────────────────────────────────────────────────────────────────────
 
 function Handle({ label }: { readonly label: string | undefined }) {
@@ -62,8 +60,8 @@ export function Textarea({
   }
 
   return (
-    <div data-component="textarea">
-      <div data-recipe="control" data-variant="field" data-size={size} data-focus="outer" onMouseDown={focusFieldOnPress}>
+    <div data-component="textarea" data-control="field">
+      <div data-slot="control" data-recipe="control" data-variant="field" data-size={size} data-focus="outer" onMouseDown={focusFieldOnPress}>
         <BaseField.Control
           value={value}
           defaultValue={defaultValue}
@@ -71,7 +69,7 @@ export function Textarea({
           id={id}
           name={name}
           aria-describedby={limit === undefined ? describedBy : [describedBy, countId].filter(Boolean).join(' ')}
-          {...(state === 'over' ? INVALID : {})}
+          {...(state === 'over' && { 'aria-invalid': true })}
           render={
             <textarea
               spellCheck={false}

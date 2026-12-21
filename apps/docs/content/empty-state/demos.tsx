@@ -66,7 +66,7 @@ export function TextOnly() {
 export function NoResults() {
   const [query, setQuery] = useState('kanji')
   return (
-    <div className="w-full max-w-80">
+    <div className="w-80 max-w-full">
       <Card>
         <Input aria-label="Find a chapter" start={<Search />} value={query} onChange={(event) => setQuery(event.currentTarget.value)} />
         <EmptyState
@@ -87,7 +87,7 @@ export function NoResults() {
 
 export function AllDone() {
   return (
-    <div className="w-full max-w-80">
+    <div className="w-80 max-w-full">
       <Card>
         <EmptyState variant="plain" icon={<Inbox />} title="All done" level={3} description="Every page of this volume is translated and checked." />
       </Card>

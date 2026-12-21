@@ -20,7 +20,8 @@
       will-change: scale;
     }
 
-    & > [data-recipe='control'] {
+    &[data-variant] > [data-recipe='control'] {
+      gap: var(--ts-size-gap);
       font-variant-numeric: tabular-nums;
     }
 
@@ -116,11 +117,22 @@
       text-align: end;
     }
 
+    & :where([data-slot='step'][data-variant='raised']) {
+      --_wash: var(--ts-color-thumb);
+    }
+
     &[data-variant='stepper'] > [data-recipe='control'] > [data-slot='step'] {
+      --_base: var(--ts-color-chip);
       width: var(--_button);
       min-width: 0;
       height: var(--_button);
       border-radius: var(--_button-round);
+    }
+
+    &[data-variant='stepper'] > [data-recipe='control'] > [data-slot='step']::after {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * (var(--ts-size-wrap) + var(--ts-shape-stroke)));
     }
 
     &[data-variant='stepper'] > [data-recipe='control'] > [data-slot='step'] > [data-slot='icon'] {
@@ -135,9 +147,6 @@
     &[data-variant='arrows'] > [data-recipe='control'] > [data-slot='arrows'] {
       inline-size: var(--_button);
       block-size: var(--_button);
-      overflow: clip;
-      border-radius: var(--_button-round);
-      corner-shape: inherit;
     }
 
     &[data-variant='arrows'] [data-slot='step'] {
@@ -146,13 +155,26 @@
       min-width: 0;
       height: 100%;
       border-width: 0;
-      border-radius: 0;
-      overflow: hidden;
+      border-radius: var(--_button-round) var(--_button-round) 0 0;
+    }
+
+    &[data-variant='arrows'] [data-slot='step']:last-child {
+      border-radius: 0 0 var(--_button-round) var(--_button-round);
     }
 
     &[data-variant='arrows'] [data-slot='step']::before {
       inset: 0;
       border-width: 0;
+    }
+
+    &[data-variant='arrows'] [data-slot='step']::after {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--ts-size-wrap)) calc(-1 * var(--ts-size-wrap)) 0;
+    }
+
+    &[data-variant='arrows'] [data-slot='step']:last-child::after {
+      inset: 0 calc(-1 * var(--ts-size-wrap)) calc(-1 * var(--ts-size-wrap));
     }
 
     &[data-variant='arrows'] [data-slot='step']:is(:hover, [data-pressing]) {
@@ -181,6 +203,12 @@
     &[data-variant='counter'] > [data-recipe='control'] > [data-slot='unit'] {
       font-size: var(--ts-size-text);
       font-weight: var(--ts-type-weight-regular);
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-recipe='number-field'] > [data-recipe='control'] > [data-slot='fill']::before {
+      background: Highlight;
     }
   }
 }

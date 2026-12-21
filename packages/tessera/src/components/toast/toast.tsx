@@ -26,12 +26,15 @@ export type ToasterProps = {
   readonly 'aria-label': string
   readonly closeLabel: string
   readonly enter?: ToastEnter
+  readonly tinted?: boolean
   readonly align?: 'end' | 'center'
   readonly within?: 'window' | 'parent'
   readonly timeout?: number
   readonly limit?: number
   readonly size?: Choices['size']
 }
+
+type StackProps = { readonly closeLabel: string; readonly tinted: boolean }
 
 const GLYPHS: Readonly<Partial<Record<Tone, ReactNode>>> = {
   success: <CircleCheck />,
@@ -47,7 +50,7 @@ function glyphOf({ busy, icon, tone }: ToastLook): ReactNode {
   return icon === undefined && tone !== undefined ? GLYPHS[tone] : icon
 }
 
-function Card({ toast, closeLabel }: { readonly toast: ToastObject<ToastLook>; readonly closeLabel: string }) {
+function Card({ toast, closeLabel, tinted }: StackProps & { readonly toast: ToastObject<ToastLook> }) {
   const { close } = BaseToast.useToastManager()
   const { tone, busy, action } = toast.data ?? {}
   const glyph = glyphOf(toast.data ?? {})
@@ -65,6 +68,7 @@ function Card({ toast, closeLabel }: { readonly toast: ToastObject<ToastLook>; r
       data-variant="toast"
       data-level="overlay"
       data-material="solid"
+      data-tone={tinted && !busy ? tone : undefined}
       data-surface=""
       data-inset="group"
       data-focus="outer"
@@ -92,12 +96,12 @@ function Card({ toast, closeLabel }: { readonly toast: ToastObject<ToastLook>; r
   )
 }
 
-function Stack({ closeLabel }: { readonly closeLabel: string }) {
+function Stack({ closeLabel, tinted }: StackProps) {
   const { toasts } = BaseToast.useToastManager<ToastLook>()
-  return toasts.map((toast) => <Card key={toast.id} toast={toast} closeLabel={closeLabel} />)
+  return toasts.map((toast) => <Card key={toast.id} toast={toast} closeLabel={closeLabel} tinted={tinted} />)
 }
 
-export function Toaster({ toasts, enter, align, within, timeout, limit, size, closeLabel, 'aria-label': label }: ToasterProps) {
+export function Toaster({ toasts, enter, tinted, align, within, timeout, limit, size, closeLabel, 'aria-label': label }: ToasterProps) {
   const region = (
     <BaseToast.Viewport
       aria-label={label}
@@ -108,7 +112,7 @@ export function Toaster({ toasts, enter, align, within, timeout, limit, size, cl
       data-within={within ?? 'window'}
       data-size={size}
     >
-      <Stack closeLabel={closeLabel} />
+      <Stack closeLabel={closeLabel} tinted={tinted ?? false} />
     </BaseToast.Viewport>
   )
   return (

@@ -17,7 +17,7 @@ import { SourceCode } from './source-code'
 function Stage({ tall, children }: { readonly tall?: boolean; readonly children: ReactNode }) {
   return (
     <div data-recipe="surface" data-level="sunken" data-variant="stage" className={tall ? 'min-h-80' : 'min-h-40'}>
-      <div className="flex w-full max-w-160 flex-wrap items-center justify-center gap-card *:max-w-full *:min-w-0">{children}</div>
+      <div className="flex w-full max-w-160 flex-wrap items-center justify-center gap-card *:min-w-0">{children}</div>
     </div>
   )
 }

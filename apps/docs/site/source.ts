@@ -72,7 +72,7 @@ function kindOf(node: ts.Node): Kind | undefined {
   if (kind >= ts.SyntaxKind.FirstKeyword && kind <= ts.SyntaxKind.LastKeyword) return 'word'
   if (kind >= ts.SyntaxKind.FirstPunctuation && kind <= ts.SyntaxKind.LastPunctuation) return 'sign'
   if (ts.isNumericLiteral(node)) return 'number'
-  if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)) return 'string'
+  if (ts.isStringLiteralLike(node) || ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node) || ts.isRegularExpressionLiteral(node)) return 'string'
   const names = ts.isJsxOpeningLikeElement(parent) || ts.isJsxClosingElement(parent) || ts.isFunctionDeclaration(parent)
   return names && ts.isIdentifier(node) ? 'name' : undefined
 }

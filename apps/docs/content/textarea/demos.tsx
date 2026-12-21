@@ -16,46 +16,56 @@ export function Preview() {
       <Field>
         <FieldLabel>Notes for the translator</FieldLabel>
         <FieldDescription>Sent with every page of the chapter.</FieldDescription>
-        <Textarea maxRows={8} defaultValue={NOTES} />
+        <Textarea resizable resizeLabel="Height of the notes" limit={240} defaultValue={NOTES} />
       </Field>
     </div>
   )
 }
 
-export function Limited() {
+export function Growing() {
   return (
-    <div className="grid w-full max-w-72">
-      <Textarea aria-label="Notes" maxRows={4} defaultValue="Keep the honorifics and leave small sounds in the drawing." />
+    <div className="w-full max-w-72">
+      <Textarea aria-label="Notes" maxRows={6} defaultValue={NOTES} />
     </div>
   )
 }
 
-export function Free() {
+export function Pulled() {
   return (
-    <div className="grid w-full max-w-72">
-      <Textarea aria-label="Notes" defaultValue={NOTES} />
+    <div className="w-full max-w-72">
+      <Textarea aria-label="Notes" resizable resizeLabel="Height of the notes" defaultValue={NOTES} />
     </div>
   )
 }
 
-export function Small() {
+export function Counted() {
   return (
-    <div className="grid w-full max-w-72">
-      <Textarea aria-label="Notes" size="sm" defaultValue={NOTES} />
+    <div className="w-full max-w-72">
+      <Textarea aria-label="Notes" limit={150} defaultValue={NOTES} />
     </div>
   )
 }
 
-export function Counter() {
+export function TooLong() {
   const [text, setText] = useState(SUMMARY)
   const over = text.length - LIMIT
   return (
     <div className="w-full max-w-80">
-      <Field invalid={over > 0}>
+      <Field>
         <FieldLabel>Summary</FieldLabel>
-        <FieldDescription>{`${text.length} of ${LIMIT} characters`}</FieldDescription>
-        <Textarea maxRows={6} value={text} onChange={(event) => setText(event.currentTarget.value)} />
+        <Textarea limit={LIMIT} value={text} onChange={(event) => setText(event.currentTarget.value)} />
         <FieldError match={over > 0}>{`Too long by ${over}.`}</FieldError>
+      </Field>
+    </div>
+  )
+}
+
+export function Words() {
+  return (
+    <div className="w-full max-w-80">
+      <Field>
+        <FieldLabel>About you</FieldLabel>
+        <Textarea limit={120} formatCount={(count, limit) => `${count} of ${limit} characters`} defaultValue="Letterer and cleaner, mostly at night." />
       </Field>
     </div>
   )

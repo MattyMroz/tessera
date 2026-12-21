@@ -1,0 +1,17 @@
+@layer components {
+  [data-recipe='toast'] > [data-slot='card'] {
+    z-index: calc(var(--toast-index) * -1);
+    block-size: var(--toast-frontmost-height);
+    translate: calc(-100% - var(--ts-space-card)) 0;
+    transition: none;
+
+    &[data-expanded] {
+      block-size: var(--toast-height);
+      translate: 0 calc(-1 * var(--toast-offset-y));
+    }
+  }
+
+  [data-recipe='toast'] [data-slot='message'] > [data-slot] > svg {
+    stroke-width: var(--ts-size-icon-stroke);
+  }
+}

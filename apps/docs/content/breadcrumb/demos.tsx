@@ -114,14 +114,14 @@ export function Folders() {
 
 export function LongNames() {
   return (
-    <Card>
-      <div className="w-64">
+    <div className="w-full max-w-72">
+      <Card>
         <Breadcrumb aria-label="A path that does not fit" moreLabel="Levels in between">
           <BreadcrumbItem href="#library">Library</BreadcrumbItem>
           <BreadcrumbItem href="#series">The road out of the mountains</BreadcrumbItem>
           <BreadcrumbItem>A letter nobody was meant to read</BreadcrumbItem>
         </Breadcrumb>
-      </div>
-    </Card>
+      </Card>
+    </div>
   )
 }

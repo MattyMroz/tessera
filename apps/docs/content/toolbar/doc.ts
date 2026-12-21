@@ -12,7 +12,7 @@ export const doc: ComponentDoc = {
       id: 'A',
       demo: 'Raised',
       title: 'Raised',
-      good: ['Floats over a canvas and stays readable on any picture.', 'The chosen tool is the darkest spot of the screen, found at a glance.', 'The icon turns white in the frame in which the plate covers it.'],
+      good: ['Floats over a canvas and stays readable on any picture.', 'The chosen tool stands out the most, so the eye finds it at once.', 'The icon changes its color in the frame in which the plate covers it.'],
       bad: ['Heavy inside a card or next to a solid button.'],
       pick: true,
     },
@@ -100,7 +100,7 @@ export const doc: ComponentDoc = {
   pillars: [
     'Sliding: one highlight for the whole bar crosses separators and disabled tools without stopping. It stays on a menu tool while its menu is open.',
     'Shape: the tools are capsules and the bar goes around them at the same distance everywhere.',
-    'Color: gray icons, black under the pointer, white on the solid plate.',
+    'Color: gray icons, the color of text under the pointer, the reverse on the solid plate.',
     'Size: a bar longer than its parent scrolls without a bar of its own.',
   ],
 }

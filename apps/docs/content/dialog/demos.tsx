@@ -20,7 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '@mattymroz/tes
 import { Text } from '@mattymroz/tessera/text'
 import { Textarea } from '@mattymroz/tessera/textarea'
 import ChevronDown from 'lucide-react/icons/chevron-down'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 const LANGUAGES = { en: 'English', ja: 'Japanese', ko: 'Korean', pl: 'Polish' }
 const MEMBERS = ['ada@example.com', 'grace@example.com', 'linus@example.com']
@@ -123,6 +123,7 @@ export function Both() {
 
 export function Invite() {
   const [open, setOpen] = useState(false)
+  const email = useRef<{ validate: () => void }>(null)
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger variant="solid">Invite</DialogTrigger>
@@ -135,10 +136,11 @@ export function Invite() {
           className="@container flex w-80 max-w-full flex-col gap-card"
           onSubmit={(event) => {
             event.preventDefault()
+            email.current?.validate()
             if (event.currentTarget.checkValidity()) setOpen(false)
           }}
         >
-          <Field name="email">
+          <Field name="email" actionsRef={email}>
             <FieldLabel>Email</FieldLabel>
             <Input type="email" required placeholder="name@example.com" />
             <FieldError />

@@ -11,7 +11,7 @@ const NOTE = 'The sound effects on page 12 are still in Japanese. I will redraw 
 
 export function Preview() {
   return [true, false].map((loading) => (
-    <div key={String(loading)} className="w-full max-w-64">
+    <div key={String(loading)} className="w-64 max-w-full">
       <Card>
         <Skeleton loading={loading}>
           <div className="flex flex-col gap-group">
@@ -69,7 +69,7 @@ export function Pulse() {
 export function Load() {
   const [loading, setLoading] = useState(true)
   return (
-    <div className="w-full max-w-72">
+    <div className="w-72 max-w-full">
       <Card>
         <div className="flex flex-col gap-card">
           <Skeleton loading={loading}>
@@ -110,7 +110,7 @@ export function Load() {
 
 export function Pages() {
   return (
-    <div className="w-full max-w-80">
+    <div className="w-80 max-w-full">
       <Skeleton loading>
         <div className="grid grid-cols-3 gap-group">
           {['Cover', 'Page 1', 'Page 2'].map((page) => (

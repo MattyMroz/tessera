@@ -61,13 +61,13 @@ export function Follow() {
   return (
     <div className="h-56 w-full">
       <Splitter>
-        <SplitterPanel>
+        <SplitterPanel min={96}>
           <Card>
             <CardHeader title="Notes" level={3} />
           </Card>
         </SplitterPanel>
         <SplitterHandle aria-label="Notes" />
-        <SplitterPanel>
+        <SplitterPanel min={96}>
           <Card>
             <CardHeader title="Draft" level={3} />
           </Card>
@@ -81,13 +81,13 @@ export function Center() {
   return (
     <div className="h-56 w-full">
       <Splitter variant="center">
-        <SplitterPanel>
+        <SplitterPanel min={96}>
           <Card>
             <CardHeader title="Notes" level={3} />
           </Card>
         </SplitterPanel>
         <SplitterHandle aria-label="Notes" />
-        <SplitterPanel>
+        <SplitterPanel min={96}>
           <Card>
             <CardHeader title="Draft" level={3} />
           </Card>
@@ -99,14 +99,14 @@ export function Center() {
 
 export function Line() {
   return (
-    <div className="grid h-56 w-full">
+    <div className="grid h-56 w-full grid-cols-1">
       <Card>
         <Splitter variant="line">
-          <SplitterPanel>
+          <SplitterPanel min={72}>
             <CardHeader title="Notes" level={3} />
           </SplitterPanel>
           <SplitterHandle aria-label="Notes" />
-          <SplitterPanel>
+          <SplitterPanel min={72}>
             <div className="ps-card">
               <CardHeader title="Draft" level={3} />
             </div>
@@ -158,7 +158,7 @@ export function Rows() {
   return (
     <div className="h-80 w-full">
       <Splitter>
-        <SplitterPanel share={2}>
+        <SplitterPanel share={2} min={96}>
           <Splitter orientation="vertical">
             <SplitterPanel min={64}>
               <Card>
@@ -168,13 +168,13 @@ export function Rows() {
             <SplitterHandle aria-label="Outline" />
             <SplitterPanel min={64} collapsible>
               <Card>
-                <CardHeader title="Comments" level={3} />
+                <CardHeader title="Notes" level={3} />
               </Card>
             </SplitterPanel>
           </Splitter>
         </SplitterPanel>
         <SplitterHandle aria-label="Side column" />
-        <SplitterPanel share={3}>
+        <SplitterPanel share={3} min={120}>
           <Card>
             <CardHeader title="Chapter 3" level={3} description="1,240 words" />
           </Card>
@@ -186,19 +186,19 @@ export function Rows() {
 
 export function Remembered() {
   const [shares, setShares] = useState<readonly number[]>(EVEN)
-  const [original = 1, translation = 1] = shares
+  const [code = 1, result = 1] = shares
   return (
     <div className="flex h-56 w-full flex-col items-start gap-group">
       <Splitter onSharesChange={setShares}>
-        <SplitterPanel share={original}>
+        <SplitterPanel share={code} min={96}>
           <Card>
-            <CardHeader title="Original" level={3} />
+            <CardHeader title="Code" level={3} />
           </Card>
         </SplitterPanel>
-        <SplitterHandle aria-label="Original" />
-        <SplitterPanel share={translation}>
+        <SplitterHandle aria-label="Code" />
+        <SplitterPanel share={result} min={96}>
           <Card>
-            <CardHeader title="Translation" level={3} />
+            <CardHeader title="Result" level={3} />
           </Card>
         </SplitterPanel>
       </Splitter>

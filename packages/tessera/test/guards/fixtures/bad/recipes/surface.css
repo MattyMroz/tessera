@@ -9,6 +9,7 @@
     inline-size: var(--ts-i-other);
     animation-timing-function: linear(0, 1);
     animation: ts-spin var(--ts-motion-loop) linear infinite;
+    width: calc(var(--ts-space-inset) * var(--_one));
 
     &[data-tone='danger'] {
       border-color: var(--ts-color-danger);

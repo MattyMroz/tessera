@@ -13,7 +13,7 @@ import Undo from 'lucide-react/icons/undo'
 
 export function Preview() {
   return (
-    <div className="w-full max-w-72">
+    <div className="w-72 max-w-full">
       <Card>
         <div className="flex flex-col gap-group">
           <Button variant="solid">Continue with Google</Button>
@@ -28,7 +28,7 @@ export function Preview() {
 
 export function Line() {
   return (
-    <div className="flex w-full max-w-56 flex-col gap-group">
+    <div className="flex w-56 max-w-full flex-col gap-group">
       <Text>Chapter 12</Text>
       <Separator />
       <Text>Chapter 13</Text>
@@ -38,7 +38,7 @@ export function Line() {
 
 export function Labelled() {
   return (
-    <div className="flex w-full max-w-56 flex-col gap-group">
+    <div className="flex w-56 max-w-full flex-col gap-group">
       <Text>Chapter 12</Text>
       <Separator>Volume 3</Separator>
       <Text>Chapter 13</Text>
@@ -76,7 +76,7 @@ export function Tools() {
 
 export function Columns() {
   return (
-    <div className="flex w-full max-w-80 gap-card">
+    <div className="flex w-80 max-w-full gap-card">
       <div className="flex-1">
         <Text as="p">The original on the left, as it was scanned.</Text>
       </div>

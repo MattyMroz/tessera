@@ -31,7 +31,7 @@ export const doc: ComponentDoc = {
       id: 'C',
       demo: 'Raised',
       title: 'Raised',
-      good: ['The clearest sign of the page you are on.', 'The same pill as in Toggle group and Tabs.'],
+      good: ['The clearest sign of the page you are on.', 'The same pill as in Toggle group.'],
       bad: ['Needs a gray column. On white only a faint shadow is left.', 'The column adds one more surface to the screen.'],
     },
   ],

@@ -1,7 +1,7 @@
 'use client'
 
 import ChevronRight from 'lucide-react/icons/chevron-right'
-import { memo, useLayoutEffect, useRef, useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { memo, useLayoutEffect, useRef, useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type MouseEvent } from 'react'
 import { NO_TYPEAHEAD, type Typeahead } from '../../behavior/collection'
 import { composeRefs } from '../../parts/compose-refs'
 import type { Unstyled } from '../../parts/unstyled'
@@ -59,11 +59,6 @@ function focusOn(tree: HTMLElement, id: string): void {
 
 // ── Rows ──────────────────────────────────────────────────────────────────────
 
-function Trail({ children }: { readonly children: ReactNode }) {
-  const plain = typeof children === 'string' || typeof children === 'number'
-  return <span data-slot="trail">{plain ? <span data-slot="count">{children}</span> : children}</span>
-}
-
 const Item = memo(function Item({ row, selected, stop, chevron }: ItemProps) {
   const { node, level, position, siblings, open, guides } = row
   const icon = open && node.openIcon != null ? node.openIcon : node.icon
@@ -95,7 +90,7 @@ const Item = memo(function Item({ row, selected, stop, chevron }: ItemProps) {
         </span>
       )}
       <span data-slot="label">{node.label}</span>
-      {node.trail != null && <Trail>{node.trail}</Trail>}
+      {node.trail != null && <span data-slot="trail">{node.trail}</span>}
     </div>
   )
 })

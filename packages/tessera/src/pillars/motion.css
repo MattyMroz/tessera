@@ -84,6 +84,7 @@
     --ts-motion-press-hold: var(--ts-motion-duration-press-in);
     --ts-motion-swap-blur: blur(2px);
     --ts-motion-appear-shift: 4px;
+    --ts-motion-appear-scale: 0.9;
     --ts-motion-flip: 0.5turn;
   }
 
@@ -140,6 +141,7 @@
     --ts-motion-press-stretch: 0;
     --ts-motion-grab-scale: 1;
     --ts-motion-appear-shift: 0px;
+    --ts-motion-appear-scale: 1;
     --ts-motion-sweep: none;
     --ts-motion-pulse: none;
   }
@@ -169,6 +171,7 @@
       --ts-motion-press-stretch: 0;
       --ts-motion-grab-scale: 1;
       --ts-motion-appear-shift: 0px;
+      --ts-motion-appear-scale: 1;
       --ts-motion-sweep: none;
       --ts-motion-pulse: none;
     }

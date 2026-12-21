@@ -1,7 +1,7 @@
 ---
 kind: session
 status: in-progress
-updated: 2026-12-21T22:03:53Z
+updated: 2026-12-21T22:27:24Z
 transcript: C:/Users/MattyMroz/.claude/projects/c--Users-MattyMroz-Desktop-PROJECTS-tessera/830dd584-267c-4e2e-827d-0940b9bed8c1.jsonl
 ---
 
@@ -32,17 +32,28 @@ Słowami właściciela: „zrobienie najlepszej repozytorium komponentów, któr
 6. `docs/decisions/e3-choices.md` (ON DEMAND, 109 KB, około 40 tys. tokenów, NIGDY w całości): wybory właściciela; wyszukaj nazwę elementu.
 7. `docs/specification.md` (ON DEMAND, 109 KB, około 40 tys. tokenów, NIGDY w całości): linie 86–112 to decyzje wyglądu W1–W17.
 
-### Wytworzone w sesji (wszystko lokalne, nic nie zacommitowane, 309 pozycji w `git status`)
+### Wytworzone w sesji (zacommitowane lokalnie: `794d98a`, `56d2d6a`, `454168c` na `feat/slider`; nic nie wysłane)
+
+- Po pierwszym zapisie doszło: pigułka obejrzana, bez szwu przy DSF 1–2; Radio jako SVG, grubszy ptaszek; fokus pól jako cienka linia z poświatą (`recipes/focus.css`); odstępy okien (`--ts-space-dialog`, `data-inset="dialog"`); `--ts-motion-duration-linger`; spokojniejsze statusy (`STATUS_COLORS` w `palette.ts`, osobno jasny i ciemny); element Swatch (`components/swatch`, `theme/accents.ts` z generatora, klucz `--ts-i-color`; brak mu strony, dokumentu i sekcji skrajności); `site/appearance.tsx` i `theme-choices.tsx` (przycisk Appearance w pasku); logo: `site/logos.tsx`, strona `/docs/logo` z czterema propozycjami; ocena w `ReviewButton` i `FavouriteButton`; wartość suwaka do przeciągania i wpisania bez `editLabel` (`scrubValue`, `splitNumber`); zakładki `folder` | `track` | `line` (`variant` na `Tabs`, `footFrames`); `tsdown.config.ts` sam zapisuje zmienione style (inaczej podgląd zapamiętywał brak pliku i padał).
 
 - Struktura `packages/tessera/src/`: `pillars/`, `recipes/`, `components/<nazwa>/`, `sliding/`, `behavior/`, `parts/`, `theme/`, `styles/`, `eslint/`. Import `@mattymroz/tessera/<nazwa>`.
+
 - Strona `apps/docs/`: `app/(site)`, `app/lab`, `content/<nazwa>/{doc.ts,demos.tsx}`, `content/index.ts`, `site/` (nowy `site/mobile-menu.tsx`: menu na telefonie w Popoverze).
+
 - Suwak przebudowany: `layout` `above` | `inside` | `bare`, `inside` to wartość w pigułce przyjęta przez właściciela 9.11; `apps/docs/tests/slider.spec.ts` przepisany (17 zielonych przed zmianą pigułki).
+
 - Pigułka z „okienka” i jednego wypełnienia: `src/sliding/edges.ts` (`framesOf`, `spareOf`), `pill.ts`, `pill-element.tsx` (`body > frame > fill`), `recipes/indicator.css`, klucz `--ts-i-spare`; pion jedzie sztywno; wciśnięcie kciuka Switcha liczy JS (`data-pressing`). Zrobione przed chwilą, jeszcze nieobejrzane.
+
 - Kolor: `LEAST_WHITE_CONTRAST = 2.2` w `scripts/palette.ts`, napis i znak na wypełnieniu biały poza amber, yellow, lime.
+
 - Nav: warianty `active` | `raised`, bez kreski z boku (W12), `NavGroup` z opcjonalnym `label`; „On this page” używa pigułki.
+
 - Strażnicy na nowe foldery: `test/guards/*`, `test/package/*` (lista wejść, budżety; suwak podniesiony do 7680 B).
+
 - Dokumenty paczki: `packages/tessera/docs/` slider, nav, tabs, table, code napisane; w pozostałych zamienione adresy.
+
 - `docs/research/inspiration.md`: sekcja „Zbiór właściciela z 2026-12-21”, 30 linków.
+
 - Kopia zmian wykonawcy pages-a do wpuszczenia: `C:/Users/MattyMroz/AppData/Local/Temp/claude/s/491096018542/scratchpad/pages-a/proposals/pages-a.plan`, potem `pages-a-content.plan` (przez `file-replace` z korzenia repo).
 
 ## Głos użytkownika
@@ -69,28 +80,29 @@ Słowami właściciela: „zrobienie najlepszej repozytorium komponentów, któr
 
 - `C:/Users/MattyMroz/Desktop/PROJECTS/tessera`, branch `feat/slider`, HEAD `5955ab6` (1 commit przed `origin/feat/slider`), PR #8 otwarty.
 - Kopia `.worktrees/build-bun-1-5` (gałąź `build/bun-1-5`, zablokowana) to praca innej sesji: nie ruszać. `stash@{0}` nie jest nasz.
-- W tle: `bunx tsdown --watch` (zadanie `bvvi1euep`; nowy plik paczki wymaga restartu) i `bunx next dev -p 4450` (`by16gmc1y`).
+- W tle: `bunx tsdown --watch` (zadanie `b062ofn6a`; nowy plik paczki wymaga restartu) i `bunx next dev -p 4450` (`byetpe2y8`). Gdy strona daje 500 „no valid target file”: zatrzymać oba, `bunx tsdown`, usunąć `apps/docs/.next`, uruchomić oba.
+- Commit: najpierw wszystko w indeksie (`git add packages/tessera apps/docs docs`), bo prek chowa niezapisane pliki i wywraca przebudowę; gdy kontrola mówi „files were modified”, to wykonawcy piszą w tym czasie: ponowić w pętli z `git add`.
 - Scratchpad: `C:/Users/MattyMroz/AppData/Local/Temp/claude/s/491096018542/scratchpad`: `look.mjs` (zrzuty), `motion.mjs` (klatki lotu), `zoom.mjs <ścieżka> <plik> <selektor> [width= zoom= pad= dsf=]` (powiększenie przy DSF 1 / 1,25 / 1,5 / 2), `switch-frames.mjs <folder> <dsf>`, `size.mjs`.
 
 ## Wykonawcy w toku
 
 Wspólne zlecenie `tmp/BRIEF-ELEMENTS.md`, Opus `effort: max`, piszą w głównym folderze tylko swoje pliki, bez gita. Raport przychodzi w tej sesji. Uwagi właściciela już im przekazane.
 
-- `a05c88d3330fa271d` (pages-a: badge, kbd, card, alert, text, heading, button-group, table, code): SKOŃCZYŁ. Zostało wpuścić dwa plany z jego raportu (Kbd w dymku bez liter, Table `numeric` w nagłówku, przepełnienie przy 320 px, scena strony, karta z `href`, alert `neutral` 4 %, kontrolka w kontrolce 4 px) i obejrzeć.
-- `a5cc4f549f47431d0` (pages-b: field, input, textarea, select, checkbox, radio, switch, toggle-group): pracuje; uwag właściciela o Input, Textarea, Checkbox, Radio, Switch jeszcze nie dostał, robi je prowadzący.
+- `a05c88d3330fa271d` (pages-a): plany z pierwszego raportu wpuszczone; teraz Kbd (`joined`, `apart`, `plus`), kolory składni kodu, `site/source.ts`. Odda plan `file-replace` do wspólnych plików.
+- `a5cc4f549f47431d0` (pages-b): plan `css-fixes` wpuszczony; teraz Textarea z uchwytem i licznikiem. Odda plan do wspólnych plików; `textarea-resize.ts` dopisać do listy `MEASURING_FILES`.
 - `a3d00c30cc64fcdf0` (pages-c: menu, context-menu, menubar, popover, dialog, alert-dialog, tooltip, nav, tabs): pracuje; duże menu, prawdziwa treść okien. Strony `tabs` i `tooltip` przejął prowadzący.
 - `ab57032c2e07206d8` (new-a: progress, progress-ring, spinner, skeleton, separator, avatar, empty-state): pracuje; animacja Skeletona.
-- `aa84f36ddf3715490` (new-b: accordion, breadcrumb, pagination, toggle, toolbar, scroll-area): pracuje; najpierw ScrollArea według `D:/cold/tessera-tmp/desk/lib/scroll-lane.ts`. Czeka na wyjście `--ts-motion-duration-linger` (800 ms) w `pillars/motion.css`: OBIECANE, JESZCZE NIE DODANE.
+- `aa84f36ddf3715490` (new-b: accordion, breadcrumb, pagination, toggle, toolbar, scroll-area): pracuje; najpierw ScrollArea według `D:/cold/tessera-tmp/desk/lib/scroll-lane.ts`. Po jego raporcie: ScrollArea do kolumny bocznej i spisu „On this page” (`app/(site)/layout.tsx`, `site/page-parts.tsx`), bo właściciel wysłał zrzut grubego systemowego paska.
 - `a1ec3511cda0aeee6` (new-c: number-field, toast, combobox, tree, splitter): pracuje; więcej wariantów NumberField.
 
 Po każdym: przeczytać raport, obejrzeć zrzuty, wpuścić fragmenty do wspólnych przepisów, `typecheck`, `lint`.
 
 ## Stan pracy
 
-- Miejsce zatrzymania: pigułka przebudowana na „okienko”, testy jednostkowe zielone; następne jest obejrzenie Switcha i ToggleGroup przy DSF 1,25 i 1,5.
+- Miejsce zatrzymania: z uwag właściciela zostały Tooltip (rozciągany jak sliding prawo-lewo, kilka animacji pojawiania obok siebie), Theming („nie mogę się przełączyć”: sprawdzić), zaznaczanie tekstu etykiety Switcha, pasek przewijania strony; reszta u wykonawców.
 - DONE: struktura, sliding, suwak (układ), strona i podstrony, menu na telefonie, strażnicy na nowe foldery, 30 linków, plan i plan liści, reguła białego napisu.
 - PARTIAL: uwagi z przeglądu (lista w pliku przeglądu); dokumenty paczki (`menu.md:32`, `switch.md:19, 26`, `toggle-group.md:35, 45`, `heading.md` opisują starą pigułkę i brak `screen-title`).
-- NOT STARTED: wspólna budowa wypełnienia suwaka bez szwu, kropka Radio jako SVG z tą samą ramką co kółko, grubszy ptaszek, cichy fokus pola, Textarea z uchwytem, Kbd, zakładki-teczki, tooltip rozciągany, odstępy okien, czerwony i kolory Badge, przycisk wyglądu, logo, ocena bez A/B/C/D, sekcje `/lab/edges` dla nowych elementów, pozostałe testy Playwright, `next build`, perf, `docs/decisions/library.md` (odsyła do niego `inspiration.md`), `structure.md`, `specification.md`, `AGENTS.md`, skill `design-rules`.
+- NOT STARTED: wspólna budowa wypełnienia suwaka bez szwu (drobne kropki na łączeniach przy DSF 1,25), tooltip rozciągany, sekcje `/lab/edges` dla nowych elementów, pozostałe testy Playwright, `next build`, perf, `docs/decisions/library.md` (odsyła do niego `inspiration.md`), `structure.md`, `specification.md`, `AGENTS.md`, skill `design-rules`.
 
 ## Decyzje
 
@@ -124,6 +136,6 @@ Po każdym: przeczytać raport, obejrzeć zrzuty, wpuścić fragmenty do wspóln
 
 ## Następny krok
 
-1. [REKOMENDACJA] Obejrzeć nową pigułkę: `node switch-frames.mjs shots/switch-b 1.5` i `zoom.mjs /components/toggle-group …`; warunek: brak szwu przy DSF 1,25 i 1,5, wciśnięty kciuk to jedna kapsuła.
-2. Dodać `--ts-motion-duration-linger: 800ms` w `pillars/motion.css` (0 przy `motion: off`).
-3. Wpuścić plany pages-a, potem kolejno uwagi z pliku przeglądu, od błędów do wyglądu; po każdym większym kawałku commit roboczy.
+1. [REKOMENDACJA] Tooltip: dymek w pasku ma jechać jak pigułka (przednia krawędź, potem tylna) i mieć 3–4 warianty pojawiania na stronie `content/tooltip`; kod w `components/tooltip/tip-group.ts` i bloku `tooltip` w `recipes/surface.css`.
+2. Odebrać wykonawców, wpuścić ich plany, ScrollArea w kolumnie bocznej, strona i dokument Swatch.
+3. Strażnicy (`test/guards`: nowe słowa `ew-resize`, `padding-box`, sekcje skrajności), testy Playwright na nową pigułkę i trasy, `next build`, perf, dokumenty, raport końcowy.

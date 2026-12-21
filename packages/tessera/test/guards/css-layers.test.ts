@@ -117,6 +117,10 @@ it('rejects literals other than 0, 1, -1 and 100%, non-compositor motion, vendor
     ['width: calc(var(--ts-size-height) * (1 + 1 + 1))', 'more than one literal in an expression'],
     ['opacity: calc(1 / (1 + 1))', 'more than one literal in an expression'],
     ['width: min(100%, 100%)', 'more than one literal in an expression'],
+    ['background: linear-gradient(to right, transparent, currentColor)', 'function not allowed'],
+    ['mask-image: url(fade.svg)', 'function not allowed'],
+    ['mask-image: linear-gradient(to right, transparent 40%, currentColor)', 'literal value'],
+    ['translate: -50% 0', 'literal value'],
     ['body', 'page root in a selector'],
     ['*', 'selector outside the recipe'],
     [':root', 'page root in a selector'],
@@ -146,6 +150,8 @@ it('rejects literals other than 0, 1, -1 and 100%, non-compositor motion, vendor
     ["& [data-recipe='surface']", 'selector outside the recipe'],
     [':has(> &)', 'selector outside the recipe'],
     ['& > svg > path', 'selector outside the recipe'],
+    ['& svg', 'selector outside the recipe'],
+    ['& > div > svg', 'selector outside the recipe'],
     ['@media (hover: none)', 'at-rule not allowed'],
     ['@media (min-width: 640px)', 'at-rule not allowed'],
     ['@media (hover: hover) and (pointer: fine)', 'at-rule not allowed'],
@@ -156,12 +162,6 @@ it('rejects literals other than 0, 1, -1 and 100%, non-compositor motion, vendor
     ['@media (hover: hover)', 'at-rule not allowed'],
     ["[data-recipe='control']:hover", 'rule outside @layer components'],
     ['@layer theme', 'at-rule not allowed'],
-    ["[data-recipe='control'] > [data-slot='icon'] > svg", 'unused selector exception'],
-    ["[data-recipe='control'] > [data-slot='busy'] > svg", 'unused selector exception'],
-    ["[data-recipe='control'] > [data-slot='icon'][data-dot] > svg", 'unused selector exception'],
-    ["[data-recipe='control'] > [data-slot='mark'] > svg", 'unused selector exception'],
-    ["[data-recipe='control'][aria-haspopup='listbox'] > [data-slot='icon']:last-child > svg", 'unused selector exception'],
-    ["[data-recipe='control'][aria-haspopup='listbox'][data-popup-open] > [data-slot='icon']:last-child > svg", 'unused selector exception'],
     ["[data-slot='choice']:has(> [data-recipe='control'])", 'unused selector exception'],
     [
       "[data-recipe='control']:where(button:not([role]), [role='button'], [data-slot='box'], [data-slot='track'], a[href]:not([role]), [aria-haspopup='listbox'], [data-variant='field']):not(:hover, [data-pressing], [aria-expanded='true'], [data-popup-open], [aria-pressed='true'], [aria-selected='true'])::before",
@@ -186,6 +186,7 @@ it('rejects color-mix outside oklab, system colors outside forced colors, unlist
     ['inline-size: var(--ts-i-other)', 'variable not allowed'],
     ['animation-timing-function: linear(0, 1)', 'function not allowed'],
     ['animation: ts-spin var(--ts-motion-loop) linear infinite', 'literal value'],
+    ['width: calc(var(--ts-space-inset) * var(--_one))', 'arithmetic on a --_* variable built from a literal'],
     ['box-shadow: inset 0 0 0 var(--ts-shape-stroke) var(--ts-color-danger)', 'literal value'],
     ['@starting-style', 'at-rule not allowed'],
     ['@container (inline-size < 500px)', 'container condition outside CONTAINER_WIDTHS'],
@@ -197,8 +198,6 @@ it('rejects color-mix outside oklab, system colors outside forced colors, unlist
     ['@media (forced-colors: active)', 'at-rule not allowed'],
     ["[data-recipe='surface']", 'rule outside @layer components'],
     ["[data-side]:has(> [data-recipe='surface'][data-level='overlay'])", 'unused selector exception'],
-    ["[data-recipe='surface'] > [data-slot='icon'] > svg", 'unused selector exception'],
-    ["[data-recipe='surface'][data-variant='tooltip'] > [data-slot='arrow'] > svg", 'unused selector exception'],
     [":root:has(> [data-recipe='surface'][data-variant='page'])", 'unused selector exception'],
     ["[data-recipe='surface'][data-variant='tooltip']", 'unused value exception'],
     ["[data-recipe='surface'][data-variant='tooltip'][data-open]", 'unused value exception'],
@@ -211,8 +210,6 @@ it('accepts a literal --_level only under the listed aria-level rules, keeps eve
     ['--_level: 7', 'literal value'],
     ['--_level: 2', 'literal value'],
     ['@supports (overflow-clip-margin: border-box)', 'at-rule not allowed'],
-    ["[data-recipe='row'] [data-slot='icon'] > svg", 'unused selector exception'],
-    ["[data-recipe='row'] > [data-slot='mark'] > svg", 'unused selector exception'],
     ["[data-recipe='row'][aria-level='7']", 'unused value exception'],
   ])
 })
@@ -221,6 +218,10 @@ it('rejects a vendor variable from the list that no recipe reads', () => {
   expect(found('recipes')).toEqual([
     ['--available-height', 'unused vendor variable'],
     ['--available-width', 'unused vendor variable'],
+    ['--toast-index', 'unused vendor variable'],
+    ['--toast-height', 'unused vendor variable'],
+    ['--toast-frontmost-height', 'unused vendor variable'],
+    ['--toast-offset-y', 'unused vendor variable'],
   ])
 })
 

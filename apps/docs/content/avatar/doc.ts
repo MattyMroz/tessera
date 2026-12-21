@@ -45,7 +45,7 @@ export const doc: ComponentDoc = {
     },
     {
       name: 'AvatarGroup',
-      text: 'A row of overlapping avatars.',
+      text: 'A row of overlapping avatars. Letters stand in the middle of the part you can see, so the next face does not cut them.',
       props: [
         { name: 'aria-label', type: 'string', required: true, text: 'Who these people are.' },
         { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'", default: 'inherited', text: 'Size of every avatar in the group.' },

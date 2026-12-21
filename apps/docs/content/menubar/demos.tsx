@@ -269,7 +269,7 @@ export function Preview() {
 
 export function Neutral() {
   return (
-    <div {...WINDOW} className="flex h-28 w-full max-w-72 items-start">
+    <div {...WINDOW} className="flex h-28 w-72 max-w-full items-start">
       <Menubar moreLabel="More menus">{MENUS}</Menubar>
     </div>
   )
@@ -277,7 +277,7 @@ export function Neutral() {
 
 export function Accent() {
   return (
-    <div {...WINDOW} className="flex h-28 w-full max-w-72 items-start">
+    <div {...WINDOW} className="flex h-28 w-72 max-w-full items-start">
       <Menubar variant="accent" moreLabel="More menus">
         {MENUS}
       </Menubar>
@@ -287,7 +287,7 @@ export function Accent() {
 
 export function Small() {
   return (
-    <div {...WINDOW} data-size="sm" className="flex h-28 w-full max-w-72 items-start">
+    <div {...WINDOW} data-size="sm" className="flex h-28 w-72 max-w-full items-start">
       <Menubar moreLabel="More menus">{MENUS}</Menubar>
     </div>
   )
@@ -295,7 +295,7 @@ export function Small() {
 
 export function TitleBar() {
   return (
-    <div {...WINDOW} className="h-32 w-full max-w-120">
+    <div {...WINDOW} className="h-32 w-120 max-w-full">
       <div className="flex items-center gap-group">
         <Menubar moreLabel="More menus">{MENUS}</Menubar>
         <Text variant="description">winter.tess</Text>

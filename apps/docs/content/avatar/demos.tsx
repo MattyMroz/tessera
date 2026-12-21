@@ -26,7 +26,7 @@ const TEAM = [
 
 export function Preview() {
   return (
-    <div className="w-full max-w-80">
+    <div className="w-80 max-w-full">
       <Card>
         <CardHeader
           title="Chapter 12"

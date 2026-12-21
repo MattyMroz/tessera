@@ -36,7 +36,7 @@ type Policy = {
   keyword: (token: string) => string
 }
 
-type RecipePolicies = { plain: Policy; forced: Policy; motion: Policy }
+type RecipePolicies = { plain: Policy; forced: Policy; motion: Policy; mask: Policy }
 
 type Check = (node: Node, path: string, src: string) => string | undefined
 
@@ -50,7 +50,7 @@ const LAYOUT_KEYWORDS = new Set([
   'none', 'auto', 'inherit', 'initial', 'unset', 'revert', 'normal', 'flex', 'grid', 'block', 'inline', 'inline-flex',
   'inline-grid', 'contents', 'row', 'column', 'row-reverse', 'column-reverse', 'wrap', 'nowrap', 'wrap-reverse', 'center',
   'start', 'end', 'flex-start', 'flex-end', 'self-start', 'self-end', 'stretch', 'baseline', 'space-between', 'space-around',
-  'space-evenly', 'dense', 'span', 'min-content', 'max-content', 'fit-content', 'subgrid',
+  'space-evenly', 'dense', 'span', 'min-content', 'max-content', 'fit-content', 'subgrid', 'inline-block',
 ])
 
 const RECIPE_KEYWORDS = new Set([
@@ -58,8 +58,10 @@ const RECIPE_KEYWORDS = new Set([
   'clip', 'scroll', 'ellipsis', 'left', 'right', 'top', 'bottom', 'middle', 'isolate', 'solid', 'pointer', 'default', 'text',
   'pre', 'break-word', 'anywhere', 'border-box', 'content-box', 'cover', 'contain', 'both', 'uppercase', 'linear',
   'infinite', 'thin', 'balance', 'pretty', 'tabular-nums', 'trim-both', 'trim-start', 'trim-end', 'cap', 'alphabetic', 'content',
-  'inline-size', 'in', 'oklab', 'pan-y',
+  'inline-size', 'in', 'oklab', 'pan-y', 'ew-resize', 'col-resize', 'row-resize', 'underline', 'reverse', 'clone',
 ])
+
+const MASK_KEYWORDS = new Set(['to', 'closest-side', 'no-repeat', 'exclude'])
 
 const SYSTEM_COLORS = new Set(['canvas', 'canvastext', 'buttonface', 'buttontext', 'highlight', 'highlighttext', 'graytext'])
 
@@ -67,15 +69,21 @@ const COMPOSITOR_PROPERTIES = new Set(['transform', 'translate', 'scale', 'rotat
 
 const MOTION_DECLARATIONS = new Set(['transition', 'transition-property', 'will-change'])
 
+const MASK_DECLARATIONS = new Set(['mask', 'mask-image'])
+
 const MATH_FUNCTIONS = new Set(['calc', 'min', 'max', 'clamp'])
 
 const RECIPE_FUNCTIONS = new Set([...MATH_FUNCTIONS, 'color-mix'])
 
-const SMALL_NUMBER = /^(?:0|-?1|100%)$/
+const MASK_FUNCTIONS = new Set([...RECIPE_FUNCTIONS, 'linear-gradient', 'radial-gradient'])
 
-const LANE_LENGTH = '100cqi'
+const SMALL_NUMBER = /^(?:0|-?1|-?100%)$/
+
+const LANE_LENGTH = /^-?100cqi$/
 
 const NUMBER = /(?<![\w.-])-?(?:\d+\.?\d*|\.\d+)[a-z%]*/g
+
+const ZERO = /^-?0[a-z%]*$/
 
 const EMPTY_STRING = /^(?:''|"")$/
 
@@ -123,33 +131,22 @@ const SIBLING_COMBINATOR = /[~+]/
 const PAGE_ROOT = /:root(?![\w-])|(?<![\w-])(?:html|body)(?![\w-])/i
 const ROOT = /:root(?![\w-])/
 const SLOT = /\[data-slot[~|^$*]?=/
+const ANY_SLOT = /\[data-slot[\]~|^$*=]/
+const GLYPH = /> ?svg(?::[\w-]+)*$/
 const ANY_TONE = /\[data-tone[\]~|^$*=]/
 const RAISED = /\[data-variant=(["']?)raised\1\]/
 const INSET_SHADOW = /(?<![\w-])inset(?![\w-])/i
-const ICON_GLYPH = "[data-recipe='control'] > [data-slot='icon'] > svg"
-const BUSY_GLYPH = "[data-recipe='control'] > [data-slot='busy'] > svg"
-const DOT_GLYPH = "[data-recipe='control'] > [data-slot='icon'][data-dot] > svg"
-const MARK_GLYPH = "[data-recipe='control'] > [data-slot='mark'] > svg"
-const LISTBOX_CHEVRON = "[data-recipe='control'][aria-haspopup='listbox'] > [data-slot='icon']:last-child > svg"
-const LISTBOX_CHEVRON_OPEN = "[data-recipe='control'][aria-haspopup='listbox'][data-popup-open] > [data-slot='icon']:last-child > svg"
 const MARK_DRAWING = "[data-recipe='indicator'][data-variant='check'] > svg"
-const MARK_CHECKED = ":is([aria-checked='true'], [aria-selected='true']) > [data-recipe='indicator'][data-variant='check'] > svg:first-child"
-const MARK_MIXED = "[aria-checked='mixed'] > [data-recipe='indicator'][data-variant='check'] > svg:last-child"
-const ROW_MARK_GLYPH = "[data-recipe='row'] > [data-slot='mark'] > svg"
 const CHOICE_HOST = "[data-slot='choice']:has(> [data-recipe='control'])"
-const ROW_ICON_GLYPH = "[data-recipe='row'] [data-slot='icon'] > svg"
-const SURFACE_ICON_GLYPH = "[data-recipe='surface'] > [data-slot='icon'] > svg"
-const TIP_ARROW_SHAPE = "[data-recipe='surface'][data-variant='tooltip'] > [data-slot='arrow'] > svg"
 const INDICATOR_HOST = ":has(> [data-recipe='indicator'])"
 const INDICATOR_REPLACES_CONTROL_INK = "[data-recipe='indicator'] ~ [data-recipe='control']::before"
 const INDICATOR_CHOICE_LABEL = "[data-recipe='indicator'] ~ [data-recipe='control'][aria-checked='true']:not(:disabled, [data-disabled])"
 const PAGE_SCROLLER = ":root:has(> [data-recipe='surface'][data-variant='page'])"
 const POSITIONER_LAYERS = ["[data-side]:has(> [data-recipe='surface'][data-level='overlay'])"]
 const RECIPE_SELECTOR_EXCEPTIONS: Readonly<Record<string, readonly string[]>> = {
-  control: [ICON_GLYPH, BUSY_GLYPH, DOT_GLYPH, MARK_GLYPH, LISTBOX_CHEVRON, LISTBOX_CHEVRON_OPEN, CHOICE_HOST],
-  indicator: [INDICATOR_HOST, INDICATOR_REPLACES_CONTROL_INK, INDICATOR_CHOICE_LABEL, MARK_DRAWING, MARK_CHECKED, MARK_MIXED],
-  row: [ROW_ICON_GLYPH, ROW_MARK_GLYPH],
-  surface: [...POSITIONER_LAYERS, SURFACE_ICON_GLYPH, TIP_ARROW_SHAPE, PAGE_SCROLLER],
+  control: [CHOICE_HOST],
+  indicator: [INDICATOR_HOST, INDICATOR_REPLACES_CONTROL_INK, INDICATOR_CHOICE_LABEL],
+  surface: [...POSITIONER_LAYERS, PAGE_SCROLLER],
 }
 const ARIA_LEVEL_INDENT: Readonly<Record<string, string>> = {
   "[data-recipe='row'][aria-level]": '--_level: 7',
@@ -165,6 +162,10 @@ const VENDOR_VARIABLES: Readonly<Record<string, string>> = {
   '--available-height': 'Base UI measures the room left in the viewport, so the popup fits in the window',
   '--available-width': 'Base UI measures the room left in the viewport, so the popup fits in the window',
   '--anchor-width': 'a popup with data-width="trigger" is at least as wide as its trigger',
+  '--toast-index': 'Base UI counts the toasts in front of a toast, so the pile steps back one by one',
+  '--toast-height': 'Base UI measures a toast, so an open pile gives each one its own height',
+  '--toast-frontmost-height': 'Base UI measures the front toast, so the ones behind it are as tall',
+  '--toast-offset-y': 'Base UI sums the heights of the toasts in front, so an open pile stands one above another',
 }
 
 const HOVER_EXIT_FADE = 'background-color var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover)'
@@ -180,7 +181,7 @@ const MARK_DRAW: Readonly<Record<string, string>> = {
   [MARK_DRAWING]: 'transition: stroke-dashoffset var(--ts-motion-duration-draw-out) var(--ts-motion-ease-draw)',
 }
 const TIP = "[data-recipe='surface'][data-variant='tooltip']"
-const TIP_GLIDE = 'translate var(--ts-motion-duration-follow) var(--ts-motion-ease-hover), width var(--ts-motion-duration-follow) var(--ts-motion-ease-hover)'
+const TIP_GLIDE = 'translate var(--ts-motion-duration-follow) var(--ts-motion-ease-hover), width var(--ts-motion-duration-follow) var(--ts-motion-ease-hover), scale var(--ts-motion-duration-follow) var(--ts-motion-ease-hover)'
 const TIP_MOTION: Readonly<Record<string, string>> = {
   [TIP]: `transition: opacity var(--ts-motion-duration-press-in) var(--ts-motion-ease-out), ${TIP_GLIDE}`,
   [`${TIP}[data-open]`]: `transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-out), ${TIP_GLIDE}`,
@@ -361,7 +362,7 @@ function colorSpaceProblem(value: string): string | undefined {
 function recipePolicies(vendor: Readonly<Record<string, string>>): RecipePolicies {
   const plain: Policy = {
     functions: RECIPE_FUNCTIONS,
-    token: (token) => RECIPE_KEYWORDS.has(token) || SMALL_NUMBER.test(token) || token === LANE_LENGTH,
+    token: (token) => RECIPE_KEYWORDS.has(token) || SMALL_NUMBER.test(token) || LANE_LENGTH.test(token),
     variable: (name) => ENGINE_OUTPUT.test(name) || PART_LOCAL.test(name) || INSTANCE_NAMES.has(name) || Object.hasOwn(vendor, name),
     keyword: (token) => (SYSTEM_COLORS.has(token) ? `system color outside @media ${FORCED_COLORS}` : LITERAL),
   }
@@ -370,10 +371,11 @@ function recipePolicies(vendor: Readonly<Record<string, string>>): RecipePolicie
     forced: { ...plain, token: (token) => plain.token(token) || SYSTEM_COLORS.has(token) },
     motion: {
       functions: MATH_FUNCTIONS,
-      token: (token) => COMPOSITOR_PROPERTIES.has(token),
+      token: (token) => COMPOSITOR_PROPERTIES.has(token) || token === 'none',
       variable: (name) => ENGINE_OUTPUT.test(name),
       keyword: () => 'motion of a non-compositor property',
     },
+    mask: { ...plain, functions: MASK_FUNCTIONS, token: (token) => plain.token(token) || MASK_KEYWORDS.has(token) },
   }
 }
 
@@ -445,9 +447,12 @@ function selectorProblem(node: Node & { kind: 'rule' }, scope: Scope): string | 
     if (SIBLING_COMBINATOR.test(bare)) return 'sibling combinator in a selector'
     if (PAGE_ROOT.test(bare)) return 'page root in a selector'
     const outer = compounds(selector).map(withoutArguments)
+    const owned = (last: number): boolean => outer.slice(0, last).some((compound) => scope.test.test(compound))
     const subject = outer.at(-1) ?? ''
-    const ownSlot = SLOT.test(subject) && outer.slice(0, -1).some((compound) => scope.test.test(compound))
-    if (!scope.test.test(subject) && !ownSlot) return `selector outside the ${scope.owner}`
+    const host = outer.at(-2) ?? ''
+    const ownSlot = SLOT.test(subject) && owned(-1)
+    const ownGlyph = scope.owner === 'recipe' && GLYPH.test(selector) && (scope.test.test(host) || (ANY_SLOT.test(host) && owned(-2)))
+    if (!scope.test.test(subject) && !ownSlot && !ownGlyph) return `selector outside the ${scope.owner}`
   }
   return undefined
 }
@@ -504,32 +509,41 @@ function valueException(node: Node, values: Readonly<Record<string, string>>): s
   return selectors.every((selector) => Object.hasOwn(values, selector) && values[selector] === declaration) ? selectors : undefined
 }
 
-function literalLocals(recipes: readonly { name: string; nodes: readonly Node[] }[]): ReadonlySet<string> {
-  const definitions = recipes.flatMap(({ name, nodes }) =>
+type LiteralLocals = (recipe: string, local: string) => boolean
+
+function literalLocals(recipes: readonly { name: string; nodes: readonly Node[] }[]): LiteralLocals {
+  const definitions = recipes.flatMap(({ name: recipe, nodes }) =>
     nodes.flatMap((node) =>
-      node.kind === 'declaration' && PART_LOCAL.test(node.property) && !valueException(node, SOURCE_LISTS.values[name] ?? {}) ? [node] : [],
+      node.kind === 'declaration' && PART_LOCAL.test(node.property) && !valueException(node, SOURCE_LISTS.values[recipe] ?? {})
+        ? [{ recipe, local: node.property, value: node.value }]
+        : [],
     ),
   )
+  const own = new Set(definitions.map(({ recipe, local }) => `${recipe} ${local}`))
   const literal = new Set<string>()
+  const anywhere = new Set<string>()
+  const isLiteral: LiteralLocals = (recipe, local) => (own.has(`${recipe} ${local}`) ? literal.has(`${recipe} ${local}`) : anywhere.has(local))
   let grown = true
   while (grown) {
     grown = false
-    for (const { property, value } of definitions) {
-      if (literal.has(property)) continue
-      if (!withoutVariables(value).rest.match(NUMBER) && !variables(value).some((name) => literal.has(name))) continue
-      literal.add(property)
+    for (const { recipe, local, value } of definitions) {
+      if (literal.has(`${recipe} ${local}`)) continue
+      const numbers = withoutVariables(value).rest.match(NUMBER) ?? []
+      if (numbers.every((number) => ZERO.test(number)) && !variables(value).some((name) => isLiteral(recipe, name))) continue
+      literal.add(`${recipe} ${local}`)
+      anywhere.add(local)
       grown = true
     }
   }
-  return literal
+  return isLiteral
 }
 
-function arithmeticProblem(value: string, literal: ReadonlySet<string>): string | undefined {
-  const reads = mathExpressions(value.toLowerCase()).some((expression) => variables(expression).some((name) => literal.has(name)))
+function arithmeticProblem(value: string, literal: (local: string) => boolean): string | undefined {
+  const reads = mathExpressions(value.toLowerCase()).some((expression) => variables(expression).some(literal))
   return reads ? 'arithmetic on a --_* variable built from a literal' : undefined
 }
 
-type RecipeContext = { literal: ReadonlySet<string>; policies: RecipePolicies; vendor: Readonly<Record<string, string>>; usedVendor: Set<string> }
+type RecipeContext = { literal: LiteralLocals; policies: RecipePolicies; vendor: Readonly<Record<string, string>>; usedVendor: Set<string> }
 
 function checkRecipeAt(node: Node & { kind: 'at' }, scope: Scope): string | undefined {
   if (topBlock(node, 'layer', 'components')) return undefined
@@ -547,7 +561,7 @@ function supportsProblem(node: Node & { kind: 'declaration' }, scope: Scope): st
   return undefined
 }
 
-function checkRecipe(node: Node, scope: Scope, context: RecipeContext): string | undefined {
+function checkRecipe(node: Node, name: string, scope: Scope, context: RecipeContext): string | undefined {
   if (node.kind === 'rule') return within(node, 'components') ? selectorProblem(node, scope) : 'rule outside @layer components'
   if (node.kind === 'at') return checkRecipeAt(node, scope)
   if (node.kind === 'unknown') return 'not a declaration'
@@ -563,11 +577,12 @@ function checkRecipe(node: Node, scope: Scope, context: RecipeContext): string |
   }
   const clip = supportsProblem(node, scope)
   if (clip) return clip
-  for (const name of variables(node.value)) if (Object.hasOwn(context.vendor, name)) context.usedVendor.add(name)
+  for (const read of variables(node.value)) if (Object.hasOwn(context.vendor, read)) context.usedVendor.add(read)
   if (node.property === 'content' && EMPTY_STRING.test(node.value)) return undefined
-  const { motion, forced, plain } = context.policies
-  const policy = MOTION_DECLARATIONS.has(node.property) ? motion : forcedColors(node) ? forced : plain
-  return colorSpaceProblem(node.value) ?? valueProblem(node.value, policy) ?? arithmeticProblem(node.value, context.literal)
+  const { motion, mask, forced, plain } = context.policies
+  const drawn = MASK_DECLARATIONS.has(node.property) ? mask : forcedColors(node) ? forced : plain
+  const policy = MOTION_DECLARATIONS.has(node.property) ? motion : drawn
+  return colorSpaceProblem(node.value) ?? valueProblem(node.value, policy) ?? arithmeticProblem(node.value, (local) => context.literal(name, local))
 }
 
 function owns(engine: Engine, name: string): boolean {
@@ -679,7 +694,7 @@ function checkFor(parts: string[], context: RecipeContext): { check: Check; scop
   }
   if (layer === 'recipes') {
     const scope = recipeScope(own)
-    return { check: (node) => checkRecipe(node, scope, context), scope }
+    return { check: (node) => checkRecipe(node, own, scope, context), scope }
   }
   if (rest.length > 0) return undefined
   if (layer === 'styles' && name === 'tessera.css') return { check: checkEntry }

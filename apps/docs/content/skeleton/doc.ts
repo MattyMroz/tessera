@@ -63,7 +63,8 @@ export const doc: ComponentDoc = {
   pillars: [
     'Type: a bar is as tall as a capital letter and stands on the line of the text, in any font size.',
     'Motion: the shared sweep or the shared pulse, 1.2 s, on the compositor. Both stop when motion is reduced.',
-    'State: the bars have the ink of a hovered button, a little stronger than a surface.',
+    'State: the bars have the same ink as the track of Progress.',
+    'Depth: the light is a veil in the color of the surface, so only the bars shine and the gaps stay as they are.',
     'Shape: a block has the corners of a button.',
   ],
 }

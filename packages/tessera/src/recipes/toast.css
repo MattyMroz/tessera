@@ -57,6 +57,10 @@
       &[data-limited] {
         opacity: 0;
       }
+
+      &[data-tone] {
+        background: color-mix(in oklab, var(--_tint) calc(var(--ts-state-press) * 100%), var(--ts-color-background));
+      }
     }
 
     &:not([data-enter='none']) > [data-slot='card'][data-variant='toast']:is([data-starting-style], [data-ending-style]) {

@@ -106,28 +106,27 @@ export function Toolbar({ orientation, variant, tooltipSide, size, sliding, chil
   const { container, pill, select } = usePill({ axis, items: TOOL, hover: true })
   const hold = (tool: HTMLElement | null): void => select(tool, null)
   return (
-    <TooltipBar orientation={direction} {...(tooltipSide ? { side: tooltipSide } : {})}>
-      <BaseToolbar.Root
-        {...props}
-        ref={composeRefs(ref, container)}
-        orientation={direction}
-        onKeyDown={(event) => {
-          onKeyDown?.(event)
-          focusEnd(event)
-        }}
-        data-component="toolbar"
-        data-toolbar={look}
-        data-recipe="surface"
-        {...SURFACES[look]}
-        data-inset="inset"
-        data-content="controls"
-        data-size={size}
-        data-sliding={sliding}
-      >
-        <Pill variant="hover" pill={pill} />
-        <BarContext value={{ axis, variant: look, hold }}>{children}</BarContext>
-      </BaseToolbar.Root>
-    </TooltipBar>
+    <div data-component="toolbar" data-recipe="toolbar" data-variant={look} data-size={size} data-sliding={sliding}>
+      <TooltipBar orientation={direction} {...(tooltipSide ? { side: tooltipSide } : {})}>
+        <BaseToolbar.Root
+          {...props}
+          ref={composeRefs(ref, container)}
+          orientation={direction}
+          onKeyDown={(event) => {
+            onKeyDown?.(event)
+            focusEnd(event)
+          }}
+          data-slot="bar"
+          data-recipe="surface"
+          {...SURFACES[look]}
+          data-inset="inset"
+          data-content="controls"
+        >
+          <Pill variant="hover" pill={pill} />
+          <BarContext value={{ axis, variant: look, hold }}>{children}</BarContext>
+        </BaseToolbar.Root>
+      </TooltipBar>
+    </div>
   )
 }
 

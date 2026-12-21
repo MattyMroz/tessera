@@ -21,6 +21,7 @@
     & > [data-slot='face'] {
       position: relative;
       isolation: isolate;
+      min-inline-size: 0;
       color: var(--ts-color-secondary-label);
       font-family: var(--ts-type-family-sans);
       font-size: max(var(--ts-type-mini-size), var(--ts-size-text) - var(--ts-space-segment));
@@ -102,6 +103,10 @@
 
     &[data-variant='group'] > [data-recipe='avatar']:not(:first-child) {
       margin-inline-start: calc(-1 * var(--ts-size-rail));
+    }
+
+    &[data-variant='group'] > [data-recipe='avatar']:not(:last-child) > [data-slot='face'] {
+      padding-inline-end: calc(var(--ts-size-rail) + var(--ts-space-segment));
     }
 
     &[data-variant='group'] > [data-recipe='avatar']:not(:first-child)::before {

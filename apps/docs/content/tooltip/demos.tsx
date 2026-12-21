@@ -60,9 +60,45 @@ export function Preview() {
   )
 }
 
-export function Arrow() {
+export function Grows() {
   return (
-    <TooltipBar>
+    <TooltipBar appear="grow">
+      {FORMATS.map(({ name, icon }) => (
+        <Tooltip key={name} content={name}>
+          <Button variant="soft" aria-label={name} icon={icon} />
+        </Tooltip>
+      ))}
+    </TooltipBar>
+  )
+}
+
+export function Slides() {
+  return (
+    <TooltipBar appear="slide">
+      {FORMATS.map(({ name, icon }) => (
+        <Tooltip key={name} content={name}>
+          <Button variant="soft" aria-label={name} icon={icon} />
+        </Tooltip>
+      ))}
+    </TooltipBar>
+  )
+}
+
+export function Fades() {
+  return (
+    <TooltipBar appear="fade">
+      {FORMATS.map(({ name, icon }) => (
+        <Tooltip key={name} content={name}>
+          <Button variant="soft" aria-label={name} icon={icon} />
+        </Tooltip>
+      ))}
+    </TooltipBar>
+  )
+}
+
+export function AtOnce() {
+  return (
+    <TooltipBar appear="none">
       {FORMATS.map(({ name, icon }) => (
         <Tooltip key={name} content={name}>
           <Button variant="soft" aria-label={name} icon={icon} />

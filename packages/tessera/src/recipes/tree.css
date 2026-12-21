@@ -27,11 +27,6 @@
       padding-inline-start: 0;
     }
 
-    & > [data-recipe='row'] > [data-slot='trail'] > [data-slot='count'] {
-      padding-block: var(--ts-size-cap-pad);
-      text-box: trim-both cap alphabetic;
-    }
-
     & > [data-recipe='row'] > [data-slot='chevron'] {
       flex: none;
       inline-size: var(--ts-size-icon);

@@ -399,10 +399,10 @@ function drive(root: HTMLElement, rules: ReadonlyMap<Element, PanelRules>, onSha
     fit()
   }
 
-  const room = new ResizeObserver(fit)
-  const structure = new MutationObserver(show)
-  room.observe(root)
-  structure.observe(root, { childList: true })
+  const resizes = new ResizeObserver(fit)
+  const mutations = new MutationObserver(show)
+  resizes.observe(root)
+  mutations.observe(root, { childList: true })
   root.addEventListener('pointerdown', down)
   root.addEventListener('pointerover', hover)
   root.addEventListener('pointermove', hover)
@@ -415,8 +415,8 @@ function drive(root: HTMLElement, rules: ReadonlyMap<Element, PanelRules>, onSha
     disconnect() {
       release()
       halt()
-      room.disconnect()
-      structure.disconnect()
+      resizes.disconnect()
+      mutations.disconnect()
       root.removeEventListener('pointerdown', down)
       root.removeEventListener('pointerover', hover)
       root.removeEventListener('pointermove', hover)

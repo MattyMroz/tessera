@@ -297,7 +297,8 @@
       --_round: var(--ts-shape-thumb);
       --_corner: var(--ts-shape-round-corner);
       --_rest: calc(var(--ts-size-thumb-inset) - var(--ts-shape-stroke));
-      --_pull: calc(var(--ts-size-thumb-stretch) * var(--ts-motion-press-stretch));
+      --_ahead: calc(var(--ts-size-thumb-stretch) * var(--ts-motion-press-stretch));
+      --_back: calc(-1 * var(--ts-size-thumb-stretch) * var(--ts-motion-press-stretch));
       --_spare: calc(var(--_round) + var(--ts-size-thumb-stretch) + var(--ts-i-spare));
       inline-size: var(--ts-size-thumb);
       block-size: var(--ts-size-thumb);
@@ -310,7 +311,8 @@
       }
 
       &[data-mirrored] {
-        --_pull: calc(-1 * var(--ts-size-thumb-stretch) * var(--ts-motion-press-stretch));
+        --_ahead: calc(-1 * var(--ts-size-thumb-stretch) * var(--ts-motion-press-stretch));
+        --_back: calc(var(--ts-size-thumb-stretch) * var(--ts-motion-press-stretch));
       }
 
       & > [data-slot='body'] {
@@ -319,11 +321,11 @@
     }
 
     [data-pressing] > &[data-variant='thumb']:not([data-on]) > [data-slot='body'] > [data-slot='frame'] {
-      translate: var(--_pull) 0;
+      translate: var(--_ahead) 0;
     }
 
     [data-pressing] > &[data-variant='thumb'] > [data-slot='body'] > [data-slot='frame'] > [data-slot='fill'] {
-      translate: calc(-1 * var(--_pull)) 0;
+      translate: var(--_back) 0;
     }
 
     [data-level='sunken'] > &[data-variant='hover'] {

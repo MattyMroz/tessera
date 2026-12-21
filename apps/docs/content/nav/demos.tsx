@@ -42,7 +42,7 @@ const CHAPTERS = [
 export function Preview() {
   const [page, setPage] = useState('#projects')
   return (
-    <div className="w-full max-w-56">
+    <div className="w-56 max-w-full">
       <Nav aria-label="Workspace">
         <NavGroup label="Work" count={WORK.length}>
           {WORK.map(({ href, title, icon, count }) => (
@@ -66,7 +66,7 @@ export function Preview() {
 export function List() {
   const [page, setPage] = useState('Projects')
   return (
-    <div className="w-full max-w-48">
+    <div className="w-48 max-w-full">
       <Nav aria-label="Pages as text">
         {PAGES.map((title) => (
           <NavItem key={title} href={`#${title}`} current={page === title} onClick={() => setPage(title)}>
@@ -81,7 +81,7 @@ export function List() {
 export function Icons() {
   const [page, setPage] = useState('#projects')
   return (
-    <div className="w-full max-w-48">
+    <div className="w-48 max-w-full">
       <Nav aria-label="Pages with icons">
         {WORK.map(({ href, title, icon, count }) => (
           <NavItem key={href} href={href} icon={icon} trail={count} current={page === href} onClick={() => setPage(href)}>
@@ -96,7 +96,7 @@ export function Icons() {
 export function Raised() {
   const [page, setPage] = useState('Projects')
   return (
-    <div data-recipe="surface" data-level="sunken" data-surface="" data-inset="group" className="w-full max-w-52">
+    <div data-recipe="surface" data-level="sunken" data-surface="" data-inset="group" className="w-52 max-w-full">
       <Nav aria-label="Pages on a gray column" variant="raised">
         {PAGES.map((title) => (
           <NavItem key={title} href={`#${title}`} current={page === title} onClick={() => setPage(title)}>
@@ -134,7 +134,7 @@ export function SettingsScreen() {
 export function Router() {
   const path = usePathname()
   return (
-    <div className="w-full max-w-48">
+    <div className="w-48 max-w-full">
       <Nav aria-label="Components">
         {COMPONENTS.map(({ href, title }) => (
           <NavItem key={href} href={href} link={Link} current={path === href}>
@@ -149,7 +149,7 @@ export function Router() {
 export function LongNames() {
   const [chapter, setChapter] = useState('#1')
   return (
-    <div className="w-full max-w-48">
+    <div className="w-48 max-w-full">
       <Nav aria-label="Chapters" size="md">
         {CHAPTERS.map(({ href, title, pages }) => (
           <NavItem key={href} href={href} trail={pages} current={chapter === href} onClick={() => setChapter(href)}>

@@ -29,7 +29,7 @@
   }
 
   [data-combobox][data-level='overlay'] {
-    --_apart: calc(var(--ts-space-inset) + var(--ts-focus-offset) + var(--ts-focus-width));
+    --_apart: calc(var(--ts-space-inset) + var(--ts-focus-halo));
     inset-inline-start: calc(-1 * var(--ts-shape-inset));
     min-inline-size: calc(var(--anchor-width) + var(--ts-shape-inset) + var(--ts-shape-inset));
 

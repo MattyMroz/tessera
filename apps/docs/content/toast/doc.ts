@@ -35,6 +35,7 @@ export const doc: ComponentDoc = {
     { demo: 'Undo', title: 'Undo', text: 'One button at most. Pressing it runs the action and closes the message.' },
     { demo: 'Work', title: 'From work to done', text: 'A busy message stays until the page updates it. The same card then says that the work is done.' },
     { demo: 'Tones', title: 'Tones', text: 'The tone colors the icon and nothing else. Press a few buttons and point at the stack.' },
+    { demo: 'Tinted', title: 'In color, a proposal', text: 'With tinted the whole card takes a weak shade of its tone. Without it the card stays white, as in every other example.' },
   ],
   parts: [
     {
@@ -45,10 +46,12 @@ export const doc: ComponentDoc = {
         { name: 'aria-label', type: 'string', required: true, text: 'Name of the region for a screen reader.' },
         { name: 'closeLabel', type: 'string', required: true, text: 'Name of the cross in every message.' },
         { name: 'enter', type: "'slide' | 'fade' | 'none'", default: "'slide'", text: 'How a message appears and leaves.' },
+        { name: 'tinted', type: 'boolean', default: 'false', text: 'Colors the whole card in its tone, not the icon alone.' },
         { name: 'align', type: "'end' | 'center'", default: "'end'", text: 'The bottom corner or the middle of the bottom edge.' },
         { name: 'within', type: "'window' | 'parent'", default: "'window'", text: 'Parent keeps the messages inside the nearest positioned element, for example one panel.' },
         { name: 'timeout', type: 'number', default: '4000', text: 'Milliseconds on screen. The time stops under the pointer, under focus and in a window that is not active.' },
         { name: 'limit', type: 'number', default: '3', text: 'How many are visible. The rest wait.' },
+        { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'", default: 'inherited', text: 'Text and icon of the messages.' },
       ],
     },
     {
@@ -82,7 +85,7 @@ export const doc: ComponentDoc = {
   pillars: [
     'Depth: an overlay above dialogs and under tooltips.',
     'Shape: the radius and the padding of a popover.',
-    'Motion: position, size and opacity on the compositor only. With reduced motion the message fades and the stack jumps.',
+    'Motion: position, scale and opacity, all on the compositor. With reduced motion the message fades and the stack jumps.',
     'Color: black, white and one small icon in the color of the tone.',
   ],
 }

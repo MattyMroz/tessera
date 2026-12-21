@@ -37,7 +37,7 @@ A part outside of its host throws while rendering.
 
 ## Rendered attributes
 
-`<div role="toolbar" data-component="toolbar" data-toolbar="raised|track|bare" data-recipe="surface" data-orientation>` with the highlight first; a group is `<div data-slot="group">` with its own plate before its tools; a tool is `<button data-recipe="control" data-variant="ghost" data-slot="tool" data-focus="inset">`.
+`<div data-component="toolbar" data-recipe="toolbar" data-variant>` holds the size › the wrapper of `TooltipBar` › `<div role="toolbar" data-slot="bar" data-recipe="surface" data-orientation>`, which takes every other prop and starts with the highlight; a group is `<div data-slot="group">` with its own plate before its tools; a tool is `<button data-recipe="control" data-variant="ghost" data-slot="tool" data-focus="inset">`.
 
 ## Behaviour
 
@@ -48,7 +48,7 @@ A part outside of its host throws while rendering.
 
 ## Overflow
 
-A bar longer than its parent scrolls in its own direction without a visible bar; the focus brings a hidden tool into sight.
+The bar is as long as its tools. In a parent that is narrower, or lower for a bar that goes down, it scrolls without a visible scroll bar, and the focus brings a hidden tool into sight. There is no menu for the tools that do not fit; put rare ones into a `ToolbarMenu`.
 
 ## Example
 

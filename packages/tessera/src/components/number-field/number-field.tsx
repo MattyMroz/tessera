@@ -10,7 +10,8 @@ import { watchPresses } from '../../behavior/press'
 import type { InstanceValues } from '../../parts/instance'
 import type { Unstyled } from '../../parts/unstyled'
 import type { Choices } from '../../theme/theme'
-import { connectScrub, isSpaced, keySteps, lettersOf, settle, shareOf, spokenText, textOf, typedValue, type Scale } from './number-field-scrub'
+import { connectScrub } from './number-field-scrub'
+import { isSpaced, keySteps, lettersOf, settle, shareOf, spokenText, textOf, typedValue, type Scale } from './number-field-values'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 

@@ -10,25 +10,25 @@ export const doc: ComponentDoc = {
   variants: [
     {
       id: 'A',
-      demo: 'Separate',
-      title: 'Caps with a plus',
-      good: ['Every key is visible, and the plus says they are held together.'],
-      bad: ['About a third wider than the same keys on one cap.'],
+      demo: 'Joined',
+      title: 'One cap',
+      good: ['One calm shape for the whole shortcut. The plus inside is quieter than the keys.'],
+      bad: ['Looks less like the keys of a keyboard.'],
       pick: true,
     },
     {
       id: 'B',
-      demo: 'SideBySide',
+      demo: 'Apart',
       title: 'Caps side by side',
-      good: ['Quieter, because nothing stands between the keys.'],
+      good: ['Every key looks like a key.'],
       bad: ['Can be read as keys pressed one after another.'],
     },
     {
       id: 'C',
-      demo: 'Together',
-      title: 'One cap',
-      good: ['One calm shape, good at the end of a search field.'],
-      bad: ['No keyboard has a key with this name.'],
+      demo: 'Plus',
+      title: 'Caps with a plus',
+      good: ['Every key is visible, and the plus says they are held together.'],
+      bad: ['The widest one, and the most shapes for the eye to join.'],
     },
     {
       id: 'D',
@@ -42,6 +42,7 @@ export const doc: ComponentDoc = {
     { demo: 'Shortcuts', title: 'List of shortcuts', text: 'The names of keys are plain words, because the mono font has no Mac symbols.' },
     { demo: 'Sentence', title: 'In a sentence', text: 'The xs cap is lower than a line of text, so it fits into one.' },
     { demo: 'InTooltip', title: 'In a tooltip', text: 'Point at the button. The cap keeps its own fill, so it reads on a tooltip of the opposite color.' },
+    { demo: 'InSearch', title: 'In a search field', text: 'The sm cap stands at the end of the field with the same gap on three sides.' },
   ],
   parts: [
     {
@@ -49,7 +50,8 @@ export const doc: ComponentDoc = {
       text: 'One key as children, or a shortcut as keys. It takes every native kbd prop except className and style.',
       props: [
         { name: 'children', type: 'ReactNode', text: 'One key. Give either children or keys.' },
-        { name: 'keys', type: 'readonly string[]', text: 'Keys held together: a cap for each, with a plus between them.' },
+        { name: 'keys', type: 'readonly string[]', text: 'Keys held together, in the order they are pressed.' },
+        { name: 'variant', type: "'joined' | 'apart' | 'plus'", default: "'joined'", text: 'How the keys share caps: one for all, one each, or one each with a plus between them.' },
         { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'", default: 'inherited', text: 'Height and text of the cap, the same scale as a button.' },
       ],
     },

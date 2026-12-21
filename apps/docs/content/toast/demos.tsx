@@ -11,6 +11,7 @@ const still = createToasts()
 const fading = createToasts()
 const sliding = createToasts()
 const tones = createToasts()
+const tinted = createToasts()
 const undo = createToasts()
 const work = createToasts()
 
@@ -88,6 +89,20 @@ export function Tones() {
         Danger
       </Button>
       <Toaster toasts={tones} aria-label="Notifications" closeLabel="Close" />
+    </>
+  )
+}
+
+export function Tinted() {
+  return (
+    <>
+      <Button variant="soft" onClick={() => tinted.add({ tone: 'success', title: 'Report exported', description: '24 pages, 18 MB' })}>
+        It worked
+      </Button>
+      <Button variant="soft" onClick={() => tinted.add({ tone: 'danger', title: 'The file was not sent', description: 'The connection was lost.' })}>
+        It failed
+      </Button>
+      <Toaster tinted toasts={tinted} aria-label="Notifications" closeLabel="Close" />
     </>
   )
 }

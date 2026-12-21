@@ -4,7 +4,9 @@ import type { ReactNode } from 'react'
 import type { Rect } from '../../sliding/targets'
 import { writeInstance } from '../../parts/instance'
 import { copyScope } from '../../parts/scope'
+import { readMotion } from '../../sliding/motion'
 import { drawArrow } from './tip-arrow'
+import { movingFrom, springsTo, tipFrames, type TipCourse, type TipSpan } from './tip-course'
 
 export const TOOLTIP_OPEN_DELAY = 400
 
@@ -41,8 +43,12 @@ const ENTER = 'Enter'
 const SPACE = ' '
 const HIDDEN: TipShown = { content: null, previous: null, turn: 0 }
 
-function unscaled(label: Element): number {
-  return label.getBoundingClientRect().width / (Number.parseFloat(getComputedStyle(label).scale) || 1)
+function scaleOf(element: Element): number {
+  return Number.parseFloat(getComputedStyle(element).scale) || 1
+}
+
+function unscaled(label: Element, zoom: number): number {
+  return label.getBoundingClientRect().width / scaleOf(label) / zoom
 }
 
 function entering(label: Element | null | undefined): boolean {
@@ -91,6 +97,13 @@ function pixels(value: string): number {
   return Number.isFinite(amount) ? amount : 0
 }
 
+function spanOf(bubble: Rect, pointer: Element | null, offset: number, zoom: number): TipSpan {
+  const left = bubble.left - offset * (1 - zoom)
+  const root = left + offset
+  const tip = pointer?.getBoundingClientRect()
+  return { left, right: left + bubble.width / zoom, arrow: tip ? root + (centre(tip.left, tip.width) - root) / zoom : root }
+}
+
 type TriggerEvent = { readonly currentTarget: HTMLElement; readonly pointerType?: string; readonly key?: string; readonly relatedTarget?: EventTarget | null }
 
 export type TipTriggerProps = {
@@ -124,6 +137,7 @@ export function createTipGroup(options: TipGroupOptions): TipGroup {
   const listeners = new Set<() => void>()
   const contents = new WeakMap<HTMLElement, ReactNode>()
   let bubble: HTMLElement | null = null
+  let course: TipCourse | undefined
   let target: HTMLElement | null = null
   let entry: Entry = 'appear'
   let state: TipShown = HIDDEN
@@ -142,6 +156,17 @@ export function createTipGroup(options: TipGroupOptions): TipGroup {
   }
 
   const onScroll = (): void => group.hide()
+
+  const stretch = (element: HTMLElement, arrow: HTMLElement | null, from: TipSpan, to: TipSpan, top: number): TipCourse | undefined => {
+    const { followSlide } = readMotion(element)
+    if (followSlide.lead <= 0) return undefined
+    const springs = springsTo(movingFrom(from, course), to, followSlide)
+    const frames = tipFrames(springs, followSlide, top)
+    const timing = { duration: frames.duration, easing: 'linear' }
+    const runs = [element.animate(frames.bubble, timing)]
+    if (arrow) runs.push(arrow.animate(frames.arrow, timing))
+    return { ...springs, runs }
+  }
 
   const show = (trigger: HTMLElement, next: Entry): void => {
     clearTimers()
@@ -253,25 +278,35 @@ export function createTipGroup(options: TipGroupOptions): TipGroup {
       const style = getComputedStyle(element)
       const clip = label.parentElement
       if (!clip) return
-      const shown = clip.getBoundingClientRect().width
-      const chrome = element.getBoundingClientRect().width - shown
+      const zoom = scaleOf(element)
+      const box = element.getBoundingClientRect()
+      const shown = clip.getBoundingClientRect().width / zoom
+      const chrome = box.width / zoom - shown
       const gap = pixels(style.marginBottom)
       const height = pixels(style.height)
       const radius = pixels(style.borderTopLeftRadius)
+      const pointer = element.querySelector<HTMLElement>(ARROW)
       const arrow = element.querySelector<SVGSVGElement>(ARROW_SHAPE)
       const side = arrow ? pixels(getComputedStyle(arrow).width) / 2 : 0
       const leaving = element.querySelector<HTMLElement>(LEAVING)
-      const out = leaving ? unscaled(leaving) : 0
+      const out = leaving ? unscaled(leaving, zoom) : 0
       const anchor = trigger.getBoundingClientRect()
+      const from = spanOf(box, pointer, pixels(element.style.getPropertyValue('--ts-i-tip-arrow')), zoom)
+      const top = element.style.getPropertyValue('--ts-i-tip-y')
       const room = `${window.innerWidth - gap * 2 - chrome}px`
       if (label.style.getPropertyValue(ROOM) !== room) writeInstance(label, { [ROOM]: room })
-      const next = unscaled(label)
-      const width = (Math.ceil((next + chrome) * LAYOUT_UNITS) + 1) / LAYOUT_UNITS
+      const text = unscaled(label, zoom)
+      const width = (Math.ceil((text + chrome) * LAYOUT_UNITS) + 1) / LAYOUT_UNITS
       const place = placeTip(anchor, { width, height }, gap, { width: window.innerWidth, height: window.innerHeight }, options.side())
       element.toggleAttribute(SNAP, entry !== 'move')
       element.toggleAttribute(INSTANT, entry === 'instant')
       if (entry === 'instant') element.setAttribute(OPEN, '')
       element.dataset.side = place.side
+      const level = top === `${place.y}px` && (place.side === 'top' || place.side === 'bottom')
+      const left = place.x
+      const next = entry === 'move' && level ? stretch(element, pointer, from, { left, right: left + width, arrow: left + place.arrow }, place.y) : undefined
+      course?.runs.forEach((run) => run.cancel())
+      course = next
       writeInstance(element, {
         '--ts-i-tip-x': `${place.x}px`,
         '--ts-i-tip-y': `${place.y}px`,
@@ -289,8 +324,8 @@ export function createTipGroup(options: TipGroupOptions): TipGroup {
           direction: place.side === 'bottom' || place.side === 'left' ? 1 : -1,
         })
       }
-      writeInstance(label, { '--ts-i-tip-squish': entry === 'move' ? Math.min(1, shown / next) : 1 })
-      if (leaving) writeInstance(leaving, { '--ts-i-tip-squish': Math.min(1, next / out) })
+      writeInstance(label, { '--ts-i-tip-squish': entry === 'move' ? Math.min(1, shown / text) : 1 })
+      if (leaving) writeInstance(leaving, { '--ts-i-tip-squish': Math.min(1, text / out) })
       label.setAttribute(SQUISH, '')
       void element.offsetWidth
       label.removeAttribute(SQUISH)
