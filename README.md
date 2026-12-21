@@ -17,7 +17,7 @@ Status: version 3, early work. Private, unpublished, no license yet.
 
 ## Requirements
 
-- [Bun](https://bun.sh) 1.4.3 (`packageManager` in `package.json`)
+- [Bun](https://bun.sh) 1.5.0 (`packageManager` in `package.json`)
 - [prek](https://github.com/j178/prek) for git hooks
 
 ## Setup
