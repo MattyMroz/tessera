@@ -8,7 +8,7 @@ function group(page: Page, size: string): Locator {
 }
 
 test.beforeEach(async ({ page }) => {
-  await visit(page, '/components')
+  await visit(page, '/lab/components')
 })
 
 test('shows the dot only in the chosen circle, in its centre and in one proportion at every size', async ({ page }) => {

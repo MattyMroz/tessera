@@ -1,5 +1,5 @@
-import { TYPEAHEAD_RESET } from '@mattymroz/tessera/lib/collection'
-import { milliseconds } from '@mattymroz/tessera/lib/motion'
+import { TYPEAHEAD_RESET } from '@mattymroz/tessera/behavior/collection'
+import { milliseconds } from '@mattymroz/tessera/sliding/motion'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import {
   box,
@@ -19,7 +19,7 @@ import {
 } from './helpers'
 
 const PAGE = '/components'
-const EDGES = '/screens/edges'
+const EDGES = '/lab/edges'
 const TOLERANCE = 0.5
 const SETTLE = 600
 const TYPEAHEAD_MARGIN = 100

@@ -1,0 +1,46 @@
+@layer components {
+  [data-component='progress'] {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: var(--ts-size-label-gap) var(--ts-space-group);
+  }
+
+  [data-component='progress'] > [data-slot='tracks'] {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    grid-column: 1 / -1;
+    gap: var(--ts-space-inset);
+    order: 1;
+  }
+
+  [data-component='progress'][data-layout='beside'] {
+    grid-template-columns: 5fr 7fr 3fr;
+    align-items: center;
+  }
+
+  [data-component='progress'][data-layout='beside'] > [data-slot='tracks'] {
+    grid-column: auto;
+    order: 0;
+  }
+
+  [data-component='progress'][data-layout='beside'] > [data-slot='value'] {
+    justify-self: end;
+  }
+
+  [data-component='progress'] [data-slot='track'] {
+    display: grid;
+    grid-template-columns: 1fr 4fr 1fr;
+  }
+
+  [data-component='progress'] [data-slot='sweep'] {
+    display: grid;
+    grid-template-columns: 1fr 2fr 1fr;
+    grid-column: 2;
+  }
+
+  [data-component='progress'] [data-slot='sweep'] > [data-slot='bar'] {
+    grid-column: 2;
+  }
+}

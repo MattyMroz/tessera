@@ -1,6 +1,6 @@
 # Card
 
-A surface of the `surface` recipe that groups content, with an optional header and actions. Import: `@mattymroz/tessera/components/card/card`.
+A surface of the `surface` recipe that groups content, with an optional header and actions. Import: `@mattymroz/tessera/card`.
 
 ## Parts
 
@@ -14,7 +14,7 @@ Every other `<div>` (or `<a>`) prop of `Card` reaches the element. The parts tak
 
 ## Slots
 
-`Card` takes `CardHeader`, any content, `CardActions` in this order. A part outside `Card` or inside another part (`CardActions` as the `action` of `CardHeader`, `CardHeader` in `CardActions`) throws while rendering; slots out of order throw when the card mounts and after every render (`lib/slot.ts`, the same model as [Dialog](dialog.md#slots)).
+`Card` takes `CardHeader`, any content, `CardActions` in this order. A part outside `Card` or inside another part (`CardActions` as the `action` of `CardHeader`, `CardHeader` in `CardActions`) throws while rendering; slots out of order throw when the card mounts and after every render (`parts/slot.ts`, the same model as [Dialog](dialog.md#slots)).
 
 ## Overflow
 
@@ -25,8 +25,8 @@ Every other `<div>` (or `<a>`) prop of `Card` reaches the element. The parts tak
 ## Rendered attributes
 
 - `<div data-component="card" data-recipe="surface" data-level="raised" data-surface="" data-inset="card">`; `data-container` with `container`. A card with `href` is `<a href>` with the same attributes and `data-focus="outer"`.
-- `CardHeader`: `<div data-slot="header">` with the `Heading` (`data-slot="title"`), the `Text` (`data-slot="description"`) and `<div data-slot="action">`. `card.css` lays the header out as a wrapping flex row: the action stands in the top-end corner on the line of the title and centres the title on it, the description goes under them (`order: 1`, full width). The title never gets narrower than `min(--ts-type-measure-min, 100%)` (12 ch of the title font, `type` engine); when the title at that width and the action do not fit on one line, the action goes to the next line, so in a narrow card the title takes the full width, without a container query.
-- The radius of the card is concentric with its parent (`data-surface`); the padding is `--ts-shape-inset`: `--ts-space-card` of the density plus a quarter of the round radius, the same on all four sides, measured from the trimmed first and last line of text. The padding of a card is 16 px or more at every density, so the controls inside it, also the one in the corner action, keep their own radius (`--ts-shape-control-radius` and `--ts-shape-concentric` of the `shape` engine give the own radius from 16 px of offset; concentric radii belong to tight wrappers only).
+- `CardHeader`: `<div data-slot="header">` with the `Heading` (`data-slot="title"`), the `Text` (`data-slot="description"`) and `<div data-slot="action">`. `card.css` lays the header out as a wrapping flex row: the action stands in the top-end corner on the line of the title and centres the title on it, the description goes under them (`order: 1`, full width). The title never gets narrower than `min(--ts-type-measure-min, 100%)` (12 ch of the title font, `type` pillar); when the title at that width and the action do not fit on one line, the action goes to the next line, so in a narrow card the title takes the full width, without a container query.
+- The radius of the card is concentric with its parent (`data-surface`); the padding is `--ts-shape-inset`: `--ts-space-card` of the density plus a quarter of the round radius, the same on all four sides, measured from the trimmed first and last line of text. The padding of a card is 16 px or more at every density, so the controls inside it, also the one in the corner action, keep their own radius (`--ts-shape-control-radius` and `--ts-shape-concentric` of the `shape` pillar give the own radius from 16 px of offset; concentric radii belong to tight wrappers only).
 - A card with `Field` children is a two-column grid: the fields share its columns (`subgrid`), so every control starts on one line and has one width; header and actions span both columns. Other content of such a card belongs in the header or the actions.
 
 ## Behaviour
@@ -39,9 +39,9 @@ Every other `<div>` (or `<a>`) prop of `Card` reaches the element. The parts tak
 ## Example
 
 ```tsx
-import { Button } from '@mattymroz/tessera/components/button/button'
-import { Card, CardActions, CardHeader } from '@mattymroz/tessera/components/card/card'
-import { Text } from '@mattymroz/tessera/components/text/text'
+import { Button } from '@mattymroz/tessera/button'
+import { Card, CardActions, CardHeader } from '@mattymroz/tessera/card'
+import { Text } from '@mattymroz/tessera/text'
 
 <Card>
   <CardHeader level={3} title="Invite your team" description="Translators join with their own roles." />

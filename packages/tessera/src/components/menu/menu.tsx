@@ -3,17 +3,18 @@
 import { Menu as BaseMenu } from '@base-ui/react/menu'
 import ChevronRight from 'lucide-react/icons/chevron-right'
 import { createContext, use, useState, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react'
-import { composeRefs } from '../../lib/compose-refs'
-import { useIndicator } from '../../lib/indicator'
-import { createMenuFlight, usePopupFlight, type PopupFlight } from '../../lib/popup-flight'
-import { createScopeAnchor, ScopeContext, type ScopeAnchor } from '../../lib/scope'
-import { createSubmenuStore, useMenuPointer, useSubmenu, type SubmenuStore } from '../../lib/submenu-pointer'
-import { useHost } from '../../lib/slot'
-import type { Tone } from '../../lib/tone'
-import type { Unstyled } from '../../lib/unstyled'
+import { composeRefs } from '../../parts/compose-refs'
+import { usePill } from '../../sliding/pill'
+import { Pill } from '../../sliding/pill-element'
+import { createMenuFlight, usePopupFlight, type PopupFlight } from '../../sliding/popup-flight'
+import { createScopeAnchor, ScopeContext, type ScopeAnchor } from '../../parts/scope'
+import { createSubmenuStore, useMenuPointer, useSubmenu, type SubmenuStore } from './submenu-pointer'
+import { useHost } from '../../parts/slot'
+import type { Tone } from '../../parts/tone'
+import type { Unstyled } from '../../parts/unstyled'
 import { Button, type ButtonProps } from '../button/button'
 import { Mark, type MarkKind } from '../checkbox/checkbox'
-import { Pill } from '../toggle-group/toggle-group'
+
 
 type RowContent = {
   icon?: ReactNode
@@ -54,8 +55,8 @@ export const LIST_POPUP = {
 export const FillContext = createContext<true | null>(null)
 
 export function useListPill(items: string, fill: true | null = null, hover = true, axis: 'x' | 'y' = 'y') {
-  const { container, ride, squash, select } = useIndicator({ axis, items, hover, follow: !hover, focus: true })
-  return { container, select, pill: <Pill variant="hover" fill={fill} ride={ride} squash={squash} /> }
+  const { container, pill, select } = usePill({ axis, items, hover, follow: !hover, focus: true })
+  return { container, select, pill: <Pill variant="hover" fill={fill} pill={pill} /> }
 }
 
 export function ListRow({ mark, icon, trail, label }: Omit<RowContent, 'children'> & { mark?: MarkKind | undefined; label: ReactElement }) {

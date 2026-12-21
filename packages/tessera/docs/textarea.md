@@ -1,6 +1,6 @@
 # Textarea
 
-Native `<textarea>` inside a `field` control, wired to `Field` through Base UI `Field.Control`. Import: `@mattymroz/tessera/components/input/textarea`.
+Native `<textarea>` inside a `field` control, wired to `Field` through Base UI `Field.Control`. Import: `@mattymroz/tessera/textarea`.
 
 ## Props
 
@@ -40,8 +40,8 @@ Every other `<textarea>` prop reaches the `<textarea>`. `value`, `defaultValue`,
 ## Example
 
 ```tsx
-import { Field, FieldDescription, FieldLabel } from '@mattymroz/tessera/components/field/field'
-import { Textarea } from '@mattymroz/tessera/components/input/textarea'
+import { Field, FieldDescription, FieldLabel } from '@mattymroz/tessera/field'
+import { Textarea } from '@mattymroz/tessera/textarea'
 
 <Field>
   <FieldLabel>Translator notes</FieldLabel>

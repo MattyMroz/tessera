@@ -7,8 +7,8 @@ declare global {
   }
 }
 
-const LAB_PAGES = ['/', '/foundation', '/components', '/screens/overlays', '/screens/edges'] as const
-const PAGE = '/components'
+const LAB_PAGES = ['/lab', '/lab/foundation', '/lab/components', '/lab/overlays', '/lab/edges'] as const
+const PAGE = '/lab/components'
 const HELD = 300
 const OUTSIDE = 40
 const MOVE_STEPS = 4
@@ -143,7 +143,7 @@ test.describe('the press mechanism', () => {
   })
 })
 
-const OVERLAYS = '/screens/overlays'
+const OVERLAYS = '/lab/overlays'
 const SETTLE = 600
 const ENGINE_TIMES = ['duration-hover-out', 'duration-follow', 'duration-choice', 'duration-scene', 'duration-press-in', 'duration-press-out'] as const
 const MOTION_MODES = [
@@ -184,7 +184,7 @@ function popupTimings(page: Page, selector: string): Promise<{ property: string;
 for (const mode of MOTION_MODES) {
   test.describe(`the time and the curve of every element with ${mode.name}`, () => {
     test('equal the engine output of the category of each element on the lab pages', async ({ page }) => {
-      await visit(page, '/components')
+      await visit(page, '/lab/components')
       await mode.prepare(page)
       const found = await timingReport(page)
       expect(Object.values(found.engine)).toEqual([...mode.times])
@@ -193,7 +193,7 @@ for (const mode of MOTION_MODES) {
       for (const category of ['plate exit', 'plate entry', 'plate flat', 'pill exit', 'pill entry', 'pill choice', 'spinner']) {
         expect(found.counts[category] ?? 0, category).toBeGreaterThan(0)
       }
-      await visit(page, '/foundation')
+      await visit(page, '/lab/foundation')
       await mode.prepare(page)
       const foundation = await timingReport(page)
       expect(foundation.problems).toEqual([])
@@ -247,7 +247,7 @@ for (const mode of MOTION_MODES) {
 
     test('fly the pills for the follow and the choice time and the tooltip for the follow time', async ({ page }) => {
       await page.addInitScript(recordAnimations)
-      await visit(page, '/components')
+      await visit(page, '/lab/components')
       await mode.prepare(page)
       const range = page.getByRole('radiogroup', { name: 'Range (md)', exact: true })
       await range.getByRole('radio', { name: 'Week' }).click()
@@ -315,7 +315,7 @@ for (const mode of MOTION_MODES) {
 
 test.describe('the interaction of options, rows and a listbox trigger', () => {
   test('keeps the chosen option without a hover and gives an option and a menu row no press step', async ({ page }) => {
-    await visit(page, '/components')
+    await visit(page, '/lab/components')
     const range = page.getByRole('radiogroup', { name: 'Range (md)', exact: true })
     const pill = range.locator('[data-recipe="indicator"][data-variant="hover"]')
     const chosen = range.getByRole('radio', { checked: true })
@@ -350,7 +350,7 @@ test.describe('the interaction of options, rows and a listbox trigger', () => {
   })
 
   test('scales nothing of a listbox trigger, neither the box nor a slot nor the plate, and gives it only the colour step of a press', async ({ page }) => {
-    await visit(page, '/components')
+    await visit(page, '/lab/components')
     await page.evaluate(() => {
       const trigger = document.createElement('button')
       trigger.type = 'button'

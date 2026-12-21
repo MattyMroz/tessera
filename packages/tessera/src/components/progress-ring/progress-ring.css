@@ -1,0 +1,24 @@
+@layer components {
+  [data-component='progress-ring'] {
+    display: inline-grid;
+    grid-template-columns: 100%;
+    grid-template-rows: 100%;
+    place-items: center;
+    flex: none;
+  }
+
+  [data-slot='icon'] > [data-component='progress-ring'] {
+    display: grid;
+  }
+
+  [data-component='progress-ring'] > [data-slot] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  [data-component='progress-ring'] > [data-slot='track'],
+  [data-component='progress-ring'] > [data-slot='arc'],
+  [data-component='progress-ring'] > [data-slot='turn'] {
+    place-self: stretch;
+  }
+}

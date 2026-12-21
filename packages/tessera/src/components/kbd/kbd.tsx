@@ -1,8 +1,8 @@
 'use client'
 
 import { Fragment, type ComponentProps, type ReactNode } from 'react'
-import type { Choices } from '../../lib/theme'
-import type { Unstyled } from '../../lib/unstyled'
+import type { Choices } from '../../theme/theme'
+import type { Unstyled } from '../../parts/unstyled'
 
 const COMBINATION_SEPARATOR = '+'
 

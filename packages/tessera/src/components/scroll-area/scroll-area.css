@@ -1,0 +1,11 @@
+@layer components {
+  [data-component='scroll-area'] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+  }
+
+  [data-component='scroll-area'] > [data-slot='viewport'] {
+    flex: 1 1 auto;
+  }
+}

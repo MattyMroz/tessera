@@ -1,0 +1,22 @@
+@layer components {
+  [data-recipe='spinner'] {
+    inline-size: var(--ts-size-icon);
+    block-size: var(--ts-size-icon);
+    vertical-align: middle;
+
+    & > [data-slot] > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      stroke-width: var(--ts-size-icon-stroke);
+    }
+
+    & > [data-slot='track'] {
+      opacity: var(--ts-state-tint-border);
+    }
+
+    & > [data-slot='turn'] {
+      animation: var(--ts-motion-spin) var(--ts-motion-loop) linear infinite;
+    }
+  }
+}

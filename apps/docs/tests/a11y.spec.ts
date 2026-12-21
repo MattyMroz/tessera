@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { contrast, edgeContext, MIN_CONTRAST, visit } from './helpers'
 
-const LAB_PAGES = ['/', '/foundation', '/components', '/screens/overlays', '/screens/edges'] as const
+const LAB_PAGES = ['/lab', '/lab/foundation', '/lab/components', '/lab/overlays', '/lab/edges'] as const
 const BLOCKING: ReadonlySet<string> = new Set(['serious', 'critical'])
 const CONTRAST = 'color-contrast'
 const PLATE_INSET = 3
@@ -51,7 +51,7 @@ for (const path of LAB_PAGES) {
 }
 
 test('renders every component as its element and role', async ({ page }) => {
-  await visit(page, '/components')
+  await visit(page, '/lab/components')
   const region = (name: string): Locator => page.getByRole('region', { name, exact: true })
   const tags = (scope: Locator, selector: string): Promise<string[]> => scope.locator(selector).evaluateAll((elements) => elements.map((element) => element.tagName.toLowerCase()))
   const roles = (scope: Locator, selector: string): Promise<(string | null)[]> => scope.locator(selector).evaluateAll((elements) => elements.map((element) => element.getAttribute('role')))

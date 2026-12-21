@@ -1,6 +1,6 @@
 import type { Rule } from 'eslint'
 import { builderName, child, children, keyName, texts, unwrap, type Node } from '../../src/eslint/static-values.ts'
-import { INSTANCE_KEYS } from '../../src/lib/instance.ts'
+import { INSTANCE_KEYS } from '../../src/parts/instance.ts'
 
 const INSTANCE_NAMES: ReadonlySet<string> = new Set(Object.keys(INSTANCE_KEYS))
 const SVG_GEOMETRY: ReadonlySet<string> = new Set(['viewBox', 'd', 'points', 'cx', 'cy', 'r', 'x', 'y', 'pathLength'])

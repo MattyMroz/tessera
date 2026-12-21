@@ -1,23 +1,35 @@
 @layer components {
   [data-component='slider'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ts-size-label-gap);
+  }
+
+  [data-component='slider'] > [data-slot='head'] {
+    display: flex;
+    align-items: baseline;
+    justify-content: end;
+    gap: var(--ts-space-group);
+  }
+
+  [data-component='slider'] > [data-slot='head'] > [data-slot='label'] {
+    flex: 1;
+  }
+
+  [data-component='slider'] > [data-slot='ends'] {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--ts-space-group);
+  }
+
+  [data-component='slider'] > [data-slot='track'] {
     display: grid;
     grid-template-columns: auto 1fr;
     align-items: center;
   }
 
-  [data-component='slider'] > [data-slot='value'] {
+  [data-component='slider'] > [data-slot='track'] > [data-slot='value'] {
     grid-column: 1;
     grid-row: 1;
-  }
-
-  [data-component='slider'] > [data-slot='marks'] {
-    grid-column: auto / -1;
-    grid-row: 1;
-  }
-
-  [data-component='slider'] > [data-slot='end'] {
-    grid-column: auto / -1;
-    grid-row: 1;
-    justify-self: end;
   }
 }

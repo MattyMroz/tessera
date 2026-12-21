@@ -1,6 +1,6 @@
 # Input
 
-Native `<input>` inside a `field` control, wired to `Field` through Base UI `Field.Control`. Import: `@mattymroz/tessera/components/input/input`.
+Native `<input>` inside a `field` control, wired to `Field` through Base UI `Field.Control`. Import: `@mattymroz/tessera/input`.
 
 ## Props
 
@@ -43,8 +43,8 @@ The wrapper is never wider than its parent (`max-inline-size: 100%` of the `cont
 ## Example
 
 ```tsx
-import { Button } from '@mattymroz/tessera/components/button/button'
-import { Input } from '@mattymroz/tessera/components/input/input'
+import { Button } from '@mattymroz/tessera/button'
+import { Input } from '@mattymroz/tessera/input'
 import Search from 'lucide-react/icons/search'
 import X from 'lucide-react/icons/x'
 

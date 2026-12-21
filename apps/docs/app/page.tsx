@@ -1,14 +1,31 @@
-import { LAB_ELEMENTS } from './elements'
+import { Heading } from '@mattymroz/tessera/heading'
+import { Text } from '@mattymroz/tessera/text'
+import { PAGES, SIDEBAR } from '../content'
+import { Header } from '../site/header'
+import { LinkButton } from '../site/link-button'
+import { Showcase } from '../site/showcase'
 
-export default function Page() {
+export default function HomePage() {
   return (
     <>
-      <h1>Tessera lab</h1>
-      {LAB_ELEMENTS.map(({ id, Section }) => (
-        <div key={id} id={id}>
-          <Section />
+      <Header groups={SIDEBAR} />
+      <main className="mx-auto flex max-w-380 flex-col gap-16 px-6 py-20">
+        <div className="mx-auto flex max-w-160 flex-col items-center gap-card text-center">
+          <Heading level={1} variant="display">
+            Tiles that already fit
+          </Heading>
+          <Text as="p">{`${PAGES.length} React elements for desktop apps and websites. One scale of sizes, one set of corners, one way of moving.`}</Text>
+          <div className="flex flex-wrap justify-center gap-group">
+            <LinkButton href="/components" variant="solid" size="xl">
+              See the elements
+            </LinkButton>
+            <LinkButton href="/docs" variant="outline" size="xl">
+              Read the docs
+            </LinkButton>
+          </div>
         </div>
-      ))}
+        <Showcase />
+      </main>
     </>
   )
 }

@@ -28,12 +28,12 @@ export default defineConfig([
   },
   {
     name: 'lab/foundation-draws-engine-outputs-inline',
-    files: ['apps/docs/app/foundation/page.tsx'],
+    files: ['apps/docs/app/lab/foundation/page.tsx'],
     rules: { 'tessera/no-local-appearance': 'off' },
   },
   {
     name: 'lab/proposals-draw-prototypes-locally',
-    files: ['apps/docs/app/proposals/**/*.tsx'],
+    files: ['apps/docs/app/lab/proposals/**/*.tsx'],
     rules: { 'tessera/no-local-appearance': 'off', 'tessera/no-local-css': 'off' },
   },
   {

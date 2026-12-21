@@ -1,8 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { alphaOf, colorOf, contrast, edgeContext, hover, MIN_CONTRAST, srgbOf, visit } from './helpers'
 
-const PAGE = '/components'
-const EDGES = '/screens/edges'
+const PAGE = '/lab/components'
+const EDGES = '/lab/edges'
 const TOLERANCE = 0.5
 const TOUCH_TARGET = 24
 const SM_HEIGHT = 20

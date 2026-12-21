@@ -9,10 +9,19 @@
     --_focus-offset: var(--ts-focus-offset-inset);
   }
 
-  [data-focus]:focus-visible:not([data-input='pointer']),
-  [data-focus]:has(> [data-slot='input']:focus-visible) {
+  [data-focus]:focus-visible:not([data-input='pointer']) {
     outline: var(--ts-focus-width) solid var(--ts-focus-color);
     outline-offset: var(--_focus-offset);
     box-shadow: var(--_glow), var(--_focus-under);
+  }
+
+  [data-focus]:has(> [data-slot='input']:focus-visible) {
+    outline: var(--ts-shape-stroke) solid var(--ts-focus-field-color);
+    outline-offset: calc(-1 * var(--ts-shape-stroke));
+    box-shadow: 0 0 0 var(--ts-focus-halo) var(--ts-focus-halo-color);
+  }
+
+  [data-focus]:has(> [data-slot='input']:is([aria-invalid='true'], :user-invalid):focus-visible) {
+    outline-color: var(--ts-state-invalid-color);
   }
 }

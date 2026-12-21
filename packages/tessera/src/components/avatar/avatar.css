@@ -1,0 +1,20 @@
+@layer components {
+  [data-component='avatar'] {
+    display: inline-grid;
+    flex: none;
+  }
+
+  [data-slot='icon'] > [data-component='avatar'] {
+    display: grid;
+  }
+
+  [data-component='avatar'][data-variant='group'] {
+    display: inline-flex;
+    align-items: center;
+  }
+
+  [data-component='avatar'] > [data-slot='face'] {
+    display: grid;
+    place-items: center;
+  }
+}

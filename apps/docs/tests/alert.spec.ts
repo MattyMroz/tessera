@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { colorOf, contrast, edgeContext, MIN_CONTRAST, visit } from './helpers'
 
-const PAGE = '/components'
+const PAGE = '/lab/components'
 const TOLERANCE = 0.5
 const TRANSPARENT = 'rgba(0, 0, 0, 0)'
 

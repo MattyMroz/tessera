@@ -1,7 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { cpus } from 'node:os'
 import { resolve } from 'node:path'
-import { THEME_CONFIG } from '@mattymroz/tessera/lib/theme'
+import { THEME_CONFIG } from '@mattymroz/tessera/theme/theme'
 import { expect, test, type Browser, type CDPSession, type Locator, type Page } from '@playwright/test'
 import { row, settle, STRESS, visit, watchLayers } from '../tests/helpers'
 

@@ -2,9 +2,9 @@
 
 import CircleSmall from 'lucide-react/icons/circle-small'
 import type { ComponentProps, ReactNode } from 'react'
-import type { Choices } from '../../lib/theme'
-import type { Tone } from '../../lib/tone'
-import type { Unstyled } from '../../lib/unstyled'
+import type { Choices } from '../../theme/theme'
+import type { Tone } from '../../parts/tone'
+import type { Unstyled } from '../../parts/unstyled'
 
 export const BADGE_VARIANTS = ['soft', 'outline', 'solid', 'ghost'] as const
 

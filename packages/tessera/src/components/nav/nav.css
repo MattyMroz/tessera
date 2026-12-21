@@ -1,0 +1,11 @@
+@layer components {
+  [data-component='nav'],
+  [data-component='nav'] > [data-slot='group'] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-component='nav']:has(> [data-slot='group']) {
+    gap: var(--ts-space-group);
+  }
+}

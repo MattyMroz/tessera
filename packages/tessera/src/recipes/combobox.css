@@ -1,0 +1,44 @@
+@layer components {
+  [data-recipe='combobox'] {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+
+    & > [data-recipe='control'] > [data-slot='icon']:is([role='button'], [aria-haspopup]) {
+      block-size: 100%;
+      cursor: var(--ts-state-cursor);
+
+      @media (hover: hover) {
+        &:hover {
+          color: var(--ts-color-label);
+        }
+      }
+    }
+
+    & > [data-recipe='control'] > [data-slot='icon'][aria-haspopup] > svg {
+      transition: rotate var(--ts-motion-duration-scene) var(--ts-motion-ease-standard);
+    }
+
+    & > [data-recipe='control'] > [data-slot='icon'][data-popup-open] > svg {
+      rotate: var(--ts-motion-flip);
+    }
+
+    & > [data-slot='empty'] {
+      color: var(--ts-color-secondary-label);
+      cursor: default;
+    }
+  }
+
+  [data-combobox][data-level='overlay'] {
+    --_apart: calc(var(--ts-space-inset) + var(--ts-focus-offset) + var(--ts-focus-width));
+    inset-inline-start: calc(-1 * var(--ts-shape-inset));
+    min-inline-size: calc(var(--anchor-width) + var(--ts-shape-inset) + var(--ts-shape-inset));
+
+    &[data-side='bottom'] {
+      margin-block-start: var(--_apart);
+    }
+
+    &[data-side='top'] {
+      margin-block-end: var(--_apart);
+    }
+  }
+}

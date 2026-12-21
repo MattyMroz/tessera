@@ -1,6 +1,6 @@
 # Radio
 
-A group of options with one choice on the Base UI `RadioGroup` and `Radio`. The circle is the `box` part of the `control` recipe. Import: `@mattymroz/tessera/components/radio/radio`.
+A group of options with one choice on the Base UI `RadioGroup` and `Radio`. The circle is the `box` part of the `control` recipe. Import: `@mattymroz/tessera/radio`.
 
 ## Props
 

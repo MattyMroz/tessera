@@ -3,10 +3,10 @@
 import { Radio as BaseRadio } from '@base-ui/react/radio'
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'
 import type { ReactNode } from 'react'
-import { composeRefs } from '../../lib/compose-refs'
-import { watchPresses } from '../../lib/press'
-import type { Choices } from '../../lib/theme'
-import type { Unstyled } from '../../lib/unstyled'
+import { composeRefs } from '../../parts/compose-refs'
+import { watchPresses } from '../../behavior/press'
+import type { Choices } from '../../theme/theme'
+import type { Unstyled } from '../../parts/unstyled'
 import { Mark } from '../checkbox/checkbox'
 
 export type RadioGroupProps = Unstyled<BaseRadioGroup.Props<string>> & {

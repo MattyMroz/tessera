@@ -1,10 +1,10 @@
 'use client'
 
 import type { ComponentProps, ReactNode } from 'react'
-import { composeRefs } from '../../lib/compose-refs'
-import { SlotHost, usePart, useSlotOrder, type SlotOrder } from '../../lib/slot'
-import type { Unstyled } from '../../lib/unstyled'
-import { Heading, type HeadingLevel } from '../text/heading'
+import { composeRefs } from '../../parts/compose-refs'
+import { SlotHost, usePart, useSlotOrder, type SlotOrder } from '../../parts/slot'
+import type { Unstyled } from '../../parts/unstyled'
+import { Heading, type HeadingLevel } from '../heading/heading'
 import { Text } from '../text/text'
 
 const HOST = 'Card'

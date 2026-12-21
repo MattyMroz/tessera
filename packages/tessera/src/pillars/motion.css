@@ -1,0 +1,186 @@
+@keyframes ts-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@keyframes ts-sweep {
+  from {
+    translate: -100% 0;
+  }
+
+  to {
+    translate: 100% 0;
+  }
+}
+
+@keyframes ts-pulse {
+  50% {
+    opacity: 0.5;
+  }
+}
+
+@property --ts-motion-duration-lead {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0s;
+}
+
+@property --ts-motion-duration-trail {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0s;
+}
+
+@property --ts-motion-duration-fill {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0s;
+}
+
+@property --ts-motion-duration-follow-lead {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0s;
+}
+
+@property --ts-motion-duration-follow-trail {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0s;
+}
+
+@layer theme {
+  :root,
+  [data-motion='on'],
+  [data-motion='off'] {
+    --_ts-motion-live: 1;
+    --ts-motion-spin: ts-spin;
+    --ts-motion-sweep: ts-sweep;
+    --ts-motion-pulse: ts-pulse;
+    --ts-motion-loop: 1.2s;
+    --ts-motion-duration-hover-out: 150ms;
+    --ts-motion-duration-linger: 800ms;
+    --ts-motion-duration-follow: 100ms;
+    --ts-motion-duration-choice: 220ms;
+    --ts-motion-duration-scene: 250ms;
+    --ts-motion-duration-press-in: 50ms;
+    --ts-motion-duration-press-out: 224ms;
+    --ts-motion-duration-draw-in: 350ms;
+    --ts-motion-duration-draw-out: 150ms;
+    --ts-motion-ease-draw: cubic-bezier(0.22, 1, 0.36, 1);
+    --ts-motion-ease-elastic: linear(0 0%, 0.31 5%, 0.569 10%, 0.78 15%, 0.95 20%, 1.082 25%, 1.181 30%, 1.252 35%, 1.3 40%, 1.329 45%, 1.344 50%, 1.349 55%, 1.35 60%, 1.335 65%, 1.295 70%, 1.239 75%, 1.175 80%, 1.111 85%, 1.055 90%, 1.015 95%, 1 100%);
+    --ts-motion-ease-hover: ease-out;
+    --ts-motion-ease-standard: cubic-bezier(0.2, 0, 0, 1);
+    --ts-motion-ease-out: cubic-bezier(0, 0, 0.2, 1);
+    --ts-motion-ease-emphasized: cubic-bezier(0.3, 0, 0, 1);
+    --ts-motion-ease-press-in: var(--ts-motion-ease-out);
+    --ts-motion-ease-press-out: var(--ts-motion-ease-standard);
+
+    --ts-motion-press-scale: 0.97;
+    --ts-motion-press-rest: 0.99999;
+    --ts-motion-press-stretch: 1;
+    --ts-motion-grab-scale: 1.5;
+    --ts-motion-press-hold: var(--ts-motion-duration-press-in);
+    --ts-motion-swap-blur: blur(2px);
+    --ts-motion-appear-shift: 4px;
+    --ts-motion-flip: 0.5turn;
+  }
+
+  :root,
+  [data-sliding='stretch'] {
+    --_ts-motion-lead: 200ms;
+    --_ts-motion-trail: 420ms;
+    --_ts-motion-fill: 260ms;
+    --_ts-motion-follow-lead: 120ms;
+    --_ts-motion-follow-trail: 260ms;
+    --ts-motion-slide-damping: 1;
+  }
+
+  [data-sliding='glide'] {
+    --_ts-motion-lead: 260ms;
+    --_ts-motion-trail: 260ms;
+    --_ts-motion-fill: 260ms;
+    --_ts-motion-follow-lead: 160ms;
+    --_ts-motion-follow-trail: 160ms;
+    --ts-motion-slide-damping: 1;
+  }
+
+  [data-sliding='bounce'] {
+    --_ts-motion-lead: 340ms;
+    --_ts-motion-trail: 340ms;
+    --_ts-motion-fill: 340ms;
+    --_ts-motion-follow-lead: 220ms;
+    --_ts-motion-follow-trail: 220ms;
+    --ts-motion-slide-damping: 0.62;
+  }
+
+  [data-sliding='off'] {
+    --_ts-motion-lead: 0ms;
+    --_ts-motion-trail: 0ms;
+    --_ts-motion-fill: 0ms;
+    --_ts-motion-follow-lead: 0ms;
+    --_ts-motion-follow-trail: 0ms;
+    --ts-motion-slide-damping: 1;
+  }
+
+  [data-motion='off'] {
+    --_ts-motion-live: 0;
+    --ts-motion-duration-hover-out: 0ms;
+    --ts-motion-duration-linger: 0ms;
+    --ts-motion-duration-follow: 0ms;
+    --ts-motion-duration-choice: 0ms;
+    --ts-motion-duration-scene: 0ms;
+    --ts-motion-duration-press-in: 0ms;
+    --ts-motion-duration-press-out: 0ms;
+    --ts-motion-duration-draw-in: 0ms;
+    --ts-motion-duration-draw-out: 0ms;
+    --ts-motion-press-scale: 1;
+    --ts-motion-press-rest: 1;
+    --ts-motion-press-stretch: 0;
+    --ts-motion-grab-scale: 1;
+    --ts-motion-appear-shift: 0px;
+    --ts-motion-sweep: none;
+    --ts-motion-pulse: none;
+  }
+
+  [data-motion-hold],
+  [data-motion-hold] [data-motion] {
+    --ts-motion-duration-hover-out: 0ms;
+    --ts-motion-duration-scene: 0ms;
+    --ts-motion-duration-press-in: 0ms;
+    --ts-motion-duration-press-out: 0ms;
+    --ts-motion-duration-draw-in: 0ms;
+    --ts-motion-duration-draw-out: 0ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root,
+    [data-motion] {
+      --_ts-motion-live: 0;
+      --ts-motion-duration-follow: 0ms;
+      --ts-motion-duration-choice: 0ms;
+      --ts-motion-duration-press-in: 0ms;
+      --ts-motion-duration-press-out: 0ms;
+      --ts-motion-duration-draw-in: 0ms;
+      --ts-motion-duration-draw-out: 0ms;
+      --ts-motion-press-scale: 1;
+      --ts-motion-press-rest: 1;
+      --ts-motion-press-stretch: 0;
+      --ts-motion-grab-scale: 1;
+      --ts-motion-appear-shift: 0px;
+      --ts-motion-sweep: none;
+      --ts-motion-pulse: none;
+    }
+  }
+
+  :root,
+  [data-motion],
+  [data-sliding] {
+    --ts-motion-duration-lead: calc(var(--_ts-motion-lead) * var(--_ts-motion-live));
+    --ts-motion-duration-trail: calc(var(--_ts-motion-trail) * var(--_ts-motion-live));
+    --ts-motion-duration-fill: calc(var(--_ts-motion-fill) * var(--_ts-motion-live));
+    --ts-motion-duration-follow-lead: calc(var(--_ts-motion-follow-lead) * var(--_ts-motion-live));
+    --ts-motion-duration-follow-trail: calc(var(--_ts-motion-follow-trail) * var(--_ts-motion-live));
+  }
+}

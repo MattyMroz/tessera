@@ -2,12 +2,12 @@
 
 import LoaderCircle from 'lucide-react/icons/loader-circle'
 import type { ComponentProps, ComponentType, MouseEvent, MouseEventHandler, ReactNode, Ref } from 'react'
-import { composeRefs } from '../../lib/compose-refs'
-import { watchPresses } from '../../lib/press'
-import type { Choices } from '../../lib/theme'
-import { titleWhenCut } from '../../lib/title-when-cut'
-import type { Tone } from '../../lib/tone'
-import type { Unstyled } from '../../lib/unstyled'
+import { composeRefs } from '../../parts/compose-refs'
+import { watchPresses } from '../../behavior/press'
+import type { Choices } from '../../theme/theme'
+import { titleWhenCut } from '../../behavior/title-when-cut'
+import type { Tone } from '../../parts/tone'
+import type { Unstyled } from '../../parts/unstyled'
 
 export const BUTTON_VARIANTS = ['solid', 'soft', 'outline', 'raised', 'ghost'] as const
 

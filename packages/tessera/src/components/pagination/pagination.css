@@ -1,0 +1,43 @@
+@layer components {
+  [data-component='pagination'] {
+    display: flex;
+  }
+
+  [data-component='pagination'] > [data-slot='pages'] {
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    align-items: center;
+    gap: var(--ts-space-segment);
+  }
+
+  [data-component='pagination'][data-variant='compact'] > [data-slot='pages'] {
+    display: inline-flex;
+  }
+
+  [data-component='pagination'] [data-slot='gap'] {
+    justify-self: center;
+  }
+
+  [data-component='pagination'] [data-slot='status'] {
+    display: inline-grid;
+    justify-items: center;
+  }
+
+  [data-component='pagination'] :is([data-slot='widest'], [data-slot='now']) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  @container (inline-size < 400px) {
+    [data-component='pagination'] [data-room='wide'] {
+      display: none;
+    }
+  }
+
+  @container (inline-size >= 400px) {
+    [data-component='pagination'] [data-room='narrow'] {
+      display: none;
+    }
+  }
+}

@@ -1,8 +1,8 @@
 'use client'
 
 import type { ComponentProps, ReactNode } from 'react'
-import type { Tone } from '../../lib/tone'
-import type { Unstyled } from '../../lib/unstyled'
+import type { Tone } from '../../parts/tone'
+import type { Unstyled } from '../../parts/unstyled'
 import { Text } from '../text/text'
 
 const DESCRIPTION = { variant: 'description' } as const

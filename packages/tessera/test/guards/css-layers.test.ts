@@ -202,7 +202,7 @@ it('rejects color-mix outside oklab, system colors outside forced colors, unlist
     [":root:has(> [data-recipe='surface'][data-variant='page'])", 'unused selector exception'],
     ["[data-recipe='surface'][data-variant='tooltip']", 'unused value exception'],
     ["[data-recipe='surface'][data-variant='tooltip'][data-open]", 'unused value exception'],
-    ["[data-recipe='surface'][data-variant='tooltip'] [data-slot='label']", 'unused value exception'],  ])
+    ["[data-recipe='surface'][data-variant='tooltip'] > [data-slot='clip'] > [data-slot='label']", 'unused value exception'],  ])
 })
 
 it('accepts a literal --_level only under the listed aria-level rules, keeps every other literal level out of arithmetic and the clip condition out of every recipe but control', () => {
@@ -225,7 +225,7 @@ it('rejects a vendor variable from the list that no recipe reads', () => {
 })
 
 it('rejects foreign names, reads outside the engine graph, other selectors and conditions, and unlayered rules in engines', () => {
-  expect(found('engines/shape.css')).toEqual([
+  expect(found('pillars/shape.css')).toEqual([
     ['@property --ts-color-k', 'name not owned by the engine'],
     ['color: red', 'not an @property descriptor'],
     ['@property --ts-in-color-k', 'name not owned by the engine'],
@@ -258,7 +258,7 @@ it('rejects foreign names, reads outside the engine graph, other selectors and c
     ['@keyframes ts-spin', '@keyframes outside the motion engine'],
     ['@property --ts-i-value', 'name not owned by the engine'],
   ])
-  expect(found('engines/color.css')).toEqual([
+  expect(found('pillars/color.css')).toEqual([
     ['--ts-color-label: var(--ts-type-body-size)', 'read outside the engine graph'],
     ['.ts-button', 'selector not allowed'],
     ['background: red', 'engines declare only variables'],
@@ -268,7 +268,7 @@ it('rejects foreign names, reads outside the engine graph, other selectors and c
 })
 
 it('accepts only the listed keyframes at the top of the motion engine, with frame selectors and compositor properties', () => {
-  expect(found('engines/motion.css')).toEqual([
+  expect(found('pillars/motion.css')).toEqual([
     ['@keyframes ts-bounce', 'keyframes name not listed'],
     ['width: 0', 'non-compositor property in @keyframes'],
     ['half', 'keyframe selector not allowed'],
@@ -279,11 +279,11 @@ it('accepts only the listed keyframes at the top of the motion engine, with fram
 })
 
 it('registers only the instance keys in the size engine', () => {
-  expect(found('engines/size.css')).toEqual([['@property --ts-i-extra', 'name not owned by the engine']])
+  expect(found('pillars/size.css')).toEqual([['@property --ts-i-extra', 'name not owned by the engine']])
 })
 
 it('accepts only the listed @font-face descriptors at the top of the type engine', () => {
-  expect(found('engines/type.css')).toEqual([
+  expect(found('pillars/type.css')).toEqual([
     ["font-feature-settings: 'ss01'", 'not a @font-face descriptor'],
     ['color: red', 'not a @font-face descriptor'],
     ['@font-face', 'at-rule not allowed'],
@@ -296,7 +296,7 @@ it('rejects another layer order, a missing import of a layer file and anything b
     ['@import "../recipes/control.css" layer(components)', 'tessera.css holds only layer order and imports'],
     ['@import "./extra.css"', 'tessera.css holds only layer order and imports'],
     ['@import "../lib/theme.css"', 'tessera.css holds only layer order and imports'],
-    ['@import url("../engines/shape.css")', 'tessera.css holds only layer order and imports'],
+    ['@import url("../pillars/shape.css")', 'tessera.css holds only layer order and imports'],
     ['@import "tailwindcss"', 'tessera.css holds only layer order and imports'],
     ['@import "@fontsource-variable/inter"', 'tessera.css holds only layer order and imports'],
     ['@import "@fontsource-variable/inter/wght-italic.css"', 'tessera.css holds only layer order and imports'],
@@ -306,10 +306,10 @@ it('rejects another layer order, a missing import of a layer file and anything b
     ['theme, base, components, utilities', 'tessera.css opens with the layer order'],
     ['components/button.css', 'import missing from tessera.css'],
     ['components/panel.css', 'import missing from tessera.css'],
-    ['engines/color.css', 'import missing from tessera.css'],
-    ['engines/motion.css', 'import missing from tessera.css'],
-    ['engines/size.css', 'import missing from tessera.css'],
-    ['engines/type.css', 'import missing from tessera.css'],
+    ['pillars/color.css', 'import missing from tessera.css'],
+    ['pillars/motion.css', 'import missing from tessera.css'],
+    ['pillars/size.css', 'import missing from tessera.css'],
+    ['pillars/type.css', 'import missing from tessera.css'],
     ['recipes/control.css', 'import missing from tessera.css'],
     ['recipes/row.css', 'import missing from tessera.css'],
     ['recipes/surface.css', 'import missing from tessera.css'],
@@ -334,5 +334,5 @@ it('rejects anything but @theme inline bridges to engine outputs in tailwind.css
 
 it('rejects CSS outside the four layers, other style files and engines outside the graph or in a folder', () => {
   const outside = bad.filter((v) => v.rule === 'CSS outside a layer').map((v) => v.file)
-  expect(outside.toSorted()).toEqual(['engines/neon.css', 'engines/shape/shape.css', 'lib/theme.css', 'look.css', 'styles/look.css'])
+  expect(outside.toSorted()).toEqual(['lib/theme.css', 'look.css', 'pillars/neon.css', 'pillars/shape/shape.css', 'styles/look.css'])
 })

@@ -3,7 +3,7 @@
 import { useRender } from '@base-ui/react/use-render'
 import { createContext, use, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { createTipGroup, type TipGroup, type TipShown, type TipSide } from '../../lib/tooltip'
+import { createTipGroup, type TipGroup, type TipShown, type TipSide } from './tip-group'
 
 const DEFAULT_SIDE: TooltipSide = 'top'
 const BAR_SIDE: Readonly<Record<TooltipBarOrientation, TooltipSide>> = { horizontal: 'top', vertical: 'right' }

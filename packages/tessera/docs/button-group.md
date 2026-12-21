@@ -1,6 +1,6 @@
 # ButtonGroup
 
-A row of buttons in one group (`role="group"`), in two forms: separate buttons on a shared track, or segments joined into one shape. Import: `@mattymroz/tessera/components/button/button-group`.
+A row of buttons in one group (`role="group"`), in two forms: separate buttons on a shared track, or segments joined into one shape. Import: `@mattymroz/tessera/button-group`.
 
 ## Props
 
@@ -15,7 +15,7 @@ A row of buttons in one group (`role="group"`), in two forms: separate buttons o
 ## Rendered attributes
 
 - `track`: `<div role="group" data-component="button-group" data-recipe="surface" data-level="sunken" data-surface="track" data-inset="inset">`, the same track as `ToggleGroup`: the gap to the buttons follows the size, not the density (`--ts-size-wrap` plus the stroke), and the radius of the track follows the radius of the control plus that gap, so its sides run along the buttons for every size, `corners` and `curve`. Use `ghost` buttons (the default variant); one primary action may stay `solid`.
-- `joined`: `<div role="group" data-component="button-group" data-recipe="surface" data-surface="joined">`. The `shape` engine gives the group the radius of a control (concentric with its parent) and its segments the radius 0; the `surface` recipe clips the segments to the group (`overflow: clip`, also along `corner-shape` in Chromium), paints no background and no padding, and paints the shadow of a `raised` segment or the neon glow of a `solid` accent segment on the group, while the segments paint none, so there is no line where two segments meet. With `outline` segments the group draws one outline along its own rounded edge (a `::after` ring over the segments, in `--ts-color-control-border`) and the segments draw no border of their own, so the corners stay continuous and nothing divides the segments; the ring keeps the neutral border color also for an `outline` segment with a tone. The focus ring of a segment is drawn inside it (the inset offset of the `focus` recipe), so the clip does not cut it.
+- `joined`: `<div role="group" data-component="button-group" data-recipe="surface" data-surface="joined">`. The `shape` pillar gives the group the radius of a control (concentric with its parent) and its segments the radius 0; the `surface` recipe clips the segments to the group (`overflow: clip`, also along `corner-shape` in Chromium), paints no background and no padding, and paints the shadow of a `raised` segment or the neon glow of a `solid` accent segment on the group, while the segments paint none, so there is no line where two segments meet. With `outline` segments the group draws one outline along its own rounded edge (a `::after` ring over the segments, in `--ts-color-control-border`) and the segments draw no border of their own, so the corners stay continuous and nothing divides the segments; the ring keeps the neutral border color also for an `outline` segment with a tone. The focus ring of a segment is drawn inside it (the inset offset of the `focus` recipe), so the clip does not cut it.
 - The group adds one DOM node; the buttons keep theirs.
 
 ## Behaviour
@@ -33,9 +33,9 @@ A split button is a `joined` group with an action `Button` and a `MenuTrigger` h
 ```tsx
 'use client'
 
-import { Button } from '@mattymroz/tessera/components/button/button'
-import { ButtonGroup } from '@mattymroz/tessera/components/button/button-group'
-import { Menu, MenuContent, MenuItem, MenuTrigger } from '@mattymroz/tessera/components/menu/menu'
+import { Button } from '@mattymroz/tessera/button'
+import { ButtonGroup } from '@mattymroz/tessera/button-group'
+import { Menu, MenuContent, MenuItem, MenuTrigger } from '@mattymroz/tessera/menu'
 import ChevronDown from 'lucide-react/icons/chevron-down'
 import { useRef } from 'react'
 
@@ -63,8 +63,8 @@ The group never breaks into a second line and never grows wider than its parent:
 ## Example
 
 ```tsx
-import { Button } from '@mattymroz/tessera/components/button/button'
-import { ButtonGroup } from '@mattymroz/tessera/components/button/button-group'
+import { Button } from '@mattymroz/tessera/button'
+import { ButtonGroup } from '@mattymroz/tessera/button-group'
 import Redo from 'lucide-react/icons/redo-2'
 import Undo from 'lucide-react/icons/undo-2'
 

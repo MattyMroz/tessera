@@ -24,6 +24,63 @@ Opisane: 470 pozycji · wysokie 55 · średnie 60 · niskie 132 · bez wartości
 
 - **Dla Tessery:** „bardzo dobry UI designer”; przeglądać jego posty przy każdym elemencie. Pierwszy zapisany: ToggleGroup z wciśnięciem opcji zamiast szarej pigułki hover (issue #7).
 
+## Zbiór właściciela z 2026-12-21
+
+30 postów z X i dwie strony, podane przy poleceniu zbudowania biblioteki. Właściciel: „nie mówię, że to wszystko, co tam jest, poprawne”, bierzemy pomysły, nie wykonanie. Filmy zmierzone klatka po klatce; pełne karty z wymiarami, kolorami i czasami: `tmp/ref/x/cards-a.md` do `cards-f.md`.
+
+Ustalenie wspólne: w żadnym z 30 filmów pigułka nie jedzie tak, że tylna krawędź goni przednią. Jedyny podobny ruch ma suwak Jamiego Merrilla, w którym kreska wyprzedza krawędź wypełnienia. Ruch „najpierw pierwsza krawędź, potem druga” jest więc opisany słowami właściciela, nie filmem (`decisions/library.md`).
+
+### Suwak
+
+- ★ !!! [@Jamie_Merrill · 2132209388937171436](https://x.com/Jamie_Merrill/status/2132209388937171436): główny wzór. Nazwa po lewej nad torem, edytowalna wartość po prawej, tor niżej, kropki kroków, zakres z dwoma chwytami i napisami końców.
+- [@Jamie_Merrill · 2129152267467010553](https://x.com/Jamie_Merrill/status/2129152267467010553): to samo w ciemnym trybie, z błędem przy wpisaniu „1000%”.
+- [@Jamie_Merrill · 2131300643637952545](https://x.com/Jamie_Merrill/status/2131300643637952545) i [2130612513469276398](https://x.com/Jamie_Merrill/status/2130612513469276398): suwak zakresu, ciemny i jasny.
+- [@Jamie_Merrill · 2131851716190523519](https://x.com/Jamie_Merrill/status/2131851716190523519) i [2130940593295798569](https://x.com/Jamie_Merrill/status/2130940593295798569): „Inset slider”, nazwa i wartość w torze. Właściciel wskazał pierwszy przy paskach przewijania; paska przewijania w filmie nie ma.
+- [@pmalay694 · 2132749300694413405](https://x.com/pmalay694/status/2132749300694413405): „Schedule Send”, wykres słupkowy jako suwak godziny. Element zaawansowany, na później.
+
+### Przyciski, grupy i paski narzędzi
+
+- ★ [@Jamie_Merrill · 2133857409185484899](https://x.com/Jamie_Merrill/status/2133857409185484899): grupy przełączników „Day/Week/Month/Year”, „B/I/U” (wiele naraz) i kciuki, z dymkiem i skrótem. Idzie do ToggleGroup, Toggle i Toolbar.
+- [@HeyAnantJ · 2129296602762551708](https://x.com/HeyAnantJ/status/2129296602762551708): zestaw przycisków aplikacji AI: ładowanie z licznikiem, „Save changes” → „Saving” → „Saved”, przycisk dzielony, licznik w przycisku.
+- [@eliakuratli · 2131676445084983698](https://x.com/eliakuratli/status/2131676445084983698): paski narzędzi z jadącym tłem hover i dymkiem. Właściciel wskazał przy listach rozwijanych; listy w filmie nie ma.
+- [@pmalay694 · 2129837716343017784](https://x.com/pmalay694/status/2129837716343017784): „Visibility Toggle”, jedna pigułka przełącza cztery tryby jak bęben. Na później.
+
+### Pola
+
+- ★ [@buninux · 2127691969023611068](https://x.com/buninux/status/2127691969023611068): dziewięć kroków dopracowania pola z liczbami (ikona = interlinia, padding boczny = połowa różnicy wysokości i ikony). Właściciel wskazał przy systemie okien; okien w filmie nie ma.
+- [@Jamie_Merrill · 2128781667150266440](https://x.com/Jamie_Merrill/status/2128781667150266440): pole wielowierszowe z licznikiem „123 / 150”, ostrzeżeniem przed limitem i błędem po nim.
+- [@pmalay694 · 2133150924776644945](https://x.com/pmalay694/status/2133150924776644945): „Duration Field”, liczba przeciągana, wpisywana i zmieniana przyciskami. Wzór dla NumberField.
+- [@pmalay694 · 2131288254213480757](https://x.com/pmalay694/status/2131288254213480757): „Dash OTP”, kod jednorazowy, tło komórki jedzie do następnej. Na później.
+- [@pmalay694 · 2132884757394718768](https://x.com/pmalay694/status/2132884757394718768): „Link Field”, pole zamienia się w kartę linku. Na później.
+- [@Jamie_Merrill · 2082323480981221495](https://x.com/Jamie_Merrill/status/2082323480981221495): kreator reguł, wiersze z kontrolkami współśrodkowymi z wierszem (8 + 4 = 12). Element zaawansowany.
+
+### Kształt i tekst
+
+- ★ [@diegohaz · 2130820943236730979](https://x.com/diegohaz/status/2130820943236730979): karta-checkbox z rogiem wyciętym dookoła ptaszka, `border-shape`. Wycięcie ma promień połowy ptaszka plus odstęp, a środek leży o promień razy pierwiastek z dwóch od rogu.
+- [@diegohaz · 2129685221671113043](https://x.com/diegohaz/status/2129685221671113043): wklęsłe łuki zakładki w kształcie teczki, krok po kroku. Właściciel wskazał przy liczeniu zaokrągleń; wzoru na promień zagnieżdżony w filmie nie ma, Tessera liczy go sama (filar `shape`). Kandydat na kształt zakładek liści.
+- [@andreaskruszaki · 2129160854302323172](https://x.com/andreaskruszaki/status/2129160854302323172): podkreślenie linku odsunięte od liter (`text-underline-offset: 0.2em`).
+
+### Menu, komunikaty i ładowanie
+
+- ★ [@bestdesignsonx · 2129486002326831425](https://x.com/bestdesignsonx/status/2129486002326831425): menu kontekstowe z trójkątem bezpieczeństwa podmenu. Właściciel wskazał przy wyglądzie VS Code; VS Code w filmie nie ma, zasadę Tessera już ma (`components/menu/submenu-pointer.ts`).
+- ★ [@emilkowalski · 2128144147479708045](https://x.com/emilkowalski/status/2128144147479708045): treść, która skacze po załadowaniu: miejsce na obraz, licznik i liczbę zarezerwowane z góry. Zasada dla Skeleton, Tabs i Pagination.
+- [@nexvyn · 2127648003834187987](https://x.com/nexvyn/status/2127648003834187987): `scrollbar-gutter: stable`, żeby strona nie skakała po otwarciu okna. Właściciel wskazał przy szkieletach; szkieletu w filmie nie ma.
+- [@alvish · 2131375068093845790](https://x.com/alvish/status/2131375068093845790): chip statusu z menu i segmentami, zmiana przez system jako barwna fala. Na później.
+- [@builtbysasha · 2128905924794622075](https://x.com/builtbysasha/status/2128905924794622075): dymek statusu, który jedzie po grafie i zmienia szerokość z tekstem. Na później.
+
+### Układ i ekrany
+
+- ★ [@ArthurMonnet · 2127842584005362088](https://x.com/ArthurMonnet/status/2127842584005362088): „Release to dock”: panel ciągnięty za krawędź okna, blady duch miejsca docelowego, po puszczeniu panel siada w kolumnie. Główny wzór dokowania w systemie liści (`plans/leaves.md`).
+- [@davidm_ml · 2131830099188371942](https://x.com/davidm_ml/status/2131830099188371942): siatka kart, która przekłada się przy progach szerokości, z suwakiem szerokości. Właściciel wskazał przy tooltipach; tooltipa w filmie nie ma.
+- [@flohoeller · 2128535042196709726](https://x.com/flohoeller/status/2128535042196709726): karta przebiegu agenta z osią czasu i podagentami. Element zaawansowany.
+- [@roostmail · 2128236962209538107](https://x.com/roostmail/status/2128236962209538107): aplikacja pocztowa: pasek boczny z licznikami, lista, akcje zbiorcze, pusty stan. Wzór ekranu.
+- [@pmalay694 · 2127416651717181849](https://x.com/pmalay694/status/2127416651717181849): „QR Share”, kapsuła z adresem rozwija się w kartę. Na później.
+
+### Strony
+
+- !!! [uiarc.dev/components](https://uiarc.dev/components): wzór strony biblioteki: trzy kolumny, biało, „On this page” po prawej, na każdej stronie użycie i tabela propsów. Pomiary: `tmp/ref/uiarc/site.md`.
+- !!! [designparser.de](https://designparser.de/): 90 zasad dobrego designu. Licencja nie pozwala przepisywać ich treści, więc skill `design-rules` podaje je własnymi słowami i wskazuje źródło.
+
 ## Pasek narzędzi
 
 ### ★ !!! [@rezailmi · 2020667598170452244](https://x.com/rezailmi/status/2020667598170452244) · właściciel 2026-11-13

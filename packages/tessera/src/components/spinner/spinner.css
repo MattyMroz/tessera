@@ -1,0 +1,17 @@
+@layer components {
+  [data-component='spinner'] {
+    display: inline-grid;
+    grid-template-columns: 100%;
+    grid-template-rows: 100%;
+    flex: none;
+  }
+
+  [data-slot='icon'] > [data-component='spinner'] {
+    display: grid;
+  }
+
+  [data-component='spinner'] > [data-slot] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}

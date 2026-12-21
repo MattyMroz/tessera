@@ -3,11 +3,11 @@
 import { Popover as BasePopover } from '@base-ui/react/popover'
 import X from 'lucide-react/icons/x'
 import { useState } from 'react'
-import { composeRefs } from '../../lib/compose-refs'
-import { POPUP_SLOTS, TITLE_LINE_SIZE, type PopupActionsProps, type PopupDismissProps } from '../../lib/popup-slots'
-import { createScopeAnchor, ScopeContext } from '../../lib/scope'
-import { SlotHost, useHost, usePart, useSlotOrder } from '../../lib/slot'
-import type { Unstyled } from '../../lib/unstyled'
+import { composeRefs } from '../../parts/compose-refs'
+import { POPUP_SLOTS, TITLE_LINE_SIZE, type PopupActionsProps, type PopupDismissProps } from '../../parts/popup-slots'
+import { createScopeAnchor, ScopeContext } from '../../parts/scope'
+import { SlotHost, useHost, usePart, useSlotOrder } from '../../parts/slot'
+import type { Unstyled } from '../../parts/unstyled'
 import { Button, type ButtonProps } from '../button/button'
 
 const HOST = 'PopoverPopup'
@@ -43,7 +43,7 @@ export function PopoverPopup({ ref, children, ...props }: Unstyled<BasePopover.P
           data-level="overlay"
           data-variant="popover"
           data-surface=""
-          data-inset="group"
+          data-inset="card-small"
         >
           <SlotHost value={HOST}>{children}</SlotHost>
         </BasePopover.Popup>

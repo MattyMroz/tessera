@@ -1,6 +1,6 @@
 # Text
 
-Text outside a control, styled by the `text` recipe: a label, a description, an error message, a keyboard shortcut or plain body text. The component has no appearance of its own; the variant gives the look. Import: `@mattymroz/tessera/components/text/text`.
+Text outside a control, styled by the `text` recipe: a label, a description, an error message, a keyboard shortcut or plain body text. The component has no appearance of its own; the variant gives the look. Import: `@mattymroz/tessera/text`.
 
 ## Props
 
@@ -35,8 +35,8 @@ Every variant wraps, and a word longer than the line (a URL, a Windows path, a h
 ## Example
 
 ```tsx
-import { Input } from '@mattymroz/tessera/components/input/input'
-import { Text } from '@mattymroz/tessera/components/text/text'
+import { Input } from '@mattymroz/tessera/input'
+import { Text } from '@mattymroz/tessera/text'
 
 <Text as="label" variant="label" htmlFor="chapter-name">Chapter name</Text>
 <Input id="chapter-name" />

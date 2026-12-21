@@ -1,7 +1,7 @@
 'use client'
 
 import type { HTMLAttributes } from 'react'
-import type { Unstyled } from '../../lib/unstyled'
+import type { Unstyled } from '../../parts/unstyled'
 
 export type TextVariant = 'label' | 'description' | 'error' | 'kbd'
 

@@ -1,4 +1,4 @@
-import type { Choices } from '@mattymroz/tessera/lib/theme'
+import type { Choices } from '@mattymroz/tessera/theme/theme'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import {
   choose,
@@ -26,8 +26,8 @@ const MAX_COMMITS = 1
 const MAX_FADE_PAINTS = 12
 const POPUP = '[role="menu"], [role="dialog"], [data-recipe="surface"]:is([data-level="overlay"], [data-level="modal"], [data-variant="backdrop"])'
 const THEME_CHANGES: readonly { readonly path: string; readonly accent: Choices['accent']; readonly corners: Choices['corners'] }[] = [
-  { path: '/screens/overlays', accent: 'violet', corners: 'sm' },
-  { path: '/screens/edges', accent: 'teal', corners: 'lg' },
+  { path: '/lab/overlays', accent: 'violet', corners: 'sm' },
+  { path: '/lab/edges', accent: 'teal', corners: 'lg' },
   { path: STRESS, accent: 'rose', corners: 'none' },
 ]
 const PROBE_STYLE = '@keyframes budget-probe { from { width: 1px } to { width: 200px } } [data-budget-probe] { display: block; height: 1px; animation: budget-probe 400ms linear }'

@@ -3,10 +3,10 @@
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
 import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group'
 import type { ReactNode } from 'react'
-import { composeRefs } from '../../lib/compose-refs'
-import { watchPresses } from '../../lib/press'
-import type { Choices } from '../../lib/theme'
-import type { Unstyled } from '../../lib/unstyled'
+import { composeRefs } from '../../parts/compose-refs'
+import { watchPresses } from '../../behavior/press'
+import type { Choices } from '../../theme/theme'
+import type { Unstyled } from '../../parts/unstyled'
 
 export type CheckboxProps = Unstyled<BaseCheckbox.Root.Props, 'children' | 'nativeButton'> & {
   size?: Choices['size']
@@ -26,6 +26,11 @@ export type MarkKind = 'check' | 'dot'
 export function Mark({ kind, mixed }: { kind: MarkKind; mixed?: boolean }) {
   return (
     <span data-slot="mark" data-recipe="indicator" data-variant={kind} aria-hidden="true">
+      {kind === 'dot' && (
+        <svg viewBox="0 0 20 20" fill="currentColor">
+          <circle cx="10" cy="10" r="4" />
+        </svg>
+      )}
       {kind === 'check' && (
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
           <path d="M5 12.25l4.5 4.5L19 7.25" pathLength={1} />

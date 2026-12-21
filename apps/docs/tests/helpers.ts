@@ -1,5 +1,5 @@
-import type { Axis, Choices } from '@mattymroz/tessera/lib/theme'
-import type { Tone } from '@mattymroz/tessera/lib/tone'
+import type { Axis, Choices } from '@mattymroz/tessera/theme/theme'
+import type { Tone } from '@mattymroz/tessera/parts/tone'
 import { expect, type BrowserContextOptions, type CDPSession, type Locator, type Page } from '@playwright/test'
 
 export type TraceEvent = {
@@ -42,7 +42,7 @@ export const COMPOSITOR_PROPERTIES: readonly string[] = ['transform', 'opacity',
 const TRACE_CATEGORIES = 'blink.animations,devtools.timeline,disabled-by-default-devtools.timeline,disabled-by-default-devtools.timeline.frame'
 const FRAME_START = 'BeginMainThreadFrame'
 const RENDER_WORK: ReadonlySet<string> = new Set(['Layout', 'Paint'])
-export const STRESS = '/stress'
+export const STRESS = '/lab/stress'
 export const MOTION_HOLD = 'data-motion-hold'
 const ROW = '[role^="menuitem"]'
 const MOVE_STEPS = 4

@@ -169,6 +169,36 @@
       border-radius: 0;
     }
 
+    &[data-variant='header'] {
+      --_bg: var(--ts-color-background);
+      --_shadow: 0 var(--ts-shape-stroke) 0 var(--ts-color-separator);
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      padding: 0;
+      border-width: 0;
+      border-radius: 0;
+    }
+
+    &[data-variant='stage'] {
+      --_bg: var(--ts-color-secondary-background);
+      --_shadow: 0 0 0 var(--ts-shape-stroke) var(--ts-color-separator);
+      display: grid;
+      grid-template-columns: 100%;
+      place-items: center;
+      padding: var(--ts-space-card);
+      border-radius: var(--ts-space-card);
+    }
+
+    &[data-surface='line'] {
+      --_bg: transparent;
+      --_shadow: 0 var(--ts-shape-stroke) 0 var(--ts-color-separator);
+      position: relative;
+      padding: 0;
+      border-width: 0;
+      border-radius: 0;
+    }
+
     &[data-surface='track'] {
       gap: var(--ts-space-segment);
     }
@@ -177,9 +207,6 @@
       --_pull: calc(var(--ts-i-stretch) * var(--ts-motion-press-stretch));
       gap: 0;
       max-inline-size: 100%;
-      font-size: var(--ts-size-text);
-      line-height: var(--ts-size-leading);
-      font-weight: var(--ts-type-weight-medium);
       white-space: nowrap;
       cursor: var(--ts-state-cursor);
       user-select: none;
@@ -208,66 +235,32 @@
       & > [data-slot='value'] {
         position: relative;
         display: grid;
+        align-items: center;
         justify-items: start;
         min-inline-size: 0;
         overflow: hidden;
-        padding-inline: var(--ts-shape-control-side) var(--ts-size-height);
-        font-variant-numeric: tabular-nums;
+        padding-inline: var(--ts-shape-control-side) calc(var(--ts-shape-grip-inset) + var(--ts-shape-grip-inset));
         pointer-events: none;
       }
 
-      & > [data-slot='value'] > [data-slot='label'],
       & > [data-slot='value'] > [data-slot='sizer'],
-      & > [data-slot='end'] {
+      & > [data-slot='value'] > [data-slot='swap'] {
+        grid-area: 1 / 1;
+        max-inline-size: 100%;
+      }
+
+      & > [data-slot='value'] > [data-slot='sizer'],
+      & > [data-slot='value'] > [data-slot='swap'] > [data-slot='swap-in'],
+      & > [data-slot='value'] > [data-slot='swap'] > [data-slot='swap-out'] {
+        min-inline-size: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
         padding-block: var(--ts-size-cap-pad);
         text-box: trim-both cap alphabetic;
       }
 
-      & > [data-slot='value'] > [data-slot='label'],
-      & > [data-slot='value'] > [data-slot='sizer'] {
-        grid-area: 1 / 1;
-        min-inline-size: 0;
-        max-inline-size: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-
       & > [data-slot='value'] > [data-slot='sizer'] {
         visibility: hidden;
-      }
-
-      & > [data-slot='marks'] {
-        position: relative;
-        align-self: stretch;
-        margin-inline: calc(-1 * var(--ts-size-half)) var(--ts-size-half);
-        pointer-events: none;
-      }
-
-      & > [data-slot='marks'] > [data-slot='mark'] {
-        position: absolute;
-        inset-block: 0;
-        inset-inline-start: calc(var(--ts-i-value) * 100%);
-        inline-size: calc(var(--ts-shape-stroke) + var(--ts-shape-stroke));
-        block-size: calc(var(--ts-shape-stroke) + var(--ts-shape-stroke));
-        margin-block: auto;
-        margin-inline-start: calc(-1 * var(--ts-shape-stroke));
-        border-radius: 100%;
-        background: var(--ts-color-tertiary-label);
-      }
-
-      & > [data-slot='end'] {
-        min-inline-size: 0;
-        max-inline-size: 100%;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        padding-inline-end: var(--ts-shape-control-side);
-        color: var(--ts-color-secondary-label);
-        pointer-events: none;
-        transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover);
-      }
-
-      & > [data-slot='end'][data-covered] {
-        opacity: 0;
       }
     }
 
@@ -378,7 +371,7 @@
         overflow: clip visible;
       }
 
-      & [data-slot='label'] {
+      & > [data-slot='clip'] > [data-slot='label'] {
         grid-area: 1 / 1;
         inline-size: max-content;
         max-inline-size: min(calc(var(--ts-type-measure-narrow) - var(--ts-shape-control-side) - var(--ts-shape-control-side)), var(--ts-i-tip-room));
@@ -411,7 +404,7 @@
           justify-items: center;
         }
 
-        & [data-slot='label'] {
+        & > [data-slot='clip'] > [data-slot='label'] {
           transform-origin: center;
         }
       }
@@ -422,7 +415,7 @@
           justify-items: end;
         }
 
-        & [data-slot='label'] {
+        & > [data-slot='clip'] > [data-slot='label'] {
           transform-origin: right center;
         }
       }
@@ -476,17 +469,19 @@
     }
 
     &[data-variant='popover'] {
+      --_between: var(--ts-space-card-small);
       display: flex;
       flex-direction: column;
-      gap: var(--ts-space-group);
+      gap: var(--_between);
     }
 
     &[data-variant='dialog'] {
       position: fixed;
       inset: 0;
+      --_between: var(--ts-space-dialog);
       display: flex;
       flex-direction: column;
-      gap: var(--ts-space-group);
+      gap: var(--_between);
       width: fit-content;
       height: fit-content;
       max-width: calc(100% - var(--ts-space-card) - var(--ts-space-card));
@@ -554,12 +549,34 @@
       background: color-mix(in oklab, var(--_tint) calc(var(--ts-state-tint-rest) * 100%), var(--_bg));
     }
 
+    &[data-tone='neutral'] {
+      background: color-mix(in oklab, var(--_tint) calc(var(--ts-state-rest) * 100%), var(--_bg));
+    }
+
+    @media (hover: hover) {
+      &[href]:hover {
+        background: color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-rest) * 100%), var(--_bg));
+      }
+    }
+
+    &[href]:active {
+      background: color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-hover) * 100%), var(--_bg));
+    }
+
     & > [data-slot='actions'] {
       display: flex;
       flex-wrap: wrap;
       justify-content: flex-end;
       gap: var(--ts-space-inset);
       min-inline-size: 0;
+    }
+
+    &:is([data-variant='popover'], [data-variant='dialog']) > [data-slot='description']:not(:first-child) {
+      margin-block-start: calc(var(--ts-space-group) - var(--_between));
+    }
+
+    &[data-variant='dialog'] > [data-slot='actions'] {
+      gap: var(--ts-space-group);
     }
 
     & > [data-slot='header'] {

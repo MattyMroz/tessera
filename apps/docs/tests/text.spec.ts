@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { contrast, hydrated, MIN_CONTRAST, srgbOf } from './helpers'
 
-const FOUNDATION = '/foundation'
+const FOUNDATION = '/lab/foundation'
 const CAP_TOLERANCE = 1
 const INHERITING_VARIANTS = ['label', 'kbd'] as const
 
@@ -10,7 +10,7 @@ for (const mode of ['light', 'dark'] as const) {
     test.use({ colorScheme: mode })
 
     test('writes a label and a key of a text in a tooltip in the colour of the tooltip', async ({ page }) => {
-      await page.goto('/components')
+      await page.goto('/lab/components')
       await hydrated(page)
       await expect(page.locator('html')).toHaveAttribute('data-mode', mode)
       await page.getByRole('button', { name: 'Print', exact: true }).hover()
@@ -62,7 +62,7 @@ test('gives the digits of a label equal widths only with data-numeric', async ({
 })
 
 test('renders a heading of level 2 and 3 as its h element and a text as the element it asks for', async ({ page }) => {
-  await page.goto('/components')
+  await page.goto('/lab/components')
   const section = page.getByRole('region', { name: 'Text', exact: true })
   const heading = section.getByTestId('heading-level-2')
   expect(await heading.evaluate((element) => element.localName)).toBe('h2')

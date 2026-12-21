@@ -10,12 +10,13 @@ import {
   type MouseEvent,
   type ReactNode,
 } from 'react'
-import { moveInCollection, NO_TYPEAHEAD, type CollectionItem, type Typeahead } from '../../lib/collection'
-import { composeRefs } from '../../lib/compose-refs'
-import { useIndicator, type IndicatorParts } from '../../lib/indicator'
-import { createSingleChoice, type ChoiceOption, type SingleChoice } from '../../lib/single-choice'
-import { useHost } from '../../lib/slot'
-import type { Choices } from '../../lib/theme'
+import { moveInCollection, NO_TYPEAHEAD, type CollectionItem, type Typeahead } from '../../behavior/collection'
+import { composeRefs } from '../../parts/compose-refs'
+import { usePill } from '../../sliding/pill'
+import { Pill } from '../../sliding/pill-element'
+import { createSingleChoice, type ChoiceOption, type SingleChoice } from '../../behavior/single-choice'
+import { useHost } from '../../parts/slot'
+import type { Choices } from '../../theme/theme'
 
 const ITEM = '[role="radio"]'
 
@@ -36,6 +37,7 @@ export type ToggleGroupProps = {
   readonly onValueChange?: (value: string) => void
   readonly variant?: ToggleGroupVariant
   readonly size?: Choices['size']
+  readonly sliding?: Choices['sliding']
   readonly 'aria-label': string
   readonly children: ReactNode
 }
@@ -49,15 +51,6 @@ type ToggleGroupItemBase = {
 export type ToggleGroupItemProps = ToggleGroupItemBase &
   ({ readonly children: ReactNode; readonly 'aria-label'?: string } | { readonly children?: undefined; readonly 'aria-label': string })
 
-type PillProps = Pick<IndicatorParts, 'ride' | 'squash'> & { readonly variant: 'hover' | ToggleGroupVariant; readonly fill?: true | null }
-
-export function Pill({ variant, fill, ride, squash }: PillProps) {
-  return (
-    <div ref={ride} data-recipe="indicator" data-variant={variant} data-fill={fill ? 'selected' : undefined} aria-hidden="true">
-      <div ref={squash} data-slot="squash" />
-    </div>
-  )
-}
 
 function optionAt(group: HTMLElement, target: EventTarget | null): HTMLButtonElement | null {
   const option = target instanceof Element ? target.closest(ITEM) : null
@@ -76,11 +69,11 @@ function choiceOf(option: HTMLButtonElement): ChoiceOption {
   return { value: option.value, disabled: option.disabled }
 }
 
-export function ToggleGroup({ value, defaultValue, onValueChange, variant, size, 'aria-label': label, children }: ToggleGroupProps) {
+export function ToggleGroup({ value, defaultValue, onValueChange, variant, size, sliding, 'aria-label': label, children }: ToggleGroupProps) {
   const [choice] = useState(() => createSingleChoice(value ?? defaultValue ?? null))
   const track = useRef<HTMLDivElement>(null)
-  const active = useIndicator({ axis: 'x', items: ITEM })
-  const hover = useIndicator({ axis: 'x', items: ITEM, hover: true })
+  const active = usePill({ axis: 'x', items: ITEM })
+  const hover = usePill({ axis: 'x', items: ITEM, hover: true })
   const [group] = useState<Group>(() => ({
     choice,
     showChosen: (option) => {
@@ -143,9 +136,10 @@ export function ToggleGroup({ value, defaultValue, onValueChange, variant, size,
       data-surface="track"
       data-inset="inset"
       data-size={size}
+      data-sliding={sliding}
     >
-      <Pill variant="hover" ride={hover.ride} squash={hover.squash} />
-      <Pill variant={variant ?? 'raised'} ride={active.ride} squash={active.squash} />
+      <Pill variant="hover" pill={hover.pill} />
+      <Pill variant={variant ?? 'raised'} pill={active.pill} />
       <GroupContext value={group}>{children}</GroupContext>
     </div>
   )

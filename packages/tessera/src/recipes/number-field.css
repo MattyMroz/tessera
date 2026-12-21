@@ -1,0 +1,83 @@
+@layer components {
+  [data-recipe='number-field'] {
+    --_pull: calc(var(--ts-i-stretch) * var(--ts-motion-press-stretch));
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    touch-action: pan-y;
+
+    &[data-wall='right'] {
+      transform-origin: left center;
+    }
+
+    &[data-wall='left'] {
+      transform-origin: right center;
+    }
+
+    &[data-over] {
+      scale: calc(1 + var(--_pull)) calc(1 - var(--_pull));
+      will-change: scale;
+    }
+
+    & > [data-recipe='control'] {
+      font-variant-numeric: tabular-nums;
+    }
+
+    &:not(:focus-within, :has([data-slot='input']:is(:disabled, [readonly]))) > [data-recipe='control'] {
+      cursor: ew-resize;
+    }
+
+    & > [data-recipe='control'] > [data-slot='input'] {
+      cursor: inherit;
+    }
+
+    & > [data-recipe='control']:has(> [data-slot='letter']) {
+      --_side-start: var(--ts-shape-control-side-icon);
+    }
+
+    & > [data-recipe='control'] > [data-slot='letter'] {
+      flex: none;
+      align-self: baseline;
+      inline-size: var(--ts-size-icon);
+      color: var(--ts-color-secondary-label);
+      font-weight: var(--ts-type-weight-medium);
+      text-align: center;
+    }
+
+    & > [data-recipe='control'] > [data-slot='unit'] {
+      flex: none;
+      align-self: baseline;
+      color: var(--ts-color-secondary-label);
+    }
+
+    & > [data-recipe='control'] > [data-slot='fill'] {
+      --_share: var(--ts-i-value);
+      --_way: 1;
+      position: absolute;
+      inset: calc(-1 * var(--ts-shape-stroke));
+      z-index: -1;
+      overflow: clip;
+      border-radius: inherit;
+      corner-shape: inherit;
+      pointer-events: none;
+    }
+
+    [dir='rtl'] & > [data-recipe='control'] > [data-slot='fill'] {
+      --_way: -1;
+    }
+
+    & > [data-recipe='control'] > [data-slot='fill']::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      corner-shape: inherit;
+      background: color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-hover) * 100%), transparent);
+      translate: calc((var(--_share) - 1) * var(--_way) * 100%) 0;
+      transition: translate var(--ts-motion-duration-fill) var(--ts-motion-ease-emphasized);
+    }
+
+    & > [data-recipe='control'][data-pressing] > [data-slot='fill']::before {
+      transition: none;
+    }
+  }
+}

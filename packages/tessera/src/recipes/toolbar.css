@@ -1,0 +1,58 @@
+@layer components {
+  [data-toolbar] {
+    max-inline-size: 100%;
+    max-block-size: 100%;
+    overflow: auto;
+    scrollbar-width: none;
+
+    & [data-slot='tool'] {
+      color: var(--ts-color-secondary-label);
+    }
+
+    & [data-slot='tool']::before {
+      background: transparent;
+    }
+
+    & [data-slot='tool']:is(:hover, :focus-visible, [aria-checked='true'], [aria-pressed='true'], [data-popup-open]):not([data-disabled]) {
+      color: var(--ts-color-label);
+    }
+
+    & [data-slot='tool'][aria-pressed='true']::before {
+      background: color-mix(in oklab, var(--ts-state-selected-fill-color) calc(var(--ts-state-selected-fill) * 100%), transparent);
+    }
+
+    &[data-toolbar='raised'] [data-slot='tool'][data-inked]:not([data-disabled]) {
+      color: var(--ts-color-on-tint);
+    }
+
+    & [data-slot='separator'] {
+      background: var(--ts-color-separator);
+    }
+
+    & [data-slot='separator'][aria-orientation='vertical'] {
+      inline-size: var(--ts-shape-stroke);
+      block-size: var(--ts-size-grip);
+      margin-inline: var(--ts-space-inset);
+    }
+
+    & [data-slot='separator'][aria-orientation='horizontal'] {
+      inline-size: var(--ts-size-grip);
+      block-size: var(--ts-shape-stroke);
+      margin-block: var(--ts-space-inset);
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-toolbar] [data-slot='tool'][aria-checked='true'] {
+      color: HighlightText;
+    }
+
+    [data-toolbar] [data-slot='tool'][aria-pressed='true'] {
+      color: HighlightText;
+    }
+
+    [data-toolbar] [data-slot='tool'][aria-pressed='true']::before {
+      background: Highlight;
+    }
+  }
+}

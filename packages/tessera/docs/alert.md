@@ -1,6 +1,6 @@
 # Alert
 
-A message on a surface in the color of its tone. Import: `@mattymroz/tessera/components/alert/alert`.
+A message on a surface in the color of its tone. Import: `@mattymroz/tessera/alert`.
 
 ## Props
 
@@ -32,7 +32,7 @@ The title and the description wrap and break a word longer than the line anywher
 ## Example
 
 ```tsx
-import { Alert } from '@mattymroz/tessera/components/alert/alert'
+import { Alert } from '@mattymroz/tessera/alert'
 import CircleAlert from 'lucide-react/icons/circle-alert'
 
 <Alert tone="danger" icon={<CircleAlert />}>Enter a valid URL.</Alert>

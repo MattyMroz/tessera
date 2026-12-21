@@ -125,7 +125,7 @@ function restOf(target: Locator): Promise<number> {
 }
 
 test.beforeEach(async ({ page }) => {
-  await visit(page, '/components')
+  await visit(page, '/lab/components')
 })
 
 test('keeps the thumb three quarters of the track with one inset on every side at every size', async ({ page }) => {
@@ -147,7 +147,7 @@ test('paints the thumb in the middle of its end of the track at every browser zo
   for (const zoom of ZOOMS) {
     const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: zoom })
     const page = await context.newPage()
-    await visit(page, '/components')
+    await visit(page, '/lab/components')
     await page.mouse.move(0, 0)
     await track(page, `${SIZES[0]} off`).scrollIntoViewIfNeeded()
     const placed: Placed[] = []
@@ -172,7 +172,7 @@ test('paints the thumb in the middle of its end of the track at every browser zo
 test('shows the thumb on its place before any script runs', async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
-  await page.goto('/components')
+  await page.goto('/lab/components')
   for (const size of SIZES) {
     for (const state of ['off', 'on'] as const) {
       const target = track(page, `${size} ${state}`)

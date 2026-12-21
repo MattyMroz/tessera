@@ -1,10 +1,10 @@
 'use client'
 
 import { Field as BaseField } from '@base-ui/react/field'
-import { composeRefs } from '../../lib/compose-refs'
-import { focusFieldOfLabel } from '../../lib/focus-field'
-import { SlotHost, usePart, useSlotOrder, type SlotOrder } from '../../lib/slot'
-import type { Unstyled } from '../../lib/unstyled'
+import { composeRefs } from '../../parts/compose-refs'
+import { focusFieldOfLabel } from '../../behavior/focus-field'
+import { SlotHost, usePart, useSlotOrder, type SlotOrder } from '../../parts/slot'
+import type { Unstyled } from '../../parts/unstyled'
 
 const HOST = 'Field'
 

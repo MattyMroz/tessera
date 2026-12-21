@@ -1,0 +1,20 @@
+@layer components {
+  [data-toggle='off'][data-variant='ghost'] {
+    --_label: var(--ts-color-secondary-label);
+  }
+
+  [data-toggle='filled'][aria-pressed='true'] {
+    --_wash: transparent;
+
+    @media (hover: hover) {
+      &:hover:not(:disabled) {
+        --_wash: var(--_ink);
+        --_step: var(--_hover);
+      }
+    }
+
+    & > [data-slot='icon'] > svg {
+      fill: currentColor;
+    }
+  }
+}

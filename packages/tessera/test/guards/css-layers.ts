@@ -1,8 +1,8 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { basename, dirname, relative, resolve, sep } from 'node:path'
 import { COMPONENT_LAYOUT } from '../../src/eslint/layout'
-import { INSTANCE_KEYS, type InstanceKey } from '../../src/lib/instance'
-import { TONES } from '../../src/lib/tone'
+import { INSTANCE_KEYS, type InstanceKey } from '../../src/parts/instance'
+import { TONES } from '../../src/parts/tone'
 
 const CONTAINER_WIDTHS = { narrow: 400 } as const
 
@@ -108,7 +108,7 @@ const INSTANCE_NAMES: ReadonlySet<string> = new Set(Object.keys(INSTANCE_KEYS))
 const COLOR_MIX_SPACE = /(?<![\w-])color-mix\(([^,)]*)/gi
 const COLOR_SPACE = 'in oklab'
 const FONT_IMPORTS = new Set(['@fontsource-variable/inter/wght.css', '@fontsource-variable/cascadia-code/wght.css'])
-const LAYER_DIRECTORIES = new Set(['engines', 'recipes', 'components'])
+const LAYER_DIRECTORIES = new Set(['pillars', 'recipes', 'components'])
 const LAYER_ORDER = 'theme, base, components, utilities'
 const ENTRY = 'styles/tessera.css'
 const ENGINE_OUTPUT = new RegExp(`^--ts-(?:${ENGINES.join('|')})-[a-z0-9-]+$`)
@@ -184,7 +184,7 @@ const TIP_GLIDE = 'translate var(--ts-motion-duration-follow) var(--ts-motion-ea
 const TIP_MOTION: Readonly<Record<string, string>> = {
   [TIP]: `transition: opacity var(--ts-motion-duration-press-in) var(--ts-motion-ease-out), ${TIP_GLIDE}`,
   [`${TIP}[data-open]`]: `transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-out), ${TIP_GLIDE}`,
-  [`${TIP} [data-slot='label']`]: 'transition: opacity var(--ts-motion-duration-follow) var(--ts-motion-ease-hover), filter var(--ts-motion-duration-follow) var(--ts-motion-ease-hover), scale var(--ts-motion-duration-follow) var(--ts-motion-ease-hover)',}
+  [`${TIP} > [data-slot='clip'] > [data-slot='label']`]: 'transition: opacity var(--ts-motion-duration-follow) var(--ts-motion-ease-hover), filter var(--ts-motion-duration-follow) var(--ts-motion-ease-hover), scale var(--ts-motion-duration-follow) var(--ts-motion-ease-hover)',}
 const SOURCE_LISTS: Lists = {
   selectors: RECIPE_SELECTOR_EXCEPTIONS,
   values: { row: ARIA_LEVEL_INDENT, control: { ...HOVER_EXIT, [CHOICE_HOST]: 'contain: layout' }, indicator: MARK_DRAW, surface: TIP_MOTION },
@@ -685,7 +685,7 @@ function checkFor(parts: string[], context: RecipeContext): { check: Check; scop
   if (layer === 'styles' && name === 'tessera.css') return { check: checkEntry }
   if (layer === 'styles' && name === 'tailwind.css') return { check: checkBridge }
   const engine = name?.replace(/\.css$/, '')
-  if (layer === 'engines' && isEngine(engine)) return { check: (node) => checkEngine(node, engine) }
+  if (layer === 'pillars' && isEngine(engine)) return { check: (node) => checkEngine(node, engine) }
   return undefined
 }
 
@@ -773,7 +773,7 @@ export function containerWidthProblems(src: string): string[] {
 
 export function instanceRegistryProblems(src: string): string[] {
   const descriptors = new Map<string, Map<string, string>>()
-  for (const node of parseFile(resolve(src, 'engines/size.css'))) {
+  for (const node of parseFile(resolve(src, 'pillars/size.css'))) {
     if (node.kind === 'at' && topBlock(node, 'property') && node.prelude.startsWith('--ts-i-')) descriptors.set(node.prelude, new Map())
     const owner = node.parents[0]
     if (node.kind === 'declaration' && node.parents.length === 1 && owner?.kind === 'at' && owner.name === 'property') {
@@ -794,7 +794,7 @@ export function instanceRegistryProblems(src: string): string[] {
 }
 
 export function subtreeAxisProblems(src: string, axes: Readonly<Record<string, readonly string[]>>): string[] {
-  const selectors = ENGINES.flatMap((engine) => ruleSelectors(parseFile(resolve(src, 'engines', `${engine}.css`))))
+  const selectors = ENGINES.flatMap((engine) => ruleSelectors(parseFile(resolve(src, 'pillars', `${engine}.css`))))
   const subtree = (axis: string, value: string): boolean =>
     selectors.some((selector) => compounds(selector).some((compound) => attribute(axis, value).test(compound) && !ROOT.test(compound)))
   return Object.entries(axes).flatMap(([axis, values]) =>

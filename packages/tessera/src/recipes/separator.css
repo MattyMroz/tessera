@@ -1,0 +1,27 @@
+@layer components {
+  [data-recipe='separator'] {
+    --_line: var(--ts-shape-stroke) solid var(--ts-color-separator);
+
+    &[data-orientation='horizontal']:not(:has(> [data-slot='label'])) {
+      border-block-start: var(--_line);
+    }
+
+    &[data-orientation='vertical'] {
+      min-block-size: var(--ts-size-grip);
+      border-inline-start: var(--_line);
+    }
+
+    &:has(> [data-slot='label'])::before,
+    &:has(> [data-slot='label'])::after {
+      content: '';
+      flex: 1;
+      min-inline-size: var(--ts-space-card);
+      border-block-start: var(--_line);
+    }
+
+    & > [data-slot='label'] {
+      min-inline-size: 0;
+      text-align: center;
+    }
+  }
+}

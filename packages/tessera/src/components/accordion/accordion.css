@@ -1,0 +1,14 @@
+@layer components {
+  [data-component='accordion'] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-component='accordion'] [data-slot='header'] {
+    display: flex;
+  }
+
+  [data-component='accordion'] [data-slot='trigger'] {
+    flex: 1;
+  }
+}

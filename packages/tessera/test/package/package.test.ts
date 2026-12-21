@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, renameSync, rmSync, symlinkSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, relative, resolve } from 'node:path'
 import { afterAll, beforeAll, expect, it } from 'vitest'
@@ -25,20 +25,23 @@ function run(command: string, args: string[], cwd: string): void {
   expect(result.status, result.stdout + result.stderr).toBe(0)
 }
 
+function sourcesOf(pattern: string): RegExp {
+  const [head = '', ...tail] = pattern.split('*').map((part) => part.replace(/[.+?^${}()|[\]\\]/g, '\\$&'))
+  return new RegExp(`^${head}([^/]+)${tail.join('\\1')}$`)
+}
+
 function expand(key: string, target: (typeof manifest.exports)[keyof typeof manifest.exports]): Entry[] {
   if (typeof target === 'string') return [{ key, source: undefined, types: undefined, file: target }]
   const types = 'types' in target ? target.types : undefined
   if (!key.includes('*')) return [{ key, source: target.source, types, file: target.default }]
-  const [prefix = '', suffix = ''] = target.source.split('*')
-  const directory = resolve(packageDir, prefix)
-  return filesIn(directory, /\.tsx?$/)
-    .filter((file) => file.endsWith(suffix) && !file.endsWith(`.test${suffix}`))
-    .map((file) => relative(directory, file).replaceAll('\\', '/').slice(0, -suffix.length))
+  const pattern = sourcesOf(target.source)
+  return filesIn(resolve(packageDir, 'src'), /(?<!\.test)\.tsx?$/)
+    .flatMap((file) => pattern.exec(`./${relative(packageDir, file).replaceAll('\\', '/')}`)?.[1] ?? [])
     .map((name) => ({
-      key: key.replace('*', name),
-      source: target.source.replace('*', name),
-      types: types?.replace('*', name),
-      file: target.default.replace('*', name),
+      key: key.replaceAll('*', name),
+      source: target.source.replaceAll('*', name),
+      types: types?.replaceAll('*', name),
+      file: target.default.replaceAll('*', name),
     }))
 }
 
@@ -81,8 +84,15 @@ it('packs a manifest with CSS-only side effects and no root export', () => {
 
 it('exports the public entry points of the package', () => {
   expect(Object.keys(contents.exports).sort()).toEqual([
-    './components/*', './eslint', './lib/*', './lib/theme-script', './package.json', './tailwind.css', './tessera.css', './themes/*',
+    './*', './behavior/*', './eslint', './package.json', './parts/*', './sliding/*', './sliding/pill-element', './tailwind.css', './tessera.css',
+    './theme/*', './theme/theme-script',
   ])
+})
+
+it('gives every component folder an entry named after it', () => {
+  const folders = readdirSync(resolve(packageDir, 'src/components'))
+  const keys = entries().map(({ key }) => key)
+  expect(folders.filter((folder) => !keys.includes(`./${folder}`))).toEqual([])
 })
 
 it('backs every export with its source file and ships the declared types and JavaScript', () => {
@@ -147,13 +157,13 @@ it('imports every icon of the built JavaScript by default from its own module of
   expect(unmatched.map(({ file }) => file)).toEqual([])
 })
 
-it('rejects the package root and direct file paths through the package resolver', () => {
+it('rejects the package root, direct file paths and the private helpers of a component', () => {
   run('node', ['--input-type=module', '--eval', `
     import assert from 'node:assert/strict';
+    await assert.rejects(import('@mattymroz/tessera'), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' });
     for (const key of JSON.parse(process.argv[1])) {
       const specifier = '@mattymroz/tessera' + key.slice(1);
-      assert.throws(() => import.meta.resolve(specifier), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }, specifier);
-      await assert.rejects(import(specifier), { code: 'ERR_PACKAGE_PATH_NOT_EXPORTED' }, specifier);
+      await assert.rejects(import(specifier), { code: 'ERR_MODULE_NOT_FOUND' }, specifier);
     }
-  `, JSON.stringify(['.', './dist/lib/compose-refs.js', './src/lib/compose-refs.ts'])], sandbox)
+  `, JSON.stringify(['./dist/parts/compose-refs.js', './src/parts/compose-refs.ts', './slider/slider-drive', './components/button'])], sandbox)
 })

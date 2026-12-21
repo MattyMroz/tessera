@@ -1,8 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { box, edgeContext, lightness, pixels, raisedShadow, visit } from './helpers'
 
-const PAGE = '/components'
-const EDGES = '/screens/edges'
+const PAGE = '/lab/components'
+const EDGES = '/lab/edges'
 const TOLERANCE = 0.5
 const TYPICAL_CONTROL_NODES = 3
 const JOINT = 3

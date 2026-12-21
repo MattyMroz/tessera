@@ -30,7 +30,7 @@ type ShownTip = {
 type TooltipFrame = { readonly time: number; readonly tips: readonly ShownTip[] }
 
 const PAGE = '/components'
-const OVERLAYS = '/screens/overlays'
+const OVERLAYS = '/lab/overlays'
 const SETTLE = 600
 const GAP_PAUSE = 20
 const STILL = 1000

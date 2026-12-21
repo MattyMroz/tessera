@@ -1,10 +1,10 @@
 @layer theme,base, components,  utilities;
 @import "@fontsource-variable/inter/wght.css";
 @import '@fontsource-variable/cascadia-code/wght.css';
-@import "../engines/motion.css";
-@import "../engines/shape.css";
-@import "../engines/size.css";
-@import "../engines/type.css";
+@import "../pillars/motion.css";
+@import "../pillars/shape.css";
+@import "../pillars/size.css";
+@import "../pillars/type.css";
 @import "../recipes/control.css";
 @import "../recipes/focus.css";
 @import "../recipes/indicator.css";

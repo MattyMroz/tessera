@@ -1,6 +1,6 @@
 # Popover
 
-Popup anchored to a button, built on Base UI `Popover`. Import: `@mattymroz/tessera/components/popover/popover`.
+Popup anchored to a button, built on Base UI `Popover`. Import: `@mattymroz/tessera/popover`.
 
 ## Parts
 
@@ -15,7 +15,7 @@ Popup anchored to a button, built on Base UI `Popover`. Import: `@mattymroz/tess
 | `PopoverClose`       | `Popover.Close`                   | renders a Tessera `Button`; takes `ButtonProps`; a control, not a slot                                                                                                                                                             |
 | `PopoverDismiss`     | `Popover.Close`                   | slot `close`: icon-only `Button` with the lucide `X` in the top-end corner, sized by the line of the title (`sm`, no `size` prop) and concentric with the tight corner of the popover, like `DialogDismiss`; `aria-label` required |
 
-No part takes `className`, `style` or the Base UI `render`: the parent lays the popover content out. `PopoverTrigger` and `PopoverPopup` outside `Popover` throw while rendering: `Tessera: <PopoverTrigger> is a part of <Popover>: place it inside <Popover>.` (`useHost` of `lib/slot.ts`).
+No part takes `className`, `style` or the Base UI `render`: the parent lays the popover content out. `PopoverTrigger` and `PopoverPopup` outside `Popover` throw while rendering: `Tessera: <PopoverTrigger> is a part of <Popover>: place it inside <Popover>.` (`useHost` of `parts/slot.ts`).
 
 ## Slots
 
@@ -36,13 +36,13 @@ The popup: `data-recipe="surface" data-level="overlay" data-variant="popover" da
 - No entry animation; the popup appears in one frame.
 - Positioned below the trigger, centred, and flipped by Base UI when space runs out. The Positioner carries no appearance.
 - A popup in a portal is always the first surface level, so its radius does not depend on the surfaces around the trigger.
-- The popup takes the subtree axes of its trigger (`size`, `density`, `corners`, `curve`, `motion` from the nearest ancestors below `<html>`, `lib/scope.ts`): `Popover` keeps a fixed handle to the node of its trigger and the popup copies the axes when it mounts, however it opens.
+- The popup takes the subtree axes of its trigger (`size`, `density`, `corners`, `curve`, `motion` from the nearest ancestors below `<html>`, `parts/scope.ts`): `Popover` keeps a fixed handle to the node of its trigger and the popup copies the axes when it mounts, however it opens.
 - A closed popover renders no DOM and keeps no position listeners.
 
 ## Example
 
 ```tsx
-import { Popover, PopoverActions, PopoverClose, PopoverDescription, PopoverPopup, PopoverTitle, PopoverTrigger } from '@mattymroz/tessera/components/popover/popover'
+import { Popover, PopoverActions, PopoverClose, PopoverDescription, PopoverPopup, PopoverTitle, PopoverTrigger } from '@mattymroz/tessera/popover'
 
 <Popover>
   <PopoverTrigger variant="outline">Share</PopoverTrigger>

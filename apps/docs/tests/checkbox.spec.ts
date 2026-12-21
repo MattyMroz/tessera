@@ -28,7 +28,7 @@ function offsetsOf(target: Locator): Promise<string[]> {
 }
 
 test.beforeEach(async ({ page }) => {
-  await visit(page, '/components')
+  await visit(page, '/lab/components')
 })
 
 test('sizes the box and its mark from the size engine and caps the radius at 35 % of the box', async ({ page }) => {

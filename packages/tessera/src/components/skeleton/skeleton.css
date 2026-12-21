@@ -1,0 +1,18 @@
+@layer components {
+  [data-component='skeleton'] [data-slot='line'] {
+    display: block;
+  }
+
+  [data-component='skeleton'] [data-slot='line'] > [data-slot='bar'] {
+    display: inline-block;
+  }
+
+  [data-component='skeleton'] [data-slot='circle'] {
+    display: inline-grid;
+    flex: none;
+  }
+
+  [data-component='skeleton'] [data-slot='block'] {
+    display: grid;
+  }
+}

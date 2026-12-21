@@ -15,8 +15,9 @@ function sortedEntries(cwd: string): string[] {
     .toSorted()
 }
 
-export default defineConfig(({ cwd = process.cwd() }) => ({
+export default defineConfig(({ cwd = process.cwd(), watch }) => ({
   entry: sortedEntries(cwd),
+  clean: !watch,
   root: ROOT,
   outDir: 'dist',
   platform: 'neutral',
@@ -26,6 +27,6 @@ export default defineConfig(({ cwd = process.cwd() }) => ({
   dts: true,
   deps: { neverBundle: [/^node:/], onlyBundle: [] },
   checks: { moduleLevelDirective: false },
-  copy: [{ from: 'src/{engines,recipes,components,styles}/**/*.css', to: 'dist', flatten: false }],
+  copy: [{ from: 'src/{pillars,recipes,components,styles}/**/*.css', to: 'dist', flatten: false }],
   plugins: [babel({ plugins: [[reactCompiler, { target: '19', panicThreshold: 'all_errors' }]] })],
 }))

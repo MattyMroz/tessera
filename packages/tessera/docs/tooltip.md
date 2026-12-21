@@ -1,6 +1,6 @@
 # Tooltip
 
-Short visual label for a control on hover and keyboard focus. Tessera's own element (`lib/tooltip.ts`): the trigger props come from Base UI `useRender`, the popup is a `popover="manual"` element in the top layer styled by the `surface` recipe. Import: `@mattymroz/tessera/components/tooltip/tooltip`.
+Short visual label for a control on hover and keyboard focus. Tessera's own element (`components/tooltip/tip-group.ts`): the trigger props come from Base UI `useRender`, the popup is a `popover="manual"` element in the top layer styled by the `surface` recipe. Import: `@mattymroz/tessera/tooltip`.
 
 ## Parts
 
@@ -26,17 +26,17 @@ Popup: `popover="manual"`, `role="tooltip"`, `data-recipe="surface"`, `data-surf
 - Scrolling the page or any pane closes the tooltip.
 - The popup opens on its side and flips to the opposite side when there is no room there: above the trigger, below it without room above; a vertical bar on the right, on the left without room on the right. Along the edge it stays inside the window; the arrow keeps pointing at the middle of the trigger.
 - The colours are inverted against the mode (`--ts-color-tooltip`, `--ts-color-tooltip-label`).
-- The arrow is one `<svg data-slot="arrow">` in a `2 × --ts-size-arrow` box centred on the popup edge, turned by `--ts-shape-arrow-turn` per side, in the colour of the popup. Its path (`lib/tip-arrow.ts`) is computed once per placement from the real edge under it (the side length, the corner radius of the popup and the arrow offset): a tip rounded by a quarter of `--ts-size-arrow`, 45° sides that run to the edge, and a Bézier blend tangent to both the side and the edge, so the arrow meets a straight edge and the arc of a capsule alike without a notch or a spike. The popup sits `--ts-space-inset` away from its trigger, `--ts-size-arrow-reach` more with the arrow.
+- The arrow is one `<svg data-slot="arrow">` in a `2 × --ts-size-arrow` box centred on the popup edge, turned by `--ts-shape-arrow-turn` per side, in the colour of the popup. Its path (`components/tooltip/tip-arrow.ts`) is computed once per placement from the real edge under it (the side length, the corner radius of the popup and the arrow offset): a tip rounded by a quarter of `--ts-size-arrow`, 45° sides that run to the edge, and a Bézier blend tangent to both the side and the edge, so the arrow meets a straight edge and the arc of a capsule alike without a notch or a spike. The popup sits `--ts-space-inset` away from its trigger, `--ts-size-arrow-reach` more with the arrow.
 - The popup follows the `size` axis like a control: text in the size step, one line as tall as a control, the side padding, radius and corner shape of a control; a long text wraps at `--ts-type-measure-narrow`.
-- The popup takes the subtree axes of its trigger (`size`, `density`, `corners`, `curve`, `motion`, `lib/scope.ts`), copied every time it is placed.
+- The popup takes the subtree axes of its trigger (`size`, `density`, `corners`, `curve`, `motion`, `parts/scope.ts`), copied every time it is placed.
 - With the motion `off` or under the system reduced motion nothing slides or moves; under the reduced motion the fade stays.
 - The popup does not take the pointer (`pointer-events: none`): moving onto it counts as leaving the trigger.
 
 ## Example
 
 ```tsx
-import { Button } from '@mattymroz/tessera/components/button/button'
-import { Tooltip, TooltipBar } from '@mattymroz/tessera/components/tooltip/tooltip'
+import { Button } from '@mattymroz/tessera/button'
+import { Tooltip, TooltipBar } from '@mattymroz/tessera/tooltip'
 import Redo2 from 'lucide-react/icons/redo-2'
 import Undo2 from 'lucide-react/icons/undo-2'
 

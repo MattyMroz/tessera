@@ -1,6 +1,6 @@
 # Heading
 
-Heading of a page, a section or a popup, styled by the `text` recipe. The level is the place in the document outline, not a size: the look comes from the variant. Import: `@mattymroz/tessera/components/text/heading`.
+Heading of a page, a section or a popup, styled by the `text` recipe. The level is the place in the document outline, not a size: the look comes from the variant. Import: `@mattymroz/tessera/heading`.
 
 ## Props
 
@@ -30,7 +30,7 @@ A heading wraps, and a word longer than the line (a URL, a path, a long compound
 ## Example
 
 ```tsx
-import { Heading } from '@mattymroz/tessera/components/text/heading'
+import { Heading } from '@mattymroz/tessera/heading'
 
 <Heading level={1} variant="display">Chapter 12</Heading>
 <Heading level={2}>Bubble style</Heading>

@@ -1,6 +1,6 @@
 # Alert Dialog
 
-A modal question that needs an answer, built on Base UI `AlertDialog`, and `confirm()`: one awaited call for the usual "are you sure" window. Import: `@mattymroz/tessera/components/dialog/alert-dialog`.
+A modal question that needs an answer, built on Base UI `AlertDialog`, and `confirm()`: one awaited call for the usual "are you sure" window. Import: `@mattymroz/tessera/alert-dialog`.
 
 ## confirm
 
@@ -63,7 +63,7 @@ Its text is centred and the buttons of its actions share the width equally (`con
 ## Example
 
 ```tsx
-import { confirm, ConfirmHost } from '@mattymroz/tessera/components/dialog/alert-dialog'
+import { confirm, ConfirmHost } from '@mattymroz/tessera/alert-dialog'
 
 <ConfirmHost />
 

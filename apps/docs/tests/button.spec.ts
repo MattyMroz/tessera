@@ -1,10 +1,10 @@
-import { THEME_CONFIG } from '@mattymroz/tessera/lib/theme'
-import { TONES } from '@mattymroz/tessera/lib/tone'
+import { THEME_CONFIG } from '@mattymroz/tessera/theme/theme'
+import { TONES } from '@mattymroz/tessera/parts/tone'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { box, colorOf, pressReport, raisedShadow, settle, srgbOf, TONE_ROLES, visit } from './helpers'
 
-const PAGE = '/components'
-const EDGES = '/screens/edges'
+const PAGE = '/lab/components'
+const EDGES = '/lab/edges'
 const PRESSED_SCALE = '0.97'
 const STILL_FRAMES = 60
 const STILL_EVERY = 8
@@ -173,7 +173,7 @@ test('lifts the press of a menu trigger on release although the menu opened on p
 })
 
 test('presses the whole control of every button and only the parts and the plate of an anchor, so no anchor or ancestor of an anchor is ever transformed', async ({ page }) => {
-  for (const path of [PAGE, EDGES, '/screens/overlays']) {
+  for (const path of [PAGE, EDGES, '/lab/overlays']) {
     await visit(page, path)
     const report = await pressReport(page, ['scale', 'anchor'])
     expect(report.counts.scale ?? 0, path).toBeGreaterThan(0)

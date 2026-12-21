@@ -1,6 +1,6 @@
 # Badge
 
-A static label of a status or a count, as a `<span>` of the `control` recipe. Import: `@mattymroz/tessera/components/badge/badge`.
+A static label of a status or a count, as a `<span>` of the `control` recipe. Import: `@mattymroz/tessera/badge`.
 
 ## Props
 
@@ -34,7 +34,7 @@ A badge is never wider than its parent (`max-inline-size: 100%` of the `control`
 ## Example
 
 ```tsx
-import { Badge } from '@mattymroz/tessera/components/badge/badge'
+import { Badge } from '@mattymroz/tessera/badge'
 
 <Badge variant="ghost" tone="success" dot>Running</Badge>
 <Badge numeric>3</Badge>

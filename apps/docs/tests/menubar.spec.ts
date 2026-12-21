@@ -125,7 +125,7 @@ function paint(pill: Locator) {
 }
 
 test.beforeEach(async ({ page }) => {
-  await visit(page, '/')
+  await visit(page, '/lab')
 })
 
 test('shows one pill on the trigger of the open menu of an accent bar, also under the pointer', async ({ page }) => {
@@ -212,7 +212,7 @@ test('fills the hover pill of the rows of an accent bar like its open trigger an
 
 test('moves the accent pill between open menus with the time and the curve of the grey pill, without an overshoot', async ({ page }) => {
   await page.addInitScript(recordAnimations)
-  await visit(page, '/')
+  await visit(page, '/lab')
   const flight = async (label: string, variant: string) => {
     await open(page, label, 'File')
     await clearRecorded(page)

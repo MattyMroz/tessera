@@ -8,6 +8,7 @@ import {
   DARK_FOREGROUND,
   DARK_LADDER,
   DEFAULT_NEUTRAL,
+  LEAST_WHITE_CONTRAST,
   LIGHT_NEUTRAL,
   NEUTRALS,
   SCRIM_INK,
@@ -20,7 +21,6 @@ import {
   type Accent,
   type AccentFamily,
   type DarkTone,
-  type Foreground,
   type Mode,
   type Neutral,
   type Oklch,
@@ -44,6 +44,7 @@ export const COLOR_ROLES = [
   'inverse-hover',
   'inverse-press',
   'thumb',
+  'thumb-on',
   'separator',
   'opaque-separator',
   'control-border',
@@ -71,7 +72,7 @@ type NeutralTones = Record<keyof typeof LIGHT_NEUTRAL, string>
 
 const OUTPUT_PREFIX = '--ts-color-'
 const VARIABLE = /var\(--ts-color-([a-z-]+)\)/g
-const TARGET = resolve(import.meta.dirname, '../src/engines/color.css')
+const TARGET = resolve(import.meta.dirname, '../src/pillars/color.css')
 
 const parse = (hex: string): number[] => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
 
@@ -121,7 +122,16 @@ const sourceOklch = ([lightness, chroma, hue]: Oklch, alpha?: number): string =>
 
 const rgba = (hex: string, alpha: number): string => `rgb(${parse(hex).join(' ')} / ${alpha})`
 
-const foregroundHex = (foreground: Foreground): string => (foreground === 'white' ? WHITE : gamutHex(DARK_FOREGROUND))
+const LUMINANCE = [0.2126, 0.7152, 0.0722] as const
+const FLARE = 0.05
+
+export function whiteContrast([lightness, chroma, hue]: Oklch): number {
+  const linear = oklchToLinear(lightness, chroma, hue).map((v) => Math.min(1, Math.max(0, v)))
+  const luminance = LUMINANCE.reduce((sum, share, index) => sum + share * (linear[index] ?? 0), 0)
+  return (1 + FLARE) / (luminance + FLARE)
+}
+
+const labelOn = (fill: Oklch): string => (whiteContrast(fill) >= LEAST_WHITE_CONTRAST ? WHITE : gamutHex(DARK_FOREGROUND))
 
 const variable = (role: ColorRole): string => `var(${OUTPUT_PREFIX}${role})`
 
@@ -172,6 +182,7 @@ const CONTRAST_ROLES: Roles = {
   'tint-bright': variable('inverse-background'),
   'tint-dim': variable('inverse-background'),
   'on-tint': variable('inverse-label'),
+  'thumb-on': variable('inverse-label'),
   glow: 'transparent',
 }
 
@@ -179,7 +190,8 @@ const familyRoles = (family: AccentFamily, mode: Mode): Roles => ({
   tint: sourceOklch(family.base),
   'tint-bright': sourceOklch(family.bright),
   'tint-dim': sourceOklch(family.dim),
-  'on-tint': foregroundHex(family.foreground),
+  'on-tint': labelOn(family.base),
+  'thumb-on': WHITE,
   glow: sourceOklch(family.base, ALPHA[mode].glow),
 })
 
@@ -191,7 +203,7 @@ function statusRoles(): Roles {
   for (const status of STATUSES) {
     const family = ACCENT_FAMILIES[STATUS_FAMILIES[status]]
     roles[status] = sourceOklch(family.base)
-    roles[`on-${status}` as const] = foregroundHex(family.foreground)
+    roles[`on-${status}` as const] = labelOn(family.base)
   }
   return roles
 }

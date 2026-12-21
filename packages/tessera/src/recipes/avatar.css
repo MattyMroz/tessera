@@ -1,0 +1,144 @@
+@layer components {
+  [data-recipe='avatar'] {
+    --_round: 100%;
+    --_corner: var(--ts-shape-round-corner);
+    --_dot: calc(var(--ts-size-rail) + var(--ts-space-segment));
+    position: relative;
+    vertical-align: middle;
+
+    &:not([data-variant='group']) {
+      inline-size: var(--ts-size-step);
+      block-size: var(--ts-size-step);
+      border-radius: var(--_round);
+      corner-shape: var(--_corner);
+    }
+
+    &[data-variant='square'] {
+      --_round: var(--ts-shape-box);
+      --_corner: var(--ts-shape-control-corner);
+    }
+
+    & > [data-slot='face'] {
+      position: relative;
+      overflow: clip;
+      border-radius: inherit;
+      corner-shape: inherit;
+      background: color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-rest) * 100%), var(--_bg));
+      color: var(--ts-color-secondary-label);
+      font-family: var(--ts-type-family-sans);
+      font-size: max(var(--ts-type-mini-size), var(--ts-size-text) - var(--ts-space-segment));
+      line-height: var(--ts-size-leading);
+      font-weight: var(--ts-type-weight-medium);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    & > [data-slot='face'] > [data-slot='label'] {
+      padding-block: var(--ts-size-cap-pad);
+      text-box: trim-both cap alphabetic;
+    }
+
+    & > [data-slot='face'] > [data-slot='icon'] {
+      inline-size: var(--ts-size-icon);
+      block-size: var(--ts-size-icon);
+      stroke-width: var(--ts-size-icon-stroke);
+    }
+
+    & > [data-slot='face'] > [data-slot='icon'] > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    & > [data-slot='face'] > [data-slot='photo'] {
+      position: absolute;
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+      object-fit: cover;
+    }
+
+    & > [data-slot='face'] > [data-slot='photo']:is([data-loading], [data-error]) {
+      opacity: 0;
+    }
+
+    & > [data-slot='face']:has(> [data-slot='photo'])::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: var(--ts-shape-stroke) solid color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-rest) * 100%), transparent);
+      border-radius: inherit;
+      corner-shape: inherit;
+    }
+
+    & > [data-slot='face'][data-status] {
+      --_away: calc(100% - var(--ts-shape-stroke) - var(--_dot) / 2);
+      --_hole: calc(var(--_dot) / 2 + var(--ts-space-segment));
+      mask: radial-gradient(circle at var(--_away) var(--_away), transparent var(--_hole), currentColor calc(var(--_hole) + var(--ts-shape-stroke)));
+    }
+
+    & > [data-slot='status'] {
+      position: absolute;
+      right: var(--ts-shape-stroke);
+      bottom: var(--ts-shape-stroke);
+      inline-size: var(--_dot);
+      block-size: var(--_dot);
+      border-radius: 100%;
+      background: var(--_tint);
+    }
+
+    &[data-variant='group'] > [data-recipe='avatar'] {
+      isolation: isolate;
+    }
+
+    &[data-variant='group'] > [data-recipe='avatar']:not(:first-child) {
+      margin-inline-start: calc(-1 * var(--ts-size-rail));
+    }
+
+    &[data-variant='group'] > [data-recipe='avatar']:not(:first-child)::before {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--ts-space-segment));
+      z-index: -1;
+      border-radius: calc(var(--_round) + var(--ts-space-segment));
+      corner-shape: inherit;
+      background: var(--_bg);
+    }
+
+    & > [data-tone='neutral'] {
+      --_tint: var(--ts-color-tertiary-label);
+    }
+
+    & > [data-tone='accent'] {
+      --_tint: var(--ts-color-tint);
+    }
+
+    & > [data-tone='danger'] {
+      --_tint: var(--ts-color-danger);
+    }
+
+    & > [data-tone='success'] {
+      --_tint: var(--ts-color-success);
+    }
+
+    & > [data-tone='warning'] {
+      --_tint: var(--ts-color-warning);
+    }
+
+    & > [data-tone='info'] {
+      --_tint: var(--ts-color-info);
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-recipe='avatar'] > [data-slot='face'] {
+      outline: var(--ts-shape-stroke) solid ButtonText;
+      outline-offset: calc(-1 * var(--ts-shape-stroke));
+    }
+
+    [data-recipe='avatar'] > [data-slot='status'] {
+      background: Highlight;
+    }
+  }
+}

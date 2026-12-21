@@ -1,6 +1,6 @@
 # Checkbox
 
-A box that is checked, unchecked or mixed, and a group of them with a parent box, on the Base UI `Checkbox` and `CheckboxGroup`. The box is the `box` part of the `control` recipe. Import: `@mattymroz/tessera/components/checkbox/checkbox`.
+A box that is checked, unchecked or mixed, and a group of them with a parent box, on the Base UI `Checkbox` and `CheckboxGroup`. The box is the `box` part of the `control` recipe. Import: `@mattymroz/tessera/checkbox`.
 
 ## Props
 
@@ -34,7 +34,7 @@ Checkbox takes no `className`, `style` or `render`.
 ## Example
 
 ```tsx
-import { Checkbox, CheckboxGroup } from '@mattymroz/tessera/components/checkbox/checkbox'
+import { Checkbox, CheckboxGroup } from '@mattymroz/tessera/checkbox'
 
 <CheckboxGroup aria-label="Pages" allValues={['1', '2']} defaultValue={['1']}>
   <Checkbox parent>Select all</Checkbox>

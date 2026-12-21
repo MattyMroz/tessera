@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { box, edgeContext, visit } from './helpers'
 
-const PAGE = '/components'
+const PAGE = '/lab/components'
 const TOLERANCE = 1
 const NARROW = 320
 const ERROR = 'The settings file is locked. Close the other window and try again.'

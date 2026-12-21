@@ -7,7 +7,7 @@ type Target = { readonly name: string; readonly clip: Box; readonly label: Box |
 
 type Difference = { readonly part: string; readonly value: number; readonly limit: number; readonly unit: string }
 
-const PAGE = '/components'
+const PAGE = '/lab/components'
 const RATIOS: readonly number[] = [1, 1.25, 1.5, 2]
 const WINDOW = { width: 1280, height: 900 }
 const SAMPLES: readonly { readonly section: string; readonly group: 'scale' | 'anchor'; readonly count: number }[] = [

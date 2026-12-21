@@ -8,9 +8,9 @@ declare global {
   }
 }
 
-const COMPONENTS = '/components'
-const EDGES = '/screens/edges'
-const OVERLAYS = '/screens/overlays'
+const COMPONENTS = '/lab/components'
+const EDGES = '/lab/edges'
+const OVERLAYS = '/lab/overlays'
 const TOLERANCE = 0.5
 const INSTANT_SUBMENU = 50
 const WIDE = 1280

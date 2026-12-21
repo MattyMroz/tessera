@@ -2,10 +2,10 @@
 
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import X from 'lucide-react/icons/x'
-import { composeRefs } from '../../lib/compose-refs'
-import { POPUP_SLOTS, TITLE_LINE_SIZE, type PopupActionsProps, type PopupDismissProps } from '../../lib/popup-slots'
-import { SlotHost, usePart, useSlotOrder } from '../../lib/slot'
-import type { Unstyled } from '../../lib/unstyled'
+import { composeRefs } from '../../parts/compose-refs'
+import { POPUP_SLOTS, TITLE_LINE_SIZE, type PopupActionsProps, type PopupDismissProps } from '../../parts/popup-slots'
+import { SlotHost, usePart, useSlotOrder } from '../../parts/slot'
+import type { Unstyled } from '../../parts/unstyled'
 import { Button, type ButtonProps } from '../button/button'
 
 const HOST = 'DialogPopup'
@@ -32,7 +32,7 @@ export function DialogPopup({ ref, children, ...props }: Unstyled<BaseDialog.Pop
         data-level="modal"
         data-variant="dialog"
         data-surface=""
-        data-inset="card"
+        data-inset="dialog"
       >
         <SlotHost value={HOST}>{children}</SlotHost>
       </BaseDialog.Popup>

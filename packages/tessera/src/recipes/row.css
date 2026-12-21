@@ -136,6 +136,20 @@
       background: color-mix(in oklab, var(--ts-state-selected-fill-color) calc(var(--ts-state-selected-fill) * 100%), transparent);
     }
 
+    &[data-variant='nav'] {
+      color: var(--ts-color-secondary-label);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    &[data-variant='nav']:is(:hover, :focus-visible, [aria-current='page']) {
+      color: var(--ts-color-label);
+    }
+
+    &[data-variant='nav'][aria-current='page'] {
+      font-weight: var(--ts-type-weight-medium);
+    }
+
     &[data-variant='group-label'] {
       color: var(--ts-color-secondary-label);
       font-size: var(--ts-type-small-size);

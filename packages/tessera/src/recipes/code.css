@@ -1,0 +1,67 @@
+@layer components {
+  [data-recipe='code'] {
+    font-family: var(--ts-type-family-mono);
+    font-size: var(--ts-type-detail-size);
+    line-height: var(--ts-type-title-leading);
+    color: var(--ts-color-label);
+
+    &[data-variant='inline'] {
+      padding-inline: var(--ts-space-inset);
+      border-radius: var(--ts-space-inset);
+      background: var(--ts-depth-sunken-bg);
+    }
+
+    &[data-variant='block'] {
+      overflow: clip;
+      border: var(--ts-shape-stroke) solid var(--ts-color-separator);
+      border-radius: var(--ts-shape-surface);
+      corner-shape: var(--ts-shape-corner);
+    }
+
+    & > [data-slot='header'] {
+      padding: var(--ts-space-inset) var(--ts-space-inset) var(--ts-space-inset) var(--ts-space-card);
+      border-block-end: var(--ts-shape-stroke) solid var(--ts-color-separator);
+      color: var(--ts-color-secondary-label);
+    }
+
+    & > [data-slot='content'] {
+      margin: 0;
+      padding: var(--ts-space-card);
+      overflow-x: auto;
+      background: var(--ts-depth-sunken-bg);
+      font: inherit;
+      white-space: pre;
+      text-box: trim-both cap alphabetic;
+      corner-shape: var(--ts-shape-corner);
+      scrollbar-width: thin;
+      scrollbar-color: var(--ts-color-quaternary-label) transparent;
+    }
+
+    & > [data-slot='content']:first-child {
+      border-start-start-radius: var(--ts-shape-surface);
+      border-start-end-radius: var(--ts-shape-surface);
+    }
+
+    & > [data-slot='content']:last-child {
+      border-end-start-radius: var(--ts-shape-surface);
+      border-end-end-radius: var(--ts-shape-surface);
+    }
+  }
+
+  [data-recipe='code'] [data-slot='token'] {
+    color: var(--ts-color-secondary-label);
+  }
+
+  [data-recipe='code'] [data-slot='token'][data-token='name'] {
+    color: var(--ts-color-label);
+    font-weight: var(--ts-type-weight-semibold);
+  }
+
+  [data-recipe='code'] [data-slot='token'][data-token='string'] {
+    color: var(--ts-color-label);
+  }
+
+  [data-recipe='code'] [data-slot='token']:is([data-token='comment'], [data-token='sign']) {
+    color: var(--ts-color-tertiary-label);
+  }
+}

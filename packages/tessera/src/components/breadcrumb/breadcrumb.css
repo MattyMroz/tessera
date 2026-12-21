@@ -1,0 +1,17 @@
+@layer components {
+  [data-component='breadcrumb'] {
+    display: flex;
+  }
+
+  [data-component='breadcrumb'] > [data-recipe='breadcrumb'] {
+    display: grid;
+    grid-auto-flow: column;
+    justify-content: start;
+    align-items: center;
+  }
+
+  [data-component='breadcrumb'] [data-slot='step'] {
+    display: flex;
+    align-items: center;
+  }
+}

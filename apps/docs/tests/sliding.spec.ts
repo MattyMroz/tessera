@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { box, visit } from './helpers'
 
-const PAGE = '/'
+const PAGE = '/lab'
 const SETTLE = 600
 const AWAY = 60
 const WARM_RETURN = 40

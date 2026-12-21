@@ -1,6 +1,6 @@
 # Field
 
-A label, a description, an error and one control that belong together, built on Base UI `Field`. Import: `@mattymroz/tessera/components/field/field`.
+A label, a description, an error and one control that belong together, built on Base UI `Field`. Import: `@mattymroz/tessera/field`.
 
 ## Parts
 
@@ -31,7 +31,7 @@ No part takes `className`, `style` or the Base UI `render`. The control is a Tes
 
 ## Slots
 
-`Field` takes `FieldLabel`, `FieldDescription`, the control and any other content, `FieldError` in this order. A part outside `Field` or inside another part (`FieldError` in `FieldLabel`) throws while rendering, and parts out of order throw when the field mounts and after every render (`lib/slot.ts`, the same model as [Dialog](dialog.md#slots)).
+`Field` takes `FieldLabel`, `FieldDescription`, the control and any other content, `FieldError` in this order. A part outside `Field` or inside another part (`FieldError` in `FieldLabel`) throws while rendering, and parts out of order throw when the field mounts and after every render (`parts/slot.ts`, the same model as [Dialog](dialog.md#slots)).
 
 The right column takes the width of the control. Fields that are children of one `Card` share the columns of the card (`subgrid`): the right column is as wide as the widest control, inputs stretch to it, and a narrower `ToggleGroup` ends at its end edge (as `setting-row` of the desktop). The error wraps inside it and never widens it (`contain: inline-size` from the `text` recipe on the error of a field), so the control does not move or grow when an error appears.
 
@@ -45,8 +45,8 @@ The right column takes the width of the control. Fields that are children of one
 ## Example
 
 ```tsx
-import { Field, FieldDescription, FieldError, FieldLabel } from '@mattymroz/tessera/components/field/field'
-import { Input } from '@mattymroz/tessera/components/input/input'
+import { Field, FieldDescription, FieldError, FieldLabel } from '@mattymroz/tessera/field'
+import { Input } from '@mattymroz/tessera/input'
 
 <Field>
   <FieldLabel>Backend URL</FieldLabel>

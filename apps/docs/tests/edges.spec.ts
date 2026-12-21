@@ -26,8 +26,8 @@ import {
   type EdgeCase,
 } from './helpers'
 
-const EDGES = '/screens/edges'
-const LAB_PAGES = ['/', '/foundation', '/components', '/screens/overlays', EDGES] as const
+const EDGES = '/lab/edges'
+const LAB_PAGES = ['/lab', '/lab/foundation', '/lab/components', '/lab/overlays', EDGES] as const
 const HIDE_BORDER = ['--_edge', 'transparent'] as const
 const HIDE_LINE = ['visibility', 'hidden'] as const
 const CONTRAST_STROKE = 2

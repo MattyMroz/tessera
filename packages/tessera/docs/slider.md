@@ -1,49 +1,70 @@
 # Slider
 
-A slider with the value inside a white pill that grows in the track of the toggle group. Own code, no provider: the host has `role="slider"` and `lib/slider.ts` drives the pointer, the keys and the flights. Import: `@mattymroz/tessera/components/slider/slider`.
+A value or a range on a track: a white fill in the track of the toggle group, with a grip at each end that can move. Own code, no provider: the track has `role="slider"` and `components/slider/slider-drive.ts` drives the pointer, the keys and the flights. Import: `@mattymroz/tessera/slider`.
 
 ## Props
 
-| Prop                              | Type                                   | Default   | Notes                                                          |
-| --------------------------------- | -------------------------------------- | --------- | -------------------------------------------------------------- |
-| `min`, `max`                      | `number`                               | required  | ends of the range                                              |
-| `step`                            | `number`                               | `1`       | a range of at most 12 steps is stepped: step dots and snapping |
-| `value`, `defaultValue`           | `number`                               | `min`     | controlled or uncontrolled value                               |
-| `onValueChange`                   | `(value) => void`                      | —         | on every change of the value                                   |
-| `onValueCommit`                   | `(value) => void`                      | —         | once when a drag ends, at once for a key                       |
-| `format`                          | `(value) => string`                    | the value | text in the pill and `aria-valuetext`                          |
-| `end`                             | `string`                               | —         | text at the end of the track; fades before the pill reaches it |
-| `size`                            | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | inherited | pill height = control height                                   |
-| `disabled`                        | `boolean`                              | `false`   | `aria-disabled`, out of the tab order                          |
-| `aria-label` or `aria-labelledby` | `string`                               | required  | the name of the slider                                         |
+`Slider`:
 
-Slider takes no `className`, `style` or `render`. It fills the width its parent gives it and is never narrower than the pill of its widest value plus 2.5 × the height.
+| Prop                    | Type                                        | Default   | Notes                                                                                             |
+| ----------------------- | ------------------------------------------- | --------- | ------------------------------------------------------------------------------------------------- |
+| `min`, `max`            | `number`                                    | required  | ends of the range                                                                                 |
+| `step`                  | `number`                                    | `1`       | a range of at most 12 steps is stepped: step dots and stops                                       |
+| `value`, `defaultValue` | `number`                                    | `min`     | controlled or uncontrolled value                                                                  |
+| `onValueChange`         | `(value) => void`                           | —         | on every change of the value                                                                      |
+| `onValueCommit`         | `(value) => void`                           | —         | once when a drag ends, at once for a key and for a typed value                                    |
+| `label`                 | `ReactNode`                                 | —         | visible name over the start of the track; without it `aria-label` or `aria-labelledby`            |
+| `layout`                | `'above' \| 'inside' \| 'bare'`             | see notes | where the value stands: over the end of the track, in the fill, nowhere; `inside` without a label |
+| `format`                | `(value) => string`                         | the value | text of the value and `aria-valuetext`                                                            |
+| `editLabel`             | `string`                                    | —         | turns the value over the track into a text field and names it                                     |
+| `ends`                  | `[ReactNode, ReactNode]`                    | —         | texts under both ends of the track                                                                |
+| `size`                  | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`      | inherited | height of the fill = control height                                                               |
+| `sliding`               | `'stretch' \| 'glide' \| 'bounce' \| 'off'` | inherited | how the fill travels after a tap or a key                                                         |
+| `disabled`              | `boolean`                                   | `false`   | `aria-disabled`, dimmed, out of the tab order                                                     |
+
+`SliderRange` takes the same props with a pair `[low, high]` instead of a number, and:
+
+| Prop         | Type                | Default  | Notes                                             |
+| ------------ | ------------------- | -------- | ------------------------------------------------- |
+| `layout`     | `'above' \| 'bare'` | `above`  | `bare` without a label                            |
+| `gripLabels` | `[string, string]`  | required | names of the low and the high grip                |
+| `editLabels` | `[string, string]`  | —        | turns both values into text fields and names them |
+
+Neither part takes `className`, `style` or `render`. A slider fills the width its parent gives it.
 
 ## Rendered attributes
 
-`<div role="slider" tabindex="0" aria-valuemin aria-valuemax aria-valuenow aria-valuetext data-component="slider" data-recipe="surface" data-level="sunken" data-surface="track" data-variant="slider" data-focus="outer">` with, in paint order:
+`<div data-component="slider" data-layout data-size data-sliding>` with `<div data-slot="head">` (the label and the value), the track and `<div data-slot="ends">`.
 
-- `<span data-slot="marks">` with one `<span data-slot="mark">` per step after the first (stepped ranges only);
-- `<span data-slot="end">` (with `end`), `data-covered` while the pill is near it;
-- `<span data-recipe="indicator" data-variant="fill">`: `<span data-slot="cap">` (the start, as wide as the value text), `<span data-slot="lane">` (a container, so the end moves in `cqi` of its length) with `<span data-slot="bar">` (scaled on X) and `<span data-slot="ride">` (the end of the pill, translated on X) that holds `<span data-slot="grip">`;
-- `<span data-slot="value">` with hidden `<span data-slot="sizer">` samples of the widest values and the shown `<span data-slot="label">`.
+The track is `<div data-slot="track" data-recipe="surface" data-level="sunken" data-surface="track" data-variant="slider">`. In `Slider` it is the `role="slider"` with `aria-valuemin`, `aria-valuemax`, `aria-valuenow` and `aria-valuetext`; in `SliderRange` it is a `role="group"` and each grip is a `role="slider"`. In paint order it holds:
 
-While it is used the host carries `data-dragging` (pointer down), `data-moving` (the pill follows the pointer), `data-over` and `data-wall="start|end"` (pulled past an end).
+- `data-recipe="indicator" data-variant="marks"`: one `data-slot="mark"` per step (a stepped `Slider` only);
+- `data-recipe="indicator" data-variant="fill"`: a `cap` at the start, a `lane` with the `bar` (scaled) and the `cap` at the end (moved); in a range both caps stand in the lane;
+- `data-recipe="indicator" data-variant="grip"`: a `lane` with one `data-slot="grip"` per value;
+- `data-slot="value"` with the layout `inside`: hidden `sizer` samples of the widest values and the shown text.
+
+The three lanes share one geometry: the grip stands at the value, and the fill reaches `--ts-shape-grip-inset` past it. A lane is a container, so its parts move in `cqi` of its length. From right to left the lane is mirrored (`scale: -1 1`).
+
+While it is used the track carries `data-dragging` (pointer down), `data-moving` (the grip follows the pointer), `data-over` and `data-wall="start|end"` (pulled past an end); the held grip carries `data-held`.
 
 ## Behaviour
 
-- Geometry: track and pill of the toggle group (`--ts-size-height`, `--ts-shape-control-radius`, inset of the `track` surface); the end of the pill is one height wide and the grip is `--ts-size-grip` long (2/5 of the height). The start of the pill is as wide as the widest value text, so the pill never jumps when the text changes.
-- Grab: a press on the end of the pill (the cap around the grip) changes nothing and the pill follows the pointer 1:1. A press and release without a move puts the end of the pill where it was pressed.
-- Press elsewhere (the middle of the pill, the empty track): the end of the pill flies under the pointer and lands after `--ts-motion-duration-choice`, also while the pointer moves; then it follows 1:1.
-- Stepped range: the pill stands on a step and flies to the next one when the pointer reaches it, never ahead of the pointer; the flight is the choice flight of the indicator (`lib/flight.ts`: 220 ms, overshoot 0.1 × the height, kept inside the track).
+- Grab: a press within the grip changes nothing and the grip follows the pointer 1:1. A press and release without a move puts the grip where it was pressed.
+- Press elsewhere: the grip flies under the pointer first and the fill catches up with it, also while the pointer moves; then both follow 1:1. A range moves the nearer grip.
+- Stepped range: the grip stands on a step and flies to the next one when the pointer reaches it, never ahead of the pointer.
+- A range keeps `low ≤ high`: a grip stops at the other one, and two equal values still show two grips.
 - Past an end the track stretches towards the pointer, at most 2/7 of the height, and springs back when released.
-- Keys: arrows step (mirrored from right to left), Page Up and Page Down step by a tenth of the range, Home and End jump to the ends. Each key flies the pill and commits at once.
-- Text: a number changes in the same frame, so the new value is readable at once; a word (Low → Medium) fades the old text out and the new one in with the swap blur for `--ts-motion-duration-choice`, the time of the flight of the pill. A change is a number change when the two texts differ only in digits, separators and spaces (`$100` → `$200`, `9%` → `10%`).
-- Motion uses compositor properties only (`translate` of the ride, `scale` of the bar and of the track); layers exist from the first move to the release. With `motion: off` and reduced motion the pill stands at its place in one frame and nothing stretches.
+- Keys: arrows step (mirrored from right to left), Page Up and Page Down step by a tenth of the range, Home and End jump to the ends. Each key commits at once.
+- Typed value (`editLabel`): a click selects the bare number; Enter or leaving the field takes the nearest step inside the range; Escape and a text without a number give the old value back; a number outside the range is marked `aria-invalid` while it is typed.
+- Text: a number changes in the same frame; a word (Low → Medium) fades out while the new one fades in with the swap blur. A change is a number change when the two texts differ only in digits, separators and spaces.
+- Motion uses `translate` and `scale` only. The grip takes `--ts-motion-duration-lead`, the fill `--ts-motion-duration-fill`; with `sliding="off"`, with the motion `off` and under reduced motion both stand at their place in one frame and nothing stretches.
 
 ## Example
 
 ```tsx
-<Slider min={0} max={100} defaultValue={40} format={(value) => `${value}%`} end="100%" aria-label="Opacity" />
-<Slider min={0} max={3} defaultValue={1} format={(value) => EFFORT[value]} aria-label="Effort" />
+import { Slider, SliderRange } from '@mattymroz/tessera/slider'
+
+<Slider label="Volume" min={0} max={100} defaultValue={60} format={(value) => `${value}%`} editLabel="Volume in percent" />
+<Slider aria-label="Effort" min={0} max={3} defaultValue={1} format={(value) => EFFORT[value]} />
+<SliderRange label="Price" min={0} max={500} step={10} defaultValue={[150, 350]} ends={['$0', '$500']} gripLabels={['Lowest price', 'Highest price']} />
 ```

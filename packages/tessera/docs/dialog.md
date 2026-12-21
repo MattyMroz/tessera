@@ -1,6 +1,6 @@
 # Dialog
 
-Modal window over a scrim, built on Base UI `Dialog`. Import: `@mattymroz/tessera/components/dialog/dialog`. A question that needs an answer ("Delete project?") is an [Alert Dialog](alert-dialog.md): `confirm()` or `AlertDialog` with the parts below.
+Modal window over a scrim, built on Base UI `Dialog`. Import: `@mattymroz/tessera/dialog`. A question that needs an answer ("Delete project?") is an [Alert Dialog](alert-dialog.md): `confirm()` or `AlertDialog` with the parts below.
 
 ## Parts
 
@@ -21,7 +21,7 @@ No part takes `className`, `style` or the Base UI `render`: the parent lays the 
 
 `DialogPopup` takes its slots in one order: `DialogTitle`, `DialogDescription`, any content, `DialogActions`, `DialogDismiss`. The DOM order is the reading, Tab and visual order, so the main action written last in `DialogActions` is also the last button, and the close button is the last stop of Tab. The recipes place every slot: the title at the top, trimmed to the cap height, the actions at the end, the close button in the corner. The consumer writes no style.
 
-A slot in a wrong place does not render (`lib/slot.ts`):
+A slot in a wrong place does not render (`parts/slot.ts`):
 
 - a part outside `DialogPopup` or inside another part (`DialogDismiss` in `DialogActions`, `DialogTitle` in `DialogDescription`) throws while rendering: `Tessera: <DialogDismiss> is a part of <DialogPopup>: place it inside <DialogPopup>, outside its other parts.`;
 - slots out of order throw when the popup mounts and after every render of the popup: `Tessera: <DialogPopup> lays out its slots in the order title, description, content, actions, close, so the title cannot come after the actions.`
@@ -39,7 +39,7 @@ A part wrapped in an element of the consumer still renders: the check sees the h
 - Backdrop: `data-recipe="surface" data-variant="backdrop"`: fixed over the viewport, `--ts-color-scrim`, no blur.
 - Popup: `data-recipe="surface" data-level="modal" data-variant="dialog" data-surface data-inset="card"`: fixed and centred, sized by its content up to the viewport minus the `card` gap on each side, scrolls when taller without a native scrollbar and without a gutter, so the padding stays the same on all four sides. The padding is `--ts-shape-inset`: the `card` gap plus a quarter of the round radius of the dialog; the first and the last line of text are trimmed to the cap height and the baseline, so the text is as far from the top as from the side. Children form a column with the `group` gap. The dialog is not a container: its actions follow the page width (`data-variant="page"` is the container).
 - Title: `data-recipe="text" data-variant="title" data-slot="title" data-size="sm"`, trimmed to the cap height. Description: `data-recipe="text" data-variant="description" data-slot="description"`.
-- `DialogDismiss`: absolute in the top-end corner, `--ts-shape-inset` from the top and the end edge. Its size comes from the line of the title, not from the `size` axis: the title and the button both take `TITLE_LINE_SIZE` (`sm`, whose height of 20 px is the title leading, `lib/popup-slots.ts`), so the title stays above the button in the hierarchy at every size and the dismiss takes no `size` prop. Its radius is `--ts-shape-concentric`: in a tight corner (offset under 16 px) the dialog radius minus that offset (at least 4 px, at most a circle), in a roomy one (16 px and more, as the `card` gap of every density gives) the own radius of the button. With it the title is as tall as the button, centred on it, and keeps the button width plus the `group` gap free at its end.
+- `DialogDismiss`: absolute in the top-end corner, `--ts-shape-inset` from the top and the end edge. Its size comes from the line of the title, not from the `size` axis: the title and the button both take `TITLE_LINE_SIZE` (`sm`, whose height of 20 px is the title leading, `parts/popup-slots.ts`), so the title stays above the button in the hierarchy at every size and the dismiss takes no `size` prop. Its radius is `--ts-shape-concentric`: in a tight corner (offset under 16 px) the dialog radius minus that offset (at least 4 px, at most a circle), in a roomy one (16 px and more, as the `card` gap of every density gives) the own radius of the button. With it the title is as tall as the button, centred on it, and keeps the button width plus the `group` gap free at its end.
 
 ## Behaviour
 
@@ -50,7 +50,7 @@ A part wrapped in an element of the consumer still renders: the check sees the h
 ## Example
 
 ```tsx
-import { Dialog, DialogActions, DialogClose, DialogDescription, DialogPopup, DialogTitle, DialogTrigger } from '@mattymroz/tessera/components/dialog/dialog'
+import { Dialog, DialogActions, DialogClose, DialogDescription, DialogPopup, DialogTitle, DialogTrigger } from '@mattymroz/tessera/dialog'
 
 <Dialog>
   <DialogTrigger variant="solid">Rename</DialogTrigger>

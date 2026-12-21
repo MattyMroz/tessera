@@ -1,6 +1,6 @@
-import { milliseconds } from '@mattymroz/tessera/lib/motion'
-import { THEME_CONFIG, type Choices } from '@mattymroz/tessera/lib/theme'
-import { TONES, type Tone } from '@mattymroz/tessera/lib/tone'
+import { milliseconds } from '@mattymroz/tessera/sliding/motion'
+import { THEME_CONFIG, type Choices } from '@mattymroz/tessera/theme/theme'
+import { TONES, type Tone } from '@mattymroz/tessera/parts/tone'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import {
   alphaOf,
@@ -28,11 +28,11 @@ import {
 } from './helpers'
 
 const TOLERANCE = 0.5
-const FOUNDATION = '/foundation'
-const COMPONENTS = '/components'
+const FOUNDATION = '/lab/foundation'
+const COMPONENTS = '/lab/components'
 const TUNED_FOLLOW = '300'
 const TUNED_HOVER_OUT = '200'
-const OVERLAYS = '/screens/overlays'
+const OVERLAYS = '/lab/overlays'
 const SETTLE = 600
 const LONG_LIVED_LAYERS = 12
 const SLOW_FOLLOW = '600ms'
@@ -106,7 +106,7 @@ const MIN_RAIL = 2
 const BAR_VALUE = 0.4
 const LOOPS = ['spin', 'sweep', 'pulse'] as const
 const LOOP_PROPERTIES: Readonly<Record<(typeof LOOPS)[number], string>> = { spin: 'rotate', sweep: 'translate', pulse: 'opacity' }
-const EDGES = '/screens/edges'
+const EDGES = '/lab/edges'
 const RAIL_TRACKS = 2
 const COLOURED_TONES: readonly Tone[] = TONES.filter((tone) => tone !== 'neutral')
 const TREE_INDENT: readonly (readonly [number, number])[] = [
@@ -928,7 +928,7 @@ test('stacks a menu and a popover opened from a dialog over it, a toast over the
 })
 
 test('opens a select over its trigger without locking the page, keeps its scrollbar and carries the list with the trigger', async ({ page }) => {
-  await visit(page, '/')
+  await visit(page, '/lab')
   const select = page.getByRole('region', { name: 'Select', exact: true }).getByRole('combobox').nth(1)
   await select.scrollIntoViewIfNeeded()
   const width = await page.evaluate(() => document.documentElement.clientWidth)
@@ -950,7 +950,7 @@ test('opens a select over its trigger without locking the page, keeps its scroll
 })
 
 test('keeps the sticky columns of the page in the window while a context menu locks the scroll', async ({ page }) => {
-  await visit(page, '/')
+  await visit(page, '/lab')
   const columns = (): Promise<number[]> =>
     page.evaluate(() => [...document.querySelectorAll('nav[aria-label="Elements"], aside[aria-label="Theme"]')].map((element) => Math.round(element.getBoundingClientRect().top)))
   const area = page.getByText('Right-click this page', { exact: true })
@@ -979,7 +979,7 @@ test('tunes the follow and the hover exit on <html> from the motion lab of the p
 })
 
 test('brings the element of a link of the element list to the top again when its link is clicked a second time after scrolling away', async ({ page }) => {
-  await page.goto('/')
+  await page.goto('/lab')
   const link = page.getByRole('navigation', { name: 'Elements' }).getByRole('link', { name: 'Menubar', exact: true })
   const top = (): Promise<number> => page.evaluate(() => Math.round(document.getElementById('menubar')?.getBoundingClientRect().top ?? Number.NaN))
   await link.click()

@@ -1,0 +1,29 @@
+@layer components {
+  [data-component='splitter'] {
+    display: flex;
+  }
+
+  [data-component='splitter'][data-orientation='vertical'] {
+    flex-direction: column;
+  }
+
+  [data-component='splitter'] > [data-slot='panel'] {
+    display: grid;
+    grid-template-columns: 100%;
+    grid-template-rows: 100%;
+  }
+
+  [data-component='splitter'] > [data-slot='handle'] {
+    display: grid;
+    grid-template-columns: 100%;
+    grid-template-rows: 100%;
+    flex: none;
+    place-items: center;
+  }
+
+  [data-component='splitter'] > [data-slot='handle']::before,
+  [data-component='splitter'] > [data-slot='handle'] > [data-slot='bar'] {
+    grid-row: 1;
+    grid-column: 1;
+  }
+}

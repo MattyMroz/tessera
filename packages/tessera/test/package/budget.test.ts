@@ -3,12 +3,12 @@ import { dirname, relative, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { minifySync } from 'rolldown/utils'
 import { expect, it } from 'vitest'
-import { INSTANCE_KEYS } from '../../src/lib/instance'
-import { filesIn, packageDir } from './helpers'
+import { INSTANCE_KEYS } from '../../src/parts/instance'
+import { filesIn, isComponentEntry, packageDir } from './helpers'
 
 const PUBLIC_VARIABLE_BUDGET = 250
 const COMPONENT_BYTES = 3072
-const COMPONENT_BYTES_RAISED: Readonly<Record<string, number>> = { 'components/tooltip/tooltip.js': 4096, 'components/slider/slider.js': 5120 }
+const COMPONENT_BYTES_RAISED: Readonly<Record<string, number>> = { 'components/tooltip/tooltip.js': 4096, 'components/slider/slider.js': 7680 }
 const V2_CSS_BYTES = 80_707
 const CSS_SHARE_OF_V2 = 0.7
 const GZIP_LEVEL = 9
@@ -39,8 +39,10 @@ it('keeps the public variables of the built CSS within the budget', () => {
 })
 
 const name = (file: string): string => relative(dist, file).replaceAll('\\', '/')
-const componentFiles = filesIn(resolve(dist, 'components'), /\.js$/)
-const libFiles = filesIn(resolve(dist, 'lib'), /\.js$/)
+const LIBRARY_FOLDERS = ['behavior', 'parts', 'sliding', 'theme']
+const componentFiles = filesIn(resolve(dist, 'components'), /\.js$/).filter(isComponentEntry)
+const componentHelpers = filesIn(resolve(dist, 'components'), /\.js$/).filter((file) => !isComponentEntry(file))
+const libFiles = [...LIBRARY_FOLDERS.flatMap((folder) => filesIn(resolve(dist, folder), /\.js$/)), ...componentHelpers]
 
 function importsOf(file: string): string[] {
   return [...readFileSync(file, 'utf8').matchAll(RELATIVE_IMPORT)].map(([, specifier = '']) => resolve(dirname(file), specifier))
@@ -70,7 +72,7 @@ function gzipped(text: string): number {
 
 it('finds the built components and lib modules it measures', () => {
   expect(componentFiles.length).toBeGreaterThan(0)
-  expect(libFiles.length).toBeGreaterThan(0)
+  expect(componentHelpers.length).toBeGreaterThan(0)
   expect([...consumers.values()].some((found) => found.length === 1)).toBe(true)
 })
 

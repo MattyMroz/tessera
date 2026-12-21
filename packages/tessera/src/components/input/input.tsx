@@ -2,9 +2,9 @@
 
 import { Field as BaseField } from '@base-ui/react/field'
 import type { ReactNode } from 'react'
-import { focusFieldOnPress } from '../../lib/focus-field'
-import type { Choices } from '../../lib/theme'
-import type { Unstyled } from '../../lib/unstyled'
+import { focusFieldOnPress } from '../../behavior/focus-field'
+import type { Choices } from '../../theme/theme'
+import type { Unstyled } from '../../parts/unstyled'
 
 export type InputProps = Unstyled<BaseField.Control.Props, 'size'> & {
   size?: Choices['size']

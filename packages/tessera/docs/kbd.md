@@ -1,6 +1,6 @@
 # Kbd
 
-A keyboard key, or a combination of keys, as a static keycap of the `control` recipe. Import: `@mattymroz/tessera/components/kbd/kbd`.
+A keyboard key, or a combination of keys, as a static keycap of the `control` recipe. Import: `@mattymroz/tessera/kbd`.
 
 ## Props
 
@@ -34,8 +34,8 @@ Every other `<kbd>` prop reaches the outer element. Kbd takes no `className` or 
 ## Example
 
 ```tsx
-import { Kbd } from '@mattymroz/tessera/components/kbd/kbd'
-import { MenuItem } from '@mattymroz/tessera/components/menu/menu'
+import { Kbd } from '@mattymroz/tessera/kbd'
+import { MenuItem } from '@mattymroz/tessera/menu'
 
 <Kbd>K</Kbd>
 <Kbd keys={['Ctrl', 'Shift', 'S']} />

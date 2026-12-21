@@ -1,0 +1,164 @@
+import { GROUPS, type Page } from '../site/doc'
+import type { SidebarGroup } from '../site/sidebar'
+import * as accordionDemos from './accordion/demos'
+import { doc as accordion } from './accordion/doc'
+import * as alertDemos from './alert/demos'
+import { doc as alert } from './alert/doc'
+import * as alertDialogDemos from './alert-dialog/demos'
+import { doc as alertDialog } from './alert-dialog/doc'
+import * as avatarDemos from './avatar/demos'
+import { doc as avatar } from './avatar/doc'
+import * as badgeDemos from './badge/demos'
+import { doc as badge } from './badge/doc'
+import * as breadcrumbDemos from './breadcrumb/demos'
+import { doc as breadcrumb } from './breadcrumb/doc'
+import * as buttonDemos from './button/demos'
+import { doc as button } from './button/doc'
+import * as buttonGroupDemos from './button-group/demos'
+import { doc as buttonGroup } from './button-group/doc'
+import * as cardDemos from './card/demos'
+import { doc as card } from './card/doc'
+import * as checkboxDemos from './checkbox/demos'
+import { doc as checkbox } from './checkbox/doc'
+import * as codeDemos from './code/demos'
+import { doc as code } from './code/doc'
+import * as comboboxDemos from './combobox/demos'
+import { doc as combobox } from './combobox/doc'
+import * as contextMenuDemos from './context-menu/demos'
+import { doc as contextMenu } from './context-menu/doc'
+import * as dialogDemos from './dialog/demos'
+import { doc as dialog } from './dialog/doc'
+import * as emptyStateDemos from './empty-state/demos'
+import { doc as emptyState } from './empty-state/doc'
+import * as fieldDemos from './field/demos'
+import { doc as field } from './field/doc'
+import * as headingDemos from './heading/demos'
+import { doc as heading } from './heading/doc'
+import * as inputDemos from './input/demos'
+import { doc as input } from './input/doc'
+import * as kbdDemos from './kbd/demos'
+import { doc as kbd } from './kbd/doc'
+import * as menuDemos from './menu/demos'
+import { doc as menu } from './menu/doc'
+import * as menubarDemos from './menubar/demos'
+import { doc as menubar } from './menubar/doc'
+import * as navDemos from './nav/demos'
+import { doc as nav } from './nav/doc'
+import * as numberFieldDemos from './number-field/demos'
+import { doc as numberField } from './number-field/doc'
+import * as paginationDemos from './pagination/demos'
+import { doc as pagination } from './pagination/doc'
+import * as popoverDemos from './popover/demos'
+import { doc as popover } from './popover/doc'
+import * as progressDemos from './progress/demos'
+import { doc as progress } from './progress/doc'
+import * as progressRingDemos from './progress-ring/demos'
+import { doc as progressRing } from './progress-ring/doc'
+import * as radioDemos from './radio/demos'
+import { doc as radio } from './radio/doc'
+import * as scrollAreaDemos from './scroll-area/demos'
+import { doc as scrollArea } from './scroll-area/doc'
+import * as selectDemos from './select/demos'
+import { doc as select } from './select/doc'
+import * as separatorDemos from './separator/demos'
+import { doc as separator } from './separator/doc'
+import * as skeletonDemos from './skeleton/demos'
+import { doc as skeleton } from './skeleton/doc'
+import * as sliderDemos from './slider/demos'
+import { doc as slider } from './slider/doc'
+import * as spinnerDemos from './spinner/demos'
+import { doc as spinner } from './spinner/doc'
+import * as splitterDemos from './splitter/demos'
+import { doc as splitter } from './splitter/doc'
+import * as switchDemos from './switch/demos'
+import { doc as switchDoc } from './switch/doc'
+import * as tableDemos from './table/demos'
+import { doc as table } from './table/doc'
+import * as tabsDemos from './tabs/demos'
+import { doc as tabs } from './tabs/doc'
+import * as textDemos from './text/demos'
+import { doc as text } from './text/doc'
+import * as textareaDemos from './textarea/demos'
+import { doc as textarea } from './textarea/doc'
+import * as toastDemos from './toast/demos'
+import { doc as toast } from './toast/doc'
+import * as toggleDemos from './toggle/demos'
+import { doc as toggle } from './toggle/doc'
+import * as toggleGroupDemos from './toggle-group/demos'
+import { doc as toggleGroup } from './toggle-group/doc'
+import * as toolbarDemos from './toolbar/demos'
+import { doc as toolbar } from './toolbar/doc'
+import * as tooltipDemos from './tooltip/demos'
+import { doc as tooltip } from './tooltip/doc'
+import * as treeDemos from './tree/demos'
+import { doc as tree } from './tree/doc'
+
+export const PAGES: readonly Page[] = [
+  { doc: button, demos: buttonDemos },
+  { doc: buttonGroup, demos: buttonGroupDemos },
+  { doc: toggle, demos: toggleDemos },
+  { doc: toggleGroup, demos: toggleGroupDemos },
+  { doc: toolbar, demos: toolbarDemos },
+  { doc: field, demos: fieldDemos },
+  { doc: input, demos: inputDemos },
+  { doc: textarea, demos: textareaDemos },
+  { doc: numberField, demos: numberFieldDemos },
+  { doc: select, demos: selectDemos },
+  { doc: combobox, demos: comboboxDemos },
+  { doc: checkbox, demos: checkboxDemos },
+  { doc: radio, demos: radioDemos },
+  { doc: switchDoc, demos: switchDemos },
+  { doc: slider, demos: sliderDemos },
+  { doc: nav, demos: navDemos },
+  { doc: tabs, demos: tabsDemos },
+  { doc: breadcrumb, demos: breadcrumbDemos },
+  { doc: pagination, demos: paginationDemos },
+  { doc: menu, demos: menuDemos },
+  { doc: contextMenu, demos: contextMenuDemos },
+  { doc: menubar, demos: menubarDemos },
+  { doc: tree, demos: treeDemos },
+  { doc: dialog, demos: dialogDemos },
+  { doc: alertDialog, demos: alertDialogDemos },
+  { doc: popover, demos: popoverDemos },
+  { doc: tooltip, demos: tooltipDemos },
+  { doc: toast, demos: toastDemos },
+  { doc: text, demos: textDemos },
+  { doc: heading, demos: headingDemos },
+  { doc: badge, demos: badgeDemos },
+  { doc: kbd, demos: kbdDemos },
+  { doc: avatar, demos: avatarDemos },
+  { doc: card, demos: cardDemos },
+  { doc: table, demos: tableDemos },
+  { doc: code, demos: codeDemos },
+  { doc: separator, demos: separatorDemos },
+  { doc: alert, demos: alertDemos },
+  { doc: progress, demos: progressDemos },
+  { doc: progressRing, demos: progressRingDemos },
+  { doc: spinner, demos: spinnerDemos },
+  { doc: skeleton, demos: skeletonDemos },
+  { doc: emptyState, demos: emptyStateDemos },
+  { doc: accordion, demos: accordionDemos },
+  { doc: scrollArea, demos: scrollAreaDemos },
+  { doc: splitter, demos: splitterDemos },
+]
+
+const GUIDES: SidebarGroup = {
+  label: 'Get started',
+  items: [
+    { href: '/docs', title: 'Introduction' },
+    { href: '/docs/installation', title: 'Installation' },
+    { href: '/docs/pillars', title: 'Pillars' },
+    { href: '/docs/theming', title: 'Theming' },
+    { href: '/docs/sliding', title: 'Sliding' },
+    { href: '/docs/mcp', title: 'AI and MCP' },
+    { href: '/docs/changelog', title: 'Changelog' },
+  ],
+}
+
+export const SIDEBAR: readonly SidebarGroup[] = [
+  GUIDES,
+  ...GROUPS.map((group) => ({
+    label: group,
+    items: PAGES.filter(({ doc }) => doc.group === group).map(({ doc }) => ({ href: `/components/${doc.name}`, title: doc.title })),
+  })).filter(({ items }) => items.length > 0),
+]

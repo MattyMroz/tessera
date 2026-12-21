@@ -1,0 +1,114 @@
+@layer components {
+  [data-recipe='progress-ring'] {
+    --_tint: var(--ts-color-tint);
+    --_side: var(--ts-size-step);
+    inline-size: var(--_side);
+    block-size: var(--_side);
+    color: var(--ts-color-label);
+    font-family: var(--ts-type-family-sans);
+    font-size: var(--ts-size-text);
+    line-height: var(--ts-size-leading);
+    font-weight: var(--ts-type-weight-medium);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    vertical-align: middle;
+
+    &[data-layout='inside'] {
+      --_side: calc(var(--ts-size-step) + var(--ts-size-step));
+    }
+
+    & > [data-slot] > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    & > [data-slot='track'],
+    & > [data-slot='arc'],
+    & > [data-slot='turn'] {
+      stroke-width: var(--ts-size-mark-stroke);
+    }
+
+    & > [data-slot='track'] {
+      color: color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-press) * 100%), transparent);
+    }
+
+    & > [data-slot='arc'],
+    & > [data-slot='turn'] {
+      color: var(--_tint);
+    }
+
+    & > [data-slot='arc'] {
+      --_share: var(--ts-i-value);
+      stroke-dasharray: var(--_share) 1;
+      opacity: 0;
+      transition: opacity var(--ts-motion-duration-scene) var(--ts-motion-ease-out);
+    }
+
+    & > [data-slot='arc'][data-shown] {
+      opacity: 1;
+    }
+
+    &[data-grows] > [data-slot='arc']:not([data-shown]) {
+      transition-duration: calc(var(--ts-motion-duration-scene) * 0);
+      transition-delay: var(--ts-motion-duration-scene);
+    }
+
+    &:not([data-grows]) > [data-slot='arc'][data-shown] {
+      transition-duration: calc(var(--ts-motion-duration-scene) * 0);
+    }
+
+    & > [data-slot='turn'] {
+      animation: var(--ts-motion-spin) var(--ts-motion-loop) linear infinite;
+    }
+
+    & > [data-slot='icon'] {
+      inline-size: var(--ts-size-icon);
+      block-size: var(--ts-size-icon);
+      stroke-width: var(--ts-size-icon-stroke);
+    }
+
+    &[data-tone] > [data-slot='icon'] {
+      color: var(--_tint);
+    }
+
+    & > [data-slot='label'] {
+      padding-block: var(--ts-size-cap-pad);
+      text-box: trim-both cap alphabetic;
+    }
+
+    &[data-tone='neutral'] {
+      --_tint: var(--ts-color-label);
+    }
+
+    &[data-tone='accent'] {
+      --_tint: var(--ts-color-tint);
+    }
+
+    &[data-tone='danger'] {
+      --_tint: var(--ts-color-danger);
+    }
+
+    &[data-tone='success'] {
+      --_tint: var(--ts-color-success);
+    }
+
+    &[data-tone='warning'] {
+      --_tint: var(--ts-color-warning);
+    }
+
+    &[data-tone='info'] {
+      --_tint: var(--ts-color-info);
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-recipe='progress-ring'] {
+      --_tint: Highlight;
+    }
+
+    [data-recipe='progress-ring'] > [data-slot='track'] {
+      color: GrayText;
+    }
+  }
+}

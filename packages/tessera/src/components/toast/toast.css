@@ -1,0 +1,34 @@
+@layer components {
+  [data-component='toast'] [data-slot='content'] {
+    display: flex;
+    align-items: center;
+    gap: var(--ts-space-group);
+  }
+
+  [data-component='toast'] [data-slot='message'] {
+    display: grid;
+    flex: 1;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: var(--ts-space-inset) var(--ts-space-group);
+  }
+
+  [data-component='toast'] [data-slot='message'] > [data-slot='title']:first-child {
+    grid-column: 1 / -1;
+  }
+
+  [data-component='toast'] [data-slot='message'] > [data-slot='description'] {
+    grid-column: 1 / -1;
+  }
+
+  [data-component='toast'] [data-slot='message']:has(> [data-slot='icon']) > [data-slot='description'] {
+    grid-column: 2;
+  }
+
+  [data-component='toast'] [data-slot='controls'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ts-space-inset);
+  }
+}
