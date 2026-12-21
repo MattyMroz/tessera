@@ -96,6 +96,9 @@
     [data-recipe='skeleton'][data-loading] [data-slot='block'],
     [data-recipe='skeleton'] [data-slot='line'] > [data-slot='bar'] {
       outline: var(--ts-shape-stroke) solid GrayText;
+      outline-offset: calc(-1 * var(--ts-shape-stroke));
+      background: transparent;
+      forced-color-adjust: none;
     }
 
     [data-recipe='skeleton'] > [data-slot='light'] {

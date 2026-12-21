@@ -2,11 +2,11 @@ import { CodeBlock } from '@mattymroz/tessera/code'
 import { CopyButton } from './copy-button'
 import { tokensOf } from './source'
 
-export function SourceCode({ code, title }: { readonly code: string; readonly title?: string }) {
+export function SourceCode({ code, title = 'example.tsx' }: { readonly code: string; readonly title?: string }) {
   return (
-    <CodeBlock title={title ?? 'example.tsx'} action={<CopyButton text={code} />}>
+    <CodeBlock title={title} action={<CopyButton text={code} />}>
       <code>
-        {tokensOf(code).map(({ kind, text }, index) =>
+        {tokensOf(code, title).map(({ kind, text }, index) =>
           kind === 'plain' ? (
             text
           ) : (

@@ -21,6 +21,10 @@
     box-shadow: 0 0 0 var(--ts-focus-halo) var(--ts-focus-halo-color);
   }
 
+  [data-focus][data-variant='inline']:has(> [data-slot='input']:focus-visible) {
+    box-shadow: none;
+  }
+
   [data-focus]:has(> [data-slot='input']:is([aria-invalid='true'], :user-invalid):focus-visible) {
     outline-color: var(--ts-state-invalid-color);
   }

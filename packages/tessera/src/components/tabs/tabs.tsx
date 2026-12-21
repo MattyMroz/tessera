@@ -6,22 +6,24 @@ import { composeRefs } from '../../parts/compose-refs'
 import { useHost } from '../../parts/slot'
 import type { Unstyled } from '../../parts/unstyled'
 import { usePill } from '../../sliding/pill'
-import { Pill } from '../../sliding/pill-element'
+import { Pill, type PillVariant } from '../../sliding/pill-element'
 import type { Choices } from '../../theme/theme'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-export type TabsVariant = 'track' | 'line'
+export const TABS_VARIANTS = ['folder', 'track', 'line'] as const
+
+export type TabsVariant = (typeof TABS_VARIANTS)[number]
 
 export type TabsProps = Unstyled<BaseTabs.Root.Props, 'value' | 'defaultValue' | 'onValueChange' | 'orientation'> & {
   readonly value?: string
   readonly defaultValue: string
   readonly onValueChange?: (value: string) => void
+  readonly variant?: TabsVariant
 }
 
 export type TabsListProps = Unstyled<BaseTabs.List.Props, 'aria-label'> & {
   readonly 'aria-label': string
-  readonly variant?: TabsVariant
   readonly size?: Choices['size']
   readonly sliding?: Choices['sliding']
 }
@@ -29,15 +31,17 @@ export type TabsListProps = Unstyled<BaseTabs.List.Props, 'aria-label'> & {
 export type TabProps = Unstyled<BaseTabs.Tab.Props, 'children'> & { readonly icon?: ReactNode; readonly children: ReactNode }
 
 const TAB = '[role="tab"]'
-const TabsContext = createContext<{ readonly chosen: string } | null>(null)
+const PILLS = { folder: 'folder', track: 'raised', line: 'line' } as const satisfies Record<TabsVariant, PillVariant>
+const TabsContext = createContext<{ readonly chosen: string; readonly variant: TabsVariant } | null>(null)
 
 // ── Parts ─────────────────────────────────────────────────────────────────────
 
-export function Tabs({ value, defaultValue, onValueChange, ...props }: TabsProps) {
+export function Tabs({ value, defaultValue, onValueChange, variant: wanted, ...props }: TabsProps) {
   const [own, setOwn] = useState(defaultValue)
   const chosen = value ?? own
+  const variant = wanted ?? 'folder'
   return (
-    <TabsContext value={{ chosen }}>
+    <TabsContext value={{ chosen, variant }}>
       <BaseTabs.Root
         {...props}
         value={chosen}
@@ -46,17 +50,18 @@ export function Tabs({ value, defaultValue, onValueChange, ...props }: TabsProps
           onValueChange?.(next)
         }}
         data-component="tabs"
+        data-layout={variant}
       />
     </TabsContext>
   )
 }
 
-export function TabsList({ variant, size, sliding, children, ref, ...props }: TabsListProps) {
-  const { chosen } = useHost(TabsContext, 'Tabs', 'TabsList')
+export function TabsList({ size, sliding, children, ref, ...props }: TabsListProps) {
+  const { chosen, variant } = useHost(TabsContext, 'Tabs', 'TabsList')
   const list = useRef<HTMLDivElement>(null)
   const active = usePill({ axis: 'x', items: TAB })
   const hover = usePill({ axis: 'x', items: TAB, hover: true })
-  const line = variant === 'line'
+  const track = variant === 'track'
 
   useLayoutEffect(() => {
     const current = list.current?.querySelector<HTMLElement>(`${TAB}[aria-selected="true"]`) ?? null
@@ -70,14 +75,15 @@ export function TabsList({ variant, size, sliding, children, ref, ...props }: Ta
       ref={composeRefs(ref, list, active.container, hover.container)}
       data-slot="list"
       data-recipe="surface"
-      data-level={line ? undefined : 'sunken'}
-      data-surface={line ? 'line' : 'track'}
+      data-level={track ? 'sunken' : undefined}
+      data-surface={track ? 'track' : 'line'}
+      data-variant={variant === 'folder' ? 'folder' : undefined}
       data-inset="inset"
       data-size={size}
       data-sliding={sliding}
     >
       <Pill variant="hover" pill={hover.pill} />
-      <Pill variant={line ? 'line' : 'raised'} pill={active.pill} />
+      <Pill variant={PILLS[variant]} pill={active.pill} />
       {children}
     </BaseTabs.List>
   )
@@ -93,5 +99,7 @@ export function Tab({ icon, children, ...props }: TabProps) {
 }
 
 export function TabPanel(props: Unstyled<BaseTabs.Panel.Props>) {
-  return <BaseTabs.Panel {...props} data-slot="panel" />
+  const { variant } = useHost(TabsContext, 'Tabs', 'TabPanel')
+  const sheet = variant === 'folder' ? ({ 'data-recipe': 'surface', 'data-variant': 'sheet', 'data-surface': '', 'data-inset': 'card-small' } as const) : {}
+  return <BaseTabs.Panel {...props} {...sheet} data-slot="panel" />
 }

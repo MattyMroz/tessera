@@ -1,0 +1,26 @@
+@layer components {
+  [data-component='textarea'] {
+    display: contents;
+  }
+
+  [data-component='textarea']:has(> [data-slot='count']) {
+    display: grid;
+    gap: var(--ts-space-inset);
+  }
+
+  [data-component='textarea'] > [data-slot='count'] {
+    justify-self: end;
+  }
+
+  [data-component='field'] > [data-component='textarea']:has(> [data-slot='count']) {
+    display: contents;
+  }
+
+  [data-component='field'] > [data-component='textarea'] > [data-recipe='control'] {
+    grid-column: 1 / -1;
+  }
+
+  [data-component='field'] > [data-component='textarea'] > [data-slot='count'] {
+    grid-column: auto / -1;
+  }
+}

@@ -1,6 +1,7 @@
 'use client'
 
 import {
+  Fragment,
   useId,
   useLayoutEffect,
   useRef,
@@ -14,9 +15,9 @@ import {
 } from 'react'
 import { composeRefs } from '../../parts/compose-refs'
 import type { InstanceValues } from '../../parts/instance'
-import { fractionOf, isStepped, nearestValue, numberIn, onlyDigitsChange, stopsOf, widestValues, type Range } from '../../parts/range'
+import { fractionOf, isStepped, nearestValue, numberIn, onlyDigitsChange, splitNumber, stopsOf, widestValues, type Range } from '../../parts/range'
 import type { Choices } from '../../theme/theme'
-import { driveSlider, swapText, type SliderDrive } from './slider-drive'
+import { driveSlider, scrubValue, swapText, type SliderDrive } from './slider-drive'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -38,6 +39,7 @@ type SliderLook = {
   readonly format?: (value: number) => string
   readonly layout?: SliderLayout
   readonly ends?: readonly [start: ReactNode, end: ReactNode]
+  readonly editable?: boolean
   readonly size?: Choices['size']
   readonly sliding?: Choices['sliding']
   readonly disabled?: boolean
@@ -50,7 +52,6 @@ export type SliderProps = Naming &
     readonly defaultValue?: number
     readonly onValueChange?: (value: number) => void
     readonly onValueCommit?: (value: number) => void
-    readonly editLabel?: string
   }
 
 export type SliderRangeProps = Naming &
@@ -61,7 +62,6 @@ export type SliderRangeProps = Naming &
     readonly onValueChange?: (value: SliderSpan) => void
     readonly onValueCommit?: (value: SliderSpan) => void
     readonly gripLabels: readonly [low: string, high: string]
-    readonly editLabels?: readonly [low: string, high: string]
   }
 
 type Values = readonly number[]
@@ -88,12 +88,11 @@ type BodyProps = Omit<SliderLook, 'format' | 'step'> &
     readonly onChange: ((values: Values) => void) | undefined
     readonly onCommit: ((values: Values) => void) | undefined
     readonly gripLabels: readonly string[] | undefined
-    readonly editLabels: readonly string[] | undefined
   }
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
-const SPAN_DASH = ' – '
+const DASH = '–'
 
 function same(a: Values, b: Values): boolean {
   return a.length === b.length && a.every((value, index) => value === b[index])
@@ -149,25 +148,47 @@ function ValueText({ text }: { readonly text: string }) {
 
 function StoredValue({ store, format }: { readonly store: ValueStore; readonly format: (value: number) => string }) {
   const values = useSyncExternalStore(store.subscribe, store.get, store.get)
-  return <ValueText text={values.map(format).join(SPAN_DASH)} />
+  return <ValueText text={values.map(format).join(` ${DASH} `)} />
 }
+
+type ValueNaming = { readonly 'aria-label'?: string | undefined; readonly 'aria-labelledby'?: string | undefined }
 
 type ValueFieldProps = {
   readonly store: ValueStore
   readonly index: number
-  readonly label: string
+  readonly naming: ValueNaming
   readonly range: Range
   readonly format: (value: number) => string
   readonly disabled: boolean | undefined
+  readonly width: () => number
   readonly onEdit: (index: number, value: number) => void
+  readonly onScrub: (index: number, fraction: number) => void
+  readonly onScrubbed: () => void
 }
 
-function ValueField({ store, index, label, range, format, disabled, onEdit }: ValueFieldProps) {
+function ValueField({ store, index, naming, range, format, disabled, width, onEdit, onScrub, onScrubbed }: ValueFieldProps) {
   const values = useSyncExternalStore(store.subscribe, store.get, store.get)
   const [draft, setDraft] = useState<string | null>(null)
+  const host = useRef<HTMLSpanElement>(null)
+  const scrub = useRef({ width, onScrub, onScrubbed, range })
   const value = values[index] ?? range.min
+  const shown = splitNumber(format(value)) ?? { before: '', number: String(value), after: '' }
   const typed = draft === null ? value : numberIn(draft)
   const valid = typed !== null && typed >= range.min && typed <= range.max
+
+  useLayoutEffect(() => {
+    scrub.current = { width, onScrub, onScrubbed, range }
+  })
+
+  useLayoutEffect(() => {
+    if (!host.current) return
+    return scrubValue(host.current, {
+      width: () => scrub.current.width(),
+      fraction: () => fractionOf(store.get()[index] ?? 0, scrub.current.range),
+      onScrub: (fraction) => scrub.current.onScrub(index, fraction),
+      onCommit: () => scrub.current.onScrubbed(),
+    })
+  }, [store, index])
 
   const finish = (): void => {
     if (draft !== null && typed !== null) onEdit(index, nearestValue(typed, range))
@@ -175,7 +196,7 @@ function ValueField({ store, index, label, range, format, disabled, onEdit }: Va
   }
   const onFocus = (event: FocusEvent<HTMLInputElement>): void => {
     const field = event.currentTarget
-    setDraft(String(value))
+    setDraft(numberIn(shown.number) === value ? shown.number : String(value))
     requestAnimationFrame(() => field.select())
   }
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>): void => {
@@ -188,20 +209,22 @@ function ValueField({ store, index, label, range, format, disabled, onEdit }: Va
   }
 
   return (
-    <span data-recipe="control" data-variant="inline" data-focus="outer">
+    <span ref={host} data-recipe="control" data-variant="inline" data-focus="outer">
+      {shown.before !== '' && <span data-slot="affix">{shown.before}</span>}
       <input
+        {...naming}
         data-slot="input"
         type="text"
         inputMode="decimal"
-        aria-label={label}
         aria-invalid={valid ? undefined : true}
         disabled={disabled}
-        value={draft ?? format(value)}
+        value={draft ?? shown.number}
         onChange={(event) => setDraft(event.currentTarget.value)}
         onFocus={onFocus}
         onBlur={finish}
         onKeyDown={onKeyDown}
       />
+      {shown.after !== '' && <span data-slot="affix">{shown.after}</span>}
     </span>
   )
 }
@@ -224,8 +247,8 @@ function SliderBody({
   size,
   sliding,
   disabled,
+  editable,
   gripLabels,
-  editLabels,
   ref,
   'aria-label': ariaLabel,
   'aria-labelledby': labelledBy,
@@ -277,19 +300,30 @@ function SliderBody({
     drive.current?.show()
   })
 
-  const edit = (index: number, value: number): void => {
+  const change = (index: number, value: number): boolean => {
     const next = store.get().map((before, at) => {
       if (at !== index) return before
       const other = store.get()[1 - index]
       if (other === undefined) return value
       return index === 0 ? Math.min(value, other) : Math.max(value, other)
     })
-    if (same(next, store.get())) return
+    if (same(next, store.get())) return false
     store.set(next)
     latest.current.onChange?.(next)
+    return true
+  }
+  const commit = (): void => {
+    const next = store.get()
     setCommitted(next)
     latest.current.onCommit?.(next)
   }
+  const edit = (index: number, value: number): void => {
+    if (change(index, value)) commit()
+  }
+  const scrub = (index: number, fraction: number): void => {
+    if (change(index, nearestValue(min + fraction * (max - min), range))) drive.current?.place()
+  }
+  const typeable = layout === 'above' && editable !== false && current.every((value) => splitNumber(format(value)) !== null)
 
   const dimmed = disabled ? '' : undefined
   const ranged = single ? undefined : ''
@@ -310,13 +344,26 @@ function SliderBody({
             </span>
           )}
           {layout === 'above' && (
-            <span data-slot="value" data-recipe="text" data-variant="value" data-disabled={dimmed} aria-hidden={editLabels === undefined ? true : undefined}>
-              {editLabels?.map((editLabel, index) => (
-                <span key={editLabel} data-slot="edit">
-                  {index > 0 && SPAN_DASH}
-                  <ValueField store={store} index={index} label={editLabel} range={range} format={format} disabled={disabled} onEdit={edit} />
-                </span>
-              )) ?? shownValue}
+            <span data-slot="value" data-recipe="text" data-variant="value" data-disabled={dimmed} aria-hidden={typeable ? undefined : true}>
+              {typeable
+                ? current.map((_, index) => (
+                    <Fragment key={index}>
+                      {index > 0 && <span aria-hidden="true">{DASH}</span>}
+                      <ValueField
+                        store={store}
+                        index={index}
+                        naming={gripLabels === undefined ? name : { 'aria-label': gripLabels[index] }}
+                        range={range}
+                        format={format}
+                        disabled={disabled}
+                        width={() => drive.current?.width() ?? 0}
+                        onEdit={edit}
+                        onScrub={scrub}
+                        onScrubbed={commit}
+                      />
+                    </Fragment>
+                  ))
+                : shownValue}
             </span>
           )}
         </div>
@@ -403,7 +450,7 @@ function SliderBody({
   )
 }
 
-export function Slider({ value, defaultValue, onValueChange, onValueCommit, step, format, editLabel, ...look }: SliderProps) {
+export function Slider({ value, defaultValue, onValueChange, onValueCommit, step, format, ...look }: SliderProps) {
   return (
     <SliderBody
       {...look}
@@ -414,12 +461,11 @@ export function Slider({ value, defaultValue, onValueChange, onValueCommit, step
       onChange={onValueChange && (([next]) => next !== undefined && onValueChange(next))}
       onCommit={onValueCommit && (([next]) => next !== undefined && onValueCommit(next))}
       gripLabels={undefined}
-      editLabels={editLabel === undefined ? undefined : [editLabel]}
     />
   )
 }
 
-export function SliderRange({ value, defaultValue, onValueChange, onValueCommit, step, format, gripLabels, editLabels, ...look }: SliderRangeProps) {
+export function SliderRange({ value, defaultValue, onValueChange, onValueCommit, step, format, gripLabels, ...look }: SliderRangeProps) {
   const span = (report: ((value: SliderSpan) => void) | undefined) =>
     report && (([low, high]: Values): void => {
       if (low !== undefined && high !== undefined) report([low, high])
@@ -434,7 +480,6 @@ export function SliderRange({ value, defaultValue, onValueChange, onValueCommit,
       onChange={span(onValueChange)}
       onCommit={span(onValueCommit)}
       gripLabels={gripLabels}
-      editLabels={editLabels}
     />
   )
 }

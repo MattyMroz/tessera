@@ -17,7 +17,7 @@ import { SourceCode } from './source-code'
 function Stage({ tall, children }: { readonly tall?: boolean; readonly children: ReactNode }) {
   return (
     <div data-recipe="surface" data-level="sunken" data-variant="stage" className={tall ? 'min-h-80' : 'min-h-40'}>
-      <div className="flex w-full max-w-160 flex-wrap items-center justify-center gap-card">{children}</div>
+      <div className="flex w-full max-w-160 flex-wrap items-center justify-center gap-card *:max-w-full *:min-w-0">{children}</div>
     </div>
   )
 }
@@ -26,8 +26,8 @@ function Demo({ doc, demos, name, tall }: { readonly doc: ComponentDoc; readonly
   const Shown = demos[name]
   if (!Shown) throw new Error(`content/${doc.name}/demos.tsx has no demo ${name}`)
   return (
-    <Tabs defaultValue="preview">
-      <TabsList variant="line" aria-label={`${name}: preview or code`}>
+    <Tabs variant="line" defaultValue="preview">
+      <TabsList aria-label={`${name}: preview or code`}>
         <Tab value="preview">Preview</Tab>
         <Tab value="code">Code</Tab>
       </TabsList>

@@ -13,7 +13,7 @@ export const doc: ComponentDoc = {
       demo: 'Links',
       title: 'Links',
       good: ['Says what it is: a line of links, quiet above a title.', 'The first name starts exactly at the edge of the column.', 'The underline stays clear of the letters and shows only under the pointer.'],
-      bad: ['Only the word itself can be clicked, so a short name is a small target.'],
+      bad: ['Until the pointer is there, only the gray says that a name is a link.', 'A short name is a small target.'],
       pick: true,
     },
     {
@@ -69,7 +69,7 @@ export const doc: ComponentDoc = {
     ['Arrow up, Arrow down', 'Moves in that menu; Escape closes it.'],
   ],
   pillars: [
-    'Type: the way up is gray, the page you are on is black in medium weight. The underline is one pixel thick, three below the letters.',
+    'Type: the way up is gray, the page you are on is black in medium weight. The underline is one pixel thick and stays below the tails of p and g.',
     'Size: a level is as high as a button, so the path fits beside one.',
     'Sliding: with buttons one highlight travels between the levels and stays on the menu button while its menu is open.',
     'Space: with buttons the side padding reaches past the column, so the text does not.',

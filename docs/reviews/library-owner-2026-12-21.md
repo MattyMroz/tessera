@@ -21,24 +21,24 @@ Właściciel przeklikał http://localhost:4450 i podyktował uwagi. Poniżej ka�
 
 ## Sliding
 
-- [ ] „Ten sliding góra-dół nie powinien być taki rozszerzający. Góra-dół powinien być normalny, żeby się nie rozszerzył.” Pigułka pionowa jedzie sztywno.
-- [ ] „Podwójny jest ten garb”, „się laguje” (Nav, zrzut z pigułką na dwóch wierszach naraz). To samo: ogon pigułki hover w pionie. Zmierzyć też klatki.
+- [x] „Ten sliding góra-dół nie powinien być taki rozszerzający. Góra-dół powinien być normalny, żeby się nie rozszerzył.” Pigułka pionowa jedzie sztywno.
+- [x] „Podwójny jest ten garb”, „się laguje” (Nav, zrzut z pigułką na dwóch wierszach naraz). To samo: ogon pigułki hover w pionie. Zmierzyć też klatki.
 - [ ] W MangaShift pigułka „jak się go oddaje, to powoli znika, a jak się szybko na niego zrobi, to od razu się pojawia. Bardzo fajnie zrobiony”. Porównać czas gaśnięcia.
 
 ## Suwak
 
-- [ ] „Klikniesz 2 razy, to otwiera się i można sobie edytować”: edycja wartości w każdym suwaku, nie tylko w wybranych.
-- [ ] „Mogę prawo-lewo to przeciągać”: wartość nad torem przeciąga się w bok jak NumberField.
-- [ ] „Procent tak skacze, nie podoba mi się”: znak zostaje na miejscu, przy wejściu w edycję nic się nie rusza.
-- [ ] „One się nachodzą na siebie” (zakres, ramka edycji na kresce między liczbami).
+- [x] „Klikniesz 2 razy, to otwiera się i można sobie edytować”: edycja wartości w każdym suwaku, nie tylko w wybranych.
+- [x] „Mogę prawo-lewo to przeciągać”: wartość nad torem przeciąga się w bok jak NumberField.
+- [x] „Procent tak skacze, nie podoba mi się”: znak zostaje na miejscu, przy wejściu w edycję nic się nie rusza.
+- [x] „One się nachodzą na siebie” (zakres, ramka edycji na kresce między liczbami).
 - „Trzeba zwracać na takie szczegóły uwagę i trzeba przeklikiwać wszystko.”
 
 ## Błędy elementów
 
-- [ ] Switch: „są 2 kółka, powinny być połączone”. Rozciągnięty kciuk nie ma środka.
-- [ ] Radio: „kółko w radio jest krzywe, zależy pewnie od przybliżenia”.
-- [ ] Checkbox: „czy ten znaczek nie powinien być troszkę grubszy”, w porównaniu z Combobox cienki.
-- [ ] Input: „nie podoba mi się ta czarna obwódka”. Cichszy fokus pola.
+- [x] Switch: „są 2 kółka, powinny być połączone”. Rozciągnięty kciuk nie ma środka.
+- [x] Radio: „kółko w radio jest krzywe, zależy pewnie od przybliżenia”.
+- [x] Checkbox: „czy ten znaczek nie powinien być troszkę grubszy”, w porównaniu z Combobox cienki.
+- [x] Input: „nie podoba mi się ta czarna obwódka”. Cichszy fokus pola.
 - [ ] Textarea: „nie mogę powiększać”, potrzebny wariant z uchwytem.
 - [ ] Kbd: „plusy takie dziwnie zrobione. Może też powinny być w tych kółeczkach”.
 - [ ] Skeleton: „nie ma animacji”.
@@ -46,10 +46,10 @@ Właściciel przeklikał http://localhost:4450 i podyktował uwagi. Poniżej ka�
 
 ## Wygląd
 
-- [ ] Tabs: „nie ma tak wyglądać. Ma wyglądać bardziej tak jak Visual Studio Code”: zakładki-teczki połączone z panelem, wzór z linku o zewnętrznych łukach.
-- [ ] Dialog i okna: „za małe paddingi pomiędzy elementami, wszystko na siebie nachodzi”.
-- [ ] Czerwony przycisk „Delete project”: „wypala oczy”.
-- [ ] Badge: „kolorki są takie bardziej radioaktywne”.
+- [x] Tabs: „nie ma tak wyglądać. Ma wyglądać bardziej tak jak Visual Studio Code”: zakładki-teczki połączone z panelem, wzór z linku o zewnętrznych łukach.
+- [x] Dialog i okna: „za małe paddingi pomiędzy elementami, wszystko na siebie nachodzi”.
+- [x] Czerwony przycisk „Delete project”: „wypala oczy”.
+- [x] Badge: „kolorki są takie bardziej radioaktywne”.
 - [ ] Tooltip: „źle zrobiony”; ma „działać tak, jak działa teraz ten sliding prawo-lewo”, a pojawianie się pokazać w kilku wersjach.
 - [ ] Code: „powinien mieć składnię kolorowaną, ale na razie może być taka”.
 - [?] Breadcrumb: „czy tutaj powinny być zwykłe linki, a nie batony, to trzeba przedyskutować”. Pokazać oba.
@@ -64,11 +64,11 @@ Właściciel przeklikał http://localhost:4450 i podyktował uwagi. Poniżej ka�
 ## Strona
 
 - [ ] Kolumna boczna ma systemowy, gruby pasek przewijania, także poziomy (zrzut).
-- [ ] „Nie jestem zadowolony z tego, że tessera jest do klikania butonem”: logo ma być zwykłym odnośnikiem.
-- [ ] „Gdzie ja mogę kolory zmieniać?”: przycisk wyglądu w górnym pasku.
-- [ ] „Nie wiem, co to znaczy ABCD”: ocena pod podglądem jest niezrozumiała.
+- [x] „Nie jestem zadowolony z tego, że tessera jest do klikania butonem”: logo ma być zwykłym odnośnikiem.
+- [x] „Gdzie ja mogę kolory zmieniać?”: przycisk wyglądu w górnym pasku.
+- [x] „Nie wiem, co to znaczy ABCD”: ocena pod podglądem jest niezrozumiała.
 - [ ] Theming: „Motion on, off. Sliding. Nie mogę się przełączyć”.
-- [ ] „Nowe logo”.
+- [x] „Nowe logo”: cztery propozycje na http://localhost:4450/docs/logo, strona nosi na razie A.
 
 ## Praca
 

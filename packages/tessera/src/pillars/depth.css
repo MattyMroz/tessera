@@ -37,6 +37,12 @@
   }
 
   :root,
+  [data-mode],
+  [data-neutral] {
+    --ts-depth-folder-drop: drop-shadow(0 -1px 0 var(--ts-color-opaque-separator)) drop-shadow(1px 0 0 var(--ts-color-opaque-separator)) drop-shadow(-1px 0 0 var(--ts-color-opaque-separator));
+  }
+
+  :root,
   [data-material='solid'] {
     --ts-depth-backdrop: none;
   }

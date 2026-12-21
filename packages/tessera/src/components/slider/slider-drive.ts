@@ -13,7 +13,14 @@ export type SliderOptions = {
   onCommit(values: readonly number[]): void
 }
 
-export type SliderDrive = { show(): void; disconnect(): void }
+export type SliderDrive = { show(): void; place(): void; width(): number; disconnect(): void }
+
+export type ScrubOptions = {
+  width(): number
+  fraction(): number
+  onScrub(fraction: number): void
+  onCommit(): void
+}
 
 type SliderParts = {
   readonly root: HTMLElement
@@ -71,6 +78,47 @@ export function swapText(label: HTMLElement, leaving: boolean): void {
   if (motion.choice <= 0) return
   const faded: Keyframe = { opacity: 0, filter: getComputedStyle(label).getPropertyValue('--ts-motion-swap-blur') }
   label.animate(leaving ? [{}, faded] : [faded, {}], { duration: motion.choice, easing: motion.ease, fill: leaving ? 'forwards' : 'none' })
+}
+
+// ── Values ────────────────────────────────────────────────────────────────────
+
+export function scrubValue(host: HTMLElement, options: ScrubOptions): () => void {
+  const field = host.querySelector<HTMLInputElement>("[data-slot='input']")
+  let grip: { readonly x: number; readonly from: number; readonly way: number; readonly width: number } | null = null
+  let moved = false
+
+  const move = (event: PointerEvent): void => {
+    if (!grip) return
+    const way = event.clientX - grip.x
+    if (!moved && Math.abs(way) <= TAP_SLOP) return
+    moved = true
+    options.onScrub(unit(grip.from + (grip.way * way) / grip.width))
+  }
+  const up = (): void => {
+    if (!grip) return
+    grip = null
+    if (moved) options.onCommit()
+    else field?.focus()
+  }
+  const down = (event: PointerEvent): void => {
+    const width = options.width()
+    if (event.button !== PRIMARY_BUTTON || !field || field.disabled || width === 0 || host.ownerDocument.activeElement === field) return
+    event.preventDefault()
+    moved = false
+    grip = { x: event.clientX, from: options.fraction(), way: host.matches(RTL) ? -1 : 1, width }
+    host.setPointerCapture(event.pointerId)
+  }
+
+  host.addEventListener('pointerdown', down)
+  host.addEventListener('pointermove', move)
+  host.addEventListener('pointerup', up)
+  host.addEventListener('pointercancel', up)
+  return () => {
+    host.removeEventListener('pointerdown', down)
+    host.removeEventListener('pointermove', move)
+    host.removeEventListener('pointerup', up)
+    host.removeEventListener('pointercancel', up)
+  }
 }
 
 // ── Parts ─────────────────────────────────────────────────────────────────────
@@ -340,6 +388,14 @@ export function driveSlider(root: HTMLElement, options: SliderOptions): SliderDr
       if (fractions.every((fraction, index) => fraction === shown[index])) return
       fly(fractions, paceOf(readMotion(root)))
     },
+    place() {
+      if (held) return
+      const values = options.values()
+      announce(values)
+      halt()
+      write(values.map((value) => fractionOf(value, options.range())))
+    },
+    width: () => lane.getBoundingClientRect().width,
     disconnect() {
       up()
       halt()

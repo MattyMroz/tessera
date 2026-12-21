@@ -6,6 +6,10 @@
     gap: var(--ts-space-group);
   }
 
+  [data-component='tabs'][data-layout='folder'] {
+    gap: 0;
+  }
+
   [data-component='tabs'] > [data-slot='list'] {
     display: inline-flex;
     align-items: center;

@@ -69,7 +69,7 @@ export function Showcase() {
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
-          <Slider label="Volume" min={0} max={100} defaultValue={60} format={percent} editLabel="Volume in percent" />
+          <Slider label="Volume" min={0} max={100} defaultValue={60} format={percent} />
           <SliderRange label="Price" min={0} max={500} step={10} defaultValue={[120, 340]} format={dollars} ends={['$0', '$500']} gripLabels={['Lowest price', 'Highest price']} />
           <Switch defaultChecked>Show local time</Switch>
           <Checkbox defaultChecked>Remember my choice</Checkbox>
@@ -78,7 +78,7 @@ export function Showcase() {
       <Card>
         <CardHeader level={2} title="Ground floor" description="A1.02, revision 6" action={<Badge tone="warning" dot size="md">In review</Badge>} />
         <Tabs defaultValue="notes">
-          <TabsList variant="line" aria-label="Drawing">
+          <TabsList aria-label="Drawing">
             <Tab value="notes">Notes</Tab>
             <Tab value="files">Files</Tab>
             <Tab value="people">People</Tab>

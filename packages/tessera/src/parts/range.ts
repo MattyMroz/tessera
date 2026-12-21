@@ -82,6 +82,14 @@ export function widestValues(range: Range): number[] {
 
 const NUMBER = /-?(?:\d[\d\s]*)?[.,]?\d+/
 
+export type NumberText = { readonly before: string; readonly number: string; readonly after: string }
+
+export function splitNumber(text: string): NumberText | null {
+  const found = NUMBER.exec(text)
+  if (!found) return null
+  return { before: text.slice(0, found.index), number: found[0], after: text.slice(found.index + found[0].length) }
+}
+
 export function numberIn(text: string): number | null {
   const found = NUMBER.exec(text)?.[0]
   if (found === undefined) return null

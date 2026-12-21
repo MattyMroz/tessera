@@ -143,6 +143,16 @@ export function framesOf({ axis, duration, at }: PillFlight, base: Box, mirrored
   return { frame, fill }
 }
 
+export function footFrames({ axis, duration, at }: PillFlight, base: Box): readonly [Keyframe[], Keyframe[]] {
+  const rest = restingOn(base, axis)
+  const side = (edge: 'start' | 'end'): Keyframe[] =>
+    sampleTimes(duration).map((offset) => {
+      const state = at(offset * duration)
+      return { offset, translate: moved(axis, state[edge].at - rest[edge].at, state.cross.at - rest.cross.at) }
+    })
+  return [side('start'), side('end')]
+}
+
 export function spareOf({ axis, duration, at }: PillFlight, base: Box): number {
   const lengths = sampleTimes(duration).map((offset) => {
     const { start, end } = at(offset * duration)

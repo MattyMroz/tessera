@@ -10,7 +10,7 @@ import { watchPresses } from '../../behavior/press'
 import type { InstanceValues } from '../../parts/instance'
 import type { Unstyled } from '../../parts/unstyled'
 import type { Choices } from '../../theme/theme'
-import { connectScrub, keySteps, lettersOf, settle, shareOf, spokenText, textOf, typedValue, type Scale } from './number-field-scrub'
+import { connectScrub, isSpaced, keySteps, lettersOf, settle, shareOf, spokenText, textOf, typedValue, type Scale } from './number-field-scrub'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -251,7 +251,7 @@ export function NumberField({
           data-slot="input"
         />
         {unit !== undefined && (
-          <span data-slot="unit" aria-hidden="true">
+          <span data-slot="unit" data-spaced={isSpaced(unit) ? '' : undefined} aria-hidden="true">
             {unit}
           </span>
         )}

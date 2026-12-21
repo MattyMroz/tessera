@@ -12,7 +12,7 @@ const effort = (value: number) => EFFORT[value] ?? ''
 export function Preview() {
   return (
     <div className="flex w-full max-w-72 flex-col gap-8">
-      <Slider label="Volume" min={0} max={100} defaultValue={60} format={percent} editLabel="Volume in percent" />
+      <Slider label="Volume" min={0} max={100} defaultValue={60} format={percent} />
       <Slider label="Volume" min={0} max={100} step={25} defaultValue={50} format={percent} />
       <SliderRange
         label="Auto-approve expenses"
@@ -23,7 +23,6 @@ export function Preview() {
         format={dollars}
         ends={['$0', '$500']}
         gripLabels={['Lowest expense', 'Highest expense']}
-        editLabels={['Lowest expense in dollars', 'Highest expense in dollars']}
       />
     </div>
   )

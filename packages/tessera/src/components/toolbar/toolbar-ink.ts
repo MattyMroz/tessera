@@ -1,32 +1,27 @@
-import { sampleTimes, springTo, type ScreenAxis } from '../../sliding/edges'
+import { planFlight, restingOn, sampleTimes, type Box, type PillFlight, type PillState, type ScreenAxis, type Walls } from '../../sliding/edges'
 import { readMotion } from '../../sliding/motion'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-type Span = { readonly start: number; readonly end: number; readonly middle: number }
-
 export type ToolInk = { show(tool: HTMLElement): void; hide(tool: HTMLElement): void }
 
 const INKED = 'data-inked'
+const NO_WALLS: Walls = { start: Number.NEGATIVE_INFINITY, end: Number.POSITIVE_INFINITY }
 
 // ── Crossings ─────────────────────────────────────────────────────────────────
 
-export function frameBeforeCrossing(way: number, mark: number, settle: number, damping: number): number {
-  if (way <= 0 || settle <= 0) return 0
-  const edge = springTo({ at: 0, velocity: 0 }, way, settle, damping)
-  const frames = sampleTimes(settle).map((share) => share * settle)
-  const crossed = frames.findIndex((time) => edge(time).at >= mark)
-  return frames.at(crossed === -1 ? -1 : Math.max(0, crossed - 1)) ?? 0
+export function covers({ start, end }: PillState, point: number): boolean {
+  return start.at <= point && end.at >= point
 }
 
-function spanOf(tool: HTMLElement, axis: ScreenAxis): Span {
-  const { left, top, width, height } = tool.getBoundingClientRect()
-  const [start, size] = axis === 'x' ? [left, width] : [top, height]
-  return { start, end: start + size, middle: start + size / 2 }
+export function frameBefore({ duration, at }: PillFlight, holds: (state: PillState) => boolean): number {
+  const frames = sampleTimes(duration).map((share) => share * duration)
+  const first = frames.findIndex((time) => holds(at(time)))
+  return frames.at(first === -1 ? -1 : Math.max(0, first - 1)) ?? 0
 }
 
-function mirrored({ start, end, middle }: Span): Span {
-  return { start: -end, end: -start, middle: -middle }
+function middleOf({ x, y, width, height }: Box, axis: ScreenAxis): number {
+  return axis === 'x' ? x + width / 2 : y + height / 2
 }
 
 // ── Ink ───────────────────────────────────────────────────────────────────────
@@ -50,12 +45,16 @@ export function createToolInk(axis: ScreenAxis): ToolInk {
         turn(tool, true, 0)
         return
       }
-      const { slide } = readMotion(tool)
-      const spans = [spanOf(from, axis), spanOf(tool, axis)] as const
-      const [old, next] = spans[1].middle >= spans[0].middle ? spans : [mirrored(spans[0]), mirrored(spans[1])]
+      const old = from.getBoundingClientRect()
+      const next = tool.getBoundingClientRect()
+      const flight = planFlight({ axis, from: restingOn(old, axis), to: next, walls: NO_WALLS, slide: readMotion(tool).slide })
+      if (!flight) {
+        turn(tool, true, 0)
+        return
+      }
       from.toggleAttribute(INKED, true)
-      turn(from, false, frameBeforeCrossing(next.start - old.start, old.middle - old.start, Math.max(slide.lead, slide.trail), slide.damping))
-      turn(tool, true, frameBeforeCrossing(next.end - old.end, next.middle - old.end, slide.lead, slide.damping))
+      turn(from, false, frameBefore(flight, (state) => !covers(state, middleOf(old, axis))))
+      turn(tool, true, frameBefore(flight, (state) => covers(state, middleOf(next, axis))))
     },
     hide(tool) {
       turn(tool, false, 0)

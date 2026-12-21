@@ -38,7 +38,7 @@
     }
 
     &[data-variant='button'] {
-      margin-inline: calc(-1 * var(--ts-shape-control-side-icon));
+      margin-inline-start: calc(-1 * var(--ts-shape-control-side-icon));
     }
 
     &[data-variant='track'] > [data-slot='step']:last-child > [data-slot='separator'] {
@@ -50,7 +50,18 @@
     }
 
     &[data-variant='link'] > [data-slot='step'] > [data-slot='crumb'] {
-      padding-inline: 0;
+      --_reach: calc(var(--ts-space-segment) + var(--ts-shape-stroke));
+      margin-inline: calc(-1 * var(--_reach));
+      padding-inline: var(--_reach);
+    }
+
+    &[data-variant='link'] > [data-slot='step'] > [data-slot='crumb'] > [data-slot='label'] {
+      padding-block: calc(var(--ts-size-cap-pad) + var(--ts-space-segment));
+    }
+
+    &[data-variant='link'] > [data-slot='step']:last-child > [data-slot='crumb'] {
+      margin-inline-end: 0;
+      padding-inline-end: 0;
     }
 
     & > [data-slot='step'] > [data-slot='more'] {
@@ -65,7 +76,7 @@
       &[data-variant='link'] > [data-slot='step'] > [data-slot='crumb']:is(a, button):hover > [data-slot='label'] {
         text-decoration-line: underline;
         text-decoration-thickness: var(--ts-shape-stroke);
-        text-underline-offset: calc(var(--ts-space-segment) + var(--ts-shape-stroke));
+        text-underline-offset: calc(var(--ts-space-segment) + var(--ts-space-segment));
       }
     }
   }

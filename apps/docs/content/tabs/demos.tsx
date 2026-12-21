@@ -40,9 +40,28 @@ export function Preview() {
   )
 }
 
+export function Folders() {
+  return (
+    <div className="w-full max-w-120">
+      <Tabs defaultValue="page">
+        <TabsList aria-label="Open files">
+          <Tab value="page">page.tsx</Tab>
+          <Tab value="styles">globals.css</Tab>
+          <Tab value="readme">README.md</Tab>
+          <Tab value="config">next.config.ts</Tab>
+        </TabsList>
+        <TabPanel value="page">The page of the project and its three sections.</TabPanel>
+        <TabPanel value="styles">One import of the library, nothing else.</TabPanel>
+        <TabPanel value="readme">How to start, in five lines.</TabPanel>
+        <TabPanel value="config">Static export, no server.</TabPanel>
+      </Tabs>
+    </div>
+  )
+}
+
 export function Track() {
   return (
-    <Tabs defaultValue="pages">
+    <Tabs variant="track" defaultValue="pages">
       <TabsList aria-label="Project on a track">
         <Tab value="pages">Pages</Tab>
         <Tab value="files">Files</Tab>
@@ -54,8 +73,8 @@ export function Track() {
 
 export function Line() {
   return (
-    <Tabs defaultValue="pages">
-      <TabsList variant="line" aria-label="Project on a line">
+    <Tabs variant="line" defaultValue="pages">
+      <TabsList aria-label="Project on a line">
         <Tab value="pages">Pages</Tab>
         <Tab value="files">Files</Tab>
         <Tab value="log">Log</Tab>
@@ -66,7 +85,7 @@ export function Line() {
 
 export function Icons() {
   return (
-    <Tabs defaultValue="pages">
+    <Tabs variant="track" defaultValue="pages">
       <TabsList aria-label="Project with icons">
         <Tab value="pages" icon={<BookOpen />}>
           Pages
@@ -86,7 +105,7 @@ export function Steps() {
   const [step, setStep] = useState('name')
   const next = STEPS[STEPS.indexOf(step) + 1]
   return (
-    <Tabs defaultValue="name" value={step} onValueChange={setStep}>
+    <Tabs variant="track" defaultValue="name" value={step} onValueChange={setStep}>
       <TabsList aria-label="New project">
         <Tab value="name">Name</Tab>
         <Tab value="members">Members</Tab>
@@ -118,8 +137,8 @@ export function InCard() {
   return (
     <Card>
       <CardHeader level={4} title="Account" />
-      <Tabs defaultValue="profile">
-        <TabsList variant="line" aria-label="Account">
+      <Tabs variant="line" defaultValue="profile">
+        <TabsList aria-label="Account">
           <Tab value="profile">Profile</Tab>
           <Tab value="email">Email</Tab>
           <Tab value="billing" disabled>

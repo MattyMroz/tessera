@@ -13,7 +13,7 @@ export const doc: ComponentDoc = {
       demo: 'Soft',
       title: 'Soft',
       good: ['Quiet enough to repeat in every row of a list.', 'The tone fills the shape, so it reads from a distance.'],
-      bad: ['As tall as a button it looks like a soft button. Give it a smaller size.', 'Green and orange words are pale in light mode.'],
+      bad: ['As tall as a button it looks like a soft button. Give it a smaller size.'],
       pick: true,
     },
     {
@@ -28,7 +28,7 @@ export const doc: ComponentDoc = {
       demo: 'Solid',
       title: 'Solid',
       good: ['Seen first, good for one count that waits for you.'],
-      bad: ['Several of them compete with the main button.', 'White words are pale on green and orange.'],
+      bad: ['Several of them compete with the main button.'],
     },
     {
       id: 'D',

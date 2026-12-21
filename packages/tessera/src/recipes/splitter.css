@@ -61,7 +61,8 @@
       flex: 0 0 0;
       min-inline-size: 0;
       min-block-size: 0;
-      content-visibility: hidden;
+      overflow: clip;
+      visibility: hidden;
     }
 
     & > [data-slot='handle'] {

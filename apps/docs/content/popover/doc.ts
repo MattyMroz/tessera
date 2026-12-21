@@ -37,7 +37,7 @@ export const doc: ComponentDoc = {
   ],
   examples: [
     { demo: 'Rename', title: 'A short form', text: 'Enter in the field saves and closes. The focus goes to the field at once.' },
-    { demo: 'BrushSettings', title: 'Settings of a tool', text: 'Every change works at once, so there is nothing to confirm and no buttons.' },
+    { demo: 'BrushSettings', title: 'Settings of a tool', text: 'Every change works at once, so there are no buttons. The focus starts on the first slider, ready for the arrows.' },
     { demo: 'Comments', title: 'A thread', text: 'The panel fits any content. When it is taller than the room in the window, it scrolls inside.' },
   ],
   parts: [

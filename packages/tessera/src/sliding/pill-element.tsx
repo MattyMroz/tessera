@@ -2,7 +2,7 @@
 
 import type { RefCallback } from 'react'
 
-export const PILL_VARIANTS = ['hover', 'raised', 'active', 'solid', 'line', 'thumb'] as const
+export const PILL_VARIANTS = ['hover', 'raised', 'active', 'solid', 'line', 'folder', 'thumb'] as const
 
 export type PillVariant = (typeof PILL_VARIANTS)[number]
 
@@ -27,6 +27,8 @@ export function Pill({ variant, fill, on, pill }: PillProps) {
         <span data-slot="frame">
           <span data-slot="fill" />
         </span>
+        {variant === 'folder' && <span data-slot="foot" />}
+        {variant === 'folder' && <span data-slot="foot" />}
       </span>
     </span>
   )

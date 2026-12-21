@@ -98,6 +98,16 @@
     }
   }
 
+  :root {
+    --ts-shape-folder: 9px;
+    --ts-shape-foot-start: radial-gradient(circle at 0 0, transparent calc(var(--ts-shape-folder) - 0.4px), currentColor calc(var(--ts-shape-folder) + 0.4px));
+    --ts-shape-foot-end: radial-gradient(circle at 100% 0, transparent calc(var(--ts-shape-folder) - 0.4px), currentColor calc(var(--ts-shape-folder) + 0.4px));
+  }
+
+  [data-corners='none'] {
+    --ts-shape-folder: 0px;
+  }
+
   @media (prefers-contrast: more) {
     :root {
       --ts-shape-stroke: 2px;

@@ -6,21 +6,22 @@ A few views in one place, one shown at a time, with a pill or a line that slides
 
 `Tabs`:
 
-| Prop            | Type                      | Default  | Notes                                        |
-| --------------- | ------------------------- | -------- | -------------------------------------------- |
-| `defaultValue`  | `string`                  | required | the tab shown first                          |
-| `value`         | `string`                  | —        | controlled tab                               |
-| `onValueChange` | `(value: string) => void` | —        | called with the new tab                      |
-| `children`      | `ReactNode`               | —        | one `TabsList` and a `TabPanel` for each tab |
+| Prop            | Type                            | Default    | Notes                                                                                       |
+| --------------- | ------------------------------- | ---------- | ------------------------------------------------------------------------------------------- |
+| `variant`       | `'folder' \| 'track' \| 'line'` | `'folder'` | a tab joined to its sheet, a raised pill in a sunken track, or a line under the chosen name |
+| `defaultValue`  | `string`                        | required   | the tab shown first                                                                         |
+| `value`         | `string`                        | —          | controlled tab                                                                              |
+| `onValueChange` | `(value: string) => void`       | —          | called with the new tab                                                                     |
+| `children`      | `ReactNode`                     | —          | one `TabsList` and a `TabPanel` for each tab                                                |
 
 `TabsList`:
 
-| Prop         | Type                                        | Default   | Notes                                                                                  |
-| ------------ | ------------------------------------------- | --------- | -------------------------------------------------------------------------------------- |
-| `aria-label` | `string`                                    | required  | name of the list of tabs                                                               |
-| `variant`    | `'track' \| 'line'`                         | `'track'` | a raised pill in a sunken track, or a line under the chosen name over a thin separator |
-| `size`       | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`      | inherited | sets `data-size` on the list                                                           |
-| `sliding`    | `'stretch' \| 'glide' \| 'bounce' \| 'off'` | inherited | how the pill or the line travels                                                       |
+| Prop         | Type     | Default  | Notes                    |
+| ------------ | -------- | -------- | ------------------------ |
+| `aria-label` | `string` | required | name of the list of tabs |
+
+| `size` | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'` | inherited | sets `data-size` on the list |
+| `sliding` | `'stretch' \| 'glide' \| 'bounce' \| 'off'` | inherited | how the pill or the line travels |
 
 `Tab`:
 
@@ -36,7 +37,7 @@ A few views in one place, one shown at a time, with a pill or a line that slides
 ## Rendered attributes
 
 - `<div data-component="tabs">` around the list and the panels.
-- The list is `<div role="tablist" data-slot="list" data-recipe="surface" data-surface="track">`, or `data-surface="line"`, with the hover pill and then the chosen pill (`data-variant="raised"` or `"line"`) before the tabs.
+- The list is `<div role="tablist" data-slot="list" data-recipe="surface" data-surface="track">`, or `data-surface="line"`, with the hover pill and then the chosen pill (`data-variant="folder"`, `"raised"` or `"line"`) before the tabs. The folder pill has two feet (`data-slot="foot"`), the outward curves at its base, and its sheet is the panel with `data-recipe="surface" data-variant="sheet"`.
 - A tab is `<button role="tab" data-recipe="control" data-variant="tab" data-focus="inset">` with `data-slot="icon"` and `data-slot="label"`; the panel is `<div role="tabpanel" data-slot="panel">`.
 
 ## Behaviour

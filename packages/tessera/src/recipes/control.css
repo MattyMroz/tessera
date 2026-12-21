@@ -457,13 +457,26 @@
       min-width: 0;
       max-inline-size: none;
       height: calc(var(--ts-size-leading) + var(--ts-size-gap));
+      gap: 0;
       margin-block: calc(-1 * var(--ts-size-gap));
-      margin-inline: calc(-1 * (var(--ts-size-gap) + var(--ts-shape-stroke)));
       border-radius: min(var(--ts-shape-control-radius), var(--ts-size-gap) + var(--ts-shape-stroke));
       color: inherit;
       font-weight: inherit;
       font-variant-numeric: inherit;
+      cursor: ew-resize;
+      touch-action: pan-y;
+    }
+
+    &[data-variant='inline']:last-child {
+      margin-inline-end: calc(-1 * (var(--ts-size-gap) + var(--ts-shape-stroke)));
+    }
+
+    &[data-variant='inline']:focus-within {
       cursor: text;
+    }
+
+    &[data-variant='inline'] > [data-slot='affix'] {
+      white-space: pre;
     }
 
     &[data-variant='inline']:focus-within {

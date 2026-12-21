@@ -259,6 +259,38 @@
       }
     }
 
+    &[data-variant='folder'] {
+      --_fill: var(--ts-depth-raised-bg);
+      --_fill-opacity: 1;
+      --_round: var(--ts-shape-folder);
+      --_corner: var(--ts-shape-round-corner);
+
+      & > [data-slot='body'] {
+        filter: var(--ts-depth-folder-drop);
+      }
+
+      & > [data-slot='body'] > [data-slot='frame'],
+      & > [data-slot='body'] > [data-slot='frame'] > [data-slot='fill'] {
+        border-bottom-left-radius: 0;
+        border-bottom-right-radius: 0;
+      }
+
+      & > [data-slot='body'] > [data-slot='foot'] {
+        position: absolute;
+        bottom: 0;
+        right: 100%;
+        width: var(--_round);
+        height: var(--_round);
+        background: var(--ts-shape-foot-start);
+      }
+
+      & > [data-slot='body'] > [data-slot='foot']:last-child {
+        right: auto;
+        left: 100%;
+        background: var(--ts-shape-foot-end);
+      }
+    }
+
     &[data-variant='thumb'] {
       --_fill: var(--ts-color-thumb);
       --_fill-opacity: 1;

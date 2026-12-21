@@ -42,7 +42,7 @@ const HOLD_PACE = 60
 const STRETCH_SHARE = 0.175
 const LEAST_LETTERS = 4
 const LETTERS_WITHOUT_RANGE = 5
-const WORD = /^\p{L}/u
+const SPACED_UNIT = /^[\p{L}\p{Sc}]/u
 const FIELD = "[data-slot='input']"
 const STEP = "[data-slot='step']"
 const LOCKED = ':disabled, [readonly]'
@@ -71,9 +71,13 @@ export function textOf(value: number, { step }: Scale): string {
   return value.toFixed(decimalsOf(step))
 }
 
+export function isSpaced(unit: string): boolean {
+  return SPACED_UNIT.test(unit)
+}
+
 export function spokenText(shown: string, unit: string | undefined): string {
   if (unit === undefined) return shown
-  return WORD.test(unit) ? `${shown} ${unit}` : `${shown}${unit}`
+  return isSpaced(unit) ? `${shown} ${unit}` : `${shown}${unit}`
 }
 
 export function typedValue(text: string, scale: Scale): number | null {

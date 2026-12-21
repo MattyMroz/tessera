@@ -16,6 +16,12 @@
     flex: 1;
   }
 
+  [data-component='slider'] > [data-slot='head'] > [data-slot='value'] {
+    display: flex;
+    align-items: baseline;
+    gap: var(--ts-space-segment);
+  }
+
   [data-component='slider'] > [data-slot='ends'] {
     display: flex;
     justify-content: space-between;

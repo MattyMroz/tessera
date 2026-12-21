@@ -3,7 +3,7 @@
 import { useLayoutEffect, useRef, useState, type RefCallback } from 'react'
 import { writeInstance } from '../parts/instance'
 import { THEME_CONFIG } from '../theme/theme'
-import { framesOf, planFlight, restingOn, spareOf, type Box, type PillFlight, type ScreenAxis } from './edges'
+import { footFrames, framesOf, planFlight, restingOn, spareOf, type Box, type PillFlight, type ScreenAxis } from './edges'
 import { readMotion } from './motion'
 import { inside, measureBox, pickTarget, place, stickyHover, wallsOf, warm, type PillPlace } from './targets'
 
@@ -26,7 +26,7 @@ export type PillParts = {
   readonly select: PillSelect
 }
 
-type Pieces = { readonly frame: HTMLElement; readonly fill: HTMLElement }
+type Pieces = { readonly frame: HTMLElement; readonly fill: HTMLElement; readonly feet: readonly HTMLElement[] }
 
 type PillSettings = Required<PillOptions> & { readonly container: HTMLElement; readonly pill: HTMLElement }
 
@@ -43,6 +43,7 @@ type Selection = { readonly active: HTMLElement | null; readonly under: HTMLElem
 
 const FRAME = "[data-slot='frame']"
 const FILL = "[data-slot='fill']"
+const FOOT = "[data-slot='foot']"
 const RTL = ':dir(rtl)'
 const PRESSING = 'data-pressing'
 const NOTHING: Selection = { active: null, under: null, off: false }
@@ -51,7 +52,7 @@ function piecesIn(pill: HTMLElement): Pieces {
   const frame = pill.querySelector<HTMLElement>(FRAME)
   const fill = pill.querySelector<HTMLElement>(FILL)
   if (!frame || !fill) throw new Error('A pill needs a frame with a fill')
-  return { frame, fill }
+  return { frame, fill, feet: [...pill.querySelectorAll<HTMLElement>(FOOT)] }
 }
 
 function pulled(box: Box, container: HTMLElement): Box {
@@ -139,7 +140,12 @@ function connectPill(settings: PillSettings): PillControl {
     writeInstance(pill, { '--ts-i-spare': `${spareOf(flight, base)}px` })
     const frames = framesOf(flight, base, mirrored)
     const timing: KeyframeAnimationOptions = { duration: flight.duration, easing: 'linear' }
-    const animations = [pieces.frame.animate(frames.frame, timing), pieces.fill.animate(frames.fill, timing)]
+    const steps = pieces.feet.length > 0 ? footFrames(flight, base) : []
+    const animations = [
+      pieces.frame.animate(frames.frame, timing),
+      pieces.fill.animate(frames.fill, timing),
+      ...pieces.feet.map((foot, index) => foot.animate(steps[index] ?? [], timing)),
+    ]
     const now = document.timeline.currentTime
     if (typeof now === 'number') animations.forEach((animation) => (animation.startTime = now))
     running = { flight, animations }

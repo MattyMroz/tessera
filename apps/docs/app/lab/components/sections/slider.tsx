@@ -23,7 +23,7 @@ export function SliderSection() {
       <Group title="Continuous and stepped">
         <div className="flex flex-wrap items-center gap-card">
           <div className="w-72" data-testid="slider-opacity">
-            <Slider min={0} max={100} defaultValue={40} format={percent} label="Opacity" editLabel="Opacity in percent" />
+            <Slider min={0} max={100} defaultValue={40} format={percent} label="Opacity" />
           </div>
           <div className="w-72" data-testid="slider-effort">
             <Slider min={0} max={3} defaultValue={1} format={effort} label="Effort" />
@@ -66,7 +66,6 @@ export function SliderSection() {
               label="Auto-approve expenses"
               ends={['$0', '$500']}
               gripLabels={['Lowest expense', 'Highest expense']}
-              editLabels={['Lowest expense in dollars', 'Highest expense in dollars']}
             />
           </div>
         </div>

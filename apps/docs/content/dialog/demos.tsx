@@ -163,7 +163,7 @@ export function LongText() {
       <DialogPopup>
         <DialogTitle>Terms of use</DialogTitle>
         <DialogDescription>Read them to the end before you accept.</DialogDescription>
-        <ScrollArea aria-label="Text of the terms" maxHeight={264}>
+        <ScrollArea aria-label="Text of the terms" maxHeight={272}>
           <div className="flex w-96 max-w-full flex-col gap-group">
             {TERMS.map((term) => (
               <Text key={term} as="p">

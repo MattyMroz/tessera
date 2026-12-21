@@ -249,14 +249,16 @@ test('keeps the page as wide as the window at the highest value of every slider'
 
 test('takes a typed value on Enter, keeps it inside the range and gives the old one back on Escape and on a word', async ({ page }) => {
   const control = slider(page, 'slider-opacity')
-  const field = page.getByRole('textbox', { name: 'Opacity in percent' })
-  await expect(field).toHaveValue('40%')
+  const field = page.getByTestId('slider-opacity').getByRole('textbox', { name: 'Opacity' })
+  await expect(field).toHaveValue('40')
+  const rest = await field.boundingBox()
   await field.click()
+  expect(await field.boundingBox(), 'nothing moves when the value opens for typing').toEqual(rest)
   await expect(field).toHaveValue('40')
   await field.fill('75')
   await page.keyboard.press('Enter')
   await expect(control).toHaveAttribute('aria-valuenow', '75')
-  await expect(field).toHaveValue('75%')
+  await expect(field).toHaveValue('75')
   await settle(page)
   const { grip, lane } = await parts(control)
   expect(Math.abs(grip - (lane.left + lane.width * 0.75))).toBeLessThan(TOLERANCE)
@@ -273,7 +275,22 @@ test('takes a typed value on Enter, keeps it inside the range and gives the old 
   await field.fill('half')
   await page.keyboard.press('Enter')
   await expect(control).toHaveAttribute('aria-valuenow', '100')
-  await expect(field).toHaveValue('100%')
+  await expect(field).toHaveValue('100')
+})
+
+test('moves the grip one to one with a value dragged sideways and commits once', async ({ page }) => {
+  const control = slider(page, 'slider-opacity')
+  const before = await parts(control)
+  const box = await page.getByTestId('slider-opacity').getByRole('textbox', { name: 'Opacity' }).boundingBox()
+  if (!box) throw new Error('no value')
+  const [x, y] = [box.x + box.width / 2, box.y + box.height / 2]
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x + DRAG, y, { steps: 5 })
+  expect(Math.abs((await parts(control)).grip - before.grip - DRAG)).toBeLessThan(STEP_TOLERANCE)
+  await page.mouse.up()
+  await expect(page.getByTestId('slider-opacity').getByRole('textbox')).not.toBeFocused()
+  expect(await valueOf(control)).toBeGreaterThan(40)
 })
 
 test('steps with the keys, mirrors the horizontal arrows from right to left and commits each key', async ({ page }) => {
@@ -375,6 +392,6 @@ test('renders only the value text of an uncontrolled slider while the pointer dr
   await expect.poll(() => valueOf(control)).toBeGreaterThan(50)
   const hosts = await page.evaluate(() => (window.labRenders ?? []).map(({ host }) => host?.getAttribute('data-slot') ?? host?.localName ?? 'none'))
   expect(hosts.length).toBeGreaterThan(0)
-  expect(hosts.filter((host) => host !== 'swap')).toEqual([])
+  expect(hosts.filter((host) => host !== 'swap' && host !== 'span')).toEqual([])
   await page.mouse.up()
 })

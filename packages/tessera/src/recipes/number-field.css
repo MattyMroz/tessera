@@ -55,6 +55,10 @@
       color: var(--ts-color-secondary-label);
     }
 
+    & > [data-recipe='control'] > [data-slot='unit']:not([data-spaced]) {
+      margin-inline-start: calc(-1 * var(--ts-size-gap));
+    }
+
     & > [data-recipe='control'] > [data-slot='fill'] {
       --_share: var(--ts-i-value);
       --_way: 1;
@@ -89,6 +93,10 @@
     & [data-slot='step'] {
       flex: none;
       cursor: var(--ts-state-cursor);
+    }
+
+    &:is([data-variant='stepper'], [data-variant='arrows']) > [data-recipe='control']:has([data-slot='step']:hover) {
+      --_step: var(--_quiet);
     }
 
     &:has([data-slot='input']:disabled) > [data-recipe='control'] [data-slot='step'] {
@@ -160,7 +168,7 @@
       height: var(--ts-size-height);
       margin: 0;
       border-radius: var(--ts-shape-control-radius);
-      font-size: var(--ts-size-height);
+      font-size: var(--_button);
       line-height: 1;
       font-weight: var(--ts-type-weight-semibold);
     }

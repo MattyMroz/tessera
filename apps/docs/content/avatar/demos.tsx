@@ -19,9 +19,9 @@ const ALAN =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath fill='%23a6a6af' d='M0 0h40v40H0z'/%3E%3Cpath fill='%233c3c43' d='M4 40c0-16 32-16 32 0z'/%3E%3Cpath fill='%23ececf0' d='M13 18c0-9 14-9 14 0s-3 12-7 12-7-3-7-12z'/%3E%3Cpath fill='%23131316' d='M12 18c-1-13 17-13 16 0l-2-5c-4 0-8 0-12-1z'/%3E%3C/svg%3E"
 
 const TEAM = [
-  { name: 'Ada Lovelace', role: 'Translator', src: ADA, initials: 'AL', status: { tone: 'success', label: 'Online' } },
-  { name: 'Alan Turing', role: 'Letterer', src: ALAN, initials: 'AT', status: { tone: 'danger', label: 'Busy' } },
-  { name: 'Grace Hopper', role: 'Proofreader', src: undefined, initials: 'GH', status: { tone: 'neutral', label: 'Offline' } },
+  { name: 'Ada Lovelace', role: 'Translator', work: '8 pages left', src: ADA, initials: 'AL', status: { tone: 'success', label: 'Online' } },
+  { name: 'Alan Turing', role: 'Letterer', work: '14 pages left', src: ALAN, initials: 'AT', status: { tone: 'danger', label: 'Busy' } },
+  { name: 'Grace Hopper', role: 'Proofreader', work: 'Done', src: undefined, initials: 'GH', status: { tone: 'neutral', label: 'Offline' } },
 ] as const
 
 export function Preview() {
@@ -41,7 +41,7 @@ export function Preview() {
           }
         />
         <ul className="flex flex-col gap-group">
-          {TEAM.map(({ name, role, src, initials, status }) => (
+          {TEAM.map(({ name, role, work, src, initials, status }) => (
             <li key={name} className="flex items-center gap-group">
               <Avatar size="xl" alt="" src={src} status={status}>
                 {initials}
@@ -50,7 +50,7 @@ export function Preview() {
                 <Text variant="label">{name}</Text>
                 <Text variant="description">{role}</Text>
               </div>
-              <Text variant="description">{status.label}</Text>
+              <Text variant="description">{work}</Text>
             </li>
           ))}
         </ul>

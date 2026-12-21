@@ -14,21 +14,28 @@ export const doc: ComponentDoc = {
   variants: [
     {
       id: 'A',
-      demo: 'Track',
-      title: 'Track',
-      good: ['The raised pill shows the chosen view at once.', 'Looks and moves like Toggle group and Slider.'],
-      bad: ['Heavy above content that already stands on a card.'],
+      demo: 'Folders',
+      title: 'Folder',
+      good: ['The chosen tab and its view are one sheet, as in VS Code, so it is clear what belongs to what.', 'Holds many tabs with names of any length.'],
+      bad: ['Needs a sheet under it, so it is too much for a small switch of views.'],
       pick: true,
     },
     {
       id: 'B',
+      demo: 'Track',
+      title: 'Track',
+      good: ['The raised pill shows the chosen view at once.', 'Looks and moves like Toggle group and Slider.'],
+      bad: ['Heavy above content that already stands on a card.'],
+    },
+    {
+      id: 'C',
       demo: 'Line',
       title: 'Line',
       good: ['Light, so it can head a page or a card.', 'The line under the tabs ties them to the content.'],
       bad: ['The chosen view is marked only by a thin line and darker text.'],
     },
     {
-      id: 'C',
+      id: 'D',
       demo: 'Icons',
       title: 'Track with icons',
       good: ['A view is found by its icon before its name is read.'],
@@ -44,6 +51,7 @@ export const doc: ComponentDoc = {
       name: 'Tabs',
       text: 'Holds the chosen view. Takes the props of a native div.',
       props: [
+        { name: 'variant', type: "'folder' | 'track' | 'line'", default: "'folder'", text: 'A tab joined to its sheet, a raised pill in a track, or a line under the text.' },
         { name: 'defaultValue', type: 'string', required: true, text: 'The view shown first.' },
         { name: 'value', type: 'string', text: 'The chosen view, when the page holds it.' },
         { name: 'onValueChange', type: '(value: string) => void', text: 'Another view was chosen.' },
@@ -54,7 +62,6 @@ export const doc: ComponentDoc = {
       text: 'The row of tabs and the pill.',
       props: [
         { name: 'aria-label', type: 'string', required: true, text: 'Names the row for a screen reader.' },
-        { name: 'variant', type: "'track' | 'line'", default: "'track'", text: 'A raised pill in a track, or a line under the text.' },
         { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'", default: 'inherited', text: 'Height of a tab, the same scale as a button.' },
         { name: 'sliding', type: "'stretch' | 'glide' | 'bounce' | 'off'", default: 'inherited', text: 'How the pill travels to the chosen tab.' },
         { name: 'activateOnFocus', type: 'boolean', default: 'false', text: 'The arrows show the view at once, without Enter.' },

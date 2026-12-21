@@ -21,7 +21,7 @@ import Brush from 'lucide-react/icons/brush'
 import Info from 'lucide-react/icons/info'
 import MessageSquare from 'lucide-react/icons/message-square'
 import Pencil from 'lucide-react/icons/pencil'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 const percent = (value: number) => `${value}%`
 const pixels = (value: number) => `${value} px`
@@ -122,6 +122,7 @@ export function Rename() {
         <PopoverDescription>The link to the project stays the same.</PopoverDescription>
         <form
           id="rename-project"
+          className="flex flex-col"
           onSubmit={(event) => {
             event.preventDefault()
             setName(String(new FormData(event.currentTarget).get('name')))
@@ -142,15 +143,16 @@ export function Rename() {
 }
 
 export function BrushSettings() {
+  const size = useRef<HTMLDivElement>(null)
   return (
     <Popover>
       <PopoverTrigger variant="soft" icon={<Brush />}>
         Brush
       </PopoverTrigger>
-      <PopoverPopup>
+      <PopoverPopup initialFocus={size}>
         <PopoverTitle>Brush</PopoverTitle>
         <div className="flex w-64 max-w-full flex-col gap-card">
-          <Slider label="Size" min={1} max={100} defaultValue={24} format={pixels} />
+          <Slider ref={size} label="Size" min={1} max={100} defaultValue={24} format={pixels} />
           <Slider label="Hardness" min={0} max={100} defaultValue={60} format={percent} />
           <Slider label="Opacity" min={0} max={100} defaultValue={80} format={percent} />
           <Switch defaultChecked>Pressure changes the size</Switch>
