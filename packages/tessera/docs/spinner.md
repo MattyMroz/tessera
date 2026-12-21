@@ -15,7 +15,7 @@ Every other `<span>` prop reaches the element. Spinner takes no `className` or `
 
 ## Rendered attributes
 
-`<span role="status" aria-label data-component="spinner" data-recipe="spinner" data-size>` with a `data-slot="turn"` around the mark that turns and, for `ring`, a `data-slot="track"` that stands. The element itself does not turn, so a tooltip can be anchored to it, and `turn` cuts the corners of the turning box, so a spinner at the edge of a scrolling panel does not make it scroll.
+`<span role="status" aria-label data-component="spinner" data-recipe="spinner" data-size>` with a `data-slot="turn"` around the `data-slot="mark"` that turns and, for `ring`, a `data-slot="track"` that stands. The element itself does not turn, so a tooltip can be anchored to it, and `turn` cuts the corners of the turning box, so a spinner at the edge of a scrolling panel does not make it scroll.
 
 ## Behaviour
 

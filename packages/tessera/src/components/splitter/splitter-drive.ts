@@ -3,6 +3,25 @@ import { bandStretch } from '../../parts/range'
 import { readMotion } from '../../sliding/motion'
 import { dragTo, reopened, sharedBy, shutAt, turned, turnOf, type Limit, type Pair, type Side, type Split } from './splitter-split'
 
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+export const LEAST_PANEL = 120
+
+const WEIGHT_OF_SHARE = 1000
+const SHARE_DIGITS = 4
+const PERCENT = 100
+const PRIMARY_BUTTON = 0
+const SIDES = ['before', 'after'] as const
+const PANEL = "[data-slot='panel']"
+const HANDLE = "[data-slot='handle']"
+const BAR = "[data-slot='bar']"
+const RTL = ':dir(rtl)'
+const COLLAPSED = 'data-collapsed'
+const DRAGGING = 'data-dragging'
+const OVER = 'data-over'
+const ANCHOR = 'data-anchor'
+const CROWDED = 'data-crowded'
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export type PanelRules = Limit & {
@@ -54,25 +73,6 @@ type Grip = {
 type Pose = { readonly element: HTMLElement; readonly from: Keyframe }
 
 type Drive = { show(): void; disconnect(): void }
-
-// ── Constants ─────────────────────────────────────────────────────────────────
-
-export const LEAST_PANEL = 120
-
-const WEIGHT_OF_SHARE = 1000
-const SHARE_DIGITS = 4
-const PERCENT = 100
-const PRIMARY_BUTTON = 0
-const SIDES = ['before', 'after'] as const
-const PANEL = "[data-slot='panel']"
-const HANDLE = "[data-slot='handle']"
-const BAR = "[data-slot='bar']"
-const RTL = ':dir(rtl)'
-const COLLAPSED = 'data-collapsed'
-const DRAGGING = 'data-dragging'
-const OVER = 'data-over'
-const ANCHOR = 'data-anchor'
-const CROWDED = 'data-crowded'
 
 // ── Axes ──────────────────────────────────────────────────────────────────────
 

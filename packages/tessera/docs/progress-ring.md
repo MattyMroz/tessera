@@ -26,7 +26,7 @@ Every other `<span>` prop reaches the element. ProgressRing takes no `className`
 
 ## Rendered attributes
 
-`<span role="progressbar" aria-valuemin aria-valuemax aria-valuenow aria-valuetext data-component="progress-ring" data-recipe="progress-ring" data-layout data-tone data-size data-grows>` with `data-slot="track"`, two `data-slot="arc"` (one of them `data-shown`) or one `data-slot="turn"`, and `data-slot="icon"` or `data-slot="label"`.
+`<span role="progressbar" aria-valuemin aria-valuemax aria-valuenow aria-valuetext data-component="progress-ring" data-recipe="progress-ring" data-layout data-tone data-size data-grows>` with `data-slot="track"`, two `data-slot="arc"` (one of them `data-shown`) or one `data-slot="turn"` around the `data-slot="mark"` that turns, and `data-slot="icon"` or `data-slot="label"`.
 
 ## Behaviour
 

@@ -41,6 +41,8 @@ const LAYOUT_UNITS = 64
 const ESCAPE = 'Escape'
 const ENTER = 'Enter'
 const SPACE = ' '
+const VALUE = 'aria-valuenow'
+const VALUE_KEYS: ReadonlySet<string> = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'])
 const HIDDEN: TipShown = { content: null, previous: null, turn: 0 }
 
 function scaleOf(element: Element): number {
@@ -239,7 +241,7 @@ export function createTipGroup(options: TipGroupOptions): TipGroup {
         if (!(relatedTarget instanceof HTMLElement && contents.has(relatedTarget))) group.hide()
       },
       onKeyDown({ currentTarget, key }) {
-        const activates = key === ENTER || key === SPACE
+        const activates = key === ENTER || key === SPACE || (key !== undefined && VALUE_KEYS.has(key) && currentTarget.hasAttribute(VALUE))
         if (activates) pressed = currentTarget
         if (activates || key === ESCAPE) group.hide()
       },

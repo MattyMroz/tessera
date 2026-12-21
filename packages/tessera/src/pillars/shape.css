@@ -140,6 +140,13 @@
   }
 
   [data-surface] {
+    --_ts-shape-own: calc(
+      (
+          var(--_ts-shape-ref) * var(--ts-in-shape-radius) + var(--_ts-shape-rounded) * var(--_ts-shape-spread) *
+            var(--_ts-shape-gap)
+        ) *
+        (1 + var(--_ts-shape-squircle-gain) * var(--_ts-shape-squircle))
+    );
     --_ts-shape-round: calc(var(--ts-shape-surface) / (1 + var(--_ts-shape-squircle-gain) * var(--_ts-shape-squircle)));
     --ts-shape-inset: calc(var(--_ts-shape-gap) + var(--ts-shape-stroke) + var(--_ts-shape-round) / 4);
   }
@@ -153,31 +160,28 @@
   }
 
   [data-surface='']:not([data-content='controls'], [data-surface] [data-surface]) {
-    --ts-shape-surface: calc(
-      (
-          var(--_ts-shape-ref) * var(--ts-in-shape-radius) + var(--_ts-shape-rounded) * var(--_ts-shape-spread) *
-            var(--_ts-shape-gap)
-        ) *
-        (1 + var(--_ts-shape-squircle-gain) * var(--_ts-shape-squircle))
-    );
-    --_ts-shape-c1: max(var(--ts-shape-surface) - var(--ts-shape-inset), var(--_ts-shape-loose) * var(--ts-shape-surface) / 2, var(--_ts-shape-min) * var(--_ts-shape-rounded));
+    --ts-shape-surface: var(--_ts-shape-own);
+    --_ts-shape-c1: max(var(--ts-shape-surface) - var(--ts-shape-inset), var(--_ts-shape-min) * var(--_ts-shape-rounded));
+    --_ts-shape-r1: calc(var(--_ts-shape-loose) * var(--ts-shape-surface));
     --ts-shape-inner: var(--_ts-shape-c1);
   }
 
   [data-surface] [data-surface='']:not([data-content='controls'], [data-surface] [data-surface] [data-surface]) {
-    --ts-shape-surface: var(--_ts-shape-c1);
+    --ts-shape-surface: max(var(--_ts-shape-c1), min(var(--_ts-shape-r1), var(--_ts-shape-own)));
     --_ts-shape-c2: max(var(--ts-shape-surface) - var(--ts-shape-inset), var(--_ts-shape-min) * var(--_ts-shape-rounded));
+    --_ts-shape-r2: calc(var(--_ts-shape-loose) * var(--ts-shape-surface));
     --ts-shape-inner: var(--_ts-shape-c2);
   }
 
   [data-surface] [data-surface] [data-surface='']:not([data-content='controls'], [data-surface] [data-surface] [data-surface] [data-surface]) {
-    --ts-shape-surface: var(--_ts-shape-c2);
+    --ts-shape-surface: max(var(--_ts-shape-c2), min(var(--_ts-shape-r2), var(--_ts-shape-own)));
     --_ts-shape-c3: max(var(--ts-shape-surface) - var(--ts-shape-inset), var(--_ts-shape-min) * var(--_ts-shape-rounded));
+    --_ts-shape-r3: calc(var(--_ts-shape-loose) * var(--ts-shape-surface));
     --ts-shape-inner: var(--_ts-shape-c3);
   }
 
   [data-surface] [data-surface] [data-surface] [data-surface='']:not([data-content='controls'], [data-surface] [data-surface] [data-surface] [data-surface] [data-surface]) {
-    --ts-shape-surface: var(--_ts-shape-c3);
+    --ts-shape-surface: max(var(--_ts-shape-c3), min(var(--_ts-shape-r3), var(--_ts-shape-own)));
     --_ts-shape-c4: max(var(--ts-shape-surface) - var(--ts-shape-inset), var(--_ts-shape-min) * var(--_ts-shape-rounded));
     --ts-shape-inner: var(--_ts-shape-c4);
   }

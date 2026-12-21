@@ -68,6 +68,10 @@
       color: var(--ts-color-warning);
     }
 
+    &[data-slot='count'] {
+      text-align: end;
+    }
+
     &:is([data-variant='title'], [data-variant='screen-title'], [data-variant='display'], [data-variant='hero']) {
       font-family: var(--ts-type-family-heading);
       font-weight: var(--ts-type-weight-semibold);

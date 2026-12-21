@@ -565,7 +565,7 @@
       grid-auto-columns: 1fr;
     }
 
-    [data-recipe='surface']:is([data-level='modal'], [data-level='overlay']) > &[data-tone] {
+    [data-recipe='surface']:is([data-level='raised'], [data-level='modal'], [data-level='overlay']) &[data-tone] {
       --_bg: transparent;
       --_shadow: none;
     }

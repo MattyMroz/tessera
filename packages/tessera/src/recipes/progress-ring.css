@@ -20,7 +20,8 @@
       --_side: calc(var(--ts-size-step) + var(--ts-size-step));
     }
 
-    & > [data-slot] > svg {
+    & > [data-slot] > svg,
+    & > [data-slot='turn'] > [data-slot='mark'] > svg {
       display: block;
       overflow: visible;
       inline-size: 100%;
@@ -66,7 +67,7 @@
       overflow: clip;
     }
 
-    & > [data-slot='turn'] > svg {
+    & > [data-slot='turn'] > [data-slot='mark'] {
       animation: var(--ts-motion-spin) var(--ts-motion-loop) linear infinite;
     }
 

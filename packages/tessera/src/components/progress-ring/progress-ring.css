@@ -25,4 +25,8 @@
   [data-component='progress-ring'] > [data-slot='turn'] {
     place-self: stretch;
   }
+
+  [data-component='progress-ring'] > [data-slot='turn'] {
+    display: grid;
+  }
 }

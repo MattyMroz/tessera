@@ -1,8 +1,11 @@
 import { Badge } from '@mattymroz/tessera/badge'
 import { Button } from '@mattymroz/tessera/button'
+import { ButtonGroup } from '@mattymroz/tessera/button-group'
 import { Card, CardActions, CardHeader } from '@mattymroz/tessera/card'
 import { Tab, TabPanel, Tabs, TabsList } from '@mattymroz/tessera/tabs'
 import { Text } from '@mattymroz/tessera/text'
+import ChevronLeft from 'lucide-react/icons/chevron-left'
+import ChevronRight from 'lucide-react/icons/chevron-right'
 
 export function Drawing() {
   return (
@@ -34,7 +37,10 @@ export function Drawing() {
         </TabPanel>
       </Tabs>
       <CardActions>
-        <Button variant="soft">Comment</Button>
+        <ButtonGroup variant="joined" aria-label="Revision">
+          <Button variant="soft" aria-label="Previous revision" icon={<ChevronLeft />} />
+          <Button variant="soft" aria-label="Next revision" icon={<ChevronRight />} />
+        </ButtonGroup>
         <Button variant="solid">Approve</Button>
       </CardActions>
     </Card>

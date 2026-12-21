@@ -251,28 +251,27 @@
     }
 
     & > [data-slot='handle'] {
+      --_reach: calc(var(--ts-size-wrap) + var(--ts-size-box) - var(--ts-size-icon));
       position: absolute;
-      inset-block-end: var(--ts-size-wrap);
-      inset-inline-end: var(--ts-size-wrap);
-      display: grid;
-      inline-size: var(--ts-size-icon);
-      block-size: var(--ts-size-icon);
-      border-radius: 100%;
+      inset-block-end: 0;
+      inset-inline-end: 0;
+      padding-block: var(--_reach) var(--ts-size-wrap);
+      padding-inline: var(--_reach) var(--ts-size-wrap);
       outline: none;
       color: var(--ts-color-tertiary-label);
-      stroke-width: var(--ts-size-icon-stroke);
       cursor: ns-resize;
       touch-action: none;
     }
 
-    [dir='rtl'] & > [data-slot='handle'] {
-      scale: -1 1;
+    & > [data-slot='handle'] > svg {
+      display: block;
+      width: var(--ts-size-icon);
+      height: var(--ts-size-icon);
+      stroke-width: var(--ts-size-icon-stroke);
     }
 
-    & > [data-slot='handle']::before {
-      content: '';
-      position: absolute;
-      inset: calc(-1 * var(--ts-size-wrap) - var(--ts-shape-stroke));
+    [dir='rtl'] & > [data-slot='handle'] > svg {
+      scale: -1 1;
     }
 
     @media (hover: hover) {
@@ -285,7 +284,13 @@
       color: var(--ts-color-label);
     }
 
-    & > [data-slot='handle']:focus-visible {
+    & > [data-slot='handle']:focus-visible::before {
+      content: '';
+      position: absolute;
+      inset-block: var(--_reach) var(--ts-size-wrap);
+      inset-inline: var(--_reach) var(--ts-size-wrap);
+      z-index: -1;
+      border-radius: 100%;
       outline: var(--ts-shape-stroke) solid var(--ts-focus-field-color);
       outline-offset: var(--ts-shape-stroke);
       background: var(--ts-focus-halo-color);
@@ -590,6 +595,10 @@
     --_edge: transparent;
     --_shade: calc(-1 * var(--ts-shape-stroke)) 0 0 var(--_base);
     box-shadow: none;
+
+    &::before {
+      border-radius: 0;
+    }
 
     &:focus-visible {
       z-index: 1;

@@ -4,7 +4,8 @@
     block-size: var(--ts-size-icon);
     vertical-align: middle;
 
-    & > [data-slot] > svg {
+    & > [data-slot='track'] > svg,
+    & > [data-slot='turn'] > [data-slot='mark'] > svg {
       display: block;
       inline-size: 100%;
       block-size: 100%;
@@ -19,7 +20,7 @@
       overflow: clip;
     }
 
-    & > [data-slot='turn'] > svg {
+    & > [data-slot='turn'] > [data-slot='mark'] {
       animation: var(--ts-motion-spin) var(--ts-motion-loop) linear infinite;
     }
   }

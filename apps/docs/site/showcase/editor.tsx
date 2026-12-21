@@ -1,5 +1,8 @@
+import { Alert } from '@mattymroz/tessera/alert'
+import { confirm } from '@mattymroz/tessera/alert-dialog'
 import { Button } from '@mattymroz/tessera/button'
 import { Card, CardHeader } from '@mattymroz/tessera/card'
+import { ContextMenu, ContextMenuArea, ContextMenuContent } from '@mattymroz/tessera/context-menu'
 import { EmptyState } from '@mattymroz/tessera/empty-state'
 import { MenuCheckboxItem, MenuItem, MenuSeparator, MenuSubmenu, MenuSubmenuContent, MenuSubmenuTrigger } from '@mattymroz/tessera/menu'
 import { Menubar, MenubarMenu } from '@mattymroz/tessera/menubar'
@@ -15,6 +18,7 @@ import Folder from 'lucide-react/icons/folder'
 import FolderOpen from 'lucide-react/icons/folder-open'
 import Image from 'lucide-react/icons/image'
 import MessageSquare from 'lucide-react/icons/message-square'
+import TriangleAlert from 'lucide-react/icons/triangle-alert'
 import { Canvas } from './canvas'
 import { ShapeFields } from './shape'
 
@@ -35,6 +39,16 @@ const FILES = [
   },
 ]
 
+function askToDelete() {
+  void confirm({
+    title: 'Delete chapter 12?',
+    description: 'All 12 pages and their translations are gone for good.',
+    tone: 'danger',
+    confirmLabel: 'Delete',
+    cancelLabel: 'Keep it',
+  })
+}
+
 function Menus() {
   return (
     <Menubar moreLabel="More menus">
@@ -49,7 +63,9 @@ function Menus() {
           </MenuSubmenuContent>
         </MenuSubmenu>
         <MenuSeparator />
-        <MenuItem tone="danger">Delete the chapter</MenuItem>
+        <MenuItem tone="danger" onClick={askToDelete}>
+          Delete the chapter
+        </MenuItem>
       </MenubarMenu>
       <MenubarMenu label="Edit">
         <MenuItem trail="Ctrl+Z">Undo</MenuItem>
@@ -67,13 +83,31 @@ function Page() {
   return (
     <div data-recipe="surface" data-level="raised" data-surface="" data-inset="card" className="flex h-full flex-col gap-card">
       <Canvas />
-      <div className="flex min-h-0 flex-1 items-center justify-center">
-        <Skeleton loading>
-          <SkeletonBlock>
-            <div className="h-72 w-48" />
-          </SkeletonBlock>
-        </Skeleton>
-      </div>
+      <ContextMenu>
+        <ContextMenuArea>
+          <div className="flex min-h-0 flex-1 items-center justify-center">
+            <Skeleton loading>
+              <SkeletonBlock>
+                <div className="h-72 w-48" />
+              </SkeletonBlock>
+            </Skeleton>
+          </div>
+        </ContextMenuArea>
+        <ContextMenuContent>
+          <MenuItem trail="Ctrl+C">Copy the page</MenuItem>
+          <MenuItem trail="Ctrl+E">Export the page</MenuItem>
+          <MenuSubmenu>
+            <MenuSubmenuTrigger>Move to</MenuSubmenuTrigger>
+            <MenuSubmenuContent>
+              <MenuItem>The first place</MenuItem>
+              <MenuItem>The last place</MenuItem>
+              <MenuItem>Another chapter</MenuItem>
+            </MenuSubmenuContent>
+          </MenuSubmenu>
+          <MenuSeparator />
+          <MenuItem tone="danger">Delete the page</MenuItem>
+        </ContextMenuContent>
+      </ContextMenu>
       <div className="flex items-center justify-center gap-inset">
         <Spinner aria-hidden />
         <Text variant="description">Loading page 3</Text>
@@ -112,6 +146,9 @@ export function Editor() {
             <Card>
               <CardHeader level={2} title="Speech bubble" />
               <ShapeFields />
+              <Alert role="note" tone="warning" icon={<TriangleAlert />} title="The text is too long">
+                Two words leave the bubble.
+              </Alert>
               <EmptyState variant="plain" level={3} icon={<MessageSquare />} title="No comments" description="Pick a place on the page and write the first one." />
             </Card>
           </SplitterPanel>

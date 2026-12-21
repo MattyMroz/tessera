@@ -10,5 +10,9 @@
     [data-component='field'] > [data-component='toggle-group'] {
       justify-self: end;
     }
+
+    [data-component='field']:not(:has(> [data-slot='error'])) > [data-component='toggle-group'] {
+      grid-row: 1 / -1;
+    }
   }
 }

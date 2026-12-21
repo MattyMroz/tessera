@@ -319,6 +319,10 @@
       & > [data-slot='body'] {
         filter: var(--ts-depth-raised-drop);
       }
+
+      &[data-on] > [data-slot='body'] {
+        filter: var(--ts-depth-tint-drop);
+      }
     }
 
     [data-pressing] > &[data-variant='thumb']:not([data-on]) > [data-slot='body'] > [data-slot='frame'] {

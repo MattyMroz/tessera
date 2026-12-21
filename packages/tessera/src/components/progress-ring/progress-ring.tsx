@@ -128,7 +128,9 @@ export function ProgressRing({ value, max, format, layout, icon, tone, size, ...
       </span>
       {value === null ? (
         <span data-slot="turn">
-          <Quarter circle={circle} />
+          <span data-slot="mark">
+            <Quarter circle={circle} />
+          </span>
         </span>
       ) : (
         arcs.drawn.map((arc, index) => (

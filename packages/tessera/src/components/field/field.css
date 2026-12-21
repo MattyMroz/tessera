@@ -62,6 +62,12 @@
     [data-component='field']:has(> :is([data-component='radio'], [data-component='checkbox']):not([data-slot='choice'])) {
       grid-template-rows: auto 1fr;
       align-items: start;
+      row-gap: var(--ts-space-inset);
+    }
+
+    [data-component='field']:has(> [data-component='toggle-group']):not(:has(> [data-slot='error'])) {
+      grid-template-rows: auto 1fr;
+      row-gap: var(--ts-space-inset);
     }
   }
 }

@@ -6,6 +6,7 @@
     --ts-state-hover: 0.08;
     --ts-state-press: 0.12;
     --ts-state-indicator: 0.1;
+    --ts-state-indicator-track: 0.04;
     --_ts-state-contrast-active: 0.1;
     --ts-state-invalid-color: var(--ts-color-danger);
   }
@@ -16,11 +17,11 @@
     --ts-state-hover: 0.12;
     --ts-state-press: 0.16;
     --ts-state-indicator: 0.12;
+    --ts-state-indicator-track: 0.025;
     --_ts-state-contrast-active: 0.16;
   }
 
   :root {
-    --ts-state-indicator-track: 0.04;
     --ts-state-tint-rest: 0.08;
     --ts-state-tint-hover: 0.16;
     --ts-state-tint-press: 0.24;

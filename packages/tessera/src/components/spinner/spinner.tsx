@@ -33,13 +33,15 @@ export function Spinner({ variant, size, ...props }: SpinnerProps) {
         </span>
       )}
       <span data-slot="turn">
-        {ring ? (
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" aria-hidden="true">
-            <path d="M12 3a9 9 0 0 1 9 9" />
-          </svg>
-        ) : (
-          <LoaderCircle />
-        )}
+        <span data-slot="mark">
+          {ring ? (
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" aria-hidden="true">
+              <path d="M12 3a9 9 0 0 1 9 9" />
+            </svg>
+          ) : (
+            <LoaderCircle />
+          )}
+        </span>
       </span>
     </span>
   )

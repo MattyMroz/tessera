@@ -28,12 +28,15 @@ export type CommittedRender = {
   readonly host: Element | null
 }
 
+export type PillBox = { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+
 declare global {
   interface Window {
     recordedAnimations?: RecordedAnimation[]
     labRenders?: CommittedRender[]
     labCommits?: number
     settledFrames?: number
+    pillBox(pill: Element): PillBox
   }
 }
 
@@ -78,7 +81,21 @@ export async function hydrated(page: Page): Promise<void> {
   await expect(page.locator('html')).not.toHaveAttribute(MOTION_HOLD)
 }
 
+function installPillBox(): void {
+  window.pillBox = (pill) => {
+    const [frame, fill] = ['frame', 'fill'].map((slot) => pill.querySelector(`[data-slot="${slot}"]`)?.getBoundingClientRect())
+    if (!frame || !fill) throw new Error('no pill')
+    const [x, y] = [Math.max(frame.left, fill.left), Math.max(frame.top, fill.top)]
+    return { x, y, width: Math.min(frame.right, fill.right) - x, height: Math.min(frame.bottom, fill.bottom) - y }
+  }
+}
+
+export function pillBox(pill: Locator): Promise<PillBox> {
+  return pill.evaluate((element) => window.pillBox(element))
+}
+
 export async function visit(page: Page, path: string): Promise<void> {
+  await page.addInitScript(installPillBox)
   await page.goto(path)
   await hydrated(page)
 }
@@ -275,8 +292,10 @@ export function failures(events: readonly TraceEvent[], allowed: readonly string
     const data = event.args?.data
     const id = event.id2?.local ?? event.id ?? ''
     if (event.ph === 'b' && data?.displayName !== undefined) properties.set(id, data.displayName)
-    const failed = Boolean(data?.compositeFailed) || (data?.unsupportedProperties?.length ?? 0) > 0
-    return failed && !allowed.includes(properties.get(id) ?? '')
+    const unsupported = data?.unsupportedProperties ?? []
+    const failed = Boolean(data?.compositeFailed) || unsupported.length > 0
+    const excused = allowed.includes(properties.get(id) ?? '') || (unsupported.length > 0 && unsupported.every((name) => allowed.includes(name)))
+    return failed && !excused
   })
 }
 
@@ -394,13 +413,13 @@ async function countOf(page: Page, captured: readonly CapturedLayer[]): Promise<
 const BLOCKED = ":disabled, [data-disabled], [aria-disabled='true'], [aria-busy='true']"
 const ANCHOR = "[aria-haspopup], [aria-expanded], [data-popup-open], [data-tooltip-trigger]"
 const BUTTON_KIND = "[data-recipe='control']:is(button:not([role]), button[role='combobox'], [role='button'], [data-slot='box'], [data-slot='track'], a[href]:not([role])):not([data-variant='field'])"
-const PILL_KIND = ":has(> [data-recipe='indicator']) > [data-recipe='control']:is([role='radio'], [role='tab'], [role='menuitem']), [data-recipe='row'][role='menuitem']"
+const PILL_KIND = ":has(> [data-recipe='indicator']) > [data-recipe='control']:is([role='radio'], [role='tab'], [role='menuitem']), [data-recipe='row'][role='menuitem'], [data-recipe='row']:is(a[href], button)"
 
 export const FORM_PROXY = "input[aria-hidden='true'][tabindex='-1']"
 
 export const INTERACTIVE_ELEMENTS = `:is(a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable='false']), [role='button'], [role='link'], [role='checkbox'], [role='radio'], [role='switch'], [role='tab'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option'], [role='slider'], [role='treeitem'], [role='textbox'], [role='combobox'], [role='spinbutton']):not(${FORM_PROXY})`
 
-const FLAT = "[aria-haspopup='listbox'], [data-surface='joined'] > *, [data-slot='track']"
+const FLAT = "[aria-haspopup='listbox'], [data-surface='joined'] > *, [data-slot='track'], [data-recipe='pagination'] [data-slot='page']"
 
 export const PRESS_GROUPS = {
   scale: `${BUTTON_KIND}:not(${BLOCKED}, ${ANCHOR}, ${FLAT})`,
@@ -408,8 +427,9 @@ export const PRESS_GROUPS = {
   flat: `${BUTTON_KIND}:is(${FLAT}):not(${BLOCKED})`,
   pill: `:is(${PILL_KIND}):not(${BLOCKED})`,
   field: "[data-variant='field'] > [data-slot='input']",
+  handle: "[role='separator'][tabindex]",
   still: `:is(${BUTTON_KIND}, ${PILL_KIND}):is(${BLOCKED})`,
-  owner: "a[href][data-recipe='surface'], [role='switch']:not([data-slot='track']), [role='slider'], [role='option'], [role='treeitem'], [role='menuitemcheckbox'], [role='menuitemradio']",
+  owner: "a[href][data-recipe='surface'], [role='switch']:not([data-slot='track']), [role='slider'], [role='option'], [role='treeitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='region'][tabindex]",
   lab: "a[href]:not([data-recipe]), [data-testid='field-sizing']",
 } as const
 
@@ -693,10 +713,11 @@ export function recordAnimations(): void {
   const animate = Element.prototype.animate
   window.recordedAnimations = []
   const record = (element: Element, properties: readonly string[], plate: boolean, duration: number | null, easing: string | null): void => {
+    const pill = element.closest('[data-recipe="indicator"]')
     window.recordedAnimations?.push({
       role: element.getAttribute('role'),
-      variant: element.getAttribute('data-variant'),
-      recipe: element.closest('[data-recipe="indicator"]') ? 'indicator' : null,
+      variant: (pill ?? element).getAttribute('data-variant'),
+      recipe: pill ? 'indicator' : null,
       plate,
       tooltip: element.closest('[data-variant="tooltip"]') !== null,
       duration,
@@ -930,7 +951,8 @@ export function overflowProblems(frames: Locator): Promise<string[]> {
           else if (getComputedStyle(parent).display !== 'inline' && sidewaysOf(rect, box)) problems.push(`${name}: the text of ${labelOf(parent)} leaves it, ${span(rect, box)}`)
         }
         for (const element of parent.children) {
-          if (!element.checkVisibility() || element.matches(formProxy) || element.matches(UNSEEN)) continue
+          const boxless = getComputedStyle(element).display === 'contents'
+          if ((!boxless && !element.checkVisibility()) || element.matches(formProxy) || element.matches(UNSEEN)) continue
           const rect = element.getBoundingClientRect()
           if (!clipped && !element.closest(REACHING) && (rect.width > 0 || rect.height > 0) && leaves(rect, outer)) problems.push(`${name}: ${labelOf(element)} spans ${span(rect, outer)}`)
           if (clips(element) && !scrollsByDesign(element) && element.scrollWidth > element.clientWidth + ROUNDING && element.clientWidth > 0) {

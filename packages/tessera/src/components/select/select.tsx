@@ -104,7 +104,7 @@ export function SelectContent({ align, mark, children, ref, ...props }: SelectCo
   const [positioner, setPositioner] = useState<HTMLDivElement | null>(null)
   const onTrigger = (align ?? 'trigger') === 'trigger'
   const offsets = textOnValue({ positioner, value, chosen: CHOSEN_TEXT })
-  const placement = onTrigger ? { sideOffset: offsets.side, alignOffset: offsets.align, collisionAvoidance: ON_TRIGGER_COLLISION } : {}
+  const placement = onTrigger ? { sideOffset: offsets.side, alignOffset: offsets.align, collisionAvoidance: ON_TRIGGER_COLLISION, sticky: true } : {}
 
   return (
     <BaseSelect.Portal>

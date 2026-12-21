@@ -15,4 +15,8 @@
     grid-column: 1;
     grid-row: 1;
   }
+
+  [data-component='spinner'] > [data-slot='turn'] {
+    display: grid;
+  }
 }
