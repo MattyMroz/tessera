@@ -94,6 +94,11 @@ export function pillBox(pill: Locator): Promise<PillBox> {
   return pill.evaluate((element) => window.pillBox(element))
 }
 
+export async function pillGap(pill: Locator, target: Locator): Promise<number> {
+  const [painted, place] = await Promise.all([pillBox(pill), box(target)])
+  return Math.max(Math.abs(painted.x - place.x), Math.abs(painted.y - place.y), Math.abs(painted.width - place.width), Math.abs(painted.height - place.height))
+}
+
 export async function visit(page: Page, path: string): Promise<void> {
   await page.addInitScript(installPillBox)
   await page.goto(path)
@@ -844,15 +849,26 @@ export async function hover(page: Page, target: Locator): Promise<void> {
   await page.mouse.move(x + width / 2, y + height / 2, { steps: MOVE_STEPS })
 }
 
+function resolvedStyle(page: Page, property: 'box-shadow' | 'filter', value: string): Promise<string> {
+  return page.evaluate(
+    ([name, wanted]) => {
+      const probe = document.createElement('div')
+      probe.style.setProperty(name, wanted)
+      document.body.append(probe)
+      const resolved = getComputedStyle(probe).getPropertyValue(name)
+      probe.remove()
+      return resolved
+    },
+    [property, value] as const,
+  )
+}
+
 export function raisedShadow(page: Page): Promise<string> {
-  return page.evaluate(() => {
-    const probe = document.createElement('div')
-    probe.style.boxShadow = 'var(--ts-depth-raised-shadow)'
-    document.body.append(probe)
-    const shadow = getComputedStyle(probe).boxShadow
-    probe.remove()
-    return shadow
-  })
+  return resolvedStyle(page, 'box-shadow', 'var(--ts-depth-raised-shadow)')
+}
+
+export function raisedDrop(page: Page): Promise<string> {
+  return resolvedStyle(page, 'filter', 'var(--ts-depth-raised-drop)')
 }
 
 export type EdgeContext = Pick<

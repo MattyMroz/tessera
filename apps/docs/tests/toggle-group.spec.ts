@@ -10,8 +10,10 @@ import {
   lightness,
   MOTION_HOLD,
   offCompositor,
+  pillBox,
+  pillGap,
   pixels,
-  raisedShadow,
+  raisedDrop,
   recordAnimations,
   recorded,
   startTrace,
@@ -22,9 +24,10 @@ const PAGE = '/lab/components'
 const EDGES = '/lab/edges'
 const TOLERANCE = 0.5
 const SETTLE = 600
+const SAMPLE = 8
 const TYPEAHEAD_MARGIN = 100
 const PILL_EDGE = 6
-const TRACK_EDGE = 1
+const STRETCH_SHARE = 0.25
 const PILL_STEP = 0.06
 const HOVER_STEP = 0.02
 const MILLISECONDS = 1000
@@ -70,7 +73,46 @@ async function expectChosen(scope: Locator, name: string): Promise<void> {
   await expect(option).toHaveAttribute('aria-checked', 'true')
   await expect(option).toBeFocused()
   await expect(scope.locator('[aria-checked="true"]')).toHaveCount(1)
-  await expect.poll(async () => Math.abs((await box(activePill(scope))).x - (await box(option)).x)).toBeLessThan(TOLERANCE)
+  await expect.poll(() => pillGap(activePill(scope), option)).toBeLessThan(TOLERANCE)
+}
+
+type PillFrame = { readonly opacity: number; readonly x: number; readonly width: number }
+
+async function watchPill(pill: Locator): Promise<() => Promise<PillFrame[]>> {
+  await pill.evaluate((element, every) => {
+    const frames: { opacity: number; x: number; width: number }[] = []
+    const store = window as unknown as { __pillFrames: typeof frames; __watchingPill: boolean }
+    store.__pillFrames = frames
+    store.__watchingPill = true
+    const sample = (): void => {
+      if (!store.__watchingPill) return
+      const { x, width } = window.pillBox(element)
+      frames.push({ opacity: Number.parseFloat(getComputedStyle(element).opacity), x, width })
+      setTimeout(sample, every)
+    }
+    sample()
+  }, SAMPLE)
+  return () =>
+    pill.evaluate(() => {
+      const store = window as unknown as { __pillFrames: PillFrame[]; __watchingPill: boolean }
+      store.__watchingPill = false
+      return store.__pillFrames
+    })
+}
+
+async function slideFrames(scope: Locator, from: string, to: string): Promise<PillFrame[]> {
+  const pill = activePill(scope)
+  const [start, end] = [scope.getByRole('radio', { name: from, exact: true }), scope.getByRole('radio', { name: to, exact: true })]
+  await start.click()
+  await expect.poll(() => pillGap(pill, start)).toBeLessThan(TOLERANCE)
+  const stop = await watchPill(pill)
+  await end.click()
+  await expect.poll(() => pillGap(pill, end)).toBeLessThan(TOLERANCE)
+  return stop()
+}
+
+function fallsBack(places: readonly number[]): number {
+  return Math.max(...places.slice(1).map((place, index) => (places[index] ?? place) - place))
 }
 
 test.beforeEach(async ({ page }) => {
@@ -164,7 +206,7 @@ test('reads the motion of a group again at every slide, so a subtree switched to
     await clearRecorded(page)
     const option = widths.getByRole('radio', { name, exact: true })
     await option.click()
-    await expect.poll(async () => Math.abs((await box(active)).x - (await box(option)).x)).toBeLessThan(TOLERANCE)
+    await expect.poll(() => pillGap(active, option)).toBeLessThan(TOLERANCE)
     await page.waitForTimeout(SETTLE)
     return (await recorded(page)).filter((animation) => animation.recipe === 'indicator').length
   }
@@ -236,7 +278,7 @@ test('sizes the active pill to the chosen option through the instance keys', asy
   const pill = activePill(widths)
   const long = widths.getByRole('radio', { name: 'A much longer label' })
   await long.click()
-  await expect.poll(async () => Math.abs((await box(pill)).x - (await box(long)).x)).toBeLessThan(TOLERANCE)
+  await expect.poll(() => pillGap(pill, long)).toBeLessThan(TOLERANCE)
   const [size, target] = await Promise.all([
     pill.evaluate((element) => {
       if (!(element instanceof HTMLElement)) throw new Error('not an element')
@@ -274,72 +316,89 @@ test('re-renders only the previously and the newly chosen option when the choice
   expect(options.toSorted()).toEqual(['Mon', 'Thu'])
 })
 
-test('slides the active pill of a toggle group only by transform onto the chosen option', async ({ page, browserName }) => {
+test('slides the active pill of a toggle group only by translate onto the chosen option', async ({ page, browserName }) => {
   const widths = group(page, 'Different widths')
   const active = activePill(widths)
   const medium = widths.getByRole('radio', { name: 'Medium' })
   const long = widths.getByRole('radio', { name: 'A much longer label' })
   await expect(active).toHaveAttribute('data-visible', 'true')
-  expect(Math.abs((await box(active)).x - (await box(medium)).x)).toBeLessThan(TOLERANCE)
+  expect(await pillGap(active, medium)).toBeLessThan(TOLERANCE)
 
   await clearRecorded(page)
   const trace = browserName === 'chromium' ? await startTrace(page) : undefined
   await long.click()
   await expect(long).toHaveAttribute('aria-checked', 'true')
-  await expect.poll(async () => Math.abs((await box(active)).x - (await box(long)).x)).toBeLessThan(TOLERANCE)
-  await expect.poll(async () => Math.abs((await box(active)).width - (await box(long)).width)).toBeLessThan(TOLERANCE)
+  await expect.poll(() => pillGap(active, long)).toBeLessThan(TOLERANCE)
   const events = (await trace?.stop()) ?? []
 
-  const slides = (await recorded(page)).filter((animation) => animation.recipe === 'indicator')
+  const slides = (await recorded(page)).filter((animation) => animation.variant === 'raised')
   expect(slides.length).toBeGreaterThan(0)
-  expect(slides.flatMap((animation) => animation.properties)).toContain('transform')
-  expect(offCompositor(slides)).toEqual([])
+  expect(new Set(slides.flatMap((animation) => animation.properties))).toEqual(new Set(['translate']))
   if (browserName === 'chromium') {
     expect(events.some((event) => event.cat?.includes('blink.animations'))).toBe(true)
     expect(failures(events)).toEqual([])
   }
 })
 
-test('squashes the choice pill at the wall of the track only by transform', async ({ page, browserName }) => {
+for (const [from, to] of [
+  ['A', 'B'],
+  ['B', 'A'],
+] as const) {
+  test(`stretches the chosen pill from ${from} to ${to} at the wall of the track: the edge ahead lands first, the edge behind follows, and neither passes its place or turns back`, async ({ page }) => {
+    const widths = group(page, 'Different widths')
+    const frames = await slideFrames(widths, from, to)
+    const [start, end] = await Promise.all([from, to].map((name) => box(widths.getByRole('radio', { name, exact: true }))))
+    if (!start || !end) throw new Error('no options')
+    const way = Math.sign(end.x - start.x)
+    const starts = frames.map((frame) => frame.x * way)
+    const ends = frames.map((frame) => (frame.x + frame.width) * way)
+    const [ahead, behind] = way > 0 ? [ends, starts] : [starts, ends]
+    const landed = (places: readonly number[]): number => places.findIndex((place) => Math.abs(place - (places.at(-1) ?? 0)) < TOLERANCE)
+    expect(landed(ahead)).toBeLessThan(landed(behind))
+    for (const places of [ahead, behind]) {
+      expect(fallsBack(places), 'turned back').toBeLessThan(TOLERANCE)
+      expect(Math.max(...places) - (places.at(-1) ?? 0), 'passed its place').toBeLessThan(TOLERANCE)
+    }
+    expect(Math.max(...frames.map((frame) => frame.width)) - end.width).toBeGreaterThan(Math.abs(end.x - start.x) * STRETCH_SHARE)
+  })
+}
+
+test('slides the chosen pill by the kind of the page: glide keeps its width, bounce passes an option between two others but never the wall, off jumps', async ({ page }) => {
   const widths = group(page, 'Different widths')
-  const active = activePill(widths)
-  const hover = widths.locator('[data-recipe="indicator"][data-variant="hover"]')
-  const last = widths.getByRole('radio', { name: 'B', exact: true })
-  await expect(active).toHaveAttribute('data-visible', 'true')
-
-  await clearRecorded(page)
-  const trace = browserName === 'chromium' ? await startTrace(page) : undefined
-  await last.hover()
-  await expect(hover).toHaveAttribute('data-visible', 'true')
-  await page.mouse.down()
-  await page.mouse.up()
-  await expect(active).toHaveAttribute('data-wall', 'end')
-  await page.waitForTimeout(SETTLE)
-  const events = (await trace?.stop()) ?? []
-
-  const slides = (await recorded(page)).filter((animation) => animation.recipe === 'indicator')
-  expect(slides.length).toBeGreaterThan(0)
-  expect(slides.flatMap((animation) => animation.properties)).toContain('transform')
-  expect(offCompositor(slides)).toEqual([])
-  if (browserName === 'chromium') {
-    expect(events.some((event) => event.cat?.includes('blink.animations'))).toBe(true)
-    expect(failures(events)).toEqual([])
+  const [middle, last] = await Promise.all([box(widths.getByRole('radio', { name: 'A much longer label' })), box(widths.getByRole('radio', { name: 'B', exact: true }))])
+  const slide = async (kind: 'glide' | 'bounce' | 'off', to: string): Promise<PillFrame[]> => {
+    await page.evaluate((value) => document.documentElement.setAttribute('data-sliding', value), kind)
+    return slideFrames(widths, 'A', to)
   }
+  const glide = await slide('glide', 'B')
+  expect(glide.some((frame) => frame.x > (glide[0]?.x ?? 0) + TOLERANCE && frame.x < last.x - TOLERANCE)).toBe(true)
+  expect(glide.filter((frame) => Math.abs(frame.width - last.width) > TOLERANCE)).toEqual([])
+  const free = await slide('bounce', 'A much longer label')
+  expect(Math.max(...free.map((frame) => frame.x)) - middle.x).toBeGreaterThan(TOLERANCE)
+  const walled = await slide('bounce', 'B')
+  expect(Math.max(...walled.map((frame) => frame.x + frame.width)) - last.x - last.width).toBeLessThan(TOLERANCE)
+  const jump = await slide('off', 'B')
+  expect(new Set(jump.map((frame) => Math.round(frame.x))).size).toBeLessThanOrEqual(2)
 })
 
 test('raises the chosen pill by default with the raised shadow on a grey track without an outline', async ({ page }) => {
   const range = group(page, 'Range (raised)')
   const pill = activePill(range)
-  const fill = pill.locator('[data-slot="squash"]')
   await expect(pill).toHaveAttribute('data-variant', 'raised')
   await expect(pill).toHaveAttribute('data-visible', 'true')
-  const shadow = await raisedShadow(page)
-  expect(shadow).not.toBe('none')
-  const look = await fill.evaluate((element) => {
-    const style = getComputedStyle(element)
-    return { shadow: style.boxShadow, border: style.borderTopWidth, opacity: style.opacity }
-  })
-  expect(look).toEqual({ shadow, border: '0px', opacity: '1' })
+  const drop = await raisedDrop(page)
+  expect(drop).toContain('drop-shadow(')
+  const looks = await pill.locator('[data-slot]').evaluateAll((parts) =>
+    parts.map((part) => {
+      const style = getComputedStyle(part)
+      return { slot: part.getAttribute('data-slot'), filter: style.filter, shadow: style.boxShadow, border: style.borderTopWidth, opacity: style.opacity }
+    }),
+  )
+  expect(looks).toEqual([
+    { slot: 'body', filter: drop, shadow: 'none', border: '0px', opacity: '1' },
+    { slot: 'frame', filter: 'none', shadow: 'none', border: '0px', opacity: '1' },
+    { slot: 'fill', filter: 'none', shadow: 'none', border: '0px', opacity: '1' },
+  ])
   const track = await range.evaluate((element) => {
     const style = getComputedStyle(element)
     return { border: style.borderTopColor, background: style.backgroundColor }
@@ -351,9 +410,9 @@ test('raises the chosen pill by default with the raised shadow on a grey track w
   await clearRecorded(page)
   const month = range.getByRole('radio', { name: 'Month' })
   await month.click()
-  await expect.poll(async () => Math.abs((await box(pill)).x - (await box(month)).x)).toBeLessThan(TOLERANCE)
+  await expect.poll(() => pillGap(pill, month)).toBeLessThan(TOLERANCE)
   const slides = (await recorded(page)).filter((animation) => animation.recipe === 'indicator')
-  expect(slides.flatMap((animation) => animation.properties)).toContain('transform')
+  expect(slides.flatMap((animation) => animation.properties)).toContain('translate')
   expect(offCompositor(slides)).toEqual([])
 })
 
@@ -404,9 +463,10 @@ test('paints the hover pill under the chosen pill, also where the two overlap', 
     hover.style.transform = active.style.transform
     for (const key of ['--ts-i-inline-size', '--ts-i-block-size']) hover.style.setProperty(key, active.style.getPropertyValue(key))
     hover.setAttribute('data-visible', 'true')
-    for (const squash of hover.querySelectorAll<HTMLElement>('[data-slot="squash"]')) squash.style.setProperty('opacity', '1')
+    hover.querySelector<HTMLElement>('[data-slot="body"]')?.style.setProperty('opacity', '1')
   })
   await page.waitForTimeout(SETTLE)
+  expect(await pillGap(hoverPill(range), range.getByRole('radio', { name: 'Day' }))).toBeLessThan(TOLERANCE)
   const [covered] = await pixels(page, [sample])
   expect(covered).toEqual(alone)
 })
@@ -416,12 +476,13 @@ for (const mode of ['light', 'dark'] as const) {
     await page.evaluate((value) => document.documentElement.setAttribute('data-mode', value), mode)
     const range = group(page, 'Range (raised)')
     await range.scrollIntoViewIfNeeded()
-    const [chosen, hovered, track] = await Promise.all([box(range.getByRole('radio', { name: 'Day' })), box(range.getByRole('radio', { name: 'Week' })), box(range)])
+    const [chosen, hovered, empty] = await Promise.all(RANGES.map((name) => box(range.getByRole('radio', { name }))))
+    if (!chosen || !hovered || !empty) throw new Error('no options')
     await page.mouse.move(hovered.x + hovered.width / 2, hovered.y + hovered.height / 2)
     await expect(hoverPill(range)).toHaveAttribute('data-visible', 'true')
     await page.waitForTimeout(SETTLE)
     const edge = (target: { x: number; y: number; height: number }): { x: number; y: number } => ({ x: target.x + PILL_EDGE, y: target.y + target.height / 2 })
-    const [raised, hover, ground] = (await pixels(page, [edge(chosen), edge(hovered), { x: track.x + track.width - TRACK_EDGE, y: track.y + track.height / 2 }])).map(lightness)
+    const [raised, hover, ground] = (await pixels(page, [chosen, hovered, empty].map(edge))).map(lightness)
     if (raised === undefined || hover === undefined || ground === undefined) throw new Error('no pixels')
     expect(Math.abs(raised - hover), `${mode}: chosen ${raised} hover ${hover}`).toBeGreaterThanOrEqual(PILL_STEP)
     expect(Math.abs(hover - ground), `${mode}: hover ${hover} track ${ground}`).toBeGreaterThanOrEqual(HOVER_STEP)
@@ -452,7 +513,7 @@ test('fades the hover pill out over the exit time when the option under the curs
     const fades = (hover?.getAnimations() ?? []).flatMap((animation) =>
       animation instanceof CSSTransition && animation.transitionProperty === 'opacity' ? [Number(animation.effect?.getComputedTiming().duration)] : [],
     )
-    return { fades, slides: chosen?.getAnimations().length ?? 0 }
+    return { fades, slides: chosen?.getAnimations({ subtree: true }).length ?? 0 }
   })
   expect(motion.fades).toEqual([milliseconds(exitTime)])
   expect(motion.fades[0]).toBeGreaterThan(0)
@@ -468,14 +529,14 @@ test('keeps the hover pill on the last option over a disabled option', async ({ 
   const month = options.getByRole('radio', { name: 'Month' })
   await month.hover()
   await expect(hover).toHaveAttribute('data-visible', 'true')
-  await expect.poll(async () => Math.abs((await box(hover)).x - (await box(month)).x)).toBeLessThan(TOLERANCE)
+  await expect.poll(() => pillGap(hover, month)).toBeLessThan(TOLERANCE)
   await options.getByRole('radio', { name: 'Week' }).hover()
   await page.waitForTimeout(SETTLE)
   await expect(hover).toHaveAttribute('data-visible', 'true')
-  expect(Math.abs((await box(hover)).x - (await box(month)).x)).toBeLessThan(TOLERANCE)
+  expect(await pillGap(hover, month)).toBeLessThan(TOLERANCE)
 })
 
-test('gives every option the width of the widest one and slides the pill without resizing it', async ({ page }) => {
+test('gives every option the width of the widest one, so the pill lands on every option in one size', async ({ page }) => {
   const widths = group(page, 'Different widths')
   expect(spread(await widthsOf(widths))).toBeLessThanOrEqual(TOLERANCE)
   const longest = widths.getByRole('radio', { name: 'A much longer label' }).locator('[data-slot="label"]')
@@ -483,11 +544,11 @@ test('gives every option the width of the widest one and slides the pill without
 
   const active = activePill(widths)
   await expect(active).toHaveAttribute('data-visible', 'true')
-  const before = (await box(active)).width
+  const before = (await pillBox(active)).width
   const last = widths.getByRole('radio', { name: 'B', exact: true })
   await last.click()
-  await expect.poll(async () => Math.abs((await box(active)).x - (await box(last)).x)).toBeLessThan(TOLERANCE)
-  expect(Math.abs((await box(active)).width - before)).toBeLessThan(TOLERANCE)
+  await expect.poll(() => pillGap(active, last)).toBeLessThan(TOLERANCE)
+  expect(Math.abs((await pillBox(active)).width - before)).toBeLessThan(TOLERANCE)
 })
 
 test('keeps an option at least as wide as it is tall', async ({ page }) => {
@@ -529,7 +590,7 @@ test('gives a pressed option no press step: the hover pill keeps its fill and ne
   const range = group(page, 'Range (md)')
   const month = range.getByRole('radio', { name: 'Month', exact: true })
   await expect(month).toHaveAttribute('aria-checked', 'false')
-  const fill = (): Promise<number> => hoverPill(range).locator('[data-slot="squash"]').evaluate((element) => Number.parseFloat(getComputedStyle(element).opacity))
+  const fill = (): Promise<number> => hoverPill(range).locator('[data-slot="body"]').evaluate((element) => Number.parseFloat(getComputedStyle(element).opacity))
   const track = await page.evaluate(() => Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ts-state-indicator-track')))
   await month.hover()
   await expect(hoverPill(range)).toHaveAttribute('data-visible', 'true')
@@ -559,7 +620,7 @@ test('keeps the track concentric with the active pill for every corner and curve
       )
       for (const track of tracks) {
         const outer = await track.evaluate(shapeOf)
-        const inner = await activePill(track).locator('[data-slot="squash"]').evaluate(shapeOf)
+        const inner = await activePill(track).locator('[data-slot="fill"]').evaluate(shapeOf)
         const inset = corners === 'none' ? 0 : outer.padding + outer.border
         const label = `${corners} ${curve}`
         expect(Math.abs(outer.radius - inner.radius - inset), label).toBeLessThanOrEqual(TOLERANCE)
@@ -578,32 +639,8 @@ const CROSS_EDGE = 10
 const CROSS_STEP = 1
 const CROSS_PAUSE = 16
 const GAP_DWELL = 150
-const GLIDE_SAMPLE = 8
 const HOVER_SHOWN = 0.5
 const MIN_CROSS_FRAMES = 20
-
-type CrossFrame = { readonly opacity: number; readonly x: number }
-
-async function watchHoverPill(pill: Locator): Promise<() => Promise<CrossFrame[]>> {
-  await pill.evaluate((element, every) => {
-    const frames: { opacity: number; x: number }[] = []
-    const store = window as unknown as { __cross: typeof frames; __crossing: boolean }
-    store.__cross = frames
-    store.__crossing = true
-    const sample = (): void => {
-      if (!store.__crossing) return
-      frames.push({ opacity: Number.parseFloat(getComputedStyle(element).opacity), x: element.getBoundingClientRect().x })
-      setTimeout(sample, every)
-    }
-    sample()
-  }, GLIDE_SAMPLE)
-  return () =>
-    pill.evaluate(() => {
-      const store = window as unknown as { __cross: CrossFrame[]; __crossing: boolean }
-      store.__crossing = false
-      return store.__cross
-    })
-}
 
 for (const scale of SCALES) {
   test.describe(`crossing the gap between two options at a device scale of ${scale}`, () => {
@@ -614,13 +651,14 @@ for (const scale of SCALES) {
         const range = group(page, 'Range (raised)')
         await range.scrollIntoViewIfNeeded()
         const pill = hoverPill(range)
-        const [from, to] = await Promise.all([box(range.getByRole('radio', { name: 'Week', exact: true })), box(range.getByRole('radio', { name: 'Month', exact: true }))])
+        const month = range.getByRole('radio', { name: 'Month', exact: true })
+        const [from, to] = await Promise.all([box(range.getByRole('radio', { name: 'Week', exact: true })), box(month)])
         const y = from.y + from.height / 2
         const gapCentre = (from.x + from.width + to.x) / 2
         await page.mouse.move(from.x + from.width / 2, y)
         await expect(pill).toHaveAttribute('data-visible', 'true')
         await page.waitForTimeout(SETTLE)
-        const stop = await watchHoverPill(pill)
+        const stop = await watchPill(pill)
         let rested = dwell === 0
         for (let x = from.x + from.width - CROSS_EDGE; x <= to.x + CROSS_EDGE; x += CROSS_STEP) {
           await page.mouse.move(x, y)
@@ -630,7 +668,7 @@ for (const scale of SCALES) {
             rested = true
           }
         }
-        await expect.poll(async () => Math.abs((await box(pill)).x - to.x)).toBeLessThan(TOLERANCE)
+        await expect.poll(() => pillGap(pill, month)).toBeLessThan(TOLERANCE)
         const frames = await stop()
         expect(frames.length).toBeGreaterThan(MIN_CROSS_FRAMES)
         expect(frames.filter((frame) => frame.opacity <= HOVER_SHOWN), 'frames with the hover pill faded').toEqual([])

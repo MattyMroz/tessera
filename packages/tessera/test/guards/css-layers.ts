@@ -189,9 +189,13 @@ const TIP_MOTION: Readonly<Record<string, string>> = {
   [TIP]: `transition: opacity var(--ts-motion-duration-press-in) var(--ts-motion-ease-out), ${TIP_GLIDE}`,
   [`${TIP}[data-open]`]: `transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-out), ${TIP_GLIDE}`,
   [`${TIP} > [data-slot='clip'] > [data-slot='label']`]: 'transition: opacity var(--ts-motion-duration-follow) var(--ts-motion-ease-hover), filter var(--ts-motion-duration-follow) var(--ts-motion-ease-hover), scale var(--ts-motion-duration-follow) var(--ts-motion-ease-hover)',}
+const SKELETON_BEAM = "[data-recipe='skeleton'] > [data-slot='light'] > [data-slot='beam']::before"
+const SKELETON_LIGHT: Readonly<Record<string, string>> = {
+  [SKELETON_BEAM]: 'background: linear-gradient(to right, var(--_away) 100cqi, var(--_light), var(--_away) calc(100% - 100cqi))',
+}
 const SOURCE_LISTS: Lists = {
   selectors: RECIPE_SELECTOR_EXCEPTIONS,
-  values: { row: ARIA_LEVEL_INDENT, control: { ...HOVER_EXIT, [CHOICE_HOST]: 'contain: layout' }, indicator: MARK_DRAW, surface: TIP_MOTION },
+  values: { row: ARIA_LEVEL_INDENT, control: { ...HOVER_EXIT, [CHOICE_HOST]: 'contain: layout' }, indicator: MARK_DRAW, surface: TIP_MOTION, skeleton: SKELETON_LIGHT },
   vendor: VENDOR_VARIABLES,
 }
 
