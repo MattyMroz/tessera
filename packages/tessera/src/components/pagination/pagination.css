@@ -5,6 +5,7 @@
 
   [data-component='pagination'] > [data-slot='pages'] {
     display: inline-grid;
+    flex: none;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
     align-items: center;

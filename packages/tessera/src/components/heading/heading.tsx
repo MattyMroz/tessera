@@ -5,7 +5,7 @@ import type { Unstyled } from '../../parts/unstyled'
 
 export type HeadingLevel = 1 | 2 | 3 | 4
 
-export type HeadingVariant = 'title' | 'screen-title' | 'display'
+export type HeadingVariant = 'title' | 'screen-title' | 'display' | 'hero'
 
 export type HeadingProps = Unstyled<ComponentProps<'h1'>> & {
   level: HeadingLevel

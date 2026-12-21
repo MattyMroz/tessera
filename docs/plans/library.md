@@ -15,7 +15,7 @@ Jedna strona, http://localhost:4450, na której jest każdy podstawowy element: 
 
 ## Warunki końcowe
 
-- Każdy z 46 elementów ma stronę z co najmniej dwoma wariantami i jedną rekomendacją, dokument w `packages/tessera/docs/`, sekcję na stronie skrajności i działa w jasnym i ciemnym trybie. Pilnuje tego `contracts.test.ts`.
+- Każdy z 47 elementów ma stronę z co najmniej dwoma wariantami i jedną rekomendacją, dokument w `packages/tessera/docs/`, sekcję na stronie skrajności i działa w jasnym i ciemnym trybie. Pilnuje tego `contracts.test.ts`.
 - Każdy wybór jednej rzeczy z kilku przesuwa pigułkę tym samym mechanizmem (`src/sliding/`).
 - Bramki lokalne i CI zielone, wydajność nie gorsza niż przed zmianą.
 - Właściciel obejrzał każdy element. Element jest przyjęty tylko na jego słowo.
@@ -72,17 +72,17 @@ Zasada: nazwa folderu mówi, co jest w środku, a element ma wszystko swoje w je
 
 ## Elementy podstawowe
 
-46 elementów w siedmiu grupach:
+47 elementów w siedmiu grupach:
 
 - **Akcje:** Button, Button group, Toggle, Toggle group, Toolbar.
-- **Pola:** Field, Input, Textarea, Number field, Select, Combobox, Checkbox, Radio, Switch, Slider.
+- **Pola:** Field, Input, Textarea, Number field, Select, Combobox, Checkbox, Radio, Switch, Slider, Swatch.
 - **Nawigacja:** Nav, Tabs, Breadcrumb, Pagination, Menu, Context menu, Menubar, Tree.
 - **Okna:** Dialog, Alert dialog, Popover, Tooltip, Toast.
 - **Treść:** Text, Heading, Badge, Kbd, Avatar, Card, Table, Code, Separator.
 - **Informacja zwrotna:** Alert, Progress, Progress ring, Spinner, Skeleton, Empty state.
 - **Układ:** Accordion, Scroll area, Splitter.
 
-Skąd wybór: 24 elementy Tessera już miała, 22 dochodzą, bo MangaShift albo typowa strona ich używa. Najczęściej używany brak w MangaShift to przewijana lista (22 miejsca): składa się z Scroll area i Nav.
+Skąd wybór: 24 elementy Tessera już miała, 22 dochodzą, bo MangaShift albo typowa strona ich używa, a Swatch (wybór koloru z krótkiego zestawu) wyszedł z przeglądu: właściciel pytał, gdzie zmienia się kolory. Najczęściej używany brak w MangaShift to przewijana lista (22 miejsca): składa się z Scroll area i Nav.
 
 ### Zaawansowane, później
 
@@ -106,7 +106,7 @@ Do wyboru przez właściciela, na żywo na stronie Theming:
 1. Rozpoznanie: 30 filmów, dwie strony, notatki właściciela, MangaShift. **Zrobione.**
 2. Fundament: wersje bibliotek, nowe foldery, sliding, suwak. **Zrobione, do oceny.**
 3. Strona i jej podstrony. **Zrobione, do oceny.**
-4. Nowe elementy i strony wszystkich 46. **W toku.**
+4. Nowe elementy i strony wszystkich 47. **W toku.**
 5. Testy, wydajność, dokumenty.
 6. Ocena właściciela, element po elemencie, poprawki wracają do filaru albo przepisu.
 7. Kolory po ocenie wariantów.

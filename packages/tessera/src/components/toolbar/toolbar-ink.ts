@@ -30,10 +30,10 @@ export function createToolInk(axis: ScreenAxis): ToolInk {
   const turns = new Map<HTMLElement, number>()
   let left: HTMLElement | null = null
 
-  const turn = (tool: HTMLElement, inked: boolean, delay: number): void => {
+  const turn = (tool: HTMLElement, inked: boolean, wait?: number): void => {
     window.clearTimeout(turns.get(tool))
     turns.delete(tool)
-    if (delay > 0) turns.set(tool, window.setTimeout(() => turn(tool, inked, 0), delay))
+    if (wait) turns.set(tool, window.setTimeout(() => turn(tool, inked), wait))
     else tool.toggleAttribute(INKED, inked)
   }
 
@@ -42,14 +42,14 @@ export function createToolInk(axis: ScreenAxis): ToolInk {
       const from = left
       left = null
       if (!from?.isConnected) {
-        turn(tool, true, 0)
+        turn(tool, true)
         return
       }
       const old = from.getBoundingClientRect()
       const next = tool.getBoundingClientRect()
       const flight = planFlight({ axis, from: restingOn(old, axis), to: next, walls: NO_WALLS, slide: readMotion(tool).slide })
       if (!flight) {
-        turn(tool, true, 0)
+        turn(tool, true)
         return
       }
       from.toggleAttribute(INKED, true)
@@ -57,7 +57,7 @@ export function createToolInk(axis: ScreenAxis): ToolInk {
       turn(tool, true, frameBefore(flight, (state) => covers(state, middleOf(next, axis))))
     },
     hide(tool) {
-      turn(tool, false, 0)
+      turn(tool, false)
       left = tool
       queueMicrotask(() => {
         left = null

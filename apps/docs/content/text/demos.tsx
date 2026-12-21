@@ -1,6 +1,7 @@
 'use client'
 
 import { Card } from '@mattymroz/tessera/card'
+import { Heading } from '@mattymroz/tessera/heading'
 import { Text } from '@mattymroz/tessera/text'
 
 const BILL = [
@@ -45,6 +46,19 @@ export function Problem() {
     <Text as="p" variant="error">
       The new version was not installed.
     </Text>
+  )
+}
+
+export function Opening() {
+  return (
+    <div className="flex max-w-96 flex-col gap-card-small">
+      <Heading level={3} variant="display">
+        Income by region
+      </Heading>
+      <Text as="p" variant="lead">
+        Where the money came from in the last twelve months, and what changed since the last report.
+      </Text>
+    </div>
   )
 }
 

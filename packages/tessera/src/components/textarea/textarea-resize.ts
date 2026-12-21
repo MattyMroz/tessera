@@ -1,7 +1,17 @@
 import { writeInstance } from '../../parts/instance'
 import { heightAfterKey, linesIn, pulledHeight, readPull, startPull, type HeightLimits, type Pull } from './textarea-height'
 
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const PRIMARY_BUTTON = 0
+const FIELD = "[data-slot='input']"
+const RESIZED = 'data-resized'
+const DRAGGING = 'data-dragging'
+const FIT_KEYS: ReadonlySet<string> = new Set(['Enter', ' '])
+
 // ── Types ─────────────────────────────────────────────────────────────────────
+
+type Size = { readonly height: number; readonly limits: HeightLimits }
 
 type Grip = {
   readonly pointer: number
@@ -11,30 +21,18 @@ type Grip = {
   height: number
 }
 
-// ── Constants ─────────────────────────────────────────────────────────────────
+// ── Sizes ─────────────────────────────────────────────────────────────────────
 
-const PRIMARY_BUTTON = 0
-const FIELD = "[data-slot='input']"
-const RESIZED = 'data-resized'
-const DRAGGING = 'data-dragging'
-const FIT_KEYS: ReadonlySet<string> = new Set(['Enter', ' '])
-
-// ── Readings ──────────────────────────────────────────────────────────────────
-
-function heightOf({ height }: CSSStyleDeclaration): number {
-  return Number.parseFloat(height)
-}
-
-function limitsOf({ lineHeight, minHeight, maxHeight }: CSSStyleDeclaration): HeightLimits {
+function sizeOf(field: HTMLElement): Size {
+  const { height, lineHeight, minHeight, maxHeight } = getComputedStyle(field)
   return {
-    line: Number.parseFloat(lineHeight),
-    least: Number.parseFloat(minHeight),
-    most: Number.parseFloat(maxHeight) || Number.POSITIVE_INFINITY,
+    height: Number.parseFloat(height),
+    limits: {
+      line: Number.parseFloat(lineHeight),
+      least: Number.parseFloat(minHeight),
+      most: Number.parseFloat(maxHeight) || Number.POSITIVE_INFINITY,
+    },
   }
-}
-
-function describe(handle: HTMLElement, name: string, value: string): void {
-  if (handle.getAttribute(name) !== value) handle.setAttribute(name, value)
 }
 
 // ── Driver ────────────────────────────────────────────────────────────────────
@@ -42,17 +40,18 @@ function describe(handle: HTMLElement, name: string, value: string): void {
 export function resizeByHandle(handle: HTMLElement | null): (() => void) | undefined {
   const field = handle?.parentElement?.querySelector<HTMLElement>(FIELD)
   if (!handle || !field) return undefined
+  const listeners = new AbortController()
+  const { signal } = listeners
   let grip: Grip | undefined
 
   const announce = (): void => {
-    const style = getComputedStyle(field)
-    const { line, least, most } = limitsOf(style)
-    const lines = String(linesIn(heightOf(style), line))
-    describe(handle, 'aria-valuemin', String(linesIn(least, line)))
-    describe(handle, 'aria-valuenow', lines)
-    describe(handle, 'aria-valuetext', lines)
-    if (Number.isFinite(most)) describe(handle, 'aria-valuemax', String(linesIn(most, line)))
-    else handle.removeAttribute('aria-valuemax')
+    const { height, limits } = sizeOf(field)
+    const { line, least, most } = limits
+    const lines = String(linesIn(height, line))
+    handle.ariaValueMin = String(linesIn(least, line))
+    handle.ariaValueNow = lines
+    handle.ariaValueText = lines
+    handle.ariaValueMax = Number.isFinite(most) ? String(linesIn(most, line)) : null
   }
 
   const put = (height: number): void => {
@@ -62,8 +61,23 @@ export function resizeByHandle(handle: HTMLElement | null): (() => void) | undef
 
   const fit = (): void => field.removeAttribute(RESIZED)
 
+  const down = (event: PointerEvent): void => {
+    if (grip || event.button !== PRIMARY_BUTTON) return
+    const { height, limits } = sizeOf(field)
+    const box = field.getBoundingClientRect()
+    grip = {
+      pointer: event.pointerId,
+      offset: event.clientY - box.bottom,
+      limits,
+      pull: startPull({ height, edge: box.bottom }, box.height / height),
+      height,
+    }
+    handle.setPointerCapture(event.pointerId)
+    handle.setAttribute(DRAGGING, '')
+  }
+
   const move = (event: PointerEvent): void => {
-    if (!grip || event.pointerId !== grip.pointer) return
+    if (grip?.pointer !== event.pointerId) return
     grip.pull = readPull(grip.pull, { height: grip.height, edge: field.getBoundingClientRect().bottom })
     const height = pulledHeight(grip.pull, event.clientY - grip.offset, grip.limits)
     if (height === grip.height) return
@@ -72,32 +86,8 @@ export function resizeByHandle(handle: HTMLElement | null): (() => void) | undef
   }
 
   const release = (): void => {
-    if (!grip) return
-    if (handle.hasPointerCapture(grip.pointer)) handle.releasePointerCapture(grip.pointer)
     grip = undefined
     handle.removeAttribute(DRAGGING)
-    handle.removeEventListener('pointermove', move)
-    handle.removeEventListener('pointerup', release)
-    handle.removeEventListener('pointercancel', release)
-  }
-
-  const down = (event: PointerEvent): void => {
-    if (grip || event.button !== PRIMARY_BUTTON) return
-    const style = getComputedStyle(field)
-    const box = field.getBoundingClientRect()
-    const height = heightOf(style)
-    grip = {
-      pointer: event.pointerId,
-      offset: event.clientY - box.bottom,
-      limits: limitsOf(style),
-      pull: startPull({ height, edge: box.bottom }, box.height / height),
-      height,
-    }
-    handle.setPointerCapture(event.pointerId)
-    handle.setAttribute(DRAGGING, '')
-    handle.addEventListener('pointermove', move)
-    handle.addEventListener('pointerup', release)
-    handle.addEventListener('pointercancel', release)
   }
 
   const keepFocus = (event: MouseEvent): void => {
@@ -107,29 +97,26 @@ export function resizeByHandle(handle: HTMLElement | null): (() => void) | undef
 
   const key = (event: KeyboardEvent): void => {
     if (event.altKey || event.ctrlKey || event.metaKey) return
-    const style = getComputedStyle(field)
-    const height = heightAfterKey(event.key, heightOf(style), limitsOf(style))
-    if (height === undefined && !FIT_KEYS.has(event.key)) return
+    const { height, limits } = sizeOf(field)
+    const next = heightAfterKey(event.key, height, limits)
+    if (next === undefined && !FIT_KEYS.has(event.key)) return
     event.preventDefault()
-    if (height === undefined) fit()
-    else if (height !== heightOf(style)) put(height)
+    if (next === undefined) fit()
+    else if (next !== height) put(next)
   }
 
   const sizes = new ResizeObserver(announce)
   sizes.observe(field)
-  if (field.id) handle.setAttribute('aria-controls', field.id)
-  handle.addEventListener('pointerdown', down)
-  handle.addEventListener('mousedown', keepFocus)
-  handle.addEventListener('dblclick', fit)
-  handle.addEventListener('keydown', key)
+  handle.addEventListener('pointerdown', down, { signal })
+  handle.addEventListener('pointermove', move, { signal })
+  handle.addEventListener('lostpointercapture', release, { signal })
+  handle.addEventListener('mousedown', keepFocus, { signal })
+  handle.addEventListener('dblclick', fit, { signal })
+  handle.addEventListener('keydown', key, { signal })
 
   return () => {
-    release()
-    fit()
+    listeners.abort()
     sizes.disconnect()
-    handle.removeEventListener('pointerdown', down)
-    handle.removeEventListener('mousedown', keepFocus)
-    handle.removeEventListener('dblclick', fit)
-    handle.removeEventListener('keydown', key)
+    fit()
   }
 }

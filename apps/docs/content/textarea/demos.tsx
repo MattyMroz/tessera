@@ -16,7 +16,7 @@ export function Preview() {
       <Field>
         <FieldLabel>Notes for the translator</FieldLabel>
         <FieldDescription>Sent with every page of the chapter.</FieldDescription>
-        <Textarea resizable resizeLabel="Height of the notes" limit={240} defaultValue={NOTES} />
+        <Textarea resizable resizeLabel="Drag to resize, double-click to fit" limit={240} defaultValue={NOTES} />
       </Field>
     </div>
   )
@@ -33,7 +33,7 @@ export function Growing() {
 export function Pulled() {
   return (
     <div className="w-full max-w-72">
-      <Textarea aria-label="Notes" resizable resizeLabel="Height of the notes" defaultValue={NOTES} />
+      <Textarea aria-label="Notes" resizable resizeLabel="Drag to resize, double-click to fit" defaultValue={NOTES} />
     </div>
   )
 }

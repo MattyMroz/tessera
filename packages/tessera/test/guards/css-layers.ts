@@ -58,7 +58,7 @@ const RECIPE_KEYWORDS = new Set([
   'clip', 'scroll', 'ellipsis', 'left', 'right', 'top', 'bottom', 'middle', 'isolate', 'solid', 'pointer', 'default', 'text',
   'pre', 'break-word', 'anywhere', 'border-box', 'content-box', 'cover', 'contain', 'both', 'uppercase', 'linear',
   'infinite', 'thin', 'balance', 'pretty', 'tabular-nums', 'trim-both', 'trim-start', 'trim-end', 'cap', 'alphabetic', 'content',
-  'inline-size', 'in', 'oklab', 'pan-y', 'ew-resize', 'col-resize', 'row-resize', 'underline', 'reverse', 'clone',
+  'inline-size', 'in', 'oklab', 'pan-y', 'ew-resize', 'ns-resize', 'col-resize', 'row-resize', 'underline', 'reverse', 'clone',
 ])
 
 const MASK_KEYWORDS = new Set(['to', 'closest-side', 'no-repeat', 'exclude'])
@@ -80,6 +80,8 @@ const MASK_FUNCTIONS = new Set([...RECIPE_FUNCTIONS, 'linear-gradient', 'radial-
 const SMALL_NUMBER = /^(?:0|-?1|-?100%)$/
 
 const LANE_LENGTH = /^-?100cqi$/
+
+const EQUAL_TRACK = '1fr'
 
 const NUMBER = /(?<![\w.-])-?(?:\d+\.?\d*|\.\d+)[a-z%]*/g
 
@@ -142,11 +144,12 @@ const INDICATOR_HOST = ":has(> [data-recipe='indicator'])"
 const INDICATOR_REPLACES_CONTROL_INK = "[data-recipe='indicator'] ~ [data-recipe='control']::before"
 const INDICATOR_CHOICE_LABEL = "[data-recipe='indicator'] ~ [data-recipe='control'][aria-checked='true']:not(:disabled, [data-disabled])"
 const PAGE_SCROLLER = ":root:has(> [data-recipe='surface'][data-variant='page'])"
+const TABS_HOST = "[data-component='tabs']:has(> [data-recipe='surface'])"
 const POSITIONER_LAYERS = ["[data-side]:has(> [data-recipe='surface'][data-level='overlay'])"]
 const RECIPE_SELECTOR_EXCEPTIONS: Readonly<Record<string, readonly string[]>> = {
   control: [CHOICE_HOST],
   indicator: [INDICATOR_HOST, INDICATOR_REPLACES_CONTROL_INK, INDICATOR_CHOICE_LABEL],
-  surface: [...POSITIONER_LAYERS, PAGE_SCROLLER],
+  surface: [...POSITIONER_LAYERS, PAGE_SCROLLER, TABS_HOST],
 }
 const ARIA_LEVEL_INDENT: Readonly<Record<string, string>> = {
   "[data-recipe='row'][aria-level]": '--_level: 7',
@@ -362,7 +365,7 @@ function colorSpaceProblem(value: string): string | undefined {
 function recipePolicies(vendor: Readonly<Record<string, string>>): RecipePolicies {
   const plain: Policy = {
     functions: RECIPE_FUNCTIONS,
-    token: (token) => RECIPE_KEYWORDS.has(token) || SMALL_NUMBER.test(token) || LANE_LENGTH.test(token),
+    token: (token) => RECIPE_KEYWORDS.has(token) || SMALL_NUMBER.test(token) || LANE_LENGTH.test(token) || token === EQUAL_TRACK,
     variable: (name) => ENGINE_OUTPUT.test(name) || PART_LOCAL.test(name) || INSTANCE_NAMES.has(name) || Object.hasOwn(vendor, name),
     keyword: (token) => (SYSTEM_COLORS.has(token) ? `system color outside @media ${FORCED_COLORS}` : LITERAL),
   }

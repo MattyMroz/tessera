@@ -37,10 +37,15 @@
     --ts-type-body-leading: 18px;
     --ts-type-title-size: 15px;
     --ts-type-title-leading: 20px;
+    --ts-type-lead-size: 15px;
+    --ts-type-lead-leading: 24px;
     --ts-type-screen-title-size: 20px;
     --ts-type-screen-title-leading: 28px;
     --ts-type-display-size: 28px;
     --ts-type-display-leading: 34px;
+    --ts-type-hero-size: clamp(34px, 24px + 2.6vw, 56px);
+    --ts-type-hero-leading: 1.08;
+    --ts-type-hero-tracking: -0.025em;
     --ts-type-measure: 44ch;
     --ts-type-measure-narrow: 36ch;
     --ts-type-measure-min: 12ch;

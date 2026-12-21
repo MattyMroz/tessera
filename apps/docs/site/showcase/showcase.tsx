@@ -1,0 +1,33 @@
+'use client'
+
+import { Answers } from './answers'
+import { Canvas } from './canvas'
+import { Controls } from './controls'
+import { Drawing } from './drawing'
+import { Files } from './files'
+import { Library } from './library'
+import { Shape } from './shape'
+import { Team } from './team'
+import { Upload } from './upload'
+
+export function Showcase() {
+  return (
+    <div className="grid grid-cols-1 items-start gap-card md:grid-cols-2 xl:grid-cols-3">
+      <div className="flex min-w-0 flex-col gap-card">
+        <Library />
+        <Upload />
+        <Answers />
+      </div>
+      <div className="flex min-w-0 flex-col gap-card">
+        <Canvas />
+        <Controls />
+        <Team />
+      </div>
+      <div className="flex min-w-0 flex-col gap-card md:col-span-2 md:grid md:grid-cols-2 md:items-start xl:col-span-1 xl:flex xl:items-stretch">
+        <Drawing />
+        <Shape />
+        <Files />
+      </div>
+    </div>
+  )
+}

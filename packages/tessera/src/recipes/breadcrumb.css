@@ -7,6 +7,7 @@
 
     & > [data-slot='step'] {
       min-inline-size: 0;
+      min-block-size: var(--ts-size-height);
     }
 
     & > [data-slot='step'] > [data-slot='crumb'] {
@@ -37,10 +38,6 @@
       font-weight: var(--ts-type-weight-regular);
     }
 
-    &[data-variant='button'] {
-      margin-inline-start: calc(-1 * var(--ts-shape-control-side-icon));
-    }
-
     &[data-variant='track'] > [data-slot='step']:last-child > [data-slot='separator'] {
       margin-inline-end: var(--ts-size-gap);
     }
@@ -50,18 +47,22 @@
     }
 
     &[data-variant='link'] > [data-slot='step'] > [data-slot='crumb'] {
-      --_reach: calc(var(--ts-space-segment) + var(--ts-shape-stroke));
-      margin-inline: calc(-1 * var(--_reach));
-      padding-inline: var(--_reach);
+      height: var(--ts-size-leading);
+      padding-inline: 0;
     }
 
     &[data-variant='link'] > [data-slot='step'] > [data-slot='crumb'] > [data-slot='label'] {
       padding-block: calc(var(--ts-size-cap-pad) + var(--ts-space-segment));
     }
 
-    &[data-variant='link'] > [data-slot='step']:last-child > [data-slot='crumb'] {
-      margin-inline-end: 0;
-      padding-inline-end: 0;
+    &[data-variant='link'] > [data-slot='step'] > [data-slot='crumb']:is(a, button)::before {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--ts-size-gap)) calc(-1 * var(--ts-space-segment));
+    }
+
+    &[data-variant='link'] > [data-slot='step'] > [data-slot='crumb']:focus-visible {
+      outline-offset: calc(var(--ts-focus-offset) + var(--ts-focus-offset));
     }
 
     & > [data-slot='step'] > [data-slot='more'] {

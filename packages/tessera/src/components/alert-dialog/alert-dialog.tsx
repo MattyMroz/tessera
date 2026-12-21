@@ -44,6 +44,7 @@ export function AlertDialogTrigger(props: ButtonProps) {
 export function confirm(options: ConfirmOptions): Promise<boolean> {
   return new Promise((resolve) => {
     const request: ConfirmRequest = { ...options, id: (latest?.id ?? 0) + 1, settle: resolve }
+    latest?.settle(false)
     latest = request
     confirmHandle.openWithPayload(request)
     if (!confirmHandle.isOpen) resolve(false)
@@ -56,8 +57,6 @@ function messageOf(reason: unknown): string {
 
 function ConfirmPopup({ request, run, onRun }: ConfirmPopupProps) {
   const pending = run?.pending ?? false
-
-  useLayoutEffect(() => () => request.settle(false), [request])
 
   const accept = async (): Promise<void> => {
     if (request.onConfirm === undefined) {
@@ -93,6 +92,9 @@ function ConfirmPopup({ request, run, onRun }: ConfirmPopupProps) {
 
 export function ConfirmHost() {
   const [run, setRun] = useState<Run>()
+
+  useLayoutEffect(() => () => latest?.settle(false), [])
+
   return (
     <BaseAlertDialog.Root
       handle={confirmHandle}

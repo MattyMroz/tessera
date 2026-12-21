@@ -12,7 +12,7 @@ const SECTIONS = [
 ]
 
 const PILLARS = [
-  ['Color', 'Names for every role: label, background, tint, danger. Text on a fill is white or black by its measured contrast.', 'mode, accent, neutral'],
+  ['Color', 'Names for every role: label, background, tint, danger. Text on a fill is white, and black only where the fill is light.', 'mode, accent, neutral'],
   ['Type', 'Families, text sizes and line heights.', 'typeset'],
   ['Space', 'Distances inside cards, popovers and groups.', 'density'],
   ['Size', 'Five heights with their text, icon, gap and stroke: 16, 20, 24, 28, 36 px.', 'size'],

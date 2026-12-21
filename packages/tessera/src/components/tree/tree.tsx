@@ -73,6 +73,7 @@ const Item = memo(function Item({ row, selected, stop, chevron }: ItemProps) {
       aria-selected={selected || undefined}
       aria-disabled={node.disabled || undefined}
       data-node={node.id}
+      data-slot="item"
       data-recipe="row"
       data-focus="inset"
     >

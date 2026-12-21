@@ -3,37 +3,44 @@
     --_line: var(--ts-shape-stroke) solid var(--ts-color-quaternary-label);
     min-inline-size: 0;
 
-    & > [data-recipe='row'] {
+    & > [data-slot='item'] {
       flex: none;
       padding-inline-start: var(--ts-shape-control-side-icon);
     }
 
-    & > [data-recipe='row'] > [data-slot='icon'],
-    & > [data-recipe='row'] > [data-slot='chevron'] {
+    & > [data-slot='item'] > [data-slot='trail']:not(:has(> [data-slot='icon'], > [data-recipe='control'])) {
+      flex: 0 1 auto;
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    & > [data-slot='item'] > [data-slot='icon'],
+    & > [data-slot='item'] > [data-slot='chevron'] {
       color: var(--ts-color-secondary-label);
     }
 
-    & > [data-recipe='row']:is([aria-selected='true'], :hover, :focus-visible) > [data-slot='icon'],
-    & > [data-recipe='row']:is([aria-selected='true'], :hover, :focus-visible) > [data-slot='chevron'] {
+    & > [data-slot='item']:is([aria-selected='true'], :hover, :focus-visible) > [data-slot='icon'],
+    & > [data-slot='item']:is([aria-selected='true'], :hover, :focus-visible) > [data-slot='chevron'] {
       color: var(--ts-color-label);
     }
 
-    & > [data-recipe='row']:has(> [data-slot='trail'] > [data-recipe='control'] > [data-slot='icon']:only-child) {
+    & > [data-slot='item']:has(> [data-slot='trail'] > [data-recipe='control'] > [data-slot='icon']:only-child) {
       padding-inline-end: 0;
     }
 
-    & > [data-recipe='row'] > [data-slot='trail']:has(> [data-recipe='control'] > [data-slot='icon']:only-child) {
+    & > [data-slot='item'] > [data-slot='trail']:has(> [data-recipe='control'] > [data-slot='icon']:only-child) {
       inline-size: var(--ts-size-height);
       padding-inline-start: 0;
     }
 
-    & > [data-recipe='row'] > [data-slot='chevron'] {
+    & > [data-slot='item'] > [data-slot='chevron'] {
       flex: none;
       inline-size: var(--ts-size-icon);
       block-size: var(--ts-size-icon);
     }
 
-    & > [data-recipe='row'] > [data-slot='chevron'] > svg {
+    & > [data-slot='item'] > [data-slot='chevron'] > svg {
       display: block;
       inline-size: 100%;
       block-size: 100%;
@@ -41,35 +48,35 @@
       transition: rotate var(--ts-motion-duration-scene) var(--ts-motion-ease-standard);
     }
 
-    [dir='rtl'] & > [data-recipe='row'] > [data-slot='chevron'] > svg {
+    [dir='rtl'] & > [data-slot='item'] > [data-slot='chevron'] > svg {
       scale: -1 1;
     }
 
-    & > [data-recipe='row'][aria-expanded='true'] > [data-slot='chevron'] > svg {
+    & > [data-slot='item'][aria-expanded='true'] > [data-slot='chevron'] > svg {
       rotate: var(--ts-shape-arrow-turn);
     }
 
-    [dir='rtl'] & > [data-recipe='row'][aria-expanded='true'] > [data-slot='chevron'] > svg {
+    [dir='rtl'] & > [data-slot='item'][aria-expanded='true'] > [data-slot='chevron'] > svg {
       rotate: calc(var(--ts-shape-arrow-turn) * -1);
     }
 
-    & > [data-recipe='row'] > [data-slot='guide'] {
+    & > [data-slot='item'] > [data-slot='guide'] {
       flex: none;
       inline-size: var(--ts-size-icon);
     }
 
-    & > [data-recipe='row'] > [data-slot='guide']::before,
-    & > [data-recipe='row'] > [data-slot='guide']::after {
+    & > [data-slot='item'] > [data-slot='guide']::before,
+    & > [data-slot='item'] > [data-slot='guide']::after {
       margin-block-start: calc(-1 * var(--ts-space-segment));
     }
 
-    &:not([data-lines='none']) > [data-recipe='row'] > [data-slot='guide']:is([data-line='rail'], [data-line='tee'])::before,
-    &[data-lines='straight'] > [data-recipe='row'] > [data-slot='guide'][data-line='end']::before {
+    &:not([data-lines='none']) > [data-slot='item'] > [data-slot='guide']:is([data-line='rail'], [data-line='tee'])::before,
+    &[data-lines='straight'] > [data-slot='item'] > [data-slot='guide'][data-line='end']::before {
       content: '';
       border-inline-start: var(--_line);
     }
 
-    &[data-lines='elbow'] > [data-recipe='row'] > [data-slot='guide']:is([data-line='tee'], [data-line='end'])::after {
+    &[data-lines='elbow'] > [data-slot='item'] > [data-slot='guide']:is([data-line='tee'], [data-line='end'])::after {
       content: '';
       border-inline-start: var(--_line);
       border-block-end: var(--_line);

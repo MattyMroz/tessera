@@ -12,7 +12,7 @@ Every part takes the native props of its element except `className` and `style`.
 | `TableHead`   | `<thead>` | —                                                                                           |
 | `TableBody`   | `<tbody>` | —                                                                                           |
 | `TableRow`    | `<tr>`    | —                                                                                           |
-| `TableHeader` | `<th>`    | `scope` (default `'col'`)                                                                   |
+| `TableHeader` | `<th>`    | `scope` (default `'col'`), `numeric` like the cells under it                                |
 | `TableCell`   | `<td>`    | `numeric` (`boolean`, default `false`): digits of equal width, set to the end of the column |
 
 ## Rendered attributes

@@ -49,21 +49,21 @@ type Arcs = { readonly drawn: readonly [even: number, odd: number]; readonly sho
 // ── Circles ───────────────────────────────────────────────────────────────────
 
 const ALONE: Circle = {
-  box: '0 0 24 24',
-  center: '12',
-  radius: '10.5',
-  start: 'M12 1.5a10.5 10.5 0 1 1 -4.4707 .9993',
+  box: '0 0 8 8',
+  center: '4',
+  radius: '3.5',
+  start: 'M4 .5a3.5 3.5 0 1 1 -1.4902 .3331',
   reach: '.93',
-  quarter: 'M12 1.5a10.5 10.5 0 0 1 10.5 10.5',
+  quarter: 'M4 .5a3.5 3.5 0 0 1 3.5 3.5',
 }
 
 const AROUND: Circle = {
-  box: '0 0 48 48',
-  center: '24',
-  radius: '22.5',
-  start: 'M24 1.5a22.5 22.5 0 1 1 -4.9082 .5419',
+  box: '0 0 16 16',
+  center: '8',
+  radius: '7.5',
+  start: 'M8 .5a7.5 7.5 0 1 1 -1.6361 .1806',
   reach: '.965',
-  quarter: 'M24 1.5a22.5 22.5 0 0 1 22.5 22.5',
+  quarter: 'M8 .5a7.5 7.5 0 0 1 7.5 7.5',
 }
 
 function Whole({ circle }: { readonly circle: Circle }) {

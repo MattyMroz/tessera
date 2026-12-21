@@ -87,12 +87,16 @@ export function MenuPopup({ children, width, scope, place, ref, ...props }: Menu
   )
 }
 
-export function Menu({ modal, ...props }: BaseMenu.Root.Props) {
+export function MenuScope({ children }: { readonly children: ReactNode }) {
   const [anchor] = useState(createScopeAnchor)
+  return <ScopeContext value={anchor}>{children}</ScopeContext>
+}
+
+export function Menu({ modal, ...props }: BaseMenu.Root.Props) {
   return (
-    <ScopeContext value={anchor}>
+    <MenuScope>
       <BaseMenu.Root {...props} modal={modal ?? false} />
-    </ScopeContext>
+    </MenuScope>
   )
 }
 

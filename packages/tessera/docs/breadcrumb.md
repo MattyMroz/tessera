@@ -37,7 +37,7 @@ An item without `href` and `onClick` is the page you are on: a `<span aria-curre
 
 - A path longer than `shown` keeps the first level, the parent and the page. The levels between them open from the `…` button as a menu of links; `link`, `icon` and `onClick` work there too.
 - The highlight of the `button` and `track` variants slides between the levels, follows the focus and stays on the `…` button while its menu is open.
-- In the `button` variant the side padding of the levels reaches past the column, so the first name lines up with the text below in every variant but `track`.
+- In the `link` variant the first name starts exactly at the edge of the column, so it lines up with a title below. A link is as high as its line of text, but it can be clicked over the whole height of a button.
 
 ## Overflow
 

@@ -30,6 +30,14 @@ export function ScreenTitle() {
   )
 }
 
+export function Hero() {
+  return (
+    <Heading level={3} variant="hero">
+      Build it once
+    </Heading>
+  )
+}
+
 export function Display() {
   return (
     <Heading level={3} variant="display">

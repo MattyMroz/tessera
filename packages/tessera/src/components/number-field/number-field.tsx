@@ -21,9 +21,9 @@ export type NumberFieldVariant = (typeof NUMBER_FIELD_VARIANTS)[number]
 
 export type StepLabels = readonly [less: string, more: string]
 
-type ControlProps = BaseField.Control.Props
-
 type OwnKeys = 'size' | 'type' | 'role' | 'children' | 'value' | 'defaultValue' | 'onValueChange' | 'onChange' | 'min' | 'max' | 'step' | 'inputMode'
+
+type InputProps = Unstyled<BaseField.Control.Props, OwnKeys>
 
 type Bounds =
   | { readonly min?: number; readonly max?: number; readonly fill?: false }
@@ -33,11 +33,11 @@ type Look =
   | { readonly variant?: 'field' | 'inline'; readonly stepLabels?: undefined }
   | { readonly variant: 'stepper' | 'arrows' | 'counter'; readonly stepLabels: StepLabels; readonly fill?: false }
 
-type FocusEvent = Parameters<NonNullable<ControlProps['onFocus']>>[0]
+type FocusEvent = Parameters<NonNullable<InputProps['onFocus']>>[0]
 
-type KeyEvent = Parameters<NonNullable<ControlProps['onKeyDown']>>[0]
+type KeyEvent = Parameters<NonNullable<InputProps['onKeyDown']>>[0]
 
-export type NumberFieldProps = Unstyled<ControlProps, OwnKeys> &
+export type NumberFieldProps = InputProps &
   Bounds &
   Look & {
     readonly value?: number
@@ -228,7 +228,7 @@ export function NumberField({
   return (
     <div ref={root} data-component="number-field" data-recipe="number-field" data-variant={look} data-align={align} data-size={size}>
       {look === 'counter' && less}
-      <div data-recipe="control" data-variant={look === 'inline' || look === 'counter' ? 'inline' : 'field'} data-focus="outer">
+      <div data-slot="field" data-recipe="control" data-variant={look === 'inline' || look === 'counter' ? 'inline' : 'field'} data-focus="outer">
         {look === 'stepper' && less}
         {start != null && <Lead>{start}</Lead>}
         {fill === true && <span data-slot="fill" style={{ '--ts-i-value': shareOf(current, scale) } satisfies InstanceValues as CSSProperties} aria-hidden="true" />}

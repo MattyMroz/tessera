@@ -19,6 +19,7 @@
 
     & > [data-slot] > svg {
       display: block;
+      overflow: visible;
       inline-size: 100%;
       block-size: 100%;
     }
@@ -26,7 +27,7 @@
     & > [data-slot='track'],
     & > [data-slot='arc'],
     & > [data-slot='turn'] {
-      stroke-width: var(--ts-size-mark-stroke);
+      stroke-width: 1;
     }
 
     & > [data-slot='track'] {
@@ -103,12 +104,13 @@
   }
 
   @media (forced-colors: active) {
-    [data-recipe='progress-ring'] {
-      --_tint: Highlight;
-    }
-
     [data-recipe='progress-ring'] > [data-slot='track'] {
       color: GrayText;
+    }
+
+    [data-recipe='progress-ring'] > [data-slot='arc'],
+    [data-recipe='progress-ring'] > [data-slot='turn'] {
+      color: Highlight;
     }
   }
 }

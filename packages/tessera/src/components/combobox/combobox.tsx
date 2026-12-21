@@ -47,6 +47,8 @@ export type ComboboxItemProps = Unstyled<BaseCombobox.Item.Props, 'children' | '
   readonly children: ReactNode
 }
 
+type InputKey = Parameters<NonNullable<ComboboxInputProps['onKeyDown']>>[0]
+
 const OPTION = '[role="option"]'
 const READ_OPTION = { getValue: ({ value }: ComboboxOption) => value, getLabel: ({ label }: ComboboxOption) => label }
 const MarkContext = createContext<{ readonly mark: MarkKind } | null>(null)
@@ -66,12 +68,16 @@ export function Combobox({ options, size, children, ...props }: ComboboxProps) {
   )
 }
 
-export function ComboboxInput({ start, chevron, clearLabel, ...props }: ComboboxInputProps) {
+export function ComboboxInput({ start, chevron, clearLabel, onKeyDown, ...props }: ComboboxInputProps) {
   const { register } = useHost(ScopeContext, 'Combobox', 'ComboboxInput')
+  const keepChoice = (event: InputKey): void => {
+    onKeyDown?.(event)
+    if (event.key === 'Escape' && event.currentTarget.ariaExpanded !== 'true') event.preventBaseUIHandler()
+  }
   return (
     <BaseCombobox.InputGroup ref={register} data-recipe="control" data-variant="field" data-focus="outer">
       {start != null && <span data-slot="icon">{start}</span>}
-      <BaseCombobox.Input spellCheck={false} {...props} data-slot="input" />
+      <BaseCombobox.Input spellCheck={false} {...props} onKeyDown={keepChoice} data-slot="input" />
       {clearLabel !== undefined && (
         <BaseCombobox.Clear nativeButton={false} aria-label={clearLabel} render={<span />} data-slot="icon">
           <X />

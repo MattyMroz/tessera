@@ -4,11 +4,11 @@ Heading of a page, a section or a popup, styled by the `text` recipe. The level 
 
 ## Props
 
-| Prop       | Type                   | Default   | Notes                |
-| ---------- | ---------------------- | --------- | -------------------- |
-| `level`    | `1 \| 2 \| 3 \| 4`     | required  | renders `h1` to `h4` |
-| `variant`  | `'title' \| 'display'` | `'title'` | sets `data-variant`  |
-| `children` | `ReactNode`            | —         | the heading text     |
+| Prop       | Type                                               | Default   | Notes                |
+| ---------- | -------------------------------------------------- | --------- | -------------------- |
+| `level`    | `1 \| 2 \| 3 \| 4`                                 | required  | renders `h1` to `h4` |
+| `variant`  | `'title' \| 'screen-title' \| 'display' \| 'hero'` | `'title'` | sets `data-variant`  |
+| `children` | `ReactNode`                                        | —         | the heading text     |
 
 Every other heading attribute reaches the element. The heading takes no `className` or `style`: the parent lays it out.
 
@@ -19,9 +19,11 @@ Every other heading attribute reaches the element. The heading takes no `classNa
 ## Variants
 
 - `title`: the `title` step in the `heading` family, semibold.
+- `screen-title`: the `screen-title` step in the `heading` family, semibold: a section of a page, between the two others.
 - `display`: the `display` step in the `heading` family, semibold.
+- `hero`: the first words of a website, once per site: 34 px on a phone to 56 px on a wide window (`--ts-type-hero-size` follows the width of the window), with tighter letters.
 
-Both trim the box to the capitals and the baseline (`text-box: trim-both cap alphabetic`), so the heading sits on its gap without the empty line space above and below, and balance their lines (`text-wrap: balance`).
+All trim the box to the capitals and the baseline (`text-box: trim-both cap alphabetic`), so the heading sits on its gap without the empty line space above and below, and balance their lines (`text-wrap: balance`).
 
 ## Overflow
 

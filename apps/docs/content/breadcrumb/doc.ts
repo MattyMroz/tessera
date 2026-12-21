@@ -21,7 +21,7 @@ export const doc: ComponentDoc = {
       demo: 'Buttons',
       title: 'Buttons',
       good: ['A larger target around every name.', 'One highlight slides from level to level, the same as in a menu.'],
-      bad: ['Looks like a row of actions, although nothing happens but a change of page.', 'The highlight reaches past the edge of the column.'],
+      bad: ['Looks like a row of actions, although nothing happens but a change of page.', 'The first name stands inside the column, not at its edge.'],
     },
     {
       id: 'C',
@@ -72,6 +72,6 @@ export const doc: ComponentDoc = {
     'Type: the way up is gray, the page you are on is black in medium weight. The underline is one pixel thick and stays below the tails of p and g.',
     'Size: a level is as high as a button, so the path fits beside one.',
     'Sliding: with buttons one highlight travels between the levels and stays on the menu button while its menu is open.',
-    'Space: with buttons the side padding reaches past the column, so the text does not.',
+    'Focus: the ring stands four pixels from the letters of a link and inside a button.',
   ],
 }

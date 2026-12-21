@@ -36,6 +36,8 @@ export type ToasterProps = {
 
 type StackProps = { readonly closeLabel: string; readonly tinted: boolean }
 
+// ── Icons ─────────────────────────────────────────────────────────────────────
+
 const GLYPHS: Readonly<Partial<Record<Tone, ReactNode>>> = {
   success: <CircleCheck />,
   warning: <TriangleAlert />,
@@ -43,12 +45,12 @@ const GLYPHS: Readonly<Partial<Record<Tone, ReactNode>>> = {
   info: <Info />,
 }
 
-// ── Parts ─────────────────────────────────────────────────────────────────────
-
 function glyphOf({ busy, icon, tone }: ToastLook): ReactNode {
   if (busy) return <LoaderCircle />
   return icon === undefined && tone !== undefined ? GLYPHS[tone] : icon
 }
+
+// ── Parts ─────────────────────────────────────────────────────────────────────
 
 function Card({ toast, closeLabel, tinted }: StackProps & { readonly toast: ToastObject<ToastLook> }) {
   const { close } = BaseToast.useToastManager()

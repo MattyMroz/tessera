@@ -30,6 +30,13 @@ export const doc: ComponentDoc = {
       good: ['Opens a page and is seen first.'],
       bad: ['Works once per page.'],
     },
+    {
+      id: 'D',
+      demo: 'Hero',
+      title: 'Hero',
+      good: ['The first words of a website. They grow with the window, from 34 to 56 px.'],
+      bad: ['Works once per site: a second one makes both ordinary.', 'Too big for an app.'],
+    },
   ],
   examples: [
     { demo: 'PageHeader', title: 'Opening a page', text: 'The box ends at the letters, so the heading adds no space of its own and a badge stands in its middle.' },
@@ -41,14 +48,14 @@ export const doc: ComponentDoc = {
       text: 'An h1, h2, h3 or h4. It takes every native heading prop except className and style.',
       props: [
         { name: 'level', type: '1 | 2 | 3 | 4', required: true, text: 'Place in the outline of the page. It does not change the look.' },
-        { name: 'variant', type: "'title' | 'screen-title' | 'display'", default: "'title'", text: 'The look: 15, 20 or 28 px.' },
+        { name: 'variant', type: "'title' | 'screen-title' | 'display' | 'hero'", default: "'title'", text: 'The look: 15, 20 or 28 px, or 34 to 56 px.' },
         { name: 'children', type: 'ReactNode', text: 'The text of the heading.' },
       ],
     },
   ],
   keys: [],
   pillars: [
-    'Type: 15/20, 20/28 and 28/34, semibold, in the heading font of the typeset.',
+    'Type: 15/20, 20/28 and 28/34, and a hero that follows the window, semibold, in the heading font of the typeset.',
     'Space: the box is trimmed to the capitals and the baseline, so gaps are measured from the letters.',
     'Color: inherited from the surface.',
   ],

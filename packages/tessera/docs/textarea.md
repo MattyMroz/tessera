@@ -9,7 +9,7 @@ Native `<textarea>` inside a `field` control, wired to `Field` through Base UI `
 | `size`        | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`     | inherited     | sets `data-size` on the control                                                                           |
 | `maxRows`     | `number`                                   | —             | the field grows up to this many lines, then scrolls; the handle stops there too; without it, no limit     |
 | `resizable`   | `boolean`                                  | `false`       | a handle in the bottom corner that changes the height                                                     |
-| `resizeLabel` | `string`                                   | —             | name of the handle for a screen reader; required with `resizable`                                         |
+| `resizeLabel` | `string`                                   | —             | text of the tooltip on the handle and its name for a screen reader; required with `resizable`             |
 | `limit`       | `number`                                   | —             | a counter under the field; past the limit the textarea is invalid, but nothing is cut                     |
 | `formatCount` | `(count: number, limit: number) => string` | `'123 / 150'` | the text of the counter; the library writes numbers only, words come from the language of the application |
 
@@ -27,7 +27,7 @@ Every other `<textarea>` prop reaches the `<textarea>`. `value`, `defaultValue`,
 </div>
 ```
 
-`data-max-rows` is present only with `maxRows`; the limit rule reads `--ts-i-value` only under it, because the registered value starts at 0. `data-resized` does the same for `--ts-i-block-size`, the height set by hand. The outer element has no box of its own (`display: contents`) until there is a counter to place under the control; then `data-control="field"` makes it as wide as a field, so a textarea with a counter keeps its width in a flex row too.
+`data-max-rows` is present only with `maxRows`; the limit rule reads `--ts-i-value` only under it, because the registered value starts at 0. `data-resized` does the same for `--ts-i-block-size`, the height set by hand. The outer element puts the counter under the control; `data-control="field"` makes it as wide as a field, so the textarea takes the free width of a flex row like an input. In a `Field` a textarea with a counter gives up that box (`display: contents`), so the counter stands in the row of the error.
 
 ## Behaviour
 
@@ -45,6 +45,7 @@ Every other `<textarea>` prop reaches the `<textarea>`. `value`, `defaultValue`,
 - The height stays between three lines and `maxRows`. A height set by hand no longer follows the text; a double click on the handle, or Enter or Space on it, gives the height back to the text.
 - On the handle the arrows go to the next or previous whole line, Home to three lines and End to `maxRows`, if it is set. For a screen reader it is a `separator` with the number of lines as its value.
 - A press on the handle leaves the focus where it was, so a pull does not take it from the text. A disabled field hides the handle, a read-only one keeps it.
+- The handle carries a [Tooltip](tooltip.md) with `resizeLabel`, below it, so the text of the field stays in sight. It is the only place that tells about the double click. A press closes it, and it does not come back during a pull.
 
 ### Counter
 
@@ -57,7 +58,7 @@ Every other `<textarea>` prop reaches the `<textarea>`. `value`, `defaultValue`,
 
 - A `Field` with a textarea always lays out in one column: the field grows by its text, so it never sits in the narrow right column. Only the row under the textarea has a second column, for the counter.
 - A reset of a native form does not tell React about the new text, so the counter of a textarea without `value` keeps its number until the next letter.
-- Overflow: the text wraps and breaks a long word anywhere, the wrapper takes the width of its parent, and only a text area with `maxRows` scrolls (vertically).
+- Overflow: the text wraps and breaks a long word anywhere, the wrapper takes the width of its parent, and only a text area with `maxRows` or with a height set by hand scrolls (vertically).
 - Safari before 26.2 has no `field-sizing`; Tessera does not support it (O7).
 
 ## Example
@@ -69,6 +70,6 @@ import { Textarea } from '@mattymroz/tessera/textarea'
 <Field>
   <FieldLabel>Translator notes</FieldLabel>
   <FieldDescription>Sent with every page of the chapter.</FieldDescription>
-  <Textarea maxRows={12} resizable resizeLabel="Height of the notes" limit={500} />
+  <Textarea maxRows={12} resizable resizeLabel="Drag to resize, double-click to fit" limit={500} />
 </Field>
 ```

@@ -19,13 +19,13 @@ describe('length of the thumb', () => {
   })
 })
 
-describe('share of a run', () => {
-  it('grows from the start to the end of the run and stops there', () => {
-    expect([shareOf(0, 0, 12), shareOf(6, 0, 12), shareOf(12, 0, 12), shareOf(90, 0, 12)]).toEqual([0, 0.5, 1, 1])
-    expect([shareOf(0, 88, 100), shareOf(94, 88, 100)]).toEqual([0, 0.5])
+describe('share of a way', () => {
+  it('grows from nothing to the whole and stops there, also when the content is pulled past its end', () => {
+    expect([shareOf(0, 12), shareOf(6, 12), shareOf(12, 12), shareOf(90, 12), shareOf(-30, 12)]).toEqual([0, 0.5, 1, 1, 0])
   })
 
-  it('is over at once when the run has no length', () => {
-    expect(shareOf(0, 0, 0)).toBe(1)
+  it('is nothing when there is no way to go', () => {
+    expect(shareOf(0, 0)).toBe(0)
+    expect(shareOf(5, 0)).toBe(0)
   })
 })

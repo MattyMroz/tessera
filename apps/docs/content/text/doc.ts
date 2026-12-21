@@ -39,6 +39,7 @@ export const doc: ComponentDoc = {
     },
   ],
   examples: [
+    { demo: 'Opening', title: 'The first sentence of a page', text: 'The lead variant is a step larger than body text and stands under a display heading.' },
     { demo: 'Numbers', title: 'Numbers in a column', text: 'With numeric every digit has the same width, so the digits stand under each other.' },
     { demo: 'LongPath', title: 'A long path', text: 'A word longer than the line breaks anywhere, so a path never leaves its card.' },
     { demo: 'Shortcut', title: 'A shortcut in a sentence', text: 'The kbd variant only changes the font. Kbd draws the key as a cap.' },
@@ -48,7 +49,7 @@ export const doc: ComponentDoc = {
       name: 'Text',
       text: 'One element of text. It takes every native prop except className and style.',
       props: [
-        { name: 'variant', type: "'label' | 'description' | 'error' | 'kbd'", text: 'The role. Without it the text is body text.' },
+        { name: 'variant', type: "'lead' | 'label' | 'description' | 'error' | 'kbd'", text: 'The role. Without it the text is body text. Lead is the sentence under the title of a page.' },
         { name: 'as', type: "'span' | 'p' | 'div' | 'label'", default: "'span'", text: 'The element to render.' },
         { name: 'htmlFor', type: 'string', text: 'The id of the control it names. Only with as="label".' },
         { name: 'numeric', type: 'boolean', default: 'false', text: 'Digits of equal width.' },

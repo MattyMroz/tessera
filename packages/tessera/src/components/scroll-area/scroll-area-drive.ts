@@ -1,6 +1,7 @@
 import { writeInstance } from '../../parts/instance'
 import type { ScreenAxis } from '../../sliding/edges'
 import { readMotion } from '../../sliding/motion'
+import { THEME_CONFIG } from '../../theme/theme'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -8,7 +9,7 @@ export type ScrollAreaLook = { readonly always: boolean; readonly fades: ScreenA
 
 type Lane = { readonly axis: ScreenAxis; readonly track: HTMLElement; readonly thumb: HTMLElement }
 
-type Reach = { readonly room: number; readonly range: number; readonly length: number; readonly travel: number }
+type Reach = { readonly room: number; readonly range: number; readonly length: number; readonly travel: number; readonly edge: number }
 
 type Run = { readonly part: HTMLElement; readonly axis: ScreenAxis; readonly frames: Keyframe[]; readonly from: number; readonly to: number }
 
@@ -26,8 +27,7 @@ const TOUCH = 'touch'
 const PRIMARY_BUTTON = 0
 const PAGE_SHARE = 0.9
 const ROUNDING = 1
-const WHOLE = 1
-const NOWHERE: Reach = { room: 0, range: 0, length: 0, travel: 0 }
+const NOWHERE: Reach = { room: 0, range: 0, length: 0, travel: 0, edge: 0 }
 
 // ── Lengths ───────────────────────────────────────────────────────────────────
 
@@ -36,8 +36,8 @@ export function thumbLength(room: number, size: number, lane: number, least: num
   return Math.min(lane, Math.max(least, (lane * room) / size))
 }
 
-export function shareOf(position: number, from: number, to: number): number {
-  return to <= from ? 1 : Math.min(1, Math.max(0, (position - from) / (to - from)))
+export function shareOf(way: number, whole: number): number {
+  return whole <= 0 ? 0 : Math.min(1, Math.max(0, way / whole))
 }
 
 function pixels(value: string): number {
@@ -53,7 +53,7 @@ function moved(axis: ScreenAxis, way: number): string {
 }
 
 function same(a: Reach, b: Reach): boolean {
-  return a.room === b.room && a.range === b.range && a.length === b.length && a.travel === b.travel
+  return a.room === b.room && a.range === b.range && a.length === b.length && a.travel === b.travel && a.edge === b.edge
 }
 
 // ── Driver ────────────────────────────────────────────────────────────────────
@@ -66,83 +66,82 @@ export function driveScrollArea(root: HTMLElement, { always, fades }: ScrollArea
     const thumb = track.querySelector<HTMLElement>(THUMB)
     return thumb ? [{ axis: track.dataset.axis === 'x' ? 'x' : 'y', track, thumb }] : []
   })
+  const linked = 'ScrollTimeline' in window
   const reaches = new Map<Lane, Reach>()
   const reasons = new Set<Reason>(always ? ['always'] : [])
-  let thumbRuns: (() => void)[] = []
-  let fadeRuns: (() => void)[] = []
+  let runs: readonly Animation[] = []
   let wanted: number | null = null
 
   const way = (axis: ScreenAxis): number => (axis === 'x' && root.matches(RTL) ? -1 : 1)
-  const positionOf = (axis: ScreenAxis): number => Math.abs(alongOf(axis, viewport.scrollLeft, viewport.scrollTop))
+  const positionOf = (axis: ScreenAxis): number => way(axis) * alongOf(axis, viewport.scrollLeft, viewport.scrollTop)
   const reachOf = (lane: Lane): Reach => reaches.get(lane) ?? NOWHERE
+  const thumbAt = ({ axis }: Lane, distance: number): string => moved(axis, way(axis) * distance)
   const scrollBehavior = (): ScrollBehavior => (readMotion(root).choice > 0 ? 'smooth' : 'instant')
 
-  // ── Runs ────────────────────────────────────────────────────────────────────
+  // ── Places ──────────────────────────────────────────────────────────────────
 
-  const runAlong = ({ part, axis, frames, from, to }: Run): (() => void) => {
-    if ('ScrollTimeline' in window) {
-      const timeline = new ScrollTimeline({ source: viewport, axis })
-      const run = part.animate(frames, { timeline, fill: 'both', rangeStart: `${from}px`, rangeEnd: `${to}px` })
-      return () => run.cancel()
-    }
-    const run = part.animate(frames, { duration: WHOLE, fill: 'both' })
-    const place = (): void => {
-      run.currentTime = shareOf(positionOf(axis), from, to) * WHOLE
-    }
-    run.pause()
-    place()
-    viewport.addEventListener('scroll', place, { passive: true })
-    return () => {
-      viewport.removeEventListener('scroll', place)
-      run.cancel()
-    }
-  }
-
-  const stopThumbs = (): void => {
-    thumbRuns.forEach((stop) => stop())
-    thumbRuns = []
-  }
-
-  const runThumbs = (): void => {
-    stopThumbs()
-    thumbRuns = lanes.flatMap((lane) => {
-      const { range, travel } = reachOf(lane)
-      if (travel <= 0) return []
-      const frames = [{ translate: moved(lane.axis, 0) }, { translate: moved(lane.axis, way(lane.axis) * travel) }]
-      return [runAlong({ part: lane.thumb, axis: lane.axis, frames, from: 0, to: range })]
+  const place = (): void => {
+    const positions = lanes.map(({ axis }) => positionOf(axis))
+    lanes.forEach((lane, index) => {
+      const position = positions[index] ?? 0
+      const { range, travel, edge } = reachOf(lane)
+      lane.thumb.style.translate = thumbAt(lane, travel * shareOf(position, range))
+      if (lane.axis === fades) writeInstance(viewport, { '--ts-i-start': shareOf(position, edge), '--ts-i-value': shareOf(range - position, edge) })
     })
   }
 
-  const runFades = (): void => {
-    fadeRuns.forEach((stop) => stop())
-    fadeRuns = []
-    const lane = lanes.find(({ axis }) => axis === fades)
-    if (!lane) return
-    const { axis } = lane
-    const { range } = reachOf(lane)
-    if (range <= 0) return
-    const style = getComputedStyle(viewport)
-    const edge = pixels(axis === 'x' ? style.scrollPaddingInlineStart : style.scrollPaddingBlockStart)
-    fadeRuns = [
-      runAlong({ part: viewport, axis, frames: [{ '--ts-i-start': 0 }, { '--ts-i-start': 1 }], from: 0, to: edge }),
-      runAlong({ part: viewport, axis, frames: [{ '--ts-i-value': 1 }, { '--ts-i-value': 0 }], from: range - edge, to: range }),
-    ]
+  const along = ({ part, axis, frames, from, to }: Run): Animation =>
+    part.animate(frames, { timeline: new ScrollTimeline({ source: viewport, axis }), fill: 'both', rangeStart: `${from}px`, rangeEnd: `${to}px` })
+
+  const link = (): void => {
+    if (!linked || runs.length > 0) return
+    runs = lanes.flatMap((lane) => {
+      const { axis, thumb } = lane
+      const { range, travel, edge } = reachOf(lane)
+      if (range <= 0) return []
+      const slide = along({ part: thumb, axis, frames: [{ translate: thumbAt(lane, 0) }, { translate: thumbAt(lane, travel) }], from: 0, to: range })
+      if (edge <= 0) return [slide]
+      return [
+        slide,
+        along({ part: viewport, axis, frames: [{ '--ts-i-start': 0 }, { '--ts-i-start': 1 }], from: 0, to: edge }),
+        along({ part: viewport, axis, frames: [{ '--ts-i-value': 1 }, { '--ts-i-value': 0 }], from: range - edge, to: range }),
+      ]
+    })
+  }
+
+  const unlink = (): void => {
+    place()
+    runs.forEach((run) => run.cancel())
+    runs = []
+  }
+
+  const measure = (): void => {
+    const { scrollPaddingInlineStart, scrollPaddingBlockStart } = getComputedStyle(viewport)
+    const next = lanes.map(({ axis, track, thumb }): Reach => {
+      const [room, size] = axis === 'x' ? [viewport.clientWidth, viewport.scrollWidth] : [viewport.clientHeight, viewport.scrollHeight]
+      const lane = pixels(axis === 'x' ? getComputedStyle(track).width : getComputedStyle(track).height)
+      const least = pixels(axis === 'x' ? getComputedStyle(thumb).minWidth : getComputedStyle(thumb).minHeight)
+      const length = thumbLength(room, size, lane, least)
+      const edge = axis === fades ? pixels(axis === 'x' ? scrollPaddingInlineStart : scrollPaddingBlockStart) : 0
+      return length === 0 ? NOWHERE : { room, range: size - room, length, travel: lane - length, edge }
+    })
+    if (lanes.every((lane, index) => same(reachOf(lane), next[index] ?? NOWHERE) && reaches.has(lane))) return
+    lanes.forEach((lane, index) => {
+      const reach = next[index] ?? NOWHERE
+      reaches.set(lane, reach)
+      lane.track.toggleAttribute(OVERFLOW, reach.length > 0)
+      writeInstance(lane.thumb, { [lane.axis === 'x' ? '--ts-i-inline-size' : '--ts-i-block-size']: `${reach.length}px` })
+    })
+    viewport.tabIndex = next.some(({ length }) => length > 0) ? 0 : -1
+    const scrolling = runs.length > 0
+    unlink()
+    if (scrolling) link()
   }
 
   // ── Showing ─────────────────────────────────────────────────────────────────
 
   const show = (): void => {
-    const shown = reasons.size > 0
-    if (shown === root.hasAttribute(SHOWN)) return
-    root.toggleAttribute(SHOWN, shown)
-    if (shown) {
-      runThumbs()
-      return
-    }
-    const fading = lanes.flatMap(({ track }) => track.getAnimations().map((animation) => animation.finished))
-    void Promise.allSettled(fading).then(() => {
-      if (!root.hasAttribute(SHOWN)) stopThumbs()
-    })
+    root.toggleAttribute(SHOWN, reasons.size > 0)
   }
 
   const keep = (reason: Reason): void => {
@@ -155,24 +154,17 @@ export function driveScrollArea(root: HTMLElement, { always, fades }: ScrollArea
     show()
   }
 
-  const measure = (): void => {
-    const next = lanes.map(({ axis, track, thumb }): Reach => {
-      const [room, size] = axis === 'x' ? [viewport.clientWidth, viewport.scrollWidth] : [viewport.clientHeight, viewport.scrollHeight]
-      const lane = pixels(axis === 'x' ? getComputedStyle(track).width : getComputedStyle(track).height)
-      const least = pixels(axis === 'x' ? getComputedStyle(thumb).minWidth : getComputedStyle(thumb).minHeight)
-      const length = thumbLength(room, size, lane, least)
-      return length === 0 ? NOWHERE : { room, range: size - room, length, travel: lane - length }
-    })
-    if (lanes.every((lane, index) => same(reachOf(lane), next[index] ?? NOWHERE) && reaches.has(lane))) return
-    lanes.forEach((lane, index) => {
-      const reach = next[index] ?? NOWHERE
-      reaches.set(lane, reach)
-      lane.track.toggleAttribute(OVERFLOW, reach.length > 0)
-      writeInstance(lane.thumb, { [lane.axis === 'x' ? '--ts-i-inline-size' : '--ts-i-block-size']: `${reach.length}px` })
-    })
-    viewport.tabIndex = next.some(({ length }) => length > 0) ? 0 : -1
-    runFades()
-    if (root.hasAttribute(SHOWN)) runThumbs()
+  const scroll = (): void => {
+    link()
+    keep('scrolling')
+  }
+
+  const rest = (): void => {
+    if (reasons.has('held')) return
+    wanted = null
+    unlink()
+    drop('scrolling')
+    viewport.addEventListener('scroll', scroll, { passive: true, once: true })
   }
 
   // ── Pointer ─────────────────────────────────────────────────────────────────
@@ -192,6 +184,7 @@ export function driveScrollArea(root: HTMLElement, { always, fades }: ScrollArea
       track.removeEventListener('pointercancel', release)
       track.removeAttribute(HELD)
       drop('held')
+      rest()
     }
     track.setPointerCapture(event.pointerId)
     track.addEventListener('pointermove', follow)
@@ -237,12 +230,6 @@ export function driveScrollArea(root: HTMLElement, { always, fades }: ScrollArea
     if (event.pointerType !== TOUCH) keep('inside')
   }
   const leave = (): void => drop('inside')
-  const scroll = (): void => keep('scrolling')
-  const rest = (): void => {
-    wanted = null
-    drop('scrolling')
-    viewport.addEventListener('scroll', scroll, { passive: true, once: true })
-  }
   const keepFocus = (event: MouseEvent): void => event.preventDefault()
 
   // ── Life ────────────────────────────────────────────────────────────────────
@@ -255,8 +242,10 @@ export function driveScrollArea(root: HTMLElement, { always, fades }: ScrollArea
   show()
   root.addEventListener('pointerenter', enter, { signal })
   root.addEventListener('pointerleave', leave, { signal })
-  viewport.addEventListener('scroll', scroll, { passive: true, once: true, signal })
+  viewport.addEventListener('scroll', scroll, { passive: true, once: true })
   viewport.addEventListener('scrollend', rest, { signal })
+  window.addEventListener(THEME_CONFIG.changeEvent, measure, { signal })
+  if (!linked) viewport.addEventListener('scroll', place, { passive: true, signal })
   if (lanes.every(({ axis }) => axis === 'x')) viewport.addEventListener('wheel', wheelSideways, { passive: false, signal })
   for (const lane of lanes) {
     lane.track.addEventListener('pointerdown', (event) => down(lane, event), { signal })
@@ -268,8 +257,7 @@ export function driveScrollArea(root: HTMLElement, { always, fades }: ScrollArea
     listeners.abort()
     viewport.removeEventListener('scroll', scroll)
     resizes.disconnect()
-    fadeRuns.forEach((stop) => stop())
-    stopThumbs()
+    runs.forEach((run) => run.cancel())
     root.removeAttribute(SHOWN)
   }
 }

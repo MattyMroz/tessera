@@ -15,4 +15,10 @@
   [data-component='skeleton'] [data-slot='block'] {
     display: grid;
   }
+
+  [data-component='skeleton'] [data-slot='text'] > [data-slot='content'],
+  [data-component='skeleton'] [data-slot='circle'] > [data-slot='content'],
+  [data-component='skeleton'] [data-slot='block'] > [data-slot='content'] {
+    display: contents;
+  }
 }

@@ -49,6 +49,7 @@ function stepAt(target: EventTarget | null): HTMLElement | null {
 }
 
 function connectHold(root: HTMLElement, { onHold, onStep, onStepped }: ScrubOptions): Hold {
+  const view = root.ownerDocument.defaultView
   let timer: ReturnType<typeof setTimeout> | undefined
   let button: HTMLElement | undefined
   let value = 0
@@ -57,8 +58,9 @@ function connectHold(root: HTMLElement, { onHold, onStep, onStepped }: ScrubOpti
     if (!button) return
     clearTimeout(timer)
     button.removeEventListener('pointerleave', stop)
-    root.ownerDocument.removeEventListener('pointerup', stop)
-    root.ownerDocument.removeEventListener('pointercancel', stop)
+    view?.removeEventListener('pointerup', stop)
+    view?.removeEventListener('pointercancel', stop)
+    view?.removeEventListener('blur', stop)
     button = undefined
     onStepped(value)
   }
@@ -77,8 +79,9 @@ function connectHold(root: HTMLElement, { onHold, onStep, onStepped }: ScrubOpti
       if (pressed.matches(SPENT) || root.querySelector(FIELD)?.matches(LOCKED)) return true
       button = pressed
       button.addEventListener('pointerleave', stop)
-      root.ownerDocument.addEventListener('pointerup', stop)
-      root.ownerDocument.addEventListener('pointercancel', stop)
+      view?.addEventListener('pointerup', stop)
+      view?.addEventListener('pointercancel', stop)
+      view?.addEventListener('blur', stop)
       onHold()
       repeat(Number(pressed.dataset.step) * (event.shiftKey ? SHIFT_FACTOR : 1), HOLD_DELAY)
       return true

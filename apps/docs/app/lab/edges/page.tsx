@@ -33,6 +33,7 @@ import { PopoverEdge } from './sections/popover'
 import { RadioEdge } from './sections/radio'
 import { SelectEdge } from './sections/select'
 import { SliderEdge } from './sections/slider'
+import { SwatchEdge } from './sections/swatch'
 import { SwitchEdge } from './sections/switch'
 import { TextEdge } from './sections/text'
 import { TextareaEdge } from './sections/textarea'
@@ -127,6 +128,7 @@ export default function Page() {
       <CheckboxEdge />
       <SwitchEdge />
       <SliderEdge />
+      <SwatchEdge />
       <RadioEdge />
       <MenuEdge />
       <ContextMenuEdge />

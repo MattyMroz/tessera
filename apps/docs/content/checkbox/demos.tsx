@@ -15,7 +15,7 @@ export function Preview() {
     <Card>
       <CheckboxGroup aria-label="Files to export" allValues={['cover', 'pages', 'notes', 'fonts']} defaultValue={['cover', 'pages']}>
         <Checkbox parent>All files</Checkbox>
-        <div className="flex flex-col gap-card-small pl-6">
+        <div className="flex flex-col gap-group pl-6">
           <Checkbox value="cover">Cover</Checkbox>
           <Checkbox value="pages">Translated pages</Checkbox>
           <Checkbox value="notes">Notes for the reader</Checkbox>
@@ -57,7 +57,7 @@ export function Parent() {
   return (
     <CheckboxGroup aria-label="Files" allValues={FILES} defaultValue={['Cover', 'Pages']}>
       <Checkbox parent>All files</Checkbox>
-      <div className="flex flex-col gap-card-small pl-6">
+      <div className="flex flex-col gap-group pl-6">
         {FILES.map((file) => (
           <Checkbox key={file} value={file}>
             {file}

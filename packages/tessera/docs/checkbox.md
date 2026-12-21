@@ -26,7 +26,7 @@ Checkbox takes no `className`, `style` or `render`.
 ## Behaviour
 
 - Look (v2): unchecked is the rest ink of the state ladder with the 1 px control border; checked and mixed are filled with the tint, the border hides under the fill, the mark is the color on the tint, with the neon glow. Hover steps the ladder in every state. Radius: the rule of a control, capped at 35 % of the box.
-- The label is half a box from the box (`--ts-size-label-gap`, 8 px at `lg`); boxes of a group are 12 px apart.
+- The label is half a box from the box (`--ts-size-label-gap`, 8 px at `lg`); boxes of a group are 8 px apart (`--ts-space-group`).
 - Press: the whole box presses like a button (`--ts-motion-press-scale`).
 - Mark (v2): the check draws itself short arm first, the minus from the left, in `--ts-motion-duration-draw-in` (350 ms) and erases in `--ts-motion-duration-draw-out` (150 ms) on `--ts-motion-ease-draw`. With `motion: off` and reduced motion it shows in one frame.
 - `aria-invalid` paints the border in the invalid color. In forced colors a checked box is `Highlight` with the mark in `HighlightText`.

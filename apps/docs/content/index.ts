@@ -70,6 +70,8 @@ import * as spinnerDemos from './spinner/demos'
 import { doc as spinner } from './spinner/doc'
 import * as splitterDemos from './splitter/demos'
 import { doc as splitter } from './splitter/doc'
+import * as swatchDemos from './swatch/demos'
+import { doc as swatch } from './swatch/doc'
 import * as switchDemos from './switch/demos'
 import { doc as switchDoc } from './switch/doc'
 import * as tableDemos from './table/demos'
@@ -109,6 +111,7 @@ export const PAGES: readonly Page[] = [
   { doc: radio, demos: radioDemos },
   { doc: switchDoc, demos: switchDemos },
   { doc: slider, demos: sliderDemos },
+  { doc: swatch, demos: swatchDemos },
   { doc: nav, demos: navDemos },
   { doc: tabs, demos: tabsDemos },
   { doc: breadcrumb, demos: breadcrumbDemos },

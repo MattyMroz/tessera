@@ -101,5 +101,5 @@ export function Tab({ icon, children, ...props }: TabProps) {
 export function TabPanel(props: Unstyled<BaseTabs.Panel.Props>) {
   const { variant } = useHost(TabsContext, 'Tabs', 'TabPanel')
   const sheet = variant === 'folder' ? ({ 'data-recipe': 'surface', 'data-variant': 'sheet', 'data-surface': '', 'data-inset': 'card-small' } as const) : {}
-  return <BaseTabs.Panel {...props} {...sheet} data-slot="panel" />
+  return <BaseTabs.Panel {...props} {...sheet} data-slot="panel" data-focus="outer" />
 }

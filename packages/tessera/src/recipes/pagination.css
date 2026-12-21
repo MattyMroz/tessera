@@ -1,9 +1,11 @@
 @layer components {
   [data-recipe='pagination'] {
     max-inline-size: 100%;
+    overflow: auto hidden;
+    scrollbar-width: none;
 
     & > [data-slot='pages'] {
-      max-inline-size: 100%;
+      max-inline-size: none;
     }
 
     & > [data-slot='pages'] > [data-slot='page'] {
@@ -19,6 +21,11 @@
 
     & > [data-slot='pages'] > [data-slot='page']:is(:hover, :focus-visible, [aria-current='page']) {
       color: var(--ts-color-label);
+    }
+
+    & > [data-slot='pages'] > [data-slot='page']:focus-visible,
+    & > [data-slot='pages'] > [data-slot='step']:focus-visible {
+      outline-offset: var(--ts-focus-offset-inset);
     }
 
     & > [data-slot='pages'] > [data-slot='page'] > [data-slot='label'] {

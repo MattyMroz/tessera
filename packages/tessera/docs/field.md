@@ -27,7 +27,7 @@ No part takes `className`, `style` or the Base UI `render`. The control is a Tes
 `field.css` lays the parts out on a grid by the width of the nearest container (`data-container` or the page):
 
 - from the `narrow` container width (400 px): the label and the description in the left column, the control in the right column on the first line of the label (`align-items: baseline`) and the error under the control in the same column; the parts take their place by slot, the control fills the first free cell, so the order in the DOM does not move them;
-- below it, and always with a `Textarea` in the field: one column in DOM order with the `inset` gap.
+- below it, and always with a `Textarea` in the field: one column in DOM order with the `inset` gap. A `Textarea` with a `limit` adds a second column to the row under it, so the error and the counter stand side by side.
 
 ## Slots
 

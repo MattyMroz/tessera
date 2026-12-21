@@ -44,6 +44,10 @@ export function Skeleton({ loading, variant, children, ...props }: SkeletonProps
 
 const ZERO_WIDTH_SPACE = '\u200b'
 
+function Content({ children }: { readonly children: ReactNode }) {
+  return <span data-slot="content">{children}</span>
+}
+
 function Lines({ count }: { readonly count: number }) {
   return Array.from({ length: count }, (_, index) => (
     <span key={index} data-slot="line">
@@ -57,14 +61,18 @@ function Lines({ count }: { readonly count: number }) {
 export function SkeletonText({ lines, children }: SkeletonTextProps) {
   const { loading } = useHost(RegionContext, HOST, 'SkeletonText')
   if (children == null) return loading && <Lines count={lines ?? 1} />
-  return <span data-slot="text">{children}</span>
+  return (
+    <span data-slot="text">
+      <Content>{children}</Content>
+    </span>
+  )
 }
 
 export function SkeletonCircle({ size, children }: SkeletonCircleProps) {
   useHost(RegionContext, HOST, 'SkeletonCircle')
   return (
     <span data-slot="circle" data-size={size} data-empty={children == null ? '' : undefined}>
-      {children}
+      <Content>{children}</Content>
     </span>
   )
 }
@@ -73,7 +81,7 @@ export function SkeletonBlock({ children }: SkeletonBlockProps) {
   useHost(RegionContext, HOST, 'SkeletonBlock')
   return (
     <span data-slot="block" data-empty={children == null ? '' : undefined}>
-      {children}
+      <Content>{children}</Content>
     </span>
   )
 }

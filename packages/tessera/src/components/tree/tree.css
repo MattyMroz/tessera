@@ -13,12 +13,12 @@
   }
 
   [data-component='tree'] [data-slot='guide']::before {
-    grid-column: 2;
+    grid-column: auto / -1;
     grid-row: 1 / -1;
   }
 
   [data-component='tree'] [data-slot='guide']::after {
-    grid-column: 2;
+    grid-column: auto / -1;
     grid-row: 1;
   }
 

@@ -87,8 +87,9 @@ export const doc: ComponentDoc = {
     ['Letters', 'Open the list and leave only the options that contain them.'],
     ['Arrow down, Arrow up', 'Open the list, then move the pill by one option.'],
     ['Enter', 'Chooses the option under the pill.'],
-    ['Escape', 'Closes the list and brings back the chosen text. On a closed list it clears the value.'],
-    ['Tab', 'Closes the list and moves on.'],
+    ['Escape', 'Closes the list and brings back the chosen text.'],
+    ['Delete the whole text', 'Clears the value.'],
+    ['Tab', 'Closes the list, brings back the chosen text and moves on.'],
   ],
   pillars: [
     'Size: the field has the height of Input, a row has the height of the field.',

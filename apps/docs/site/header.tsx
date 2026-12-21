@@ -51,7 +51,10 @@ export function Header({ groups }: { readonly groups: readonly SidebarGroup[] })
             </Button>
           ))}
         </nav>
-        <div className="ml-auto flex items-center gap-group">
+        <div className="ml-auto sm:hidden">
+          <Appearance compact />
+        </div>
+        <div className="ml-auto hidden items-center gap-group sm:flex">
           <Appearance />
           <ToggleGroup
             aria-label="Color mode"

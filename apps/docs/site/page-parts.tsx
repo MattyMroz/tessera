@@ -1,4 +1,5 @@
 import { Heading } from '@mattymroz/tessera/heading'
+import { ScrollArea } from '@mattymroz/tessera/scroll-area'
 import { Text } from '@mattymroz/tessera/text'
 import type { ReactNode } from 'react'
 import { OnThisPage, type Section } from './on-this-page'
@@ -10,18 +11,24 @@ export function DocPage({ title, summary, sections, action, children }: DocPageP
     <div className="flex gap-14">
       <main className="flex min-w-0 flex-1 flex-col gap-12 pb-24">
         <div className="flex items-start gap-card">
-          <div className="flex min-w-0 flex-1 flex-col gap-group">
+          <div className="flex min-w-0 flex-1 flex-col gap-card-small">
             <Heading level={1} variant="display">
               {title}
             </Heading>
-            <Text as="p">{summary}</Text>
+            <Text as="p" variant="lead">
+              {summary}
+            </Text>
           </div>
           {action}
         </div>
         {children}
       </main>
-      <div className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] w-48 flex-none self-start overflow-y-auto xl:block">
-        <OnThisPage sections={sections} />
+      <div className="sticky top-24 -mx-3 hidden max-h-[calc(100dvh-7rem)] w-54 flex-none self-start xl:flex">
+        <ScrollArea aria-label="On this page">
+          <div className="px-3">
+            <OnThisPage sections={sections} />
+          </div>
+        </ScrollArea>
       </div>
     </div>
   )
@@ -30,7 +37,7 @@ export function DocPage({ title, summary, sections, action, children }: DocPageP
 export function DocSection({ id, title, text, children }: { readonly id: string; readonly title: string; readonly text?: string; readonly children: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-24 flex-col gap-card">
-      <div className="flex flex-col gap-inset">
+      <div className="flex flex-col gap-group">
         <Heading level={2} variant="screen-title" id={`${id}-title`}>
           {title}
         </Heading>

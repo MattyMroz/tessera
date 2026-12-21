@@ -21,6 +21,16 @@ const SCALES: readonly NamedAxis[] = [
   { axis: 'size', name: 'Size of controls' },
 ]
 
+const VALUES: Partial<Readonly<Record<Axis, Readonly<Record<string, string>>>>> = {
+  corners: { none: 'Square', sm: 'Small', md: 'Medium', lg: 'Large', full: 'Round' },
+  size: { xs: '16 px', sm: '20 px', md: '24 px', lg: '28 px', xl: '36 px' },
+  neutral: { k1: 'Violet', k2: 'Neutral', k3: 'Blue', k4: 'Deep' },
+}
+
+function valueName(axis: Axis, value: string): string {
+  return VALUES[axis]?.[value] ?? value.charAt(0).toUpperCase() + value.slice(1)
+}
+
 const KINDS: readonly NamedAxis[] = [
   { axis: 'mode', name: 'Mode' },
   { axis: 'sliding', name: 'Sliding' },
@@ -29,7 +39,7 @@ const KINDS: readonly NamedAxis[] = [
 
 const RARE: readonly NamedAxis[] = [
   { axis: 'curve', name: 'Curve of a corner' },
-  { axis: 'neutral', name: 'Black in the dark mode' },
+  { axis: 'neutral', name: 'Tint of black in the dark mode' },
 ]
 
 const AXES: Readonly<Record<Axis, readonly string[]>> = THEME_CONFIG.axes
@@ -38,11 +48,12 @@ function isChoice<A extends Axis>(axis: A, value: string): value is Choices[A] {
   return AXES[axis].includes(value)
 }
 
-function Choice({ name, children }: { readonly name: string; readonly children: ReactNode }) {
+function Choice({ name, note, children }: { readonly name: string; readonly note?: string | undefined; readonly children: ReactNode }) {
   return (
-    <div className="flex max-w-full flex-col items-start gap-inset">
+    <div className="flex max-w-full flex-col gap-inset">
       <Text variant="label">{name}</Text>
       {children}
+      {note === undefined ? null : <Text variant="description">{note}</Text>}
     </div>
   )
 }
@@ -52,40 +63,44 @@ export function ThemeChoices({ full }: { readonly full?: boolean }) {
   const pick = (axis: Axis, value: string) => {
     if (isChoice(axis, value)) setChoice(axis, value)
   }
+  const idle = (axis: Axis) => axis === 'sliding' && choices.motion === 'off'
 
   return (
-    <div className="flex min-w-0 flex-col items-start gap-card">
-      <Choice name={`Accent: ${choices.accent}`}>
-        <SwatchGroup aria-label="Accent" value={choices.accent} onValueChange={(value) => pick('accent', value)}>
-          {Object.entries(ACCENT_COLORS).map(([accent, color]) => (
-            <Swatch key={accent} value={accent} color={color} aria-label={accent} />
-          ))}
-        </SwatchGroup>
+    <div className="flex w-full min-w-0 max-w-84 flex-col gap-card">
+      <Choice name={`Accent: ${choices.accent === 'contrast' ? 'black and white' : choices.accent}`}>
+        <div className="max-w-70">
+          <SwatchGroup aria-label="Accent" value={choices.accent} onValueChange={(value) => pick('accent', value)}>
+            {Object.entries(ACCENT_COLORS).map(([accent, color]) => (
+              <Swatch key={accent} value={accent} color={color} aria-label={accent} />
+            ))}
+          </SwatchGroup>
+        </div>
       </Choice>
       {SCALES.map(({ axis, name }) => (
-        <div key={axis} className="w-full max-w-80">
-          <Slider
-            label={name}
-            min={0}
-            max={AXES[axis].length - 1}
-            value={AXES[axis].indexOf(choices[axis])}
-            onValueChange={(step) => pick(axis, AXES[axis][step] ?? '')}
-            format={(step) => AXES[axis][step] ?? ''}
-          />
-        </div>
+        <Slider
+          key={axis}
+          label={name}
+          min={0}
+          max={AXES[axis].length - 1}
+          value={AXES[axis].indexOf(choices[axis])}
+          onValueChange={(step) => pick(axis, AXES[axis][step] ?? '')}
+          format={(step) => valueName(axis, AXES[axis][step] ?? '')}
+        />
       ))}
       {(full ? [...KINDS, ...RARE] : KINDS).map(({ axis, name }) => (
-        <Choice key={axis} name={name}>
+        <Choice key={axis} name={name} note={idle(axis) ? 'Motion is off, so nothing slides.' : undefined}>
           <ToggleGroup aria-label={name} value={choices[axis]} onValueChange={(value) => pick(axis, value)}>
             {AXES[axis].map((value) => (
-              <ToggleGroupItem key={value} value={value}>
-                {value}
+              <ToggleGroupItem key={value} value={value} disabled={idle(axis)}>
+                {valueName(axis, value)}
               </ToggleGroupItem>
             ))}
           </ToggleGroup>
         </Choice>
       ))}
-      <Button onClick={reset}>Back to the default look</Button>
+      <Button variant="soft" onClick={reset}>
+        Back to the default look
+      </Button>
     </div>
   )
 }

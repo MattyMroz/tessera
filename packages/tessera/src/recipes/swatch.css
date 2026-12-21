@@ -6,5 +6,10 @@
     border-radius: 100%;
     background: var(--ts-i-color);
     forced-color-adjust: none;
+
+    [data-shape='square'] & {
+      border-radius: var(--ts-shape-box);
+      corner-shape: var(--ts-shape-control-corner);
+    }
   }
 }

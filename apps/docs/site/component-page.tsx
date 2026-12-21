@@ -12,6 +12,10 @@ import { FavouriteButton, ReviewButton } from './review'
 import { demoSource } from './source'
 import { SourceCode } from './source-code'
 
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const LINE_LENGTH = 80
+
 // ── Stages ────────────────────────────────────────────────────────────────────
 
 function Stage({ tall, children }: { readonly tall?: boolean; readonly children: ReactNode }) {
@@ -53,7 +57,7 @@ function VariantCard({ doc, demos, variant }: { readonly doc: ComponentDoc; read
       <Stage>
         <Shown />
       </Stage>
-      <div className="flex h-7 items-center gap-group">
+      <div className="flex min-h-7 flex-wrap items-center gap-group">
         <Heading level={3}>{`${variant.id}. ${variant.title}`}</Heading>
         {variant.pick && <Badge size="sm">Recommended</Badge>}
         <div className="ml-auto">
@@ -110,10 +114,15 @@ function PartTable({ part }: { readonly part: Part }) {
   )
 }
 
+function importOf({ name, parts }: ComponentDoc): string {
+  const names = parts.map((part) => part.name)
+  const line = `import { ${names.join(', ')} } from '@mattymroz/tessera/${name}'`
+  return line.length <= LINE_LENGTH ? line : `import {\n${names.map((part) => `  ${part},\n`).join('')}} from '@mattymroz/tessera/${name}'`
+}
+
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export function ComponentPage({ doc, demos }: Page) {
-  const main = doc.parts[0]?.name ?? doc.title
   const sections: Section[] = [
     { id: 'preview', title: 'Preview' },
     ...(doc.variants.length > 0 ? [{ id: 'variants', title: 'Variants' }] : []),
@@ -141,7 +150,7 @@ export function ComponentPage({ doc, demos }: Page) {
       )}
 
       <DocSection id="usage" title="Usage">
-        <SourceCode title="import" code={`import { ${main} } from '@mattymroz/tessera/${doc.name}'`} />
+        <SourceCode title="import" code={importOf(doc)} />
         <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
           <div className="flex flex-col gap-group">
             <Heading level={3}>When to use</Heading>

@@ -6,6 +6,7 @@ import { focusFieldOnPress } from '../../behavior/focus-field'
 import type { InstanceValues } from '../../parts/instance'
 import type { Choices } from '../../theme/theme'
 import type { Unstyled } from '../../parts/unstyled'
+import { Tooltip } from '../tooltip/tooltip'
 import { countState, lengthOf, plainCount, type FormatCount } from './textarea-count'
 import { resizeByHandle } from './textarea-resize'
 
@@ -25,11 +26,13 @@ export type TextareaProps = Unstyled<ComponentProps<'textarea'>> &
 
 function Handle({ label }: { readonly label: string | undefined }) {
   return (
-    <span ref={resizeByHandle} role="separator" tabIndex={0} aria-orientation="horizontal" aria-label={label} data-slot="handle">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" aria-hidden="true">
-        <path d="M18 7L7 18M18 13.5L13.5 18" />
-      </svg>
-    </span>
+    <Tooltip content={label} side="bottom">
+      <span ref={resizeByHandle} role="separator" tabIndex={0} aria-orientation="horizontal" aria-label={label} data-slot="handle">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" aria-hidden="true">
+          <path d="M18 7L7 18M18 13.5L13.5 18" />
+        </svg>
+      </span>
+    </Tooltip>
   )
 }
 

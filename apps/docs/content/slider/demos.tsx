@@ -65,11 +65,13 @@ export function Steps() {
 export function Controlled() {
   const [value, setValue] = useState(30)
   return (
-    <Card>
-      <div className="flex w-64 flex-col gap-group">
-        <Slider label="Blur" min={0} max={40} value={value} onValueChange={setValue} />
-        <span>The page holds {value}</span>
-      </div>
-    </Card>
+    <div className="w-72">
+      <Card>
+        <div className="flex flex-col gap-group">
+          <Slider label="Blur" min={0} max={40} value={value} onValueChange={setValue} />
+          <span>The page holds {value}</span>
+        </div>
+      </Card>
+    </div>
   )
 }

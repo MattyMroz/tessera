@@ -3,7 +3,7 @@
 import type { HTMLAttributes } from 'react'
 import type { Unstyled } from '../../parts/unstyled'
 
-export type TextVariant = 'label' | 'description' | 'error' | 'kbd'
+export type TextVariant = 'lead' | 'label' | 'description' | 'error' | 'kbd'
 
 export type TextElement = 'span' | 'p' | 'div' | 'label'
 

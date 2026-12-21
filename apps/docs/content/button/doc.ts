@@ -15,7 +15,7 @@ export const doc: ComponentDoc = {
   ],
   examples: [
     { demo: 'Sizes', title: 'Sizes', text: 'Five heights shared by every control: 16, 20, 24, 28 and 36 px.' },
-    { demo: 'Tones', title: 'Tones', text: 'A tone colors any variant. The text on a solid tone is white or black, whichever reads better.' },
+    { demo: 'Tones', title: 'Tones', text: 'A tone colors any variant. The text on a solid tone is white, and black only on the light ones: amber, yellow and lime.' },
     { demo: 'Busy', title: 'Busy', text: 'The button keeps its width while it works and ignores further clicks.' },
   ],
   parts: [

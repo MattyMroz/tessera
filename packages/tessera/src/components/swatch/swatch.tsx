@@ -11,11 +11,16 @@ import type { Choices } from '../../theme/theme'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
+export const SWATCH_SHAPES = ['round', 'square'] as const
+
+export type SwatchShape = (typeof SWATCH_SHAPES)[number]
+
 export type SwatchGroupProps = {
   readonly 'aria-label': string
   readonly value?: string
   readonly defaultValue?: string
   readonly onValueChange?: (value: string) => void
+  readonly shape?: SwatchShape
   readonly size?: Choices['size']
   readonly sliding?: Choices['sliding']
   readonly children: ReactNode
@@ -32,7 +37,7 @@ const ITEM = "[role='radio']"
 
 // ── Swatches ──────────────────────────────────────────────────────────────────
 
-export function SwatchGroup({ 'aria-label': label, value, defaultValue, onValueChange, size, sliding, children }: SwatchGroupProps) {
+export function SwatchGroup({ 'aria-label': label, value, defaultValue, onValueChange, shape, size, sliding, children }: SwatchGroupProps) {
   const [own, setOwn] = useState(defaultValue)
   const chosen = value ?? own
   const root = useRef<HTMLDivElement>(null)
@@ -56,6 +61,7 @@ export function SwatchGroup({ 'aria-label': label, value, defaultValue, onValueC
         onValueChange?.(next)
       }}
       data-component="swatch"
+      data-shape={shape ?? 'round'}
       data-size={size}
       data-sliding={sliding}
     >

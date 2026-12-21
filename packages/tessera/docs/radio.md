@@ -23,7 +23,7 @@ Radio takes no `className`, `style` or `render`.
 ## Behaviour
 
 - Look: the circle is the box of a checkbox with a full radius; unchecked is the rest ink with the control border, checked is filled with the tint and has a dot of 7/16 of the circle (`--ts-size-dot`, 7 px at `lg`) in the color on the tint.
-- The label is half a circle from it (`--ts-size-label-gap`); options are 12 px apart.
+- The label is half a circle from it (`--ts-size-label-gap`); options are 8 px apart (`--ts-space-group`).
 - Press: the circle presses like a button.
 - Choice: the dot grows from the centre on the elastic curve of the library (`--ts-motion-ease-elastic`, `--ts-motion-duration-choice`), the same spring as the switch; the old dot goes in one frame and never travels between options.
 - Arrows move the choice, Tab enters the group at the chosen option (Base UI).

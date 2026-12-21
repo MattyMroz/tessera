@@ -10,6 +10,21 @@
     grid-column: 1 / -1;
   }
 
+  [data-component='field']:has(> [data-component='textarea'] > [data-slot='count']) {
+    grid-template-columns: 1fr auto;
+    grid-auto-flow: row dense;
+    column-gap: var(--ts-space-group);
+  }
+
+  [data-component='field']:has(> [data-component='textarea'] > [data-slot='count']) > [data-slot='label'],
+  [data-component='field']:has(> [data-component='textarea'] > [data-slot='count']) > [data-slot='description'] {
+    grid-column: 1 / -1;
+  }
+
+  [data-component='field']:has(> [data-component='textarea'] > [data-slot='count']) > [data-slot='error'] {
+    grid-column: 1;
+  }
+
   @container (inline-size >= 400px) {
     [data-component='card'] > [data-component='field']:not(:has(textarea)) {
       grid-template-columns: subgrid;

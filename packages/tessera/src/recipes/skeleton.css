@@ -2,7 +2,7 @@
   [data-recipe='skeleton'] {
     --_ink: var(--ts-state-press);
     --_away: transparent;
-    --_light: color-mix(in oklab, var(--_bg) calc((1 - var(--ts-state-tint-border)) * 100%), transparent);
+    --_light: color-mix(in oklab, transparent calc(var(--ts-state-tint-border) * 100%), var(--_bg));
 
     &[data-loading] {
       position: relative;
@@ -17,6 +17,7 @@
     & > [data-slot='light'] {
       position: absolute;
       inset: 0;
+      container-type: inline-size;
       translate: -100% 0;
       animation: var(--ts-motion-sweep) var(--ts-motion-loop) linear infinite;
     }
@@ -30,12 +31,12 @@
       position: absolute;
       inset-block: 0;
       inset-inline: -100%;
-      background: linear-gradient(to right, var(--_away), var(--_away), var(--_away), var(--_away), var(--_light), var(--_away), var(--_away), var(--_away), var(--_away));
+      background: linear-gradient(to right, var(--_away) 100cqi, var(--_light), var(--_away) calc(100% - 100cqi));
     }
 
     [data-mode='dark'] &[data-variant='sweep'] {
       --_ink: calc(var(--ts-state-press) + var(--ts-state-press));
-      --_away: color-mix(in oklab, var(--_bg) calc((1 - var(--ts-state-disabled)) * 100%), transparent);
+      --_away: color-mix(in oklab, transparent calc(var(--ts-state-disabled) * 100%), var(--_bg));
       --_light: transparent;
     }
 
@@ -46,12 +47,11 @@
       border-radius: var(--ts-shape-control-radius);
       corner-shape: var(--ts-shape-control-corner);
       background: color-mix(in oklab, var(--ts-state-ink) calc(var(--_ink) * 100%), transparent);
-      color: transparent;
     }
 
-    &[data-loading] [data-slot='text'] > *,
-    &[data-loading] [data-slot='circle'] > *,
-    &[data-loading] [data-slot='block'] > * {
+    &[data-loading] [data-slot='text'] > [data-slot='content'],
+    &[data-loading] [data-slot='circle'] > [data-slot='content'],
+    &[data-loading] [data-slot='block'] > [data-slot='content'] {
       visibility: hidden;
     }
 
@@ -98,7 +98,6 @@
       outline: var(--ts-shape-stroke) solid GrayText;
       outline-offset: calc(-1 * var(--ts-shape-stroke));
       background: transparent;
-      forced-color-adjust: none;
     }
 
     [data-recipe='skeleton'] > [data-slot='light'] {

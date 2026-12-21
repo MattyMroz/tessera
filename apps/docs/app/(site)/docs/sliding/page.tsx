@@ -24,11 +24,12 @@ export default function SlidingPage() {
       <DocSection id="how" title="How it moves">
         <Bullets
           items={[
-            'Each edge of the pill has its own spring. The one in front settles in 200 ms, the one behind in 420 ms.',
+            'In a row each edge of the pill has its own spring. The one in front settles in 200 ms, the one behind in 420 ms.',
+            'In a column the pill keeps its height and travels as one piece.',
             'A new target in the middle of a flight keeps the place and the speed, so nothing jumps.',
             'Hover is quicker: 120 and 260 ms.',
             'Over a gap or a separator the pill waits on the last item. It fades only when the pointer leaves the group.',
-            'The pill is three pieces that only move and scale, so the corners never bend and the main thread rests.',
+            'The pill is a window with a longer fill behind it. Both only move, so the corners never bend, no seam opens and the main thread rests.',
           ]}
         />
       </DocSection>

@@ -50,15 +50,25 @@
       text-wrap: pretty;
     }
 
-    &[data-variant='description'] {
+    &:is([data-variant='description'], [data-variant='lead']) {
       color: var(--ts-color-secondary-label);
+    }
+
+    &[data-variant='lead'] {
+      font-size: var(--ts-type-lead-size);
+      line-height: var(--ts-type-lead-leading);
+      text-wrap: balance;
     }
 
     &[data-variant='error'] {
       color: var(--ts-state-invalid-color);
     }
 
-    &:is([data-variant='title'], [data-variant='screen-title'], [data-variant='display']) {
+    &[data-tone='warning'] {
+      color: var(--ts-color-warning);
+    }
+
+    &:is([data-variant='title'], [data-variant='screen-title'], [data-variant='display'], [data-variant='hero']) {
       font-family: var(--ts-type-family-heading);
       font-weight: var(--ts-type-weight-semibold);
       text-box: trim-both cap alphabetic;
@@ -78,6 +88,12 @@
     &[data-variant='display'] {
       font-size: var(--ts-type-display-size);
       line-height: var(--ts-type-display-leading);
+    }
+
+    &[data-variant='hero'] {
+      font-size: var(--ts-type-hero-size);
+      line-height: var(--ts-type-hero-leading);
+      letter-spacing: var(--ts-type-hero-tracking);
     }
 
     &[data-variant='kbd'] {
@@ -119,6 +135,10 @@
     text-box: trim-both cap alphabetic;
   }
 
+  [data-recipe='text']:where([data-recipe='surface'] > [data-component='textarea']:last-child > [data-slot='count'], [data-recipe='surface'] > [data-component='field']:last-child > [data-component='textarea'] > [data-slot='count'], [data-recipe='surface'] > [data-component='field']:last-child:has(textarea) > [data-slot='error']) {
+    text-box: trim-end cap alphabetic;
+  }
+
   [data-recipe='text']:where([data-recipe='surface']:has(> [data-slot='icon']:first-child) > :nth-child(2)) {
     margin-block-start: var(--ts-size-icon-cap-pad);
   }
@@ -135,7 +155,12 @@
     padding-inline-end: calc(var(--ts-size-height) + var(--ts-space-group));
   }
 
-  [data-slot='choice']:has(> [data-recipe='control']:is(:disabled, [data-disabled], [aria-disabled='true'])) > [data-recipe='text'][data-variant='label'] {
+  [data-slot='choice'] > [data-recipe='text'][data-variant='label'] {
+    user-select: none;
+  }
+
+  [data-slot='choice']:has(> [data-recipe='control']:is(:disabled, [data-disabled], [aria-disabled='true'])) > [data-recipe='text'][data-variant='label'],
+  [data-component='textarea']:has(> [data-recipe='control'] > [data-slot='input']:disabled) > [data-recipe='text'] {
     opacity: var(--ts-state-disabled);
   }
 }

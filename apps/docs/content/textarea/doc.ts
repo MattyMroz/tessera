@@ -43,9 +43,9 @@ export const doc: ComponentDoc = {
       props: [
         { name: 'maxRows', type: 'number', text: 'Lines after which the text scrolls and the handle stops. Without it there is no limit.' },
         { name: 'resizable', type: 'boolean', default: 'false', text: 'Adds a handle in the bottom corner that changes the height.' },
-        { name: 'resizeLabel', type: 'string', text: 'Name of the handle for a screen reader. Required with resizable.' },
+        { name: 'resizeLabel', type: 'string', text: 'Tooltip of the handle and its name for a screen reader. Required with resizable.' },
         { name: 'limit', type: 'number', text: 'Adds a counter under the field. Past the limit the field is invalid, but nothing is cut.' },
-        { name: 'formatCount', type: '(count: number, limit: number) => string', default: "'123 / 150'", text: 'Your own text of the counter.' },
+        { name: 'formatCount', type: '(count: number, limit: number) => string', default: "'5 / 10'", text: 'Your own text of the counter.' },
         { name: 'value, defaultValue', type: 'string', text: 'Controlled or starting text.' },
         { name: 'onChange', type: '(event: ChangeEvent) => void', text: 'Every change, as in a native textarea.' },
         { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'", default: 'inherited', text: 'Text and padding, the same scale as an input.' },

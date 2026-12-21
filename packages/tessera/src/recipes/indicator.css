@@ -1,6 +1,7 @@
 @layer components {
   :has(> [data-recipe='indicator']) {
     position: relative;
+    max-inline-size: 100%;
   }
 
   [data-recipe='indicator'] ~ [data-recipe='control']::before {
@@ -328,7 +329,8 @@
       translate: var(--_back) 0;
     }
 
-    [data-level='sunken'] > &[data-variant='hover'] {
+    [data-level='sunken'] > &[data-variant='hover'],
+    :has(> [data-recipe='indicator'][data-variant='active']) > &[data-variant='hover'] {
       --_fill-opacity: var(--ts-state-indicator-track);
     }
 

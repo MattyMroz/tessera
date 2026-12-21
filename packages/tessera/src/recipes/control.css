@@ -246,6 +246,55 @@
       max-block-size: calc(var(--ts-i-value) * var(--ts-size-leading));
     }
 
+    & > textarea[data-slot='input'][data-resized] {
+      block-size: var(--ts-i-block-size);
+    }
+
+    & > [data-slot='handle'] {
+      position: absolute;
+      inset-block-end: var(--ts-size-wrap);
+      inset-inline-end: var(--ts-size-wrap);
+      display: grid;
+      inline-size: var(--ts-size-icon);
+      block-size: var(--ts-size-icon);
+      border-radius: 100%;
+      outline: none;
+      color: var(--ts-color-tertiary-label);
+      stroke-width: var(--ts-size-icon-stroke);
+      cursor: ns-resize;
+      touch-action: none;
+    }
+
+    [dir='rtl'] & > [data-slot='handle'] {
+      scale: -1 1;
+    }
+
+    & > [data-slot='handle']::before {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--ts-size-wrap) - var(--ts-shape-stroke));
+    }
+
+    @media (hover: hover) {
+      & > [data-slot='handle']:hover {
+        color: var(--ts-color-label);
+      }
+    }
+
+    & > [data-slot='handle']:is([data-dragging], :focus-visible) {
+      color: var(--ts-color-label);
+    }
+
+    & > [data-slot='handle']:focus-visible {
+      outline: var(--ts-shape-stroke) solid var(--ts-focus-field-color);
+      outline-offset: var(--ts-shape-stroke);
+      background: var(--ts-focus-halo-color);
+    }
+
+    &:has(> [data-slot='input']:disabled) > [data-slot='handle'] {
+      visibility: hidden;
+    }
+
     &:has(> [data-slot='icon']:first-child) {
       --_side-start: var(--ts-shape-control-side-icon);
     }
@@ -445,6 +494,7 @@
 
     &[data-variant='tab'] {
       --_label: var(--ts-color-secondary-label);
+      flex: none;
     }
 
     &[data-variant='tab']:is(:hover, [aria-selected='true']) {
@@ -521,9 +571,6 @@
     }
   }
 
-  [role='alertdialog'] > [data-slot='actions'] > [data-recipe='control'] {
-    flex: 1;
-  }
 
   [data-surface='bar'] > [data-recipe='control'] {
     flex-shrink: 0;
@@ -592,5 +639,9 @@
 @layer components {
   [data-slot='choice']:has(> [data-recipe='control']) {
     contain: layout;
+  }
+
+  [data-control='field'] {
+    inline-size: 100%;
   }
 }

@@ -26,7 +26,6 @@
       --_apart: var(--ts-space-group);
       --_x: 0;
       --_y: calc(var(--toast-index) * var(--_apart) * -1);
-      --_glide: var(--ts-motion-duration-fill) var(--ts-motion-ease-emphasized);
       position: absolute;
       inset-inline: 0;
       inset-block-end: 0;
@@ -35,10 +34,10 @@
       overflow: visible;
       transform-origin: center top;
       translate: var(--_x) var(--_y);
-      scale: calc(1 - var(--toast-index) * (1 - var(--ts-motion-press-scale)));
+      scale: calc(1 - var(--toast-index) + var(--toast-index) * var(--ts-motion-press-scale));
       user-select: none;
       cursor: default;
-      transition: translate var(--_glide), scale var(--_glide), transform var(--_glide), opacity var(--ts-motion-duration-scene) var(--ts-motion-ease-out);
+      transition: translate var(--ts-motion-duration-fill) var(--ts-motion-ease-emphasized), scale var(--ts-motion-duration-fill) var(--ts-motion-ease-emphasized), transform var(--ts-motion-duration-fill) var(--ts-motion-ease-emphasized), opacity var(--ts-motion-duration-scene) var(--ts-motion-ease-out);
 
       &::after {
         content: '';
@@ -77,7 +76,7 @@
     }
 
     & > [data-slot='card'][data-variant='toast'][data-ending-style][data-swipe-direction='left'] {
-      --_x: calc((100% + var(--ts-space-card)) * -1);
+      --_x: calc(-100% - var(--ts-space-card));
     }
 
     & > [data-slot='card'] > [data-slot='content'] {
@@ -90,7 +89,13 @@
     }
 
     & [data-slot='message'] {
+      flex: 1 1 min(var(--ts-type-measure-min), 100%);
+      min-inline-size: min(var(--ts-type-measure-min), 100%);
+    }
+
+    & [data-slot='controls'] {
       min-inline-size: 0;
+      max-inline-size: 100%;
     }
 
     & [data-slot='message'] > [data-slot='icon'] {

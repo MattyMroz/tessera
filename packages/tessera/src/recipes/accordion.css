@@ -3,7 +3,8 @@
     --_side: var(--ts-shape-control-side);
     min-inline-size: 0;
 
-    &:has([data-slot='trigger'] > [data-slot='icon']:first-child) {
+    &:has(> [data-slot='header'] > [data-slot='trigger'] > [data-slot='icon']:first-child),
+    [data-content='controls']:has([data-recipe='row'] > :is([data-slot='icon'], [data-slot='mark']):first-child) > & {
       --_side: calc(var(--ts-shape-control-side-icon) + var(--ts-size-icon) + var(--ts-size-gap));
     }
 

@@ -20,6 +20,7 @@ type Axis = {
   readonly way: number
   readonly length: 'width' | 'height'
   readonly layout: 'offsetWidth' | 'offsetHeight'
+  readonly gap: 'columnGap' | 'rowGap'
   readonly edge: (box: DOMRect) => number
   readonly along: (event: PointerEvent) => number
   readonly crossLength: 'width' | 'height'
@@ -85,6 +86,7 @@ function axisOf(root: HTMLElement): Axis {
       way: 1,
       length: 'height',
       layout: 'offsetHeight',
+      gap: 'rowGap',
       edge: ({ top }) => top,
       along: ({ clientY }) => clientY,
       crossLength: 'width',
@@ -98,6 +100,7 @@ function axisOf(root: HTMLElement): Axis {
     way,
     length: 'width',
     layout: 'offsetWidth',
+    gap: 'columnGap',
     edge: ({ left, right }) => (way > 0 ? left : -right),
     along: ({ clientX }) => way * clientX,
     crossLength: 'height',
@@ -184,6 +187,8 @@ function drive(root: HTMLElement, rules: ReadonlyMap<Element, PanelRules>, onSha
     return isPart(handle, HANDLE) && handle.parentElement === root ? handle : undefined
   }
 
+  const gapOf = (axis: Axis): number => Number.parseFloat(getComputedStyle(root)[axis.gap])
+
   const halt = (): void => {
     springs.forEach((spring) => spring.cancel())
     springs = []
@@ -199,7 +204,7 @@ function drive(root: HTMLElement, rules: ReadonlyMap<Element, PanelRules>, onSha
     const sizes = new Map(panels.map((panel) => [panel, panel.getBoundingClientRect()[axis.length]]))
     const sizeOf = (panel: HTMLElement): number => sizes.get(panel) ?? 0
     const strip = handle.getBoundingClientRect()
-    const gap = strip[axis.length]
+    const gap = gapOf(axis)
     const open = panels.filter((panel) => !isShut(panel))
     const perPixel = total(open.map(storedWeight)) / total(open.map(sizeOf))
     if (!Number.isFinite(perPixel) || perPixel <= 0) return undefined
@@ -214,7 +219,7 @@ function drive(root: HTMLElement, rules: ReadonlyMap<Element, PanelRules>, onSha
       perPixel,
       others: new Map(open.filter((panel) => panel !== before && panel !== after).map((panel) => [panel, sizeOf(panel) * perPixel])),
       kept: { before: keptBy(before), after: keptBy(after) },
-      position: shut ? axis.edge(strip) - axis.edge(before.getBoundingClientRect()) : size.before,
+      position: shut ? axis.edge(strip) + (strip[axis.length] - gap) / 2 - axis.edge(before.getBoundingClientRect()) : size.before,
       start: { ...size, shut, over: 0 },
     }
   }
@@ -246,16 +251,15 @@ function drive(root: HTMLElement, rules: ReadonlyMap<Element, PanelRules>, onSha
 
   const fit = (): void => {
     if (held) return
-    const { layout } = axisOf(root)
-    const handles = partsOf(root, HANDLE)
+    const axis = axisOf(root)
+    const { layout } = axis
+    const gap = gapOf(axis)
     const open = partsOf(root, PANEL).filter((panel) => !isShut(panel))
-    const gaps = (handles[0]?.[layout] ?? 0) * Math.max(0, open.length - 1)
-    root.toggleAttribute(CROWDED, total(open.map((panel) => limitOf(panel).min)) + gaps > root[layout])
-    for (const handle of handles) {
+    root.toggleAttribute(CROWDED, total(open.map((panel) => limitOf(panel).min)) + gap * Math.max(0, open.length - 1) > root[layout])
+    for (const handle of partsOf(root, HANDLE)) {
       const beside = panelsBeside(handle)
       if (!beside) continue
       const { before, after } = beside
-      const gap = handle[layout]
       const room = before[layout] + after[layout] - (isShut(before) || isShut(after) ? gap : 0)
       describe(handle, 'aria-controls', before.id)
       announce(handle, { room, gap, before: limitOf(before), after: limitOf(after) }, before[layout])
@@ -284,7 +288,7 @@ function drive(root: HTMLElement, rules: ReadonlyMap<Element, PanelRules>, onSha
     axis.lead(bar, `${Math.min(free, Math.max(-free, axis.across(event, strip)))}px`)
   }
 
-  const pull = ({ hinge: { handle, before, after, axis, pair }, shown, band }: Grip): void => {
+  const pull = ({ hinge: { handle, before, after, axis }, shown, strip, band }: Grip): void => {
     if (shown.over === 0 && !handle.hasAttribute(OVER)) return
     const reach = Math.sign(shown.over) * bandStretch(Math.abs(shown.over), band)
     const stretch = (element: HTMLElement, part: number, size: number): void => {
@@ -293,7 +297,7 @@ function drive(root: HTMLElement, rules: ReadonlyMap<Element, PanelRules>, onSha
     }
     stretch(before, reach, shown.before)
     stretch(after, -reach, shown.after)
-    stretch(handle, reach * axis.way, pair.gap)
+    stretch(handle, reach * axis.way, strip[axis.length])
   }
 
   const release = (): void => {

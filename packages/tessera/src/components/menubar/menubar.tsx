@@ -1,5 +1,6 @@
 'use client'
 
+import { Menu as BaseMenu } from '@base-ui/react/menu'
 import { Menubar as BaseMenubar } from '@base-ui/react/menubar'
 import Ellipsis from 'lucide-react/icons/ellipsis'
 import {
@@ -10,7 +11,6 @@ import {
   useState,
   useSyncExternalStore,
   type Dispatch,
-  type KeyboardEvent,
   type ReactNode,
   type RefObject,
   type SetStateAction,
@@ -23,7 +23,7 @@ import { createMenuFlight, usePopupFlight, type PopupFlight } from '../../slidin
 import { useHost } from '../../parts/slot'
 import type { Choices } from '../../theme/theme'
 
-import { FillContext, Menu, MenuContent, MenuSubmenu, MenuSubmenuContent, MenuSubmenuTrigger, MenuTrigger, useListPill } from '../menu/menu'
+import { FillContext, MenuContent, MenuScope, MenuSubmenu, MenuSubmenuContent, MenuSubmenuTrigger, MenuTrigger, useListPill, type MenuContentProps } from '../menu/menu'
 
 const TRIGGER = '[role="menuitem"]'
 const SHOWN = `:scope > ${TRIGGER}:not(:disabled)`
@@ -143,23 +143,26 @@ function BarMenu({ bar, trigger, label, icon, overflow, children }: { bar: Bar; 
   'use no memo'
   const { positioner, popup } = usePopupFlight(bar.flight)
   const onOpenChange = (open: boolean) => bar.hold(trigger.current, open)
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+  const onKeyDown: MenuContentProps['onKeyDown'] = (event) => {
     if (event.key !== 'Tab' || event.altKey || event.ctrlKey || event.metaKey) return
     event.preventDefault()
+    event.preventBaseUIHandler()
     const shown = [...(trigger.current?.parentElement?.querySelectorAll<HTMLElement>(SHOWN) ?? [])]
     const next = shown[shown.indexOf(trigger.current as HTMLElement) + (event.shiftKey ? -1 : 1)]
     next?.focus()
     queueMicrotask(() => (next ?? event.target).dispatchEvent(new globalThis.KeyboardEvent('keydown', { key: next ? 'ArrowDown' : 'Escape', bubbles: true })))
   }
   return (
-    <Menu onOpenChange={onOpenChange}>
-      <MenuTrigger ref={trigger} variant="ghost" icon={icon} disabled={overflow} data-overflow={overflow || undefined} aria-label={icon === undefined ? undefined : label}>
-        {icon === undefined ? label : undefined}
-      </MenuTrigger>
-      <MenuContent positioner={positioner} place="bar" ref={popup} onKeyDown={onKeyDown}>
-        {children}
-      </MenuContent>
-    </Menu>
+    <MenuScope>
+      <BaseMenu.Root onOpenChange={onOpenChange}>
+        <MenuTrigger ref={trigger} variant="ghost" icon={icon} disabled={overflow} data-overflow={overflow || undefined} aria-label={icon === undefined ? undefined : label}>
+          {icon === undefined ? label : undefined}
+        </MenuTrigger>
+        <MenuContent positioner={positioner} place="bar" ref={popup} onKeyDown={onKeyDown}>
+          {children}
+        </MenuContent>
+      </BaseMenu.Root>
+    </MenuScope>
   )
 }
 

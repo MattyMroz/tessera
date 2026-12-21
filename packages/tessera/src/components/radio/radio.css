@@ -2,7 +2,7 @@
   [data-component='radio'] {
     display: flex;
     flex-direction: column;
-    gap: var(--ts-space-card-small);
+    gap: var(--ts-space-group);
   }
 
   [data-component='radio'][data-slot='choice'] {

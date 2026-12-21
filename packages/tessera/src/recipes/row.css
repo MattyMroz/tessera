@@ -165,6 +165,10 @@
       text-transform: uppercase;
     }
 
+    [data-component='nav']:has([data-recipe='row'] > [data-slot='icon']:first-child) &[data-variant='group-label'] {
+      padding-inline-start: var(--ts-shape-control-side-icon);
+    }
+
     &[data-variant='separator'] {
       height: var(--ts-shape-stroke);
       margin-block: var(--ts-space-inset);

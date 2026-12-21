@@ -1,11 +1,6 @@
 @layer components {
   [data-recipe='progress'] {
     --_tint: var(--ts-color-tint);
-    --_way: 1;
-
-    [dir='rtl'] & {
-      --_way: -1;
-    }
 
     & [data-slot='track'] {
       position: relative;
@@ -47,8 +42,12 @@
       border-end-end-radius: var(--ts-shape-control-radius);
       corner-shape: var(--ts-shape-control-corner);
       background: var(--_tint);
-      translate: calc(var(--_share) * var(--_way) * 100cqi) 0;
+      translate: calc(var(--_share) * 100cqi) 0;
       transition: translate var(--ts-motion-duration-fill) var(--ts-motion-ease-standard);
+    }
+
+    [dir='rtl'] & [data-slot='lane'] > [data-slot='cap'] {
+      translate: calc(var(--_share) * -100cqi) 0;
     }
 
     & [data-slot='sweep'] {
@@ -91,12 +90,14 @@
   }
 
   @media (forced-colors: active) {
-    [data-recipe='progress'] {
-      --_tint: Highlight;
-    }
-
     [data-recipe='progress'] [data-slot='track'] {
       outline: var(--ts-shape-stroke) solid ButtonText;
+    }
+
+    [data-recipe='progress'] [data-slot='lane'] > [data-slot='bar'],
+    [data-recipe='progress'] [data-slot='lane'] > [data-slot='cap'],
+    [data-recipe='progress'] [data-slot='sweep'] > [data-slot='bar'] {
+      background: Highlight;
     }
   }
 }

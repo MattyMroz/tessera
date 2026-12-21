@@ -1,9 +1,5 @@
 @layer components {
   [data-component='textarea'] {
-    display: contents;
-  }
-
-  [data-component='textarea']:has(> [data-slot='count']) {
     display: grid;
     gap: var(--ts-space-inset);
   }
