@@ -32,8 +32,8 @@ export function Links() {
     <Breadcrumb aria-label="Path of links" moreLabel="Levels in between">
       <BreadcrumbItem href="#projects">Projects</BreadcrumbItem>
       <BreadcrumbItem href="#website">Website</BreadcrumbItem>
-      <BreadcrumbItem href="#spring">Spring campaign</BreadcrumbItem>
-      <BreadcrumbItem>Cover page</BreadcrumbItem>
+      <BreadcrumbItem href="#pages">Pages</BreadcrumbItem>
+      <BreadcrumbItem>Cover</BreadcrumbItem>
     </Breadcrumb>
   )
 }
@@ -43,8 +43,8 @@ export function Buttons() {
     <Breadcrumb variant="button" aria-label="Path of buttons" moreLabel="Levels in between">
       <BreadcrumbItem href="#projects">Projects</BreadcrumbItem>
       <BreadcrumbItem href="#website">Website</BreadcrumbItem>
-      <BreadcrumbItem href="#spring">Spring campaign</BreadcrumbItem>
-      <BreadcrumbItem>Cover page</BreadcrumbItem>
+      <BreadcrumbItem href="#pages">Pages</BreadcrumbItem>
+      <BreadcrumbItem>Cover</BreadcrumbItem>
     </Breadcrumb>
   )
 }
@@ -54,8 +54,8 @@ export function Track() {
     <Breadcrumb variant="track" aria-label="Path in a track" moreLabel="Levels in between">
       <BreadcrumbItem href="#projects">Projects</BreadcrumbItem>
       <BreadcrumbItem href="#website">Website</BreadcrumbItem>
-      <BreadcrumbItem href="#spring">Spring campaign</BreadcrumbItem>
-      <BreadcrumbItem>Cover page</BreadcrumbItem>
+      <BreadcrumbItem href="#pages">Pages</BreadcrumbItem>
+      <BreadcrumbItem>Cover</BreadcrumbItem>
     </Breadcrumb>
   )
 }

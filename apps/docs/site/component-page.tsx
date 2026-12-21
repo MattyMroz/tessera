@@ -8,7 +8,7 @@ import type { ReactNode } from 'react'
 import type { ComponentDoc, Demos, Page, Part, Variant } from './doc'
 import type { Section } from './on-this-page'
 import { Bullets, DocPage, DocSection } from './page-parts'
-import { ReviewControls } from './review'
+import { FavouriteButton, ReviewButton } from './review'
 import { demoSource } from './source'
 import { SourceCode } from './source-code'
 
@@ -56,6 +56,9 @@ function VariantCard({ doc, demos, variant }: { readonly doc: ComponentDoc; read
       <div className="flex h-7 items-center gap-group">
         <Heading level={3}>{`${variant.id}. ${variant.title}`}</Heading>
         {variant.pick && <Badge size="sm">Recommended</Badge>}
+        <div className="ml-auto">
+          <FavouriteButton name={doc.name} variant={variant.id} />
+        </div>
       </div>
       <ul className="flex flex-col gap-inset">
         {variant.good.map((text) => (
@@ -122,10 +125,9 @@ export function ComponentPage({ doc, demos }: Page) {
   ]
 
   return (
-    <DocPage title={doc.title} summary={doc.summary} sections={sections}>
+    <DocPage title={doc.title} summary={doc.summary} sections={sections} action={<ReviewButton name={doc.name} title={doc.title} />}>
       <section id="preview" aria-label="Preview" className="flex scroll-mt-24 flex-col gap-card">
         <Demo doc={doc} demos={demos} name="Preview" tall />
-        <ReviewControls name={doc.name} title={doc.title} variants={doc.variants.map(({ id, title }) => ({ id, title }))} />
       </section>
 
       {doc.variants.length > 0 && (

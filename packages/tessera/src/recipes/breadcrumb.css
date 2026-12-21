@@ -53,6 +53,14 @@
       padding-inline: 0;
     }
 
+    & > [data-slot='step'] > [data-slot='more'] {
+      margin-inline: calc(-1 * var(--ts-size-gap));
+    }
+
+    & > [data-slot='step'] > [data-slot='more']:not(:hover, :focus-visible, [data-popup-open]) {
+      color: var(--ts-color-secondary-label);
+    }
+
     @media (hover: hover) {
       &[data-variant='link'] > [data-slot='step'] > [data-slot='crumb']:is(a, button):hover > [data-slot='label'] {
         text-decoration-line: underline;

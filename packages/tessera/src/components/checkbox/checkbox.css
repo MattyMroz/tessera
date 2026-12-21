@@ -10,4 +10,10 @@
     align-items: center;
     gap: var(--ts-size-label-gap);
   }
+
+  @container (inline-size >= 400px) {
+    [data-component='field'] > [data-component='checkbox']:not([data-slot='choice']) {
+      grid-row: 1 / -1;
+    }
+  }
 }

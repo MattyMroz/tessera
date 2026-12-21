@@ -1,7 +1,12 @@
 'use client'
 
 import { Field as BaseField } from '@base-ui/react/field'
+import ChevronDown from 'lucide-react/icons/chevron-down'
+import ChevronUp from 'lucide-react/icons/chevron-up'
+import Minus from 'lucide-react/icons/minus'
+import Plus from 'lucide-react/icons/plus'
 import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { watchPresses } from '../../behavior/press'
 import type { InstanceValues } from '../../parts/instance'
 import type { Unstyled } from '../../parts/unstyled'
 import type { Choices } from '../../theme/theme'
@@ -9,9 +14,11 @@ import { connectScrub, keySteps, lettersOf, settle, shareOf, spokenText, textOf,
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-export const NUMBER_FIELD_VARIANTS = ['field', 'inline'] as const
+export const NUMBER_FIELD_VARIANTS = ['field', 'inline', 'stepper', 'arrows', 'counter'] as const
 
 export type NumberFieldVariant = (typeof NUMBER_FIELD_VARIANTS)[number]
+
+export type StepLabels = readonly [less: string, more: string]
 
 type ControlProps = BaseField.Control.Props
 
@@ -21,12 +28,17 @@ type Bounds =
   | { readonly min?: number; readonly max?: number; readonly fill?: false }
   | { readonly min: number; readonly max: number; readonly fill: true }
 
+type Look =
+  | { readonly variant?: 'field' | 'inline'; readonly stepLabels?: undefined }
+  | { readonly variant: 'stepper' | 'arrows' | 'counter'; readonly stepLabels: StepLabels; readonly fill?: false }
+
 type FocusEvent = Parameters<NonNullable<ControlProps['onFocus']>>[0]
 
 type KeyEvent = Parameters<NonNullable<ControlProps['onKeyDown']>>[0]
 
 export type NumberFieldProps = Unstyled<ControlProps, OwnKeys> &
-  Bounds & {
+  Bounds &
+  Look & {
     readonly value?: number
     readonly defaultValue?: number
     readonly onValueChange?: (value: number) => void
@@ -34,7 +46,7 @@ export type NumberFieldProps = Unstyled<ControlProps, OwnKeys> &
     readonly step?: number
     readonly start?: ReactNode
     readonly unit?: string
-    readonly variant?: NumberFieldVariant
+    readonly align?: 'start' | 'end'
     readonly size?: Choices['size']
   }
 
@@ -42,10 +54,21 @@ type Latest = {
   readonly scale: Scale
   readonly value: number
   readonly change: (value: number) => void
+  readonly stepBy: (steps: number) => number
+  readonly report: (value: number) => void
   readonly commit: ((value: number) => void) | undefined
 }
 
-// ── Field ─────────────────────────────────────────────────────────────────────
+type StepProps = {
+  readonly way: 1 | -1
+  readonly label: string
+  readonly spent: boolean
+  readonly look: 'raised' | 'soft' | 'ghost'
+  readonly onStep: (way: number) => void
+  readonly children: ReactNode
+}
+
+// ── Parts ─────────────────────────────────────────────────────────────────────
 
 function Lead({ children }: { readonly children: ReactNode }) {
   return (
@@ -54,6 +77,29 @@ function Lead({ children }: { readonly children: ReactNode }) {
     </span>
   )
 }
+
+function Step({ way, label, spent, look, onStep, children }: StepProps) {
+  return (
+    <button
+      ref={watchPresses}
+      type="button"
+      tabIndex={-1}
+      aria-label={label}
+      aria-disabled={spent ? true : undefined}
+      onClick={(event) => {
+        if (event.detail === 0 && !spent) onStep(way)
+      }}
+      data-slot="step"
+      data-step={way}
+      data-recipe="control"
+      data-variant={look}
+    >
+      <span data-slot="icon">{children}</span>
+    </button>
+  )
+}
+
+// ── Field ─────────────────────────────────────────────────────────────────────
 
 export function NumberField({
   value,
@@ -67,6 +113,8 @@ export function NumberField({
   unit,
   fill,
   variant,
+  stepLabels,
+  align,
   size,
   onFocus,
   onBlur,
@@ -79,6 +127,7 @@ export function NumberField({
   const cancelled = useRef(false)
   const [own, setOwn] = useState(defaultValue ?? min ?? 0)
   const [draft, setDraft] = useState<string | null>(null)
+  const look = variant ?? 'field'
   const current = value ?? own
   const scale: Scale = { min, max, step: step ?? 1, filled: fill ?? false }
   const shown = textOf(current, scale)
@@ -89,10 +138,24 @@ export function NumberField({
     onValueChange?.(next)
   }
 
-  const latest = useRef<Latest>({ scale, value: current, change, commit: onValueCommit })
+  const report = (next: number): void => {
+    if (next === reported.current) return
+    reported.current = next
+    onValueCommit?.(next)
+  }
+
+  const stepBy = (steps: number): number => {
+    const from = draft === null || draft === shown ? current : (typedValue(draft, scale) ?? current)
+    const next = settle(from + steps * scale.step, scale)
+    change(next)
+    if (draft !== null) setDraft(textOf(next, scale))
+    return next
+  }
+
+  const latest = useRef<Latest>({ scale, value: current, change, stepBy, report, commit: onValueCommit })
 
   useLayoutEffect(() => {
-    latest.current = { scale, value: current, change, commit: onValueCommit }
+    latest.current = { scale, value: current, change, stepBy, report, commit: onValueCommit }
   })
 
   useLayoutEffect(() => {
@@ -102,14 +165,13 @@ export function NumberField({
       value: () => latest.current.value,
       onInput: (next) => latest.current.change(next),
       onCommit: (next) => latest.current.commit?.(next),
+      onHold: () => {
+        reported.current = latest.current.value
+      },
+      onStep: (steps) => latest.current.stepBy(steps),
+      onStepped: (next) => latest.current.report(next),
     })
   }, [])
-
-  const report = (next: number): void => {
-    if (next === reported.current) return
-    reported.current = next
-    onValueCommit?.(next)
-  }
 
   const begin = (event: FocusEvent): void => {
     onFocus?.(event)
@@ -142,16 +204,31 @@ export function NumberField({
     const steps = keySteps(event.key, event.shiftKey)
     if (steps === 0 || event.currentTarget.readOnly) return
     event.preventDefault()
-    const from = draft === null || draft === shown ? current : (typedValue(draft, scale) ?? current)
-    const next = settle(from + steps * scale.step, scale)
-    change(next)
-    report(next)
-    setDraft(textOf(next, scale))
+    report(stepBy(steps))
   }
 
+  const locked = props.disabled === true || props.readOnly === true
+  const press = (way: number): void => {
+    reported.current = current
+    report(stepBy(way))
+  }
+  const stepLook = look === 'stepper' ? 'raised' : look === 'counter' ? 'soft' : 'ghost'
+  const less = stepLabels && (
+    <Step way={-1} label={stepLabels[0]} spent={locked || (min !== undefined && current <= min)} look={stepLook} onStep={press}>
+      {look === 'arrows' ? <ChevronDown /> : <Minus />}
+    </Step>
+  )
+  const more = stepLabels && (
+    <Step way={1} label={stepLabels[1]} spent={locked || (max !== undefined && current >= max)} look={stepLook} onStep={press}>
+      {look === 'arrows' ? <ChevronUp /> : <Plus />}
+    </Step>
+  )
+
   return (
-    <div ref={root} data-component="number-field" data-recipe="number-field" data-size={size}>
-      <div data-recipe="control" data-variant={variant ?? 'field'} data-focus="outer">
+    <div ref={root} data-component="number-field" data-recipe="number-field" data-variant={look} data-align={align} data-size={size}>
+      {look === 'counter' && less}
+      <div data-recipe="control" data-variant={look === 'inline' || look === 'counter' ? 'inline' : 'field'} data-focus="outer">
+        {look === 'stepper' && less}
         {start != null && <Lead>{start}</Lead>}
         {fill === true && <span data-slot="fill" style={{ '--ts-i-value': shareOf(current, scale) } satisfies InstanceValues as CSSProperties} aria-hidden="true" />}
         <BaseField.Control
@@ -160,7 +237,7 @@ export function NumberField({
           {...props}
           type="text"
           inputMode={min !== undefined && min >= 0 ? 'decimal' : 'text'}
-          size={lettersOf(shown, scale)}
+          size={lettersOf(shown, scale, look === 'counter')}
           role="spinbutton"
           aria-valuenow={current}
           aria-valuemin={min}
@@ -178,7 +255,15 @@ export function NumberField({
             {unit}
           </span>
         )}
+        {look === 'stepper' && more}
+        {look === 'arrows' && (
+          <span data-slot="arrows">
+            {more}
+            {less}
+          </span>
+        )}
       </div>
+      {look === 'counter' && more}
     </div>
   )
 }

@@ -40,7 +40,8 @@
     }
 
     &[data-loading] [data-slot='text'],
-    &[data-loading] :is([data-slot='circle'], [data-slot='block']),
+    &[data-loading] [data-slot='circle'],
+    &[data-loading] [data-slot='block'],
     & [data-slot='line'] > [data-slot='bar'] {
       border-radius: var(--ts-shape-control-radius);
       corner-shape: var(--ts-shape-control-corner);
@@ -48,7 +49,9 @@
       color: transparent;
     }
 
-    &[data-loading] :is([data-slot='text'], [data-slot='circle'], [data-slot='block']) > * {
+    &[data-loading] [data-slot='text'] > *,
+    &[data-loading] [data-slot='circle'] > *,
+    &[data-loading] [data-slot='block'] > * {
       visibility: hidden;
     }
 
@@ -88,7 +91,10 @@
   }
 
   @media (forced-colors: active) {
-    [data-recipe='skeleton'][data-loading] :is([data-slot='text'], [data-slot='circle'], [data-slot='block'], [data-slot='bar']) {
+    [data-recipe='skeleton'][data-loading] [data-slot='text'],
+    [data-recipe='skeleton'][data-loading] [data-slot='circle'],
+    [data-recipe='skeleton'][data-loading] [data-slot='block'],
+    [data-recipe='skeleton'] [data-slot='line'] > [data-slot='bar'] {
       outline: var(--ts-shape-stroke) solid GrayText;
     }
 

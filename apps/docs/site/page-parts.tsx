@@ -3,15 +3,20 @@ import { Text } from '@mattymroz/tessera/text'
 import type { ReactNode } from 'react'
 import { OnThisPage, type Section } from './on-this-page'
 
-export function DocPage({ title, summary, sections, children }: { readonly title: string; readonly summary: string; readonly sections: readonly Section[]; readonly children: ReactNode }) {
+export type DocPageProps = { readonly title: string; readonly summary: string; readonly sections: readonly Section[]; readonly action?: ReactNode; readonly children: ReactNode }
+
+export function DocPage({ title, summary, sections, action, children }: DocPageProps) {
   return (
     <div className="flex gap-14">
       <main className="flex min-w-0 flex-1 flex-col gap-12 pb-24">
-        <div className="flex flex-col gap-group">
-          <Heading level={1} variant="display">
-            {title}
-          </Heading>
-          <Text as="p">{summary}</Text>
+        <div className="flex items-start gap-card">
+          <div className="flex min-w-0 flex-1 flex-col gap-group">
+            <Heading level={1} variant="display">
+              {title}
+            </Heading>
+            <Text as="p">{summary}</Text>
+          </div>
+          {action}
         </div>
         {children}
       </main>

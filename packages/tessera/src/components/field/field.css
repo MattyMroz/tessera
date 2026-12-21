@@ -35,5 +35,18 @@
     [data-component='field']:not(:has(textarea)) > [data-slot='error'] {
       grid-column: span 1 / -1;
     }
+
+    [data-component='field']:not(:has(textarea)) > [data-slot='choice'] {
+      justify-self: end;
+    }
+
+    [data-component='field']:not(:has(textarea)):has(> [data-slot='choice']) {
+      align-items: center;
+    }
+
+    [data-component='field']:has(> :is([data-component='radio'], [data-component='checkbox']):not([data-slot='choice'])) {
+      grid-template-rows: auto 1fr;
+      align-items: start;
+    }
   }
 }

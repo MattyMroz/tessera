@@ -57,7 +57,7 @@ export function Toggle({ pressed, defaultPressed, onPressedChange, variant, size
         onPressedChange?.(next)
       }}
       render={
-        <Button hug variant={look.button} size={size} icon={icon} data-component="toggle" data-toggle={look.state}>
+        <Button hug variant={look.button} {...(size ? { size } : {})} icon={icon} data-component="toggle" data-toggle={look.state}>
           {children}
         </Button>
       }

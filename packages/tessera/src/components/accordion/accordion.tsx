@@ -87,7 +87,7 @@ export function AccordionItem({ value, title, icon, trail, disabled, children }:
   const level = useHost(LevelContext, 'Accordion', 'AccordionItem')
   const Title = `h${level}` as const
   return (
-    <BaseAccordion.Item value={value} disabled={disabled} data-recipe="accordion">
+    <BaseAccordion.Item value={value} disabled={disabled ?? false} data-recipe="accordion">
       <BaseAccordion.Header render={<Title />} data-slot="header">
         <BaseAccordion.Trigger data-recipe="row" data-slot="trigger" data-focus="inset">
           {icon != null && <span data-slot="icon">{icon}</span>}

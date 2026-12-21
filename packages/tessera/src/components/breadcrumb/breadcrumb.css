@@ -3,7 +3,7 @@
     display: flex;
   }
 
-  [data-component='breadcrumb'] > [data-recipe='breadcrumb'] {
+  [data-component='breadcrumb'] > [data-slot='path'] {
     display: grid;
     grid-auto-flow: column;
     justify-content: start;

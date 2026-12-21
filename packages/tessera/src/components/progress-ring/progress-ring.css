@@ -11,7 +11,11 @@
     display: grid;
   }
 
-  [data-component='progress-ring'] > [data-slot] {
+  [data-component='progress-ring'] > [data-slot='track'],
+  [data-component='progress-ring'] > [data-slot='arc'],
+  [data-component='progress-ring'] > [data-slot='turn'],
+  [data-component='progress-ring'] > [data-slot='icon'],
+  [data-component='progress-ring'] > [data-slot='label'] {
     grid-column: 1;
     grid-row: 1;
   }

@@ -10,7 +10,8 @@
     display: grid;
   }
 
-  [data-component='spinner'] > [data-slot] {
+  [data-component='spinner'] > [data-slot='track'],
+  [data-component='spinner'] > [data-slot='turn'] {
     grid-column: 1;
     grid-row: 1;
   }

@@ -48,10 +48,10 @@ export const STATUSES = ['success', 'warning', 'danger', 'info'] as const
 
 export type Status = (typeof STATUSES)[number]
 
-export const STATUS_FAMILIES = { success: 'green', warning: 'orange', danger: 'red', info: 'blue' } as const satisfies Record<
-  Status,
-  AccentName
->
+export const STATUS_COLORS = {
+  light: { success: [0.58, 0.15, 150], warning: [0.64, 0.17, 48], danger: [0.6, 0.195, 25], info: [0.56, 0.185, 259] },
+  dark: { success: [0.72, 0.155, 151], warning: [0.76, 0.145, 60], danger: [0.65, 0.185, 24], info: [0.69, 0.145, 254] },
+} as const satisfies Record<Mode, Record<Status, Oklch>>
 
 export const DARK_FOREGROUND: Oklch = [0.13, 0, 0]
 

@@ -44,7 +44,7 @@ export function ReviewBoard({ elements }: { readonly elements: readonly Element[
                 {title}
               </LinkButton>
             </div>
-            <ReviewControls name={name} title={title} variants={variants} />
+            <ReviewControls name={name} title={title} />
           </li>
         ))}
       </ul>

@@ -111,7 +111,7 @@ export function BreadcrumbItem(props: BreadcrumbItemProps) {
 
 function MoreTrigger({ label, ref }: { readonly label: string; readonly ref: Ref<HTMLButtonElement> }) {
   const { register } = useHost(ScopeContext, 'Breadcrumb', 'BreadcrumbItem')
-  if (useHost(PlaceContext, 'Breadcrumb', 'BreadcrumbItem') === 'text') return <MenuTrigger aria-label={label} icon={<Ellipsis />} />
+  if (useHost(PlaceContext, 'Breadcrumb', 'BreadcrumbItem') === 'text') return <MenuTrigger data-slot="more" aria-label={label} icon={<Ellipsis />} />
   return (
     <BaseMenu.Trigger {...CRUMB} ref={composeRefs<HTMLButtonElement>(ref, register)} aria-label={label} data-focus="inset">
       <span data-slot="icon">
@@ -176,7 +176,7 @@ export function Breadcrumb({ moreLabel, shown, variant, separator, size, sliding
     >
       {place === 'plate' && <Pill variant="hover" pill={hover.pill} />}
       {track && <Pill variant="raised" pill={active.pill} />}
-      <ol data-recipe="breadcrumb" data-variant={look}>
+      <ol data-recipe="breadcrumb" data-slot="path" data-variant={look}>
         {[...head, ...(fold ? [fold] : []), ...tail].map((step, index) => (
           <li key={isValidElement(step) ? step.key : index} data-slot="step">
             {index > 0 && <Separator slash={separator === 'slash'} />}

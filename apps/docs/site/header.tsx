@@ -9,7 +9,8 @@ import Moon from 'lucide-react/icons/moon'
 import Sun from 'lucide-react/icons/sun'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Logo } from './logo'
+import { Appearance } from './appearance'
+import { JoinedT } from './logos'
 import { MobileMenu } from './mobile-menu'
 import type { SidebarGroup } from './sidebar'
 
@@ -35,17 +36,23 @@ export function Header({ groups }: { readonly groups: readonly SidebarGroup[] })
         <div className="md:hidden">
           <MobileMenu groups={[{ label: 'Tessera', items: LINKS.map(({ href, label }) => ({ href, title: label })) }, ...groups]} />
         </div>
-        <Button href="/" link={Link} hug icon={<Logo />} size="xl">
-          Tessera
-        </Button>
-        <nav aria-label="Main" className="hidden items-center sm:flex">
+        <Link href="/" className="flex items-center gap-group">
+          <span className="block size-6">
+            <JoinedT />
+          </span>
+          <span data-recipe="text" data-variant="title">
+            Tessera
+          </span>
+        </Link>
+        <nav aria-label="Main" className="hidden items-center pl-6 sm:flex">
           {LINKS.map(({ href, label }) => (
             <Button key={href} href={href} link={Link} hug variant={path.startsWith(href) ? 'soft' : 'ghost'} aria-current={path.startsWith(href) ? 'page' : undefined}>
               {label}
             </Button>
           ))}
         </nav>
-        <div className="ml-auto">
+        <div className="ml-auto flex items-center gap-group">
+          <Appearance />
           <ToggleGroup
             aria-label="Color mode"
             value={choices.mode}

@@ -226,6 +226,7 @@
       width: 100%;
       height: auto;
       min-height: var(--ts-size-height);
+      padding-block: calc(var(--ts-shape-control-side) - var(--ts-size-cap-pad));
     }
 
     & > textarea[data-slot='input'] {
@@ -233,11 +234,12 @@
       align-self: stretch;
       height: auto;
       min-block-size: calc(var(--ts-size-leading) + var(--ts-size-leading) + var(--ts-size-leading));
-      padding-block: calc(var(--ts-shape-control-side) - var(--ts-size-cap-pad));
+      padding-block: 0;
       resize: none;
       field-sizing: content;
       overflow-wrap: anywhere;
       scrollbar-width: thin;
+      scrollbar-color: var(--ts-color-tertiary-label) transparent;
     }
 
     & > textarea[data-slot='input'][data-max-rows] {

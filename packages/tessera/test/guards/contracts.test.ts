@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { dirname, relative, resolve } from 'node:path'
 import { expect, it } from 'vitest'
-import { colorRoles, renderColorCss } from '../../scripts/colors'
+import { colorRoles, renderAccents, renderColorCss } from '../../scripts/colors'
 import { ACCENTS, DEFAULT_NEUTRAL, MODES, NEUTRALS } from '../../scripts/palette'
 import type { ComponentDoc } from '../../../../apps/docs/site/doc'
 import { THEME_CONFIG, type Choices } from '../../src/theme/theme'
@@ -87,6 +87,10 @@ function cascadeColor(attributes: Record<string, string>): Record<string, string
 
 it('keeps color.css equal to the output of the color generator', () => {
   expect(colorCss).toBe(renderColorCss())
+})
+
+it('keeps the list of accent colors equal to the output of the color generator', () => {
+  expect(readFileSync(resolve(src, 'theme/accents.ts'), 'utf8')).toBe(renderAccents())
 })
 
 it.each(MODES.flatMap((mode) => ACCENTS.flatMap((accent) => NEUTRALS.map((neutral) => [mode, accent, neutral] as const))))(
@@ -374,6 +378,7 @@ it('finds every instance key missing from the size engine registry, registered w
     '--ts-i-tip-room: missing',
     '--ts-i-tip-squish: missing',
     '--ts-i-stretch: missing',
+    '--ts-i-color: missing',
     '--ts-i-extra: not in INSTANCE_KEYS',
   ])
 })

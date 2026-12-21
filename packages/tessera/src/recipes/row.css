@@ -75,6 +75,12 @@
       font-variant-numeric: tabular-nums;
     }
 
+    & > [data-slot='trail']:not(:has(> [data-slot='icon'], > [data-recipe='control'])) {
+      display: block;
+      padding-block: var(--ts-size-cap-pad);
+      text-box: trim-both cap alphabetic;
+    }
+
     &[data-tone='neutral'] {
       --_tint: var(--ts-color-label);
     }

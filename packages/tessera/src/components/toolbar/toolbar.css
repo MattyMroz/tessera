@@ -12,7 +12,9 @@
     align-items: stretch;
   }
 
-  [data-component='toolbar'] :is([data-slot='group'], [data-slot='tool'], [data-slot='separator']) {
+  [data-component='toolbar'] [data-slot='group'],
+  [data-component='toolbar'] [data-slot='tool'],
+  [data-component='toolbar'] [data-slot='separator'] {
     flex: none;
   }
 

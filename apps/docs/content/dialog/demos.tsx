@@ -15,6 +15,7 @@ import {
 import { Field, FieldDescription, FieldError, FieldLabel } from '@mattymroz/tessera/field'
 import { Input } from '@mattymroz/tessera/input'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@mattymroz/tessera/menu'
+import { ScrollArea } from '@mattymroz/tessera/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@mattymroz/tessera/select'
 import { Text } from '@mattymroz/tessera/text'
 import { Textarea } from '@mattymroz/tessera/textarea'
@@ -162,9 +163,15 @@ export function LongText() {
       <DialogPopup>
         <DialogTitle>Terms of use</DialogTitle>
         <DialogDescription>Read them to the end before you accept.</DialogDescription>
-        <div className="w-96 max-w-full">
-          <Textarea readOnly aria-label="Text of the terms" maxRows={14} defaultValue={TERMS.join('\n\n')} />
-        </div>
+        <ScrollArea aria-label="Text of the terms" maxHeight={264}>
+          <div className="flex w-96 max-w-full flex-col gap-group">
+            {TERMS.map((term) => (
+              <Text key={term} as="p">
+                {term}
+              </Text>
+            ))}
+          </div>
+        </ScrollArea>
         <DialogActions>
           <DialogClose>Decline</DialogClose>
           <DialogClose variant="solid">Accept</DialogClose>

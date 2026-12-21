@@ -1,6 +1,7 @@
 @layer components {
   [data-recipe='avatar'] {
     --_round: 100%;
+    --_ring: 100%;
     --_corner: var(--ts-shape-round-corner);
     --_dot: calc(var(--ts-size-rail) + var(--ts-space-segment));
     position: relative;
@@ -15,6 +16,7 @@
 
     &[data-variant='square'] {
       --_round: var(--ts-shape-box);
+      --_ring: calc(var(--ts-shape-box) + var(--ts-space-segment));
       --_corner: var(--ts-shape-control-corner);
     }
 
@@ -73,9 +75,11 @@
     }
 
     & > [data-slot='face'][data-status] {
-      --_away: calc(100% - var(--ts-shape-stroke) - var(--_dot) / 2);
-      --_hole: calc(var(--_dot) / 2 + var(--ts-space-segment));
-      mask: radial-gradient(circle at var(--_away) var(--_away), transparent var(--_hole), currentColor calc(var(--_hole) + var(--ts-shape-stroke)));
+      --_hole: calc(var(--_dot) + var(--ts-space-segment) + var(--ts-space-segment) + var(--ts-shape-stroke) + var(--ts-shape-stroke));
+      --_past: calc(-1 * var(--ts-space-segment));
+      mask:
+        radial-gradient(closest-side, currentColor calc(100% - var(--ts-shape-stroke)), transparent) right var(--_past) bottom var(--_past) / var(--_hole) var(--_hole) no-repeat exclude,
+        linear-gradient(currentColor, currentColor);
     }
 
     & > [data-slot='status'] {
@@ -101,32 +105,32 @@
       position: absolute;
       inset: calc(-1 * var(--ts-space-segment));
       z-index: -1;
-      border-radius: calc(var(--_round) + var(--ts-space-segment));
+      border-radius: var(--_ring);
       corner-shape: inherit;
       background: var(--_bg);
     }
 
-    & > [data-tone='neutral'] {
+    & > [data-slot='status'][data-tone='neutral'] {
       --_tint: var(--ts-color-tertiary-label);
     }
 
-    & > [data-tone='accent'] {
+    & > [data-slot='status'][data-tone='accent'] {
       --_tint: var(--ts-color-tint);
     }
 
-    & > [data-tone='danger'] {
+    & > [data-slot='status'][data-tone='danger'] {
       --_tint: var(--ts-color-danger);
     }
 
-    & > [data-tone='success'] {
+    & > [data-slot='status'][data-tone='success'] {
       --_tint: var(--ts-color-success);
     }
 
-    & > [data-tone='warning'] {
+    & > [data-slot='status'][data-tone='warning'] {
       --_tint: var(--ts-color-warning);
     }
 
-    & > [data-tone='info'] {
+    & > [data-slot='status'][data-tone='info'] {
       --_tint: var(--ts-color-info);
     }
   }

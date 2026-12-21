@@ -62,6 +62,8 @@
 @import '../components/spinner/spinner.css';
 @import '../recipes/splitter.css';
 @import '../components/splitter/splitter.css';
+@import '../recipes/swatch.css';
+@import '../components/swatch/swatch.css';
 @import '../recipes/toast.css';
 @import '../components/toast/toast.css';
 @import '../recipes/toggle.css';

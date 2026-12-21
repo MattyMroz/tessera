@@ -13,7 +13,7 @@ import {
   NEUTRALS,
   SCRIM_INK,
   SHIFTED_SURFACE_CEILING,
-  STATUS_FAMILIES,
+  STATUS_COLORS,
   STATUSES,
   TEXT_CHROMA_SCALE,
   TEXT_TONES,
@@ -73,6 +73,7 @@ type NeutralTones = Record<keyof typeof LIGHT_NEUTRAL, string>
 const OUTPUT_PREFIX = '--ts-color-'
 const VARIABLE = /var\(--ts-color-([a-z-]+)\)/g
 const TARGET = resolve(import.meta.dirname, '../src/pillars/color.css')
+const ACCENTS_TARGET = resolve(import.meta.dirname, '../src/theme/accents.ts')
 
 const parse = (hex: string): number[] => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
 
@@ -198,19 +199,19 @@ const familyRoles = (family: AccentFamily, mode: Mode): Roles => ({
 const accentRoles = (accent: Accent, mode: Mode): Roles =>
   accent === 'contrast' ? CONTRAST_ROLES : familyRoles(ACCENT_FAMILIES[accent], mode)
 
-function statusRoles(): Roles {
+function statusRoles(mode: Mode): Roles {
   const roles: Roles = {}
   for (const status of STATUSES) {
-    const family = ACCENT_FAMILIES[STATUS_FAMILIES[status]]
-    roles[status] = sourceOklch(family.base)
-    roles[`on-${status}` as const] = labelOn(family.base)
+    const color = STATUS_COLORS[mode][status]
+    roles[status] = sourceOklch(color)
+    roles[`on-${status}` as const] = labelOn(color)
   }
   return roles
 }
 
 export function colorRoles(mode: Mode, accent: Accent, neutral: Neutral): Map<ColorRole, string> {
   const declared = new Map<string, string>(
-    Object.entries({ ...neutralRoles(mode, neutral), ...accentRoles(accent, mode), ...statusRoles() }),
+    Object.entries({ ...neutralRoles(mode, neutral), ...accentRoles(accent, mode), ...statusRoles(mode) }),
   )
   const value = (role: string): string => {
     const raw = declared.get(role)
@@ -243,8 +244,8 @@ export function renderColorCss(): string {
   const dark = attribute('mode', 'dark')
   const darkNeutral = neutralRoles('dark', DEFAULT_NEUTRAL)
   const rules = [
-    ...rule(':root', { ...neutralRoles('light', DEFAULT_NEUTRAL), ...accentRoles('contrast', 'light'), ...statusRoles() }),
-    ...rule(dark, darkNeutral),
+    ...rule(':root', { ...neutralRoles('light', DEFAULT_NEUTRAL), ...accentRoles('contrast', 'light'), ...statusRoles('light') }),
+    ...rule(dark, { ...darkNeutral, ...changed(statusRoles('dark'), statusRoles('light')) }),
     ...NEUTRALS.filter((neutral) => neutral !== DEFAULT_NEUTRAL).flatMap((neutral) =>
       rule(dark + attribute('neutral', neutral), changed(neutralRoles('dark', neutral), darkNeutral)),
     ),
@@ -259,4 +260,20 @@ export function renderColorCss(): string {
   return `@layer theme {\n${rules.join('\n\n')}\n}\n`
 }
 
-if (import.meta.main) writeFileSync(TARGET, renderColorCss())
+export function renderAccents(): string {
+  const colors = ACCENT_NAMES.map((name) => `  ${name}: '${sourceOklch(ACCENT_FAMILIES[name].base)}',`)
+  return [
+    "import type { Choices } from './theme'",
+    '',
+    'export const ACCENT_COLORS: Readonly<Record<Choices[\'accent\'], string>> = {',
+    `  contrast: '${variable('label')}',`,
+    ...colors,
+    '}',
+    '',
+  ].join('\n')
+}
+
+if (import.meta.main) {
+  writeFileSync(TARGET, renderColorCss())
+  writeFileSync(ACCENTS_TARGET, renderAccents())
+}

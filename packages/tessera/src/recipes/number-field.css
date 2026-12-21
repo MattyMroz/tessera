@@ -1,6 +1,8 @@
 @layer components {
   [data-recipe='number-field'] {
     --_pull: calc(var(--ts-i-stretch) * var(--ts-motion-press-stretch));
+    --_button: calc(var(--ts-size-height) - var(--ts-size-wrap) - var(--ts-size-wrap));
+    --_button-round: calc(var(--ts-shape-control-radius) - var(--ts-size-wrap));
     min-inline-size: 0;
     max-inline-size: 100%;
     touch-action: pan-y;
@@ -22,12 +24,16 @@
       font-variant-numeric: tabular-nums;
     }
 
-    &:not(:focus-within, :has([data-slot='input']:is(:disabled, [readonly]))) > [data-recipe='control'] {
+    &:not(:focus-within, :has([data-slot='input']:is(:disabled, [readonly]))) > [data-recipe='control']:not([data-slot='step']) {
       cursor: ew-resize;
     }
 
     & > [data-recipe='control'] > [data-slot='input'] {
       cursor: inherit;
+    }
+
+    &[data-align='end'] > [data-recipe='control'] > [data-slot='input'] {
+      text-align: end;
     }
 
     & > [data-recipe='control']:has(> [data-slot='letter']) {
@@ -37,7 +43,7 @@
     & > [data-recipe='control'] > [data-slot='letter'] {
       flex: none;
       align-self: baseline;
-      inline-size: var(--ts-size-icon);
+      min-inline-size: var(--ts-size-icon);
       color: var(--ts-color-secondary-label);
       font-weight: var(--ts-type-weight-medium);
       text-align: center;
@@ -78,6 +84,95 @@
 
     & > [data-recipe='control'][data-pressing] > [data-slot='fill']::before {
       transition: none;
+    }
+
+    & [data-slot='step'] {
+      flex: none;
+      cursor: var(--ts-state-cursor);
+    }
+
+    &:has([data-slot='input']:disabled) > [data-recipe='control'] [data-slot='step'] {
+      opacity: 1;
+    }
+
+    &[data-variant='stepper'] > [data-recipe='control'] {
+      --_side-start: calc(var(--ts-size-wrap) - var(--ts-shape-stroke));
+      --_side-end: var(--_side-start);
+    }
+
+    &[data-variant='stepper'] > [data-recipe='control'] > [data-slot='input'] {
+      text-align: center;
+    }
+
+    &[data-variant='stepper'] > [data-recipe='control']:has(> [data-slot='unit']) > [data-slot='input'] {
+      text-align: end;
+    }
+
+    &[data-variant='stepper'] > [data-recipe='control'] > [data-slot='step'] {
+      width: var(--_button);
+      min-width: 0;
+      height: var(--_button);
+      border-radius: var(--_button-round);
+    }
+
+    &[data-variant='stepper'] > [data-recipe='control'] > [data-slot='step'] > [data-slot='icon'] {
+      width: var(--ts-size-grip);
+      height: var(--ts-size-grip);
+    }
+
+    &[data-variant='arrows'] > [data-recipe='control'] {
+      --_side-end: calc(var(--ts-size-wrap) - var(--ts-shape-stroke));
+    }
+
+    &[data-variant='arrows'] > [data-recipe='control'] > [data-slot='arrows'] {
+      inline-size: var(--_button);
+      block-size: var(--_button);
+      overflow: clip;
+      border-radius: var(--_button-round);
+      corner-shape: inherit;
+    }
+
+    &[data-variant='arrows'] [data-slot='step'] {
+      --_label: var(--ts-color-secondary-label);
+      width: 100%;
+      min-width: 0;
+      height: 100%;
+      border-width: 0;
+      border-radius: 0;
+      overflow: hidden;
+    }
+
+    &[data-variant='arrows'] [data-slot='step']::before {
+      inset: 0;
+      border-width: 0;
+    }
+
+    &[data-variant='arrows'] [data-slot='step']:is(:hover, [data-pressing]) {
+      --_label: var(--ts-color-label);
+    }
+
+    &[data-variant='arrows'] [data-slot='step'] > [data-slot='icon'] {
+      width: var(--ts-size-grip);
+      height: var(--ts-size-grip);
+    }
+
+    &[data-variant='counter'] > [data-recipe='control']:not([data-slot='step']) {
+      height: var(--ts-size-height);
+      margin: 0;
+      border-radius: var(--ts-shape-control-radius);
+      font-size: var(--ts-size-height);
+      line-height: 1;
+      font-weight: var(--ts-type-weight-semibold);
+    }
+
+    &[data-variant='counter'] > [data-recipe='control'] > [data-slot='input'] {
+      field-sizing: fixed;
+      text-align: center;
+    }
+
+    &[data-variant='counter'] > [data-recipe='control'] > [data-slot='unit'] {
+      font-size: var(--ts-size-text);
+      font-weight: var(--ts-type-weight-regular);
     }
   }
 }

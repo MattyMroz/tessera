@@ -16,6 +16,9 @@ export type ScrubOptions = {
   value(): number
   onInput(value: number): void
   onCommit(value: number): void
+  onHold(): void
+  onStep(steps: number): number
+  onStepped(value: number): void
 }
 
 type Grip = {
@@ -34,12 +37,16 @@ type Grip = {
 
 const PRIMARY_BUTTON = 0
 const SHIFT_FACTOR = 10
+const HOLD_DELAY = 400
+const HOLD_PACE = 60
 const STRETCH_SHARE = 0.175
 const LEAST_LETTERS = 4
 const LETTERS_WITHOUT_RANGE = 5
 const WORD = /^\p{L}/u
 const FIELD = "[data-slot='input']"
+const STEP = "[data-slot='step']"
 const LOCKED = ':disabled, [readonly]'
+const SPENT = "[aria-disabled='true']"
 const RTL = ':dir(rtl)'
 const PRESSING = 'data-pressing'
 
@@ -86,10 +93,10 @@ export function shareOf(value: number, { min, max }: Scale): number {
   return Math.min(1, Math.max(0, (value - min) / (max - min)))
 }
 
-export function lettersOf(shown: string, scale: Scale): number {
+export function lettersOf(shown: string, scale: Scale, tight: boolean): number {
   const { min, max } = scale
   if (min === undefined || max === undefined) return Math.max(shown.length, LETTERS_WITHOUT_RANGE)
-  return Math.max(textOf(min, scale).length, textOf(max, scale).length, LEAST_LETTERS)
+  return Math.max(textOf(min, scale).length, textOf(max, scale).length, tight ? 1 : LEAST_LETTERS)
 }
 
 function perPixel({ min, max, step, filled }: Scale, width: number, shift: boolean): number {
@@ -97,9 +104,50 @@ function perPixel({ min, max, step, filled }: Scale, width: number, shift: boole
   return filled ? spread : Math.min(step, spread) * (shift ? SHIFT_FACTOR : 1)
 }
 
+// ── Hold ──────────────────────────────────────────────────────────────────────
+
+function connectHold(root: HTMLElement, { onHold, onStep, onStepped }: ScrubOptions): { start: (event: PointerEvent) => boolean; stop: () => void } {
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let button: HTMLElement | undefined
+  let value = 0
+
+  const stop = (): void => {
+    if (!button) return
+    clearTimeout(timer)
+    button.removeEventListener('pointerleave', stop)
+    root.ownerDocument.removeEventListener('pointerup', stop)
+    root.ownerDocument.removeEventListener('pointercancel', stop)
+    button = undefined
+    onStepped(value)
+  }
+
+  const repeat = (steps: number, wait: number): void => {
+    if (button?.matches(SPENT)) return
+    value = onStep(steps)
+    timer = setTimeout(() => repeat(steps, HOLD_PACE), wait)
+  }
+
+  const start = (event: PointerEvent): boolean => {
+    const pressed = event.target instanceof Element ? event.target.closest<HTMLElement>(STEP) : null
+    if (!pressed) return false
+    stop()
+    if (pressed.matches(SPENT) || root.querySelector(FIELD)?.matches(LOCKED)) return true
+    button = pressed
+    button.addEventListener('pointerleave', stop)
+    root.ownerDocument.addEventListener('pointerup', stop)
+    root.ownerDocument.addEventListener('pointercancel', stop)
+    onHold()
+    repeat(Number(pressed.dataset.step) * (event.shiftKey ? SHIFT_FACTOR : 1), HOLD_DELAY)
+    return true
+  }
+
+  return { start, stop }
+}
+
 // ── Scrub ─────────────────────────────────────────────────────────────────────
 
 export function connectScrub(root: HTMLElement, options: ScrubOptions): () => void {
+  const hold = connectHold(root, options)
   let held: Grip | undefined
 
   const field = (): HTMLInputElement | null => root.querySelector<HTMLInputElement>(FIELD)
@@ -182,7 +230,7 @@ export function connectScrub(root: HTMLElement, options: ScrubOptions): () => vo
   }
 
   const down = (event: PointerEvent): void => {
-    if (event.button !== PRIMARY_BUTTON || held || editing() || field()?.matches(LOCKED)) return
+    if (event.button !== PRIMARY_BUTTON || held || hold.start(event) || editing() || field()?.matches(LOCKED)) return
     const { width, height } = root.getBoundingClientRect()
     const from = options.value()
     held = { pointer: event.pointerId, from, way: root.matches(RTL) ? -1 : 1, width, height, x: event.clientX, wanted: from, shown: from, moved: false }
@@ -193,16 +241,18 @@ export function connectScrub(root: HTMLElement, options: ScrubOptions): () => vo
     root.ownerDocument.addEventListener('keydown', cancel, { capture: true })
   }
 
-  const keepFocusOut = (event: MouseEvent): void => {
-    if (event.button === PRIMARY_BUTTON && !editing()) event.preventDefault()
+  const keepFocus = (event: MouseEvent): void => {
+    const stepping = event.target instanceof Element && event.target.closest(STEP) !== null
+    if (event.button === PRIMARY_BUTTON && (stepping || !editing())) event.preventDefault()
   }
 
   root.addEventListener('pointerdown', down)
-  root.addEventListener('mousedown', keepFocusOut)
+  root.addEventListener('mousedown', keepFocus)
 
   return () => {
+    hold.stop()
     release()
     root.removeEventListener('pointerdown', down)
-    root.removeEventListener('mousedown', keepFocusOut)
+    root.removeEventListener('mousedown', keepFocus)
   }
 }

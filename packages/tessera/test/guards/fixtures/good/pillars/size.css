@@ -70,6 +70,12 @@
   initial-value: 0;
 }
 
+@property --ts-i-color {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
+
 @layer theme {
   :root,
   [data-size] {

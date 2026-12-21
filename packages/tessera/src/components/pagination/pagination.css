@@ -24,19 +24,22 @@
     justify-items: center;
   }
 
-  [data-component='pagination'] :is([data-slot='widest'], [data-slot='now']) {
+  [data-component='pagination'] [data-slot='widest'],
+  [data-component='pagination'] [data-slot='now'] {
     grid-column: 1;
     grid-row: 1;
   }
 
   @container (inline-size < 400px) {
-    [data-component='pagination'] [data-room='wide'] {
+    [data-component='pagination'] [data-slot='page'][data-room='wide'],
+    [data-component='pagination'] [data-slot='gap'][data-room='wide'] {
       display: none;
     }
   }
 
   @container (inline-size >= 400px) {
-    [data-component='pagination'] [data-room='narrow'] {
+    [data-component='pagination'] [data-slot='page'][data-room='narrow'],
+    [data-component='pagination'] [data-slot='gap'][data-room='narrow'] {
       display: none;
     }
   }

@@ -11,6 +11,7 @@ export const INSTANCE_KEYS = {
   '--ts-i-tip-room': '<length>',
   '--ts-i-tip-squish': '<number>',
   '--ts-i-stretch': '<number>',
+  '--ts-i-color': '<color>',
 } as const
 
 export type InstanceKey = keyof typeof INSTANCE_KEYS
