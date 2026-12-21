@@ -20,7 +20,7 @@ Every other `<div>` prop reaches the element. Progress takes no `className`, `st
 
 ## Rendered attributes
 
-`<div role="progressbar" aria-valuemin aria-valuemax aria-valuenow aria-valuetext data-component="progress" data-recipe="progress" data-layout data-tone data-size>` with `data-slot="label"`, `data-slot="tracks"` and `data-slot="value"`. Each piece is a `data-slot="track"`; inside it a `data-slot="lane"` carries the share of the piece in `--ts-i-value` and holds a `bar` and a `cap`, or, for an unknown length, a `data-slot="sweep"` holds the traveling `bar`.
+`<div role="progressbar" aria-valuemin aria-valuemax aria-valuenow aria-valuetext data-component="progress" data-recipe="progress" data-layout data-tone data-size>` with `data-slot="label"`, `data-slot="tracks"` and `data-slot="value"`. Each piece is a `data-slot="track"`; inside it a `data-slot="lane"` carries the share of the piece in `--ts-i-value` and holds a `bar` and a `cap`, or, for an unknown length, a `data-slot="light"` cuts a `data-slot="beam"` that travels with its `bar`.
 
 ## Behaviour
 
@@ -33,7 +33,7 @@ Every other `<div>` prop reaches the element. Progress takes no `className`, `st
 
 ## Overflow
 
-In `above` a long name wraps and the value stays on one line. In `beside` the three columns have fixed shares, so the tracks of a stack start and end together as long as the value fits a fifth of the width.
+In `above` a long name wraps beside the value, but never gets narrower than 12 characters: then the value stands under it, and a value wider than the bar ends with an ellipsis. In `beside` the three columns have fixed shares, so the tracks of a stack start and end together; a value wider than a fifth of the width ends with an ellipsis.
 
 ## Example
 

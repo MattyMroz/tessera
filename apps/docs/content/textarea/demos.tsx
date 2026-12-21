@@ -7,7 +7,7 @@ import { Textarea } from '@mattymroz/tessera/textarea'
 import { useState } from 'react'
 
 const NOTES = 'Keep the honorifics. Write loud sounds in capitals and leave the small ones in the drawing. Names stay in the Japanese order, family name first.'
-const SUMMARY = 'A translator finds a letter in an old book. It leads her to a town that is missing from every map.'
+const SUMMARY = 'A translator finds a letter in an old book. It leads her to a town that no map shows.'
 const LIMIT = 80
 
 export function Preview() {

@@ -28,7 +28,7 @@ Every other `<div>` prop reaches the element. EmptyState takes no `className` or
 
 ## Overflow
 
-Text wraps, and the buttons wrap to a new line when they do not fit beside each other.
+Text wraps, and the buttons wrap to a new line when they do not fit beside each other. The label of a button wider than its place ends with an ellipsis.
 
 ## Example
 

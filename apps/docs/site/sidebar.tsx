@@ -32,7 +32,7 @@ export function Sidebar({ groups }: { readonly groups: readonly SidebarGroup[] }
 
   return (
     <div className="flex flex-col gap-card">
-      <Input ref={field} aria-label="Find a page" placeholder="Find a page" value={query} onChange={(event) => setQuery(event.currentTarget.value)} start={<Search />} end={<Kbd size="sm">Ctrl K</Kbd>} />
+      <Input ref={field} aria-label="Find a page" placeholder="Find a page" value={query} onChange={(event) => setQuery(event.currentTarget.value)} start={<Search />} end={<Kbd size="sm" keys={['Ctrl', 'K']} />} />
       <Nav aria-label="Pages">
         {shown.map(({ label, items }) => (
           <NavGroup key={label} label={label} count={items.length}>

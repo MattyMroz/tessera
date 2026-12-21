@@ -31,8 +31,8 @@ A named region that scrolls natively, with a 4 px bar of its own laid over the p
 - The lane is 12 px wide around a 4 px bar. The thumb can be dragged, also outside of the area. A press beside the thumb turns a page of nine tenths of the area towards the pointer. The wheel over the bar scrolls the area. None of them moves the focus.
 - In a horizontal area an ordinary mouse wheel moves the content sideways; at its end the page scrolls on.
 - The area is a tab stop only when there is something to scroll. The arrows, Page Up, Page Down, Space, Home and End are the ones of the browser.
-- The thumb and the fades run on a scroll timeline (`ScrollTimeline`), so no script runs while the content moves. Without it a scroll listener sets the same animations. The thumb has a compositor layer only while the bar is shown.
-- Sizes are measured only when the area, its content or a lane changes its size.
+- While the content scrolls, the thumb and the fades run on a scroll timeline (`ScrollTimeline`), so no script runs in a frame. At the end of the scroll they are written down and the animations are gone: at rest the area has no animation and no compositor layer, also with `bar="always"`. In a browser without `ScrollTimeline` a scroll listener writes them, one frame behind the content.
+- Sizes are measured only when the area, its content or a lane changes its size, or the theme changes.
 
 ## In a card
 

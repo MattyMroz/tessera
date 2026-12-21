@@ -35,7 +35,11 @@ export function Skeleton({ loading, variant, children, ...props }: SkeletonProps
   return (
     <div {...props} inert={loading} data-component="skeleton" data-recipe="skeleton" data-variant={variant ?? 'sweep'} data-loading={loading ? '' : undefined}>
       <RegionContext value={{ loading }}>{children}</RegionContext>
-      {sweeping && <span data-slot="light" aria-hidden="true" />}
+      {sweeping && (
+        <span data-slot="light" aria-hidden="true">
+          <span data-slot="beam" />
+        </span>
+      )}
     </div>
   )
 }

@@ -1,6 +1,16 @@
 import { Avatar } from '@mattymroz/tessera/avatar'
 import { Card, CardHeader } from '@mattymroz/tessera/card'
+import { Combobox, ComboboxContent, ComboboxInput } from '@mattymroz/tessera/combobox'
+import { Separator } from '@mattymroz/tessera/separator'
 import { Text } from '@mattymroz/tessera/text'
+import UserPlus from 'lucide-react/icons/user-plus'
+
+const PEOPLE = [
+  { value: 'edsger', label: 'Edsger Dijkstra' },
+  { value: 'barbara', label: 'Barbara Liskov' },
+  { value: 'donald', label: 'Donald Knuth' },
+  { value: 'margaret', label: 'Margaret Hamilton' },
+]
 
 const TEAM = [
   { name: 'Ada Lovelace', role: 'Translator', work: '8 pages left', initials: 'AL', status: { tone: 'success', label: 'Online' } },
@@ -26,6 +36,11 @@ export function Team() {
           </li>
         ))}
       </ul>
+      <Separator>Someone missing?</Separator>
+      <Combobox options={PEOPLE}>
+        <ComboboxInput aria-label="Add a person" placeholder="Add a person" start={<UserPlus />} clearLabel="Clear the name" />
+        <ComboboxContent empty="Nobody by that name" />
+      </Combobox>
     </Card>
   )
 }

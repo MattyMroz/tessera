@@ -20,7 +20,8 @@ Without `title` and `action` the block has no header.
 
 - `<code data-recipe="code" data-variant="inline">`.
 - `<div data-component="code" data-recipe="code" data-variant="block">` with `data-slot="header"`, `data-slot="title"` and `<pre data-slot="content" tabindex="0" data-focus="inset">`.
-- A token is `<span data-slot="token" data-token="name | string | comment | sign">`. Tessera colors the tokens in shades of the text; it does not read the code, so the caller splits it.
+- A token is `<span data-slot="token" data-token="word | name | string | number | comment | sign">`. A word, a name, a string and a number have their own ink (`--ts-color-code-*`, one set per mode, one lightness and one saturation, contrast on the block at least 4.5); a comment and a sign are gray (`--ts-color-hint-label`). Tessera does not read the code, so the caller splits it.
+- A title longer than the block ends with an ellipsis; the action keeps its size.
 
 ## Behaviour
 

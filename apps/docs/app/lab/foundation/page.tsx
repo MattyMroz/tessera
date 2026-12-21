@@ -10,7 +10,7 @@ const COLOR_ROLES = [
   'label', 'secondary-label', 'hint-label', 'tertiary-label', 'quaternary-label', 'inverse-label', 'tooltip-label',
   'inverse-hover', 'inverse-press', 'thumb', 'separator', 'opaque-separator', 'control-border', 'tint', 'tint-bright',
   'tint-dim', 'on-tint', 'glow', 'success', 'on-success', 'warning', 'on-warning', 'danger', 'on-danger', 'info', 'on-info',
-  'scrim',
+  'scrim', 'code-word', 'code-name', 'code-string', 'code-number',
 ] as const
 const TYPE_FAMILIES = ['sans', 'mono', 'heading'] as const
 const TYPE_STEPS = ['mini', 'small', 'detail', 'body', 'title', 'screen-title', 'display'] as const

@@ -37,7 +37,7 @@ export function ReviewBoard({ elements }: { readonly elements: readonly Element[
         <CopyButton label="Copy all verdicts" text={elements.map((element) => lineOf(element, reviews[element.name])).join('\n')} />
       </div>
       <ul className="flex flex-col gap-8">
-        {elements.map(({ name, title, variants }) => (
+        {elements.map(({ name, title }) => (
           <li key={name} className="flex flex-col gap-group">
             <div>
               <LinkButton href={`/components/${name}`} variant="soft">

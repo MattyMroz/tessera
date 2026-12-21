@@ -107,10 +107,17 @@
       display: inline-flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: var(--ts-space-segment);
+      gap: var(--ts-size-gap);
+      max-inline-size: 100%;
+      font-size: var(--ts-size-text);
+      line-height: var(--ts-size-leading);
     }
 
-    &[data-variant='kbd']:has(> [data-size='xs']) {
+    &[data-variant='kbd']:has(> [data-recipe='control']):not([data-variant='tooltip'] *) {
+      color: var(--ts-color-secondary-label);
+    }
+
+    &[data-variant='kbd'][data-size='xs'] {
       vertical-align: var(--ts-shape-stroke);
     }
 

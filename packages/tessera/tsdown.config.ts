@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, resolve } from 'node:path'
 import babel from '@rolldown/plugin-babel'
 import reactCompiler from 'babel-plugin-react-compiler'
+import type { Plugin } from 'rolldown'
 import { defineConfig } from 'tsdown'
 
 const ROOT = 'src'
@@ -17,16 +18,30 @@ function sortedEntries(cwd: string): string[] {
     .toSorted()
 }
 
+function styleFiles(cwd: string): string[] {
+  return STYLE_FOLDERS.filter((folder) => existsSync(resolve(cwd, ROOT, folder))).flatMap((folder) =>
+    readdirSync(resolve(cwd, ROOT, folder), { recursive: true, encoding: 'utf8' })
+      .filter((file) => file.endsWith('.css'))
+      .map((file) => `${folder}/${file}`),
+  )
+}
+
 function writeChangedStyles(cwd: string): void {
-  for (const folder of STYLE_FOLDERS.filter((name) => existsSync(resolve(cwd, ROOT, name)))) {
-    const source = resolve(cwd, ROOT, folder)
-    for (const file of readdirSync(source, { recursive: true, encoding: 'utf8' }).filter((name) => name.endsWith('.css'))) {
-      const css = readFileSync(resolve(source, file))
-      const target = resolve(cwd, OUT, folder, file)
-      if (existsSync(target) && readFileSync(target).equals(css)) continue
-      mkdirSync(dirname(target), { recursive: true })
-      writeFileSync(target, css)
-    }
+  for (const file of styleFiles(cwd)) {
+    const css = readFileSync(resolve(cwd, ROOT, file))
+    const target = resolve(cwd, OUT, file)
+    if (existsSync(target) && readFileSync(target).equals(css)) continue
+    mkdirSync(dirname(target), { recursive: true })
+    writeFileSync(target, css)
+  }
+}
+
+function watchStyles(cwd: string): Plugin {
+  return {
+    name: 'tessera:watch-styles',
+    buildStart() {
+      for (const file of styleFiles(cwd)) this.addWatchFile(resolve(cwd, ROOT, file))
+    },
   }
 }
 
@@ -43,5 +58,5 @@ export default defineConfig(({ cwd = process.cwd(), watch }) => ({
   deps: { neverBundle: [/^node:/], onlyBundle: [] },
   checks: { moduleLevelDirective: false },
   hooks: { 'build:done': () => writeChangedStyles(cwd) },
-  plugins: [babel({ plugins: [[reactCompiler, { target: '19', panicThreshold: 'all_errors' }]] })],
+  plugins: [watchStyles(cwd), babel({ plugins: [[reactCompiler, { target: '19', panicThreshold: 'all_errors' }]] })],
 }))

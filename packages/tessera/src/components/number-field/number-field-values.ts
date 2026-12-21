@@ -1,5 +1,13 @@
 import { numberIn } from '../../parts/range'
 
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+export const SHIFT_FACTOR = 10
+
+const LEAST_LETTERS = 4
+const LETTERS_WITHOUT_RANGE = 5
+const SPACED_UNIT = /^[\p{L}\p{Sc}]/u
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export type Scale = {
@@ -8,14 +16,6 @@ export type Scale = {
   readonly step: number
   readonly filled: boolean
 }
-
-// ── Constants ─────────────────────────────────────────────────────────────────
-
-export const SHIFT_FACTOR = 10
-
-const LEAST_LETTERS = 4
-const LETTERS_WITHOUT_RANGE = 5
-const SPACED_UNIT = /^[\p{L}\p{Sc}]/u
 
 // ── Values ────────────────────────────────────────────────────────────────────
 

@@ -64,16 +64,23 @@ type StepProps = {
   readonly way: 1 | -1
   readonly label: string
   readonly spent: boolean
-  readonly look: 'raised' | 'soft' | 'ghost'
+  readonly look: NumberFieldVariant
   readonly onStep: (way: number) => void
   readonly children: ReactNode
 }
 
+const STEP_LOOKS = { field: 'ghost', inline: 'ghost', stepper: 'raised', arrows: 'ghost', counter: 'soft' } as const satisfies Record<NumberFieldVariant, string>
+
 // ── Parts ─────────────────────────────────────────────────────────────────────
+
+function slotOf(lead: ReactNode): 'icon' | 'letter' | 'word' {
+  if (typeof lead !== 'string') return 'icon'
+  return lead.length > 1 ? 'word' : 'letter'
+}
 
 function Lead({ children }: { readonly children: ReactNode }) {
   return (
-    <span data-slot={typeof children === 'string' ? 'letter' : 'icon'} aria-hidden="true">
+    <span data-slot={slotOf(children)} aria-hidden="true">
       {children}
     </span>
   )
@@ -93,7 +100,7 @@ function Step({ way, label, spent, look, onStep, children }: StepProps) {
       data-slot="step"
       data-step={way}
       data-recipe="control"
-      data-variant={look}
+      data-variant={STEP_LOOKS[look]}
     >
       <span data-slot="icon">{children}</span>
     </button>
@@ -213,14 +220,13 @@ export function NumberField({
     reported.current = current
     report(stepBy(way))
   }
-  const stepLook = look === 'stepper' ? 'raised' : look === 'counter' ? 'soft' : 'ghost'
   const less = stepLabels && (
-    <Step way={-1} label={stepLabels[0]} spent={locked || (min !== undefined && current <= min)} look={stepLook} onStep={press}>
+    <Step way={-1} label={stepLabels[0]} spent={locked || (min !== undefined && current <= min)} look={look} onStep={press}>
       {look === 'arrows' ? <ChevronDown /> : <Minus />}
     </Step>
   )
   const more = stepLabels && (
-    <Step way={1} label={stepLabels[1]} spent={locked || (max !== undefined && current >= max)} look={stepLook} onStep={press}>
+    <Step way={1} label={stepLabels[1]} spent={locked || (max !== undefined && current >= max)} look={look} onStep={press}>
       {look === 'arrows' ? <ChevronUp /> : <Plus />}
     </Step>
   )

@@ -15,7 +15,7 @@ const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const
 export function Preview() {
   return (
     <div className="flex w-full max-w-72 flex-col gap-card">
-      <Input aria-label="Search" placeholder="Search" start={<Search />} end={<Kbd size="sm">Ctrl K</Kbd>} />
+      <Input aria-label="Search" placeholder="Search" start={<Search />} end={<Kbd size="sm" keys={['Ctrl', 'K']} />} />
       <Input aria-label="Name" defaultValue="Anna Nowak" />
       <Input aria-label="E-mail" type="email" placeholder="anna@example.com" start={<Mail />} />
     </div>

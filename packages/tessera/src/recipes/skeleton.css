@@ -6,7 +6,6 @@
 
     &[data-loading] {
       position: relative;
-      overflow: clip;
       pointer-events: none;
     }
 
@@ -17,16 +16,22 @@
     & > [data-slot='light'] {
       position: absolute;
       inset: 0;
+      overflow: clip;
       container-type: inline-size;
+    }
+
+    & > [data-slot='light'] > [data-slot='beam'] {
+      position: absolute;
+      inset: 0;
       translate: -100% 0;
       animation: var(--ts-motion-sweep) var(--ts-motion-loop) linear infinite;
     }
 
-    [dir='rtl'] & > [data-slot='light'] {
+    [dir='rtl'] & > [data-slot='light'] > [data-slot='beam'] {
       animation-direction: reverse;
     }
 
-    & > [data-slot='light']::before {
+    & > [data-slot='light'] > [data-slot='beam']::before {
       content: '';
       position: absolute;
       inset-block: 0;

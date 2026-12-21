@@ -10,7 +10,10 @@
 
   [data-component='avatar'][data-variant='group'] {
     display: inline-flex;
+    flex: 0 1 auto;
+    flex-wrap: wrap;
     align-items: center;
+    row-gap: var(--ts-space-inset);
   }
 
   [data-component='avatar'] > [data-slot='face'] {

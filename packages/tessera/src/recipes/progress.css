@@ -2,6 +2,18 @@
   [data-recipe='progress'] {
     --_tint: var(--ts-color-tint);
 
+    & > [data-slot='label'] {
+      flex: 1 1 min(var(--ts-type-measure-min), 100%);
+      min-inline-size: min(var(--ts-type-measure-min), 100%);
+    }
+
+    & > [data-slot='value'] {
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      overflow: clip;
+      text-overflow: ellipsis;
+    }
+
     & [data-slot='track'] {
       position: relative;
       block-size: var(--ts-size-rail);
@@ -50,15 +62,19 @@
       translate: calc(var(--_share) * -100cqi) 0;
     }
 
-    & [data-slot='sweep'] {
+    & [data-slot='light'] {
+      overflow: clip;
+    }
+
+    & [data-slot='beam'] {
       animation: var(--ts-motion-sweep) var(--ts-motion-loop) linear infinite;
     }
 
-    [dir='rtl'] & [data-slot='sweep'] {
+    [dir='rtl'] & [data-slot='beam'] {
       animation-direction: reverse;
     }
 
-    & [data-slot='sweep'] > [data-slot='bar'] {
+    & [data-slot='beam'] > [data-slot='bar'] {
       border-radius: var(--ts-shape-control-radius);
       corner-shape: var(--ts-shape-control-corner);
       background: var(--_tint);
@@ -96,7 +112,7 @@
 
     [data-recipe='progress'] [data-slot='lane'] > [data-slot='bar'],
     [data-recipe='progress'] [data-slot='lane'] > [data-slot='cap'],
-    [data-recipe='progress'] [data-slot='sweep'] > [data-slot='bar'] {
+    [data-recipe='progress'] [data-slot='beam'] > [data-slot='bar'] {
       background: Highlight;
     }
   }

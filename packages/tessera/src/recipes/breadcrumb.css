@@ -38,6 +38,10 @@
       font-weight: var(--ts-type-weight-regular);
     }
 
+    & > [data-slot='step'] > [data-slot='separator']::before {
+      display: none;
+    }
+
     &[data-variant='track'] > [data-slot='step']:last-child > [data-slot='separator'] {
       margin-inline-end: var(--ts-size-gap);
     }
@@ -79,6 +83,17 @@
         text-decoration-thickness: var(--ts-shape-stroke);
         text-underline-offset: calc(var(--ts-space-segment) + var(--ts-space-segment));
       }
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-recipe='breadcrumb'] > [data-slot='step'] > [data-slot='crumb'][aria-current='page'] {
+      color: CanvasText;
+    }
+
+    [data-recipe='breadcrumb'][data-variant='track'] > [data-slot='step'] > [data-slot='crumb'][aria-current='page'] {
+      color: HighlightText;
+      forced-color-adjust: none;
     }
   }
 }

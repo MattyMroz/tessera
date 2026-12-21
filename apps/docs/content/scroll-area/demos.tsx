@@ -32,7 +32,7 @@ export function Preview() {
   const [page, setPage] = useState('Projects')
   return (
     <>
-      <div className="flex max-h-64 w-52">
+      <div className="flex max-h-60 w-52">
         <ScrollArea aria-label="Pages">
           <div className="px-3">
             <Nav aria-label="Pages of the app">
@@ -52,7 +52,7 @@ export function Preview() {
       <div className="w-72">
         <Card>
           <CardHeader level={3} title="Activity" />
-          <ScrollArea aria-label="Activity" maxHeight={184}>
+          <ScrollArea aria-label="Activity" maxHeight={172}>
             <ul className="flex flex-col gap-group">
               {ACTIVITY.map(({ text, time }) => (
                 <li key={text} className="flex items-baseline justify-between gap-group whitespace-nowrap">
@@ -113,7 +113,7 @@ export function Always() {
 export function SideColumn() {
   const [page, setPage] = useState('Projects')
   return (
-    <div className="flex h-56 w-52">
+    <div className="flex h-52 w-52">
       <ScrollArea aria-label="Side column">
         <div className="px-3">
           <Nav aria-label="Pages in the side column">

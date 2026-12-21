@@ -1,6 +1,7 @@
 @layer components {
   [data-component='empty-state'] {
     display: grid;
+    grid-template-columns: 100%;
     justify-items: center;
     align-content: center;
     gap: var(--ts-space-card-small);

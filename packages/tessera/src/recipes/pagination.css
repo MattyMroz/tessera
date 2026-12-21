@@ -38,7 +38,12 @@
     }
 
     & > [data-slot='pages'] > [data-slot='gap'] {
+      border: 0;
       color: var(--ts-color-tertiary-label);
+    }
+
+    & > [data-slot='pages'] > [data-slot='gap']::before {
+      display: none;
     }
 
     & > [data-slot='pages'] > [data-slot='status'] {
@@ -69,6 +74,7 @@
   @media (forced-colors: active) {
     [data-recipe='pagination'] > [data-slot='pages'] > [data-slot='page'][aria-current='page'] {
       color: HighlightText;
+      forced-color-adjust: none;
     }
   }
 }

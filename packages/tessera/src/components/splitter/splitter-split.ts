@@ -1,5 +1,11 @@
 import { TAP_SLOP } from '../../parts/range'
 
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const SHUT_AT = 0.5
+const KEY_STEP = 8
+const SHIFT_FACTOR = 10
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export type Side = 'before' | 'after'
@@ -11,12 +17,6 @@ export type Pair = { readonly room: number; readonly gap: number } & Readonly<Re
 export type Split = { readonly before: number; readonly after: number; readonly shut: Side | null; readonly over: number }
 
 export type Turn = 'forward' | 'back' | 'first' | 'last' | 'toggle'
-
-// ── Constants ─────────────────────────────────────────────────────────────────
-
-const SHUT_AT = 0.5
-const KEY_STEP = 8
-const SHIFT_FACTOR = 10
 
 // ── Splits ────────────────────────────────────────────────────────────────────
 

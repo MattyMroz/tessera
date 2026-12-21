@@ -54,8 +54,9 @@ function glyphOf({ busy, icon, tone }: ToastLook): ReactNode {
 
 function Card({ toast, closeLabel, tinted }: StackProps & { readonly toast: ToastObject<ToastLook> }) {
   const { close } = BaseToast.useToastManager()
-  const { tone, busy, action } = toast.data ?? {}
-  const glyph = glyphOf(toast.data ?? {})
+  const look: ToastLook = toast.data ?? {}
+  const { tone, busy, action } = look
+  const glyph = glyphOf(look)
   const act = (): void => {
     action?.onClick()
     close(toast.id)

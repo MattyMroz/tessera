@@ -147,9 +147,11 @@ function sectionOverflow(page: Page): Promise<string[]> {
         const frame = narrow.getBoundingClientRect()
         if (Math.abs(frame.width - width) > tolerance) problems.push(`${name}: container ${frame.width} px wide`)
         if (narrow.scrollWidth > narrow.clientWidth) problems.push(`${name}: scrolls ${narrow.scrollWidth} px in ${narrow.clientWidth} px`)
+        const clipping = [...narrow.querySelectorAll('*')].filter((element) => getComputedStyle(element).overflowX !== 'visible')
+        const clipped = new Set(clipping.flatMap((element) => [...element.querySelectorAll('*')]))
         for (const element of narrow.querySelectorAll(`:not(${formProxy})`)) {
           const rect = element.getBoundingClientRect()
-          if (rect.width === 0 && rect.height === 0) continue
+          if (clipped.has(element) || (rect.width === 0 && rect.height === 0)) continue
           if (rect.left < frame.left - tolerance || rect.right > frame.right + tolerance) {
             problems.push(`${name}: ${label(element)} spans ${Math.round(rect.left - frame.left)}..${Math.round(rect.right - frame.left)} px`)
           }

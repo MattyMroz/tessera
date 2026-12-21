@@ -26,7 +26,7 @@ Moves through a long list page by page, with a raised plate that slides to the c
 
 ## Behaviour
 
-- Seven cells: the first page, the last one, the current page with its neighbours and up to two gaps. In a container narrower than 400 px there are five. A gap never stands for a single page.
+- Seven cells: the first page, the last one, the current page with its neighbours and up to two gaps. In a container narrower than 400 px there are five. When even they do not fit, for example numbers of six digits, the row scrolls sideways without a visible bar. A gap never stands for a single page.
 - Every cell is as wide as the widest number, at least a circle of the height of a button; digits have one width.
 - At an end the arrow is `aria-disabled` and keeps the focus.
 - With `compact` the count is a `role="status"`, so a screen reader hears the new page.

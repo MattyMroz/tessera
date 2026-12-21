@@ -481,6 +481,11 @@
       --_shade: none;
     }
 
+    &:where(kbd) > [data-slot='label'] > [data-slot='sign'] {
+      margin-inline: var(--ts-size-gap);
+      color: var(--ts-color-secondary-label);
+    }
+
     [data-slot='cell'] > & {
       vertical-align: top;
     }
@@ -610,6 +615,7 @@
 
   @media (forced-colors: active) {
     [data-recipe='control']:is([aria-pressed='true'], [aria-selected='true']) {
+      forced-color-adjust: none;
       color: HighlightText;
     }
 

@@ -17,32 +17,23 @@ const RATIO = 16 / 9
 
 export function Preview() {
   return (
-    <>
+    <div className="w-76 max-w-full">
       <Card>
-        <CardHeader title="Rectangle" level={3} />
-        <div className="grid w-64 max-w-full grid-cols-2 gap-group">
+        <CardHeader title="Polygon" level={3} action={<NumberField variant="inline" aria-label="Scale" unit="%" min={10} max={400} defaultValue={100} />} />
+        <div className="grid grid-cols-2 items-center gap-group">
           <NumberField aria-label="X" start="X" defaultValue={120} />
           <NumberField aria-label="Y" start="Y" defaultValue={48} />
           <NumberField aria-label="Width" start="W" min={1} defaultValue={320} />
           <NumberField aria-label="Height" start="H" min={1} defaultValue={180} />
           <NumberField aria-label="Rotation" start={<RotateCw />} unit="°" min={-180} max={180} defaultValue={0} />
           <NumberField aria-label="Opacity" start={<Blend />} unit="%" min={0} max={100} fill defaultValue={80} />
+          <Text>Sides</Text>
+          <NumberField variant="stepper" stepLabels={['Fewer sides', 'More sides']} aria-label="Sides" min={3} max={12} defaultValue={6} />
+          <Text>Corners</Text>
+          <NumberField variant="arrows" stepLabels={['Sharper corners', 'Rounder corners']} aria-label="Corners" unit="px" min={0} max={90} defaultValue={8} />
         </div>
       </Card>
-      <Card>
-        <CardHeader title="Print" level={3} />
-        <div className="grid w-52 max-w-full auto-rows-[1fr] grid-cols-[1fr_auto] items-center gap-group">
-          <Text>Copies</Text>
-          <NumberField variant="stepper" stepLabels={['Fewer copies', 'More copies']} aria-label="Copies" min={1} max={99} defaultValue={2} />
-          <Text>Text size</Text>
-          <NumberField variant="arrows" stepLabels={['Smaller text', 'Larger text']} aria-label="Text size" unit="pt" min={6} max={72} defaultValue={12} />
-          <Text>Scale</Text>
-          <div className="justify-self-end">
-            <NumberField variant="inline" aria-label="Scale" unit="%" min={10} max={400} defaultValue={100} />
-          </div>
-        </div>
-      </Card>
-    </>
+    </div>
   )
 }
 

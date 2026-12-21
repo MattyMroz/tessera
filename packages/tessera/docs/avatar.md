@@ -23,11 +23,11 @@ A person or a team in the size of a button: a photo, initials or an icon, with a
 ## Behaviour
 
 - The photo is in the HTML from the server. It covers the letters in one frame when it has loaded; when it fails, the letters stay.
-- The letters are one step smaller than the text of a button, so two of them clear the status dot. Below `md` give one letter.
+- The letters are one step smaller than the text of a button, so two of them clear the status dot. Below `md` give one letter. A text wider than the face ends with an ellipsis.
 - In a group the letters and the icon stand in the middle of the part you can see, not of the whole face, so the next face does not cut them. The last face is whole, so its count stays in its center.
 - The empty face has the fill of a soft button mixed with the surface under it. It is opaque, so faces can overlap, and it shows on a page, a card and a popup.
 - The hole around the status dot is cut out of the face, so a hovered row shows through it.
-- The gap between the faces of a group has the color of the surface under the group.
+- The gap between the faces of a group has the color of the surface under the group. A group wider than its place wraps to the next line; give a count instead of more than a few faces.
 - In the icon slot of a button or a menu row an avatar of size `xs` stands where the icon would.
 - In forced colors the face gets an outline and the dot is `Highlight`; the label tells the status.
 

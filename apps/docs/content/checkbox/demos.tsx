@@ -73,8 +73,7 @@ export function Controlled() {
   return (
     <div className="w-full max-w-64">
       <Card>
-        <CheckboxGroup aria-label="Files" allValues={FILES} value={chosen} onValueChange={setChosen}>
-          <Checkbox parent>All files</Checkbox>
+        <CheckboxGroup aria-label="Files" value={chosen} onValueChange={setChosen}>
           {FILES.map((file) => (
             <Checkbox key={file} value={file}>
               {file}

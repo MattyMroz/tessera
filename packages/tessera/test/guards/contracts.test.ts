@@ -197,10 +197,20 @@ it.each(COMPONENTS)('documents %s in docs/ and gives it a page with a preview, v
   expect(wanted.filter((demo) => !demos.includes(`export function ${demo}(`))).toEqual([])
 })
 
-const OLDER_COMPONENTS = COMPONENTS.filter((name) => existsSync(resolve(LAB_APP, 'edges/sections', `${name}.tsx`)))
+const LAB_SECTIONS = readdirSync(resolve(LAB_APP, 'components/sections')).map((file) => file.replace(/\.tsx$/, ''))
+const SITE = resolve(repo, 'apps/docs/site')
+const HOME = resolve(repo, 'apps/docs/app/page.tsx')
 
-it.each(OLDER_COMPONENTS)('keeps %s on at least two lab pages', (name) => {
+it.each(COMPONENTS.filter((name) => LAB_SECTIONS.includes(name)))('keeps %s on at least two lab pages', (name) => {
   expect(LAB_PAGES.filter((page) => componentsReachedFrom(page).has(name)).length).toBeGreaterThanOrEqual(MIN_LAB_PAGES)
+})
+
+it.each(COMPONENTS)('shows %s beside other elements, outside its own page and the edges screen', (name) => {
+  const others = readdirSync(CONTENT)
+    .filter((page) => page !== name && !page.includes('.'))
+    .map((page) => resolve(CONTENT, page, 'demos.tsx'))
+  const site = shippedSources(SITE).map((file) => resolve(SITE, file))
+  expect([HOME, ...others, ...site].some((file) => componentsReachedFrom(file).has(name))).toBe(true)
 })
 
 const ELEMENT_PROPS = /(Unstyled<)?(?:Base\w+\.([\w.]+)\.Props\b|ComponentProps<'[a-z\d]+'>|HTMLAttributes<\w+>)/g

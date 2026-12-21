@@ -18,7 +18,7 @@ import {
   visit,
 } from './helpers'
 
-const PAGE = '/components'
+const PAGE = '/lab/components'
 const EDGES = '/lab/edges'
 const TOLERANCE = 0.5
 const SETTLE = 600
@@ -611,7 +611,6 @@ for (const scale of SCALES) {
 
     for (const dwell of [0, GAP_DWELL]) {
       test(`keeps the hover pill shown in every frame and takes it to the next option when the pointer goes over the gap in 1 px steps${dwell ? ` and rests ${dwell} ms in it` : ''}`, async ({ page }) => {
-        await visit(page, '/')
         const range = group(page, 'Range (raised)')
         await range.scrollIntoViewIfNeeded()
         const pill = hoverPill(range)

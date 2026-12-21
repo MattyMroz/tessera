@@ -9,9 +9,12 @@
     font-size: var(--ts-size-text);
     line-height: var(--ts-size-leading);
     font-weight: var(--ts-type-weight-medium);
-    font-variant-numeric: tabular-nums;
     white-space: nowrap;
     vertical-align: middle;
+
+    &:not([data-complete]) {
+      font-variant-numeric: tabular-nums;
+    }
 
     &[data-layout='inside'] {
       --_side: calc(var(--ts-size-step) + var(--ts-size-step));
@@ -60,6 +63,10 @@
     }
 
     & > [data-slot='turn'] {
+      overflow: clip;
+    }
+
+    & > [data-slot='turn'] > svg {
       animation: var(--ts-motion-spin) var(--ts-motion-loop) linear infinite;
     }
 

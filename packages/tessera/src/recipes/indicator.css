@@ -393,6 +393,10 @@
       --_fill-opacity: 1;
     }
 
+    [data-recipe='indicator']:is([data-variant='raised'], [data-variant='active'], [data-variant='solid'], [data-variant='line']) > [data-slot='body'] > [data-slot='frame'] > [data-slot='fill'] {
+      background: Highlight;
+    }
+
     [data-recipe='indicator'][data-variant='fill'] {
       --_fill: Highlight;
     }
@@ -409,6 +413,7 @@
 
     [data-recipe='indicator'] ~ [data-recipe='control'][aria-checked='true']:not(:disabled, [data-disabled]) {
       color: HighlightText;
+      forced-color-adjust: none;
     }
   }
 }

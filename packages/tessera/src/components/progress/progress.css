@@ -1,7 +1,8 @@
 @layer components {
   [data-component='progress'] {
-    display: grid;
-    grid-template-columns: 1fr auto;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
     align-items: baseline;
     gap: var(--ts-size-label-gap) var(--ts-space-group);
   }
@@ -10,18 +11,18 @@
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: 1fr;
-    grid-column: 1 / -1;
+    flex: 1 0 100%;
     gap: var(--ts-space-inset);
     order: 1;
   }
 
   [data-component='progress'][data-layout='beside'] {
+    display: grid;
     grid-template-columns: 5fr 7fr 3fr;
     align-items: center;
   }
 
   [data-component='progress'][data-layout='beside'] > [data-slot='tracks'] {
-    grid-column: auto;
     order: 0;
   }
 
@@ -31,15 +32,19 @@
 
   [data-component='progress'] [data-slot='track'] {
     display: grid;
+  }
+
+  [data-component='progress'] [data-slot='light'] {
+    display: grid;
     grid-template-columns: 2fr 1fr;
   }
 
-  [data-component='progress'] [data-slot='sweep'] {
+  [data-component='progress'] [data-slot='beam'] {
     display: grid;
     grid-template-columns: 1fr 1fr;
   }
 
-  [data-component='progress'] [data-slot='sweep'] > [data-slot='bar'] {
+  [data-component='progress'] [data-slot='beam'] > [data-slot='bar'] {
     grid-column: auto / -1;
   }
 }

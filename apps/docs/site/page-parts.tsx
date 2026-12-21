@@ -23,9 +23,9 @@ export function DocPage({ title, summary, sections, action, children }: DocPageP
         </div>
         {children}
       </main>
-      <div className="sticky top-24 -mx-3 hidden max-h-[calc(100dvh-7rem)] w-54 flex-none self-start xl:flex">
+      <div className="sticky top-23 -mx-3 -mt-1 hidden max-h-[calc(100dvh-7rem)] w-54 flex-none self-start xl:flex">
         <ScrollArea aria-label="On this page">
-          <div className="px-3">
+          <div className="px-3 py-1">
             <OnThisPage sections={sections} />
           </div>
         </ScrollArea>

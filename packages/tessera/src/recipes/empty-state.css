@@ -20,5 +20,9 @@
     & > [data-slot='text'] {
       max-inline-size: min(100%, var(--ts-type-measure-narrow));
     }
+
+    & > [data-slot='actions'] {
+      max-inline-size: 100%;
+    }
   }
 }

@@ -259,6 +259,7 @@
       & > [data-slot='value'] {
         position: relative;
         display: grid;
+        grid-template-columns: 100%;
         align-items: center;
         justify-items: start;
         min-inline-size: 0;
@@ -270,6 +271,7 @@
       & > [data-slot='value'] > [data-slot='sizer'],
       & > [data-slot='value'] > [data-slot='swap'] {
         grid-area: 1 / 1;
+        grid-template-columns: 100%;
         max-inline-size: 100%;
       }
 
@@ -277,6 +279,7 @@
       & > [data-slot='value'] > [data-slot='swap'] > [data-slot='swap-in'],
       & > [data-slot='value'] > [data-slot='swap'] > [data-slot='swap-out'] {
         min-inline-size: 0;
+        max-inline-size: 100%;
         overflow: hidden;
         text-overflow: ellipsis;
         padding-block: var(--ts-size-cap-pad);
@@ -338,7 +341,7 @@
       width: var(--ts-i-tip-width);
       translate: var(--ts-i-tip-x) var(--ts-i-tip-y);
       padding-block: calc(var(--ts-size-cap-inset) - var(--ts-shape-stroke));
-      padding-inline: calc(var(--ts-shape-control-side) - var(--ts-shape-stroke));
+      padding-inline: calc(var(--ts-shape-control-side) - var(--ts-shape-stroke) - var(--ts-shape-stroke));
       border-radius: var(--ts-shape-control);
       corner-shape: var(--ts-shape-control-corner);
       color: var(--ts-color-tooltip-label);
@@ -425,6 +428,7 @@
         grid-area: 1 / 1;
         inline-size: max-content;
         max-inline-size: min(calc(var(--ts-type-measure-narrow) - var(--ts-shape-control-side) - var(--ts-shape-control-side)), var(--ts-i-tip-room));
+        padding-inline: var(--ts-shape-stroke);
         overflow: clip visible;
         white-space: nowrap;
         text-overflow: ellipsis;

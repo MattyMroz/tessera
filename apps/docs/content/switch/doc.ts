@@ -33,7 +33,7 @@ export const doc: ComponentDoc = {
   ],
   examples: [
     { demo: 'Controlled', title: 'Controlled', text: 'The page holds the state and says what it means.' },
-    { demo: 'States', title: 'States', text: 'Off is a plain grey, on takes the color of a chosen checkbox. A disabled switch keeps its side.' },
+    { demo: 'States', title: 'States', text: 'Off is a plain gray, on takes the color of a chosen checkbox. A disabled switch keeps its side.' },
     { demo: 'Sizes', title: 'Sizes', text: 'The track is 14, 17, 21, 24 and 31 px high and the thumb always fills three quarters of it.' },
   ],
   parts: [

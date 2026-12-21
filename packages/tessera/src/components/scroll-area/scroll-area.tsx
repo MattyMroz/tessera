@@ -26,23 +26,15 @@ export type ScrollAreaProps = Unstyled<ComponentProps<'div'>, 'children' | 'aria
   readonly children: ReactNode
 }
 
-const FADES = { vertical: 'y', horizontal: 'x', both: null } as const
+const LANES = { vertical: ['y'], horizontal: ['x'], both: ['y', 'x'] } as const
 
 // ── Area ──────────────────────────────────────────────────────────────────────
-
-function Lane({ axis }: { readonly axis: 'x' | 'y' }) {
-  return (
-    <div data-slot="lane" data-axis={axis} aria-hidden="true">
-      <span data-slot="thumb" />
-    </div>
-  )
-}
 
 export function ScrollArea({ orientation, bar, fade, maxHeight, size, children, ...props }: ScrollAreaProps) {
   const root = useRef<HTMLDivElement>(null)
   const direction = orientation ?? 'vertical'
   const always = bar === 'always'
-  const fades = fade === false ? null : FADES[direction]
+  const fades = fade === false || direction === 'both' ? null : LANES[direction][0]
 
   useLayoutEffect(() => {
     if (!root.current) return
@@ -62,8 +54,11 @@ export function ScrollArea({ orientation, bar, fade, maxHeight, size, children, 
       >
         <div data-slot="content">{children}</div>
       </div>
-      {direction !== 'horizontal' && <Lane axis="y" />}
-      {direction !== 'vertical' && <Lane axis="x" />}
+      {LANES[direction].map((axis) => (
+        <div key={axis} data-slot="lane" data-axis={axis} aria-hidden="true">
+          <span data-slot="thumb" />
+        </div>
+      ))}
     </div>
   )
 }

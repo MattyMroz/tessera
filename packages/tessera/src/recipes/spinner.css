@@ -16,6 +16,10 @@
     }
 
     & > [data-slot='turn'] {
+      overflow: clip;
+    }
+
+    & > [data-slot='turn'] > svg {
       animation: var(--ts-motion-spin) var(--ts-motion-loop) linear infinite;
     }
   }

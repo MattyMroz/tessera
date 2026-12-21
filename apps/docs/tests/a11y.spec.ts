@@ -1,6 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
+import { THEME_CONFIG } from '@mattymroz/tessera/theme/theme'
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { contrast, edgeContext, MIN_CONTRAST, visit } from './helpers'
+import { contrast, edgeContext, MIN_CONTRAST, srgbOf, visit } from './helpers'
 
 const LAB_PAGES = ['/lab', '/lab/foundation', '/lab/components', '/lab/overlays', '/lab/edges'] as const
 const BLOCKING: ReadonlySet<string> = new Set(['serious', 'critical'])
@@ -9,6 +10,9 @@ const PLATE_INSET = 3
 const OUTLINE_RULES =['heading-order', 'landmark-one-main', 'region', 'page-has-heading-one'] as const
 const VIVID_ROLES: readonly string[] = ['tint', 'tint-bright', 'tint-dim', 'success', 'warning', 'danger', 'info']
 const NEUTRAL_ROLES: readonly string[] = ['label', 'secondary-label', 'hint-label', 'tertiary-label', 'quaternary-label', 'inverse-label', 'tooltip-label']
+const CODE_PAGE = '/components/code'
+const CODE_SAMPLE = '// Two copies every Monday'
+const CODE_KINDS = ['word', 'name', 'string', 'number', 'comment', 'sign'] as const
 
 function vividText(page: Page, targets: readonly string[]): Promise<boolean[]> {
   return page.evaluate(
@@ -105,6 +109,20 @@ test('renders every component as its element and role', async ({ page }) => {
 for (const media of ['light', 'dark'] as const) {
   test.describe(`in ${media}`, () => {
     test.use(edgeContext({ media }))
+
+    test('keeps every kind of colored code readable on the block in every black', async ({ page }) => {
+      await visit(page, CODE_PAGE)
+      const block = page.locator('pre', { hasText: CODE_SAMPLE })
+      for (const neutral of THEME_CONFIG.axes.neutral) {
+        await page.locator('html').evaluate((root, value) => root.setAttribute('data-neutral', value), neutral)
+        const background = await srgbOf(page, await block.evaluate((element) => getComputedStyle(element).backgroundColor))
+        const inks = await Promise.all(
+          CODE_KINDS.map(async (kind) => srgbOf(page, await block.locator(`[data-token="${kind}"]`).first().evaluate((element) => getComputedStyle(element).color))),
+        )
+        for (const [index, ink] of inks.entries()) expect(contrast(ink, background), `${neutral} ${CODE_KINDS[index]}`).toBeGreaterThanOrEqual(MIN_CONTRAST)
+        expect(new Set(inks).size, `${neutral}: a color for a word, a name, a string and a number, and one gray`).toBe(CODE_KINDS.length - 1)
+      }
+    })
 
     for (const path of LAB_PAGES) {
       test(`finds no serious or critical violation on ${path}, with the contrast of accent and status text only reported`, async ({ page }) => {

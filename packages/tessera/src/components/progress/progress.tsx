@@ -44,8 +44,10 @@ function Track({ share }: { readonly share: number | null }) {
   return (
     <span data-slot="track">
       {share === null ? (
-        <span data-slot="sweep">
-          <span data-slot="bar" />
+        <span data-slot="light">
+          <span data-slot="beam">
+            <span data-slot="bar" />
+          </span>
         </span>
       ) : (
         <span data-slot="lane" style={{ '--ts-i-value': share } satisfies InstanceValues as CSSProperties}>

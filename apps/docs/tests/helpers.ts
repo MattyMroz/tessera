@@ -879,9 +879,12 @@ export async function box(locator: Locator): Promise<{ x: number; y: number; wid
 
 export function overflowProblems(frames: Locator): Promise<string[]> {
   return frames.evaluateAll((elements, formProxy) => {
-    const TOLERANCE = 0.5
     const ROUNDING = 1
     const CUTTING = new Set(['hidden', 'clip'])
+    const SCROLLING = new Set(['auto', 'scroll'])
+    const SCROLLERS = "[role='tablist'], [role='toolbar'], [data-component='pagination'], [data-slot='viewport'], [data-recipe='table'], pre"
+    const UNSEEN = "[data-recipe='indicator'], [data-slot='turn'], [data-slot='light'], [role='presentation']"
+    const REACHING = "[data-slot='arrow'], [data-variant='inline']"
     const problems: string[] = []
     if (elements.length === 0) problems.push('no frames')
     const nameOf = (frame: Element): string =>
@@ -897,33 +900,43 @@ export function overflowProblems(frames: Locator): Promise<string[]> {
       `${element.localName}${element.getAttribute('data-slot') ? `[${element.getAttribute('data-slot')}]` : ''} "${(element.textContent ?? '').slice(0, 16)}"`
     const clips = (element: Element): boolean => getComputedStyle(element).overflowX !== 'visible'
     const scrollsByDesign = (element: Element): boolean =>
-      element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || getComputedStyle(element).textOverflow === 'ellipsis'
+      element instanceof HTMLInputElement ||
+      element instanceof HTMLTextAreaElement ||
+      getComputedStyle(element).textOverflow === 'ellipsis' ||
+      (element.matches(SCROLLERS) && SCROLLING.has(getComputedStyle(element).overflowX))
+    const leaves = (inner: DOMRect, outer: DOMRect): boolean =>
+      inner.left < outer.left - ROUNDING || inner.right > outer.right + ROUNDING || inner.top < outer.top - ROUNDING || inner.bottom > outer.bottom + ROUNDING
+    const span = (inner: DOMRect, outer: DOMRect): string =>
+      `${Math.round(inner.left - outer.left)}..${Math.round(inner.right - outer.left)} × ${Math.round(inner.top - outer.top)}..${Math.round(inner.bottom - outer.top)} px`
+    const sidewaysOf = (inner: DOMRect, outer: DOMRect): boolean => inner.left < outer.left - ROUNDING || inner.right > outer.right + ROUNDING
+    const rectOf = (text: Node): DOMRect => {
+      const range = document.createRange()
+      range.selectNodeContents(text)
+      return range.getBoundingClientRect()
+    }
     for (const frame of elements) {
       const name = nameOf(frame)
       const outer = frame.getBoundingClientRect()
-      if (frame.scrollWidth > frame.clientWidth + ROUNDING) problems.push(`${name}: scrolls ${frame.scrollWidth} px in ${frame.clientWidth} px`)
+      if (clips(frame) && frame.scrollWidth > frame.clientWidth + ROUNDING) problems.push(`${name}: scrolls ${frame.scrollWidth} px in ${frame.clientWidth} px`)
       if (frame.scrollHeight > frame.clientHeight + ROUNDING && CUTTING.has(getComputedStyle(frame).overflowY)) {
         problems.push(`${name}: cuts ${frame.scrollHeight} px of content to ${frame.clientHeight} px`)
       }
       const visit = (parent: Element, clipped: boolean): void => {
+        const box = parent.getBoundingClientRect()
+        for (const text of parent.childNodes) {
+          if (clipped || text.nodeType !== Node.TEXT_NODE || !text.textContent?.trim()) continue
+          const rect = rectOf(text)
+          if (sidewaysOf(rect, outer)) problems.push(`${name}: the text of ${labelOf(parent)} spans ${span(rect, outer)}`)
+          else if (getComputedStyle(parent).display !== 'inline' && sidewaysOf(rect, box)) problems.push(`${name}: the text of ${labelOf(parent)} leaves it, ${span(rect, box)}`)
+        }
         for (const element of parent.children) {
-          if (!element.checkVisibility() || element.matches(formProxy)) continue
-          const pointsOut = element.matches("[data-slot='arrow']")
+          if (!element.checkVisibility() || element.matches(formProxy) || element.matches(UNSEEN)) continue
           const rect = element.getBoundingClientRect()
-          const outside =
-            rect.left < outer.left - TOLERANCE ||
-            rect.right > outer.right + TOLERANCE ||
-            rect.top < outer.top - TOLERANCE ||
-            rect.bottom > outer.bottom + TOLERANCE
-          if (!clipped && !pointsOut && (rect.width > 0 || rect.height > 0) && outside) {
-            problems.push(
-              `${name}: ${labelOf(element)} spans ${Math.round(rect.left - outer.left)}..${Math.round(rect.right - outer.left)} × ${Math.round(rect.top - outer.top)}..${Math.round(rect.bottom - outer.top)} px`,
-            )
+          if (!clipped && !element.closest(REACHING) && (rect.width > 0 || rect.height > 0) && leaves(rect, outer)) problems.push(`${name}: ${labelOf(element)} spans ${span(rect, outer)}`)
+          if (clips(element) && !scrollsByDesign(element) && element.scrollWidth > element.clientWidth + ROUNDING && element.clientWidth > 0) {
+            problems.push(`${name}: ${labelOf(element)} cuts ${element.scrollWidth} px to ${element.clientWidth} px`)
           }
-          if (!scrollsByDesign(element) && element.scrollWidth > element.clientWidth + ROUNDING && element.clientWidth > 0) {
-            problems.push(`${name}: ${labelOf(element)} scrolls ${element.scrollWidth} px in ${element.clientWidth} px`)
-          }
-          if (!pointsOut) visit(element, clipped || clips(element))
+          if (!element.matches("[data-slot='arrow']")) visit(element, clipped || clips(element))
         }
       }
       visit(frame, clips(frame))

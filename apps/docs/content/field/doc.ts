@@ -11,7 +11,7 @@ export const doc: ComponentDoc = {
     {
       id: 'A',
       demo: 'Beside',
-      title: 'Name beside the control',
+      title: 'Name beside',
       good: ['Settings read like a list: names on the left, values on the right.', 'Fields of one card share their columns, so the controls line up.'],
       bad: ['Needs 400 px. In less room the name moves above by itself.'],
       pick: true,
@@ -19,7 +19,7 @@ export const doc: ComponentDoc = {
     {
       id: 'B',
       demo: 'Above',
-      title: 'Name above the control',
+      title: 'Name above',
       good: ['Fits any width and any length of the name.', 'The control gets the full width, good for long values.'],
       bad: ['The same form is over one and a half times as tall.'],
     },

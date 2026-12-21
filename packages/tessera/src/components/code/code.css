@@ -2,7 +2,10 @@
   [data-component='code'] > [data-slot='header'] {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     gap: var(--ts-space-group);
+  }
+
+  [data-component='code'] > [data-slot='header'] > [data-slot='title'] {
+    flex: 1;
   }
 }

@@ -35,6 +35,10 @@
     --ts-color-on-danger: #ffffff;
     --ts-color-on-info: #ffffff;
     --ts-color-scrim: rgb(0 0 0 / 0.18);
+    --ts-color-code-word: oklch(48% 0.11 320);
+    --ts-color-code-name: oklch(48% 0.11 255);
+    --ts-color-code-string: oklch(48% 0.11 155);
+    --ts-color-code-number: oklch(48% 0.11 60);
   }
 
   [data-mode="dark"] {
@@ -63,6 +67,10 @@
     --ts-color-danger: oklch(65% 0.185 24);
     --ts-color-info: oklch(69% 0.145 254);
     --ts-color-scrim: rgb(0 0 0 / 0.4);
+    --ts-color-code-word: oklch(80% 0.085 320);
+    --ts-color-code-name: oklch(80% 0.085 255);
+    --ts-color-code-string: oklch(80% 0.085 155);
+    --ts-color-code-number: oklch(80% 0.085 60);
   }
 
   [data-mode="dark"][data-neutral="k1"] {

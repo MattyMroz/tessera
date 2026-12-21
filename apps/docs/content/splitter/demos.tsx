@@ -21,36 +21,43 @@ const LAYERS = [
   { id: 'date', label: 'Date', icon: <Type /> },
 ]
 
+const OUTLINE = [
+  { id: 'one', label: 'Chapter 1' },
+  { id: 'two', label: 'Chapter 2' },
+  { id: 'three', label: 'Chapter 3' },
+]
+
 const EVEN = [1, 1]
 
 export function Preview() {
   return (
-    <div className="h-72 w-full">
+    <div className="h-64 w-full">
       <Splitter>
-        <SplitterPanel share={2} min={128} collapsible>
+        <SplitterPanel share={3} min={128} collapsible>
           <Card>
             <CardHeader title="Layers" level={3} />
             <Tree aria-label="Layers" nodes={LAYERS} defaultSelected="cover" />
           </Card>
         </SplitterPanel>
         <SplitterHandle aria-label="Layers" />
-        <SplitterPanel share={3} min={160}>
-          <Card>
-            <CardHeader title="Poster" level={3} description="1080 × 1350 px" />
-            <Text as="p">Drag the space between two islands. Past the smallest size it resists, and a side island closes.</Text>
-          </Card>
-        </SplitterPanel>
-        <SplitterHandle aria-label="Poster" />
-        <SplitterPanel share={2} min={128} collapsible>
-          <Card>
-            <CardHeader title="Cover" level={3} />
-            <div className="grid gap-inset">
-              <NumberField aria-label="X" start="X" defaultValue={120} />
-              <NumberField aria-label="Y" start="Y" defaultValue={48} />
-              <NumberField aria-label="Width" start="W" min={1} defaultValue={840} />
-              <NumberField aria-label="Height" start="H" min={1} defaultValue={560} />
-            </div>
-          </Card>
+        <SplitterPanel share={5} min={208}>
+          <Splitter orientation="vertical">
+            <SplitterPanel min={88}>
+              <Card>
+                <CardHeader title="Poster" level={3} description="1080 × 1350 px" />
+              </Card>
+            </SplitterPanel>
+            <SplitterHandle aria-label="Poster" />
+            <SplitterPanel min={104} collapsible>
+              <Card>
+                <CardHeader title="Cover" level={3} />
+                <div className="grid grid-cols-2 gap-group">
+                  <NumberField aria-label="Width" start="W" min={1} defaultValue={840} />
+                  <NumberField aria-label="Height" start="H" min={1} defaultValue={560} />
+                </div>
+              </Card>
+            </SplitterPanel>
+          </Splitter>
         </SplitterPanel>
       </Splitter>
     </div>
@@ -154,29 +161,28 @@ export function Sidebar() {
   )
 }
 
-export function Rows() {
+export function Columns() {
   return (
-    <div className="h-80 w-full">
+    <div className="h-64 w-full">
       <Splitter>
-        <SplitterPanel share={2} min={96}>
-          <Splitter orientation="vertical">
-            <SplitterPanel min={64}>
-              <Card>
-                <CardHeader title="Outline" level={3} />
-              </Card>
-            </SplitterPanel>
-            <SplitterHandle aria-label="Outline" />
-            <SplitterPanel min={64} collapsible>
-              <Card>
-                <CardHeader title="Notes" level={3} />
-              </Card>
-            </SplitterPanel>
-          </Splitter>
-        </SplitterPanel>
-        <SplitterHandle aria-label="Side column" />
-        <SplitterPanel share={3} min={120}>
+        <SplitterPanel share={2} min={140} collapsible>
           <Card>
-            <CardHeader title="Chapter 3" level={3} description="1,240 words" />
+            <CardHeader title="Outline" level={3} />
+            <Tree aria-label="Outline" nodes={OUTLINE} defaultSelected="two" />
+          </Card>
+        </SplitterPanel>
+        <SplitterHandle aria-label="Outline" />
+        <SplitterPanel share={3} min={160}>
+          <Card>
+            <CardHeader title="Chapter 2" level={3} description="1,240 words" />
+            <Text as="p">The train was late again, so the whole town was waiting on the platform.</Text>
+          </Card>
+        </SplitterPanel>
+        <SplitterHandle aria-label="Chapter 2" />
+        <SplitterPanel share={2} min={128} collapsible>
+          <Card>
+            <CardHeader title="Notes" level={3} />
+            <Text as="p">Name the town here.</Text>
           </Card>
         </SplitterPanel>
       </Splitter>

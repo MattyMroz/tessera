@@ -31,8 +31,13 @@
     }
 
     & > [data-slot='field'] > [data-slot='input'] {
-      flex: 1 1 auto;
+      flex: 1 1 0;
+      min-inline-size: calc(var(--ts-size-height) - var(--ts-shape-stroke) - var(--ts-shape-stroke));
       cursor: inherit;
+    }
+
+    &[data-variant='inline'] > [data-slot='field'] > [data-slot='input'] {
+      min-inline-size: 0;
     }
 
     &[data-align='end'] > [data-slot='field'] > [data-slot='input'] {
@@ -44,22 +49,25 @@
     }
 
     & > [data-slot='field'] > [data-slot='letter'],
+    & > [data-slot='field'] > [data-slot='word'],
     & > [data-slot='field'] > [data-slot='unit'] {
       flex: 0 1 auto;
       align-self: baseline;
+      min-inline-size: 0;
       overflow: hidden;
       color: var(--ts-color-secondary-label);
       text-overflow: ellipsis;
     }
 
-    & > [data-slot='field'] > [data-slot='letter'] {
-      min-inline-size: var(--ts-size-icon);
+    & > [data-slot='field'] > [data-slot='letter'],
+    & > [data-slot='field'] > [data-slot='word'] {
       font-weight: var(--ts-type-weight-medium);
-      text-align: center;
     }
 
-    & > [data-slot='field'] > [data-slot='unit'] {
-      min-inline-size: 0;
+    & > [data-slot='field'] > [data-slot='letter'] {
+      flex: none;
+      min-inline-size: var(--ts-size-icon);
+      text-align: center;
     }
 
     & > [data-slot='field'] > [data-slot='unit']:not([data-spaced]) {
@@ -99,6 +107,7 @@
     }
 
     &[data-variant='inline'] {
+      max-inline-size: calc(100% + var(--ts-size-gap) + var(--ts-shape-stroke));
       margin-block: calc(-1 * var(--ts-size-gap));
       margin-inline-end: calc(-1 * (var(--ts-size-gap) + var(--ts-shape-stroke)));
     }
@@ -159,6 +168,7 @@
       inline-size: var(--ts-size-height);
       block-size: var(--ts-size-height);
       margin: calc(-1 * var(--ts-shape-stroke));
+      margin-inline-start: calc(-1 * var(--ts-size-gap));
     }
 
     &[data-variant='arrows'] [data-slot='step'] {

@@ -5,6 +5,7 @@ import {
   ACCENT_NAMES,
   ALPHA,
   BLACKS,
+  CODE_INKS,
   DARK_FOREGROUND,
   DARK_LADDER,
   DEFAULT_NEUTRAL,
@@ -62,6 +63,10 @@ export const COLOR_ROLES = [
   'on-danger',
   'on-info',
   'scrim',
+  'code-word',
+  'code-name',
+  'code-string',
+  'code-number',
 ] as const
 
 export type ColorRole = (typeof COLOR_ROLES)[number]
@@ -170,11 +175,16 @@ function darkTones(neutral: Neutral): NeutralTones {
 function neutralRoles(mode: Mode, neutral: Neutral): Roles {
   const { ink, ...tones } = mode === 'light' ? LIGHT_NEUTRAL : darkTones(neutral)
   const alpha = ALPHA[mode]
+  const inks = CODE_INKS[mode]
   return {
     ...tones,
     separator: rgba(ink, alpha.separator),
     'control-border': rgba(ink, alpha['control-border']),
     scrim: rgba(SCRIM_INK, alpha.scrim),
+    'code-word': sourceOklch(inks.word),
+    'code-name': sourceOklch(inks.name),
+    'code-string': sourceOklch(inks.string),
+    'code-number': sourceOklch(inks.number),
   }
 }
 

@@ -24,6 +24,12 @@
       color: var(--ts-color-secondary-label);
     }
 
+    & > [data-slot='header'] > [data-slot='title'] {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
     & > [data-slot='content'] {
       margin: 0;
       padding: var(--ts-space-card);
@@ -48,20 +54,23 @@
     }
   }
 
-  [data-recipe='code'] [data-slot='token'] {
-    color: var(--ts-color-secondary-label);
+  [data-recipe='code'] [data-slot='token'][data-token='word'] {
+    color: var(--ts-color-code-word);
   }
 
   [data-recipe='code'] [data-slot='token'][data-token='name'] {
-    color: var(--ts-color-label);
-    font-weight: var(--ts-type-weight-semibold);
+    color: var(--ts-color-code-name);
   }
 
   [data-recipe='code'] [data-slot='token'][data-token='string'] {
-    color: var(--ts-color-label);
+    color: var(--ts-color-code-string);
+  }
+
+  [data-recipe='code'] [data-slot='token'][data-token='number'] {
+    color: var(--ts-color-code-number);
   }
 
   [data-recipe='code'] [data-slot='token']:is([data-token='comment'], [data-token='sign']) {
-    color: var(--ts-color-tertiary-label);
+    color: var(--ts-color-hint-label);
   }
 }

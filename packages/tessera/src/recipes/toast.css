@@ -100,14 +100,14 @@
 
     & [data-slot='message'] > [data-slot='icon'] {
       inline-size: var(--ts-size-icon);
-      block-size: var(--ts-size-icon);
+      block-size: var(--ts-size-leading);
       color: var(--ts-color-secondary-label);
     }
 
     & [data-slot='message'] > [data-slot='icon'] > svg {
       display: block;
-      inline-size: 100%;
-      block-size: 100%;
+      inline-size: var(--ts-size-icon);
+      block-size: var(--ts-size-icon);
       stroke-width: var(--ts-size-icon-stroke);
     }
 

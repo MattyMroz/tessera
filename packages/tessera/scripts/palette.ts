@@ -53,6 +53,11 @@ export const STATUS_COLORS = {
   dark: { success: [0.72, 0.155, 151], warning: [0.76, 0.145, 60], danger: [0.65, 0.185, 24], info: [0.69, 0.145, 254] },
 } as const satisfies Record<Mode, Record<Status, Oklch>>
 
+export const CODE_INKS = {
+  light: { word: [0.48, 0.11, 320], name: [0.48, 0.11, 255], string: [0.48, 0.11, 155], number: [0.48, 0.11, 60] },
+  dark: { word: [0.8, 0.085, 320], name: [0.8, 0.085, 255], string: [0.8, 0.085, 155], number: [0.8, 0.085, 60] },
+} as const satisfies Record<Mode, Record<'word' | 'name' | 'string' | 'number', Oklch>>
+
 export const DARK_FOREGROUND: Oklch = [0.13, 0, 0]
 
 export const WHITE = '#ffffff'

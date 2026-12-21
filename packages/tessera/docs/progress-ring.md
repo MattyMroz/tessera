@@ -22,7 +22,7 @@ Every other `<span>` prop reaches the element. ProgressRing takes no `className`
 - The stroke is the unit of the drawing: the `viewBox` is 8 strokes wide (alone) or 16 (around a value), and the circle touches its edges from inside. So the center of the ring is the center of the box at every size and zoom, nothing is cut off, and the stroke is an eighth of a button of the same size in both forms: 2, 2.5, 3, 3.5 and 4.5 px.
 - The arc is a path that starts at 12 o'clock and stops a little before it, with `pathLength` set to the share of the circle it covers. `stroke-dasharray` is then the share itself, and an unfinished arc cannot close: from 93% (alone) or 96.5% (around a value) up to the end one small gap stays. Only `max` draws the closed circle.
 - The centers of the round ends stand on the value, so half reaches from 12 to 6 o'clock.
-- The text in the middle is centered like the label of a button: by the height of its capital letters.
+- The text in the middle is centered like the label of a button: by the height of its capital letters. While the value changes, every digit has the same width, so the text does not jump; a finished value stands still, so it gets ordinary digits and `100%` fits the smallest ring too.
 
 ## Rendered attributes
 

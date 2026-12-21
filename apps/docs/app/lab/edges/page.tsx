@@ -14,31 +14,53 @@ import { CompositionSample } from './composition'
 import { ChoiceListsSample, MovingTargetSample } from './indicator-samples'
 import { OverflowSample } from './overflow'
 import { ScopeSample } from './scope-sample'
+import { AccordionEdge } from './sections/accordion'
 import { AlertEdge } from './sections/alert'
 import { AlertDialogEdge } from './sections/alert-dialog'
+import { AvatarEdge } from './sections/avatar'
 import { BadgeEdge } from './sections/badge'
+import { BreadcrumbEdge } from './sections/breadcrumb'
 import { ButtonEdge } from './sections/button'
 import { ButtonGroupEdge } from './sections/button-group'
 import { CardEdge } from './sections/card'
 import { CheckboxEdge } from './sections/checkbox'
+import { CodeEdge } from './sections/code'
+import { ComboboxEdge } from './sections/combobox'
 import { ContextMenuEdge } from './sections/context-menu'
 import { DialogEdge } from './sections/dialog'
+import { EmptyStateEdge } from './sections/empty-state'
 import { FieldEdge } from './sections/field'
 import { HeadingEdge } from './sections/heading'
 import { InputEdge } from './sections/input'
 import { KbdEdge } from './sections/kbd'
 import { MenuEdge } from './sections/menu'
 import { MenubarEdge } from './sections/menubar'
+import { NavEdge } from './sections/nav'
+import { NumberFieldEdge } from './sections/number-field'
+import { PaginationEdge } from './sections/pagination'
 import { PopoverEdge } from './sections/popover'
+import { ProgressEdge } from './sections/progress'
+import { ProgressRingEdge } from './sections/progress-ring'
 import { RadioEdge } from './sections/radio'
+import { ScrollAreaEdge } from './sections/scroll-area'
 import { SelectEdge } from './sections/select'
+import { SeparatorEdge } from './sections/separator'
+import { SkeletonEdge } from './sections/skeleton'
 import { SliderEdge } from './sections/slider'
+import { SpinnerEdge } from './sections/spinner'
+import { SplitterEdge } from './sections/splitter'
 import { SwatchEdge } from './sections/swatch'
 import { SwitchEdge } from './sections/switch'
+import { TableEdge } from './sections/table'
+import { TabsEdge } from './sections/tabs'
 import { TextEdge } from './sections/text'
 import { TextareaEdge } from './sections/textarea'
+import { ToastEdge } from './sections/toast'
+import { ToggleEdge } from './sections/toggle'
 import { ToggleGroupEdge } from './sections/toggle-group'
+import { ToolbarEdge } from './sections/toolbar'
 import { TooltipEdge } from './sections/tooltip'
+import { TreeEdge } from './sections/tree'
 
 const TOOLS = [
   { label: 'Select', Icon: MousePointer2 },
@@ -146,6 +168,28 @@ export default function Page() {
       <FieldEdge />
       <TextareaEdge />
       <AlertDialogEdge />
+      <ToggleEdge />
+      <ToolbarEdge />
+      <NumberFieldEdge />
+      <ComboboxEdge />
+      <NavEdge />
+      <TabsEdge />
+      <BreadcrumbEdge />
+      <PaginationEdge />
+      <TreeEdge />
+      <ToastEdge />
+      <TableEdge />
+      <CodeEdge />
+      <AccordionEdge />
+      <AvatarEdge />
+      <EmptyStateEdge />
+      <ProgressEdge />
+      <ProgressRingEdge />
+      <SeparatorEdge />
+      <SkeletonEdge />
+      <SpinnerEdge />
+      <ScrollAreaEdge />
+      <SplitterEdge />
 
       <Foundation title="Composition">
         <CompositionSample />

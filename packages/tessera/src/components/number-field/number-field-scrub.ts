@@ -3,6 +3,19 @@ import { bandStretch, TAP_SLOP } from '../../parts/range'
 import { readMotion } from '../../sliding/motion'
 import { perPixel, settle, SHIFT_FACTOR, within, type Scale } from './number-field-values'
 
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const PRIMARY_BUTTON = 0
+const HOLD_DELAY = 400
+const HOLD_PACE = 60
+const STRETCH_SHARE = 0.175
+const FIELD = "[data-slot='input']"
+const STEP = "[data-slot='step']"
+const LOCKED = ':disabled, [readonly]'
+const SPENT = "[aria-disabled='true']"
+const RTL = ':dir(rtl)'
+const PRESSING = 'data-pressing'
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export type ScrubOptions = {
@@ -29,24 +42,21 @@ type Grip = {
 
 type Hold = { start(event: PointerEvent): boolean; stop(): void }
 
-// ── Constants ─────────────────────────────────────────────────────────────────
+// ── Elements ──────────────────────────────────────────────────────────────────
 
-const PRIMARY_BUTTON = 0
-const HOLD_DELAY = 400
-const HOLD_PACE = 60
-const STRETCH_SHARE = 0.175
-const FIELD = "[data-slot='input']"
-const STEP = "[data-slot='step']"
-const LOCKED = ':disabled, [readonly]'
-const SPENT = "[aria-disabled='true']"
-const RTL = ':dir(rtl)'
-const PRESSING = 'data-pressing'
+function fieldIn(root: HTMLElement): HTMLInputElement | null {
+  return root.querySelector<HTMLInputElement>(FIELD)
+}
 
-// ── Buttons ───────────────────────────────────────────────────────────────────
+function isLocked(root: HTMLElement): boolean {
+  return fieldIn(root)?.matches(LOCKED) === true
+}
 
 function stepAt(target: EventTarget | null): HTMLElement | null {
   return target instanceof Element ? target.closest<HTMLElement>(STEP) : null
 }
+
+// ── Buttons ───────────────────────────────────────────────────────────────────
 
 function connectHold(root: HTMLElement, { onHold, onStep, onStepped }: ScrubOptions): Hold {
   const view = root.ownerDocument.defaultView
@@ -76,7 +86,7 @@ function connectHold(root: HTMLElement, { onHold, onStep, onStepped }: ScrubOpti
       const pressed = stepAt(event.target)
       if (!pressed) return false
       stop()
-      if (pressed.matches(SPENT) || root.querySelector(FIELD)?.matches(LOCKED)) return true
+      if (pressed.matches(SPENT) || isLocked(root)) return true
       button = pressed
       button.addEventListener('pointerleave', stop)
       view?.addEventListener('pointerup', stop)
@@ -96,9 +106,7 @@ export function connectScrub(root: HTMLElement, options: ScrubOptions): () => vo
   const hold = connectHold(root, options)
   let held: Grip | undefined
 
-  const field = (): HTMLInputElement | null => root.querySelector<HTMLInputElement>(FIELD)
-
-  const editing = (): boolean => root.ownerDocument.activeElement === field()
+  const editing = (): boolean => root.ownerDocument.activeElement === fieldIn(root)
 
   const show = (value: number, grip: Grip): void => {
     const next = settle(value, options.scale())
@@ -134,7 +142,7 @@ export function connectScrub(root: HTMLElement, options: ScrubOptions): () => vo
     root.removeEventListener('pointercancel', release)
     root.ownerDocument.removeEventListener('keydown', cancel, { capture: true })
     if (root.hasPointerCapture(grip.pointer)) root.releasePointerCapture(grip.pointer)
-    field()?.parentElement?.removeAttribute(PRESSING)
+    fieldIn(root)?.parentElement?.removeAttribute(PRESSING)
     spring()
     if (grip.shown !== grip.from) options.onCommit(grip.shown)
   }
@@ -154,7 +162,7 @@ export function connectScrub(root: HTMLElement, options: ScrubOptions): () => vo
       if (Math.abs(event.clientX - held.x) <= TAP_SLOP) return
       held.moved = true
       held.x = event.clientX
-      field()?.parentElement?.setAttribute(PRESSING, '')
+      fieldIn(root)?.parentElement?.setAttribute(PRESSING, '')
       return
     }
     const scale = options.scale()
@@ -170,13 +178,13 @@ export function connectScrub(root: HTMLElement, options: ScrubOptions): () => vo
     const tapped = !held.moved
     release()
     if (!tapped) return
-    const input = field()
+    const input = fieldIn(root)
     input?.focus({ preventScroll: true })
     input?.select()
   }
 
   const down = (event: PointerEvent): void => {
-    if (event.button !== PRIMARY_BUTTON || held || hold.start(event) || editing() || field()?.matches(LOCKED)) return
+    if (event.button !== PRIMARY_BUTTON || held || hold.start(event) || editing() || isLocked(root)) return
     const { width, height } = root.getBoundingClientRect()
     const from = options.value()
     held = { pointer: event.pointerId, from, way: root.matches(RTL) ? -1 : 1, width, height, x: event.clientX, wanted: from, shown: from, moved: false }

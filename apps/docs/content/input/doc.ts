@@ -62,6 +62,6 @@ export const doc: ComponentDoc = {
     'Size: the height of a button of the same size, so both stand in one row.',
     'Shape: a capsule at full corners. Text keeps 16 px from its edge, an icon 10 px.',
     'State: rest, hover and press are three steps of one ink.',
-    'Focus: one ring around the whole field with its icon and button, also after a click.',
+    'Focus: a thin line and a soft glow around the whole field with its icon and button, also after a click.',
   ],
 }

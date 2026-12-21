@@ -22,6 +22,7 @@
       position: relative;
       isolation: isolate;
       min-inline-size: 0;
+      overflow: clip;
       color: var(--ts-color-secondary-label);
       font-family: var(--ts-type-family-sans);
       font-size: max(var(--ts-type-mini-size), var(--ts-size-text) - var(--ts-space-segment));
@@ -33,6 +34,9 @@
     }
 
     & > [data-slot='face'] > [data-slot='label'] {
+      max-inline-size: var(--ts-size-step);
+      overflow: clip;
+      text-overflow: ellipsis;
       padding-block: var(--ts-size-cap-pad);
       text-box: trim-both cap alphabetic;
     }
@@ -74,7 +78,7 @@
       opacity: 0;
     }
 
-    & > [data-slot='face']:has(> [data-slot='photo'])::after {
+    & > [data-slot='face']:has(> [data-slot='photo']:not([data-loading], [data-error]))::after {
       content: '';
       border: var(--ts-shape-stroke) solid color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-rest) * 100%), transparent);
     }
@@ -97,11 +101,12 @@
       background: var(--_tint);
     }
 
-    &[data-variant='group'] > [data-recipe='avatar'] {
-      isolation: isolate;
+    &[data-variant='group'] {
+      padding-inline-start: var(--ts-size-rail);
     }
 
-    &[data-variant='group'] > [data-recipe='avatar']:not(:first-child) {
+    &[data-variant='group'] > [data-recipe='avatar'] {
+      isolation: isolate;
       margin-inline-start: calc(-1 * var(--ts-size-rail));
     }
 

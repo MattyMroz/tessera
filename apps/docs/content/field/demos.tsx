@@ -4,6 +4,7 @@ import { Button } from '@mattymroz/tessera/button'
 import { Card, CardActions } from '@mattymroz/tessera/card'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@mattymroz/tessera/field'
 import { Input } from '@mattymroz/tessera/input'
+import { Radio, RadioGroup } from '@mattymroz/tessera/radio'
 import { Textarea } from '@mattymroz/tessera/textarea'
 import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
 import { useRef, useState } from 'react'
@@ -26,7 +27,6 @@ export function Preview() {
         </Field>
         <Field>
           <FieldLabel>Updates</FieldLabel>
-          <FieldDescription>How often we write to you.</FieldDescription>
           <ToggleGroup aria-label="Updates" defaultValue="Weekly">
             <ToggleGroupItem value="Daily">Daily</ToggleGroupItem>
             <ToggleGroupItem value="Weekly">Weekly</ToggleGroupItem>
@@ -108,7 +108,10 @@ export function Locked() {
         <Field>
           <FieldLabel>Your role</FieldLabel>
           <FieldDescription>Anyone can see it.</FieldDescription>
-          <Input defaultValue="Editor" />
+          <RadioGroup defaultValue="editor">
+            <Radio value="editor">Editor</Radio>
+            <Radio value="reader">Reader</Radio>
+          </RadioGroup>
         </Field>
       </Card>
     </div>

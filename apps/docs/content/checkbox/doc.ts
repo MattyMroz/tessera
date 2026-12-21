@@ -19,7 +19,7 @@ export const doc: ComponentDoc = {
     {
       id: 'B',
       demo: 'Before',
-      title: 'Box at the end of the row',
+      title: 'Box at the end',
       good: ['The names start at the edge, like all other text of a card.'],
       bad: ['The wider the row, the harder it is to see which box belongs to which name.'],
     },

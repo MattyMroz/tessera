@@ -4,7 +4,7 @@ export const doc: ComponentDoc = {
   name: 'splitter',
   title: 'Splitter',
   group: 'Layout',
-  summary: 'Panels side by side whose sizes you drag. The handle is the space between them and shows only under the pointer.',
+  summary: 'Panels whose sizes you drag. The handle is the space between them and shows only under the pointer.',
   use: ['Two or more parts of one screen that people size for themselves: a list and a page, code and its result.', 'A side panel that can be pushed away and brought back.'],
   avoid: ['The parts never need another size. Use a plain layout.', 'A phone. Show one part at a time, with Tabs or a separate page.'],
   variants: [
@@ -33,7 +33,7 @@ export const doc: ComponentDoc = {
   ],
   examples: [
     { demo: 'Sidebar', title: 'A side panel that closes', text: 'Push it below half of its smallest size, press Enter on the edge, or use the button. The page holds the state.' },
-    { demo: 'Rows', title: 'Rows inside a column', text: 'A splitter inside a panel. Each one moves only its own edge.' },
+    { demo: 'Columns', title: 'Three columns', text: 'An edge moves only the two panels beside it. Past the smallest size they resist, and a side panel closes.' },
     { demo: 'Remembered', title: 'Sizes that are kept', text: 'The page gets the new shares when the edge is released, so it can save them.' },
   ],
   parts: [

@@ -10,8 +10,13 @@
   [data-component='toast'] [data-slot='message'] {
     display: grid;
     grid-template-columns: auto 1fr;
-    align-items: center;
+    align-items: start;
     gap: var(--ts-space-inset) var(--ts-space-group);
+  }
+
+  [data-component='toast'] [data-slot='message'] > [data-slot='icon'] {
+    display: grid;
+    align-items: center;
   }
 
   [data-component='toast'] [data-slot='message'] > [data-slot='title']:first-child {

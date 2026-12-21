@@ -27,7 +27,7 @@ Without content a block fills the box around it and is at least as tall as a but
 
 ## Rendered attributes
 
-`<div inert data-component="skeleton" data-recipe="skeleton" data-variant data-loading>` with the content and, for `sweep`, a `data-slot="light"`. The shapes are `data-slot="text"`, `data-slot="line"` with a `data-slot="bar"`, `data-slot="circle"` and `data-slot="block"`. When `loading` ends, `inert`, `data-loading` and the light go away and the slots stay as neutral wrappers.
+`<div inert data-component="skeleton" data-recipe="skeleton" data-variant data-loading>` with the content and, for `sweep`, a `data-slot="light"` that cuts the traveling `data-slot="beam"`. The shapes are `data-slot="text"`, `data-slot="circle"` and `data-slot="block"`, each around a `data-slot="content"` that is hidden while loading, and `data-slot="line"` with a `data-slot="bar"`. When `loading` ends, `inert`, `data-loading` and the light go away and the slots stay as neutral wrappers.
 
 ## Behaviour
 
