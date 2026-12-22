@@ -307,6 +307,10 @@ apps/docs/playwright-report/
 !.claude/
 !.claude/settings.json
 !.claude/commands/
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/design-rules/
+!.claude/skills/tessera-element/
 !.worktrees/
 !.worktrees/.gitkeep
 !.vscode/
