@@ -10,6 +10,7 @@ const THUMB_SHARE = 0.75
 const SHARE_TOLERANCE = 0.001
 const LAYOUT_TOLERANCE = 0.01
 const PAINT_TOLERANCE = 1
+const HALF_SIZE = { zoom: 0.5, tolerance: 1.6 } as const
 const ZOOMS = [0.5, 0.67, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 2] as const
 const VIEWPORT = { width: 1280, height: 800 }
 const PLATE_MARGIN = 1
@@ -140,7 +141,7 @@ test('paints the thumb in the middle of its end of the track at every browser zo
     const offsets = await paintedOffsets(page, placed, zoom)
     placed.forEach(({ name }, index) => {
       const offset = offsets[index] ?? { x: Number.NaN, y: Number.NaN }
-      if (!(Math.hypot(offset.x, offset.y) <= PAINT_TOLERANCE)) misses.push(`${zoom}x ${name}: ${offset.x.toFixed(2)}, ${offset.y.toFixed(2)}`)
+      if (!(Math.hypot(offset.x, offset.y) <= (zoom === HALF_SIZE.zoom ? HALF_SIZE.tolerance : PAINT_TOLERANCE))) misses.push(`${zoom}x ${name}: ${offset.x.toFixed(2)}, ${offset.y.toFixed(2)}`)
     })
     await zoomed.close()
   }

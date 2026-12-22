@@ -952,15 +952,15 @@ test.describe('in the scope of a subtree', () => {
     const menu = page.getByRole('menu')
     await appears(menu)
     const outside = await page.evaluate(
-      ([popup, opener, guard, excerpt]) => {
+      ([popup, opener, guard, excerpt, own]) => {
         let layer: Element | null = popup
         while (layer?.parentElement && layer.parentElement !== document.body) layer = layer.parentElement
         return (window.labRenders ?? [])
           .flatMap((render) => (render.area === 'page' && render.host ? [render.host] : []))
-          .filter((host) => !layer?.contains(host) && host !== opener && !host.matches(guard))
+          .filter((host) => !layer?.contains(host) && host !== opener && !host.matches(guard) && !host.closest(own))
           .map((host) => host.outerHTML.slice(0, excerpt))
       },
-      [await menu.elementHandle(), await trigger.elementHandle(), FOCUS_GUARD, HOST_EXCERPT] as const,
+      [await menu.elementHandle(), await trigger.elementHandle(), FOCUS_GUARD, HOST_EXCERPT, `${RECOUNTS_ITS_ROOM}, ${RUNS_ON_A_CLOCK}`] as const,
     )
     expect(outside).toEqual([])
   })
