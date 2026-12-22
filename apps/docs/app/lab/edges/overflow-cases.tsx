@@ -23,6 +23,7 @@ import { Dialog, DialogPopup, DialogTitle, DialogTrigger } from '@mattymroz/tess
 import { EmptyState } from '@mattymroz/tessera/empty-state'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@mattymroz/tessera/field'
 import { Heading } from '@mattymroz/tessera/heading'
+import { InlineEdit } from '@mattymroz/tessera/inline-edit'
 import { Input } from '@mattymroz/tessera/input'
 import { Item, ItemList } from '@mattymroz/tessera/item'
 import { Kbd } from '@mattymroz/tessera/kbd'
@@ -168,6 +169,16 @@ const INPUTS: readonly OverflowCase[] = [
       <>
         <PasswordField aria-label="Long password" showLabel="Show" capsLockLabel="Caps Lock is on" defaultValue={text} defaultRevealed start={<Link />} />
         <PasswordField variant="word" aria-label="Long password with a word" showLabel="Show" hideLabel="Hide" capsLockLabel="Caps Lock is on" defaultValue={text} />
+      </>
+    ),
+  ],
+  [
+    'inline-edit',
+    (text) => (
+      <>
+        <InlineEdit aria-label="Long name" placeholder="Name" defaultValue={text} />
+        <InlineEdit variant="buttons" labels={{ edit: 'Edit', save: 'Save', cancel: 'Cancel' }} aria-label="Long name with buttons" placeholder="Name" defaultValue={text} />
+        <InlineEdit multiline aria-label="Long note" placeholder="Note" defaultValue={text} />
       </>
     ),
   ],

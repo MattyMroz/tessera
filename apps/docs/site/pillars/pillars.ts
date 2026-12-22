@@ -45,7 +45,7 @@ const FACTS: Readonly<Record<PillarName, Omit<Pillar, 'name'>>> = {
     title: 'Layout',
     text: 'How boxes share the room: as many columns as fit, and no panel under its least width.',
     axes: ['density'],
-    ready: false,
+    ready: true,
   },
   shape: {
     title: 'Shape',

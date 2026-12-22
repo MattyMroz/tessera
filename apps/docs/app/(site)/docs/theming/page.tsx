@@ -14,7 +14,7 @@ const SECTIONS = [
 const APP = `import type { Theme } from '@mattymroz/tessera/theme/theme'
 
 export const reader: Theme = {
-  accent: 'violet',
+  accent: '#7c3aed',
   corners: 'lg',
   density: 'default',
   sliding: 'stretch',
@@ -22,7 +22,11 @@ export const reader: Theme = {
 
 const PART = `<div data-size="sm" data-corners="md" data-sliding="glide">
   <Toolbar />
-</div>`
+</div>
+
+<section data-mode="dark" data-accent="teal" data-neutral="k2">
+  <Player />
+</section>`
 
 export default function ThemingPage() {
   return (
@@ -30,10 +34,14 @@ export default function ThemingPage() {
       <DocSection id="live" title="Try it live" text="The choices apply to the whole site and stay in this browser.">
         <ThemePanel />
       </DocSection>
-      <DocSection id="app" title="A theme for an app" text="Black and white is the default. One line changes the accent everywhere.">
+      <DocSection id="app" title="A theme for an app" text="Black and white is the default. An accent is a name from the list above or any color of CSS, and one line changes it everywhere.">
         <SourceCode title="theme.ts" code={APP} />
       </DocSection>
-      <DocSection id="part" title="A part of a page" text="Size, density, corners, curve, motion and sliding can change for one part. Color belongs to the whole page.">
+      <DocSection
+        id="part"
+        title="A part of a page"
+        text="Size, density, corners, curve, motion and sliding can change one by one. The three choices of color stand together, because each of them alone leaves some colors behind."
+      >
         <SourceCode code={PART} />
       </DocSection>
     </DocPage>

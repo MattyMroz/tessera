@@ -135,7 +135,7 @@ export function watchMenuPointer(menu: Element, { items, submenus, show }: MenuP
 }
 
 const CLOSED = (): boolean => false
-const POINTER_REASONS: readonly string[] = ['focus-out', 'sibling-open']
+const POINTER_REASONS: readonly string[] = ['focus-out', 'sibling-open', 'trigger-press']
 
 export function useMenuPointer(items: string, submenus: SubmenuStore<HTMLElement>, show: RowShow): (menu: Element | null) => void {
   const [menu, setMenu] = useState<Element | null>(null)

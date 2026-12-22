@@ -30,7 +30,7 @@ import type { ButtonLink } from '../button/button'
 import { Item, ItemList, type ItemProps } from '../item/item'
 import { Sheet, SheetActions, SheetBody, SheetDismiss, SheetPopup, SheetTitle, SheetTrigger } from '../sheet/sheet'
 import { anchorUnder, createPanelFlight, watchBarPointer, watchRoom, type PanelAnchor } from './navigation-menu-drive'
-import { LIST_LEVEL, wayBetween, type PanelWay } from './navigation-menu-values'
+import { LIST_LEVEL, wayBetween, WINDOW_MARGIN, type PanelWay } from './navigation-menu-values'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -41,6 +41,7 @@ const ITEMS = "[data-slot='items']"
 const ITEM = "[data-slot='item']"
 const OPENER = `${ITEM}[aria-expanded]`
 const LINK = 'a[href], button'
+const ALWAYS_BELOW = { side: 'none', align: 'shift' } as const
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -367,7 +368,17 @@ export function NavigationMenu({ 'aria-label': label, menuLabel, closeLabel, pan
         </MenuList>
       )}
       <BaseMenu.Portal>
-        <BaseMenu.Positioner ref={setHanger} anchor={shown?.anchor} align="start" data-component="navigation-menu" data-recipe="navigation-menu" data-slot="hanger" data-panel={panel}>
+        <BaseMenu.Positioner
+          ref={setHanger}
+          anchor={shown?.anchor}
+          align={panel === 'wide' ? 'center' : 'start'}
+          collisionAvoidance={ALWAYS_BELOW}
+          collisionPadding={WINDOW_MARGIN}
+          data-component="navigation-menu"
+          data-recipe="navigation-menu"
+          data-slot="hanger"
+          data-panel={panel}
+        >
           <BaseMenu.Popup
             ref={composeRefs<HTMLElement>(setPopup, scope.copyTo)}
             render={<div />}

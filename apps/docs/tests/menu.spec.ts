@@ -292,6 +292,27 @@ test('opens a submenu at once and keeps the pill on its trigger', async ({ page 
   await expectPillOn(menu, exportRow)
 })
 
+for (const key of ['Escape', 'ArrowLeft'] as const) {
+  test(`keeps a submenu opened by a hover open in every frame of two clicks on its row and closes it with ${key}`, async ({ page }) => {
+    const menu = await openMenu(page)
+    const menus = page.getByRole('menu')
+    await hover(page, row(menu, 'Export'))
+    await expect(menus).toHaveCount(2)
+    const stop = await watchRow(page, 'Export')
+    for (let click = 0; click < 2; click += 1) {
+      await page.mouse.down()
+      await page.mouse.up()
+      await page.waitForTimeout(SETTLE)
+    }
+    const frames = await stop()
+    expect(frames.length).toBeGreaterThan(MIN_FRAMES)
+    expect(frames.filter((frame) => frame.submenus !== 1), 'frames without the submenu').toEqual([])
+    await page.keyboard.press(key)
+    await expect(menus).toHaveCount(1)
+    await expect(row(menu, 'Export')).toHaveAttribute('aria-expanded', 'false')
+  })
+}
+
 test('keeps the parent pill on the submenu trigger while the pointer is in the submenu', async ({ page }) => {
   const menu = await openMenu(page)
   const exportRow = row(menu, 'Export')

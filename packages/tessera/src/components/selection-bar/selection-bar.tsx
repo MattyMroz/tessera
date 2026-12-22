@@ -102,11 +102,13 @@ export function SelectionBar({ count, total, label, clearLabel, onClear, variant
       {present && (
         <div ref={panel} inert={!open} onFocus={focus} {...(variant === 'raised' ? ISLAND : {})} data-slot="panel">
           <Count count={last} total={total} label={label} />
-          <Toolbar variant="bare" aria-label={name} {...(sliding ? { sliding } : {})}>
-            {children}
-            <ToolbarSeparator />
-            <ToolbarButton label={clearLabel} icon={<X />} onClick={onClear} />
-          </Toolbar>
+          <div data-slot="tools">
+            <Toolbar variant="bare" aria-label={name} {...(sliding ? { sliding } : {})}>
+              {children}
+              <ToolbarSeparator />
+              <ToolbarButton label={clearLabel} icon={<X />} onClick={onClear} />
+            </Toolbar>
+          </div>
         </div>
       )}
       <span role="status" data-slot="news">

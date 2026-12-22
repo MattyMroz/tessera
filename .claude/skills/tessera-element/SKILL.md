@@ -22,7 +22,7 @@ description: 'Proces budowy albo przebudowy jednego elementu Tessery (komponent,
 
 Wczytujesz je narzędziem Skill, nie z pamięci. Skill, którego brak w hoście, zgłaszasz właścicielowi.
 
-- **Na starcie, razem z tym skillem:** `workflow` (pętla pracy i powrót uwagi do właściwego poziomu), `subagent` (brief i odbiór pracy Sonneta), `intent` (po co element i co naprawdę budujemy). `simple` obowiązuje zawsze z instrukcji globalnych.
+- **Na starcie, razem z tym skillem:** `workflow` (pętla pracy i powrót uwagi do właściwego poziomu), `subagent` (brief i odbiór pracy Sonneta), `quest` (po co element i co naprawdę budujemy). `simple` obowiązuje zawsze z instrukcji globalnych.
 - **Krok 1:** `research` (źródła do twierdzeń), `download` (brakujący post albo film).
 - **Krok 3:** `planning`.
 - **Krok 4:** `coding`; przed pierwszą edycją pliku danego typu jego referencja w całości: `references/typescript-javascript.md` (`.ts`, `.tsx`).

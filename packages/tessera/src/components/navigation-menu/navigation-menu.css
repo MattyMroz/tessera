@@ -49,6 +49,7 @@
 
   [data-component='navigation-menu'] [data-slot='groups'] {
     display: flex;
+    flex-wrap: wrap;
     align-items: flex-start;
     gap: var(--ts-space-inset);
   }

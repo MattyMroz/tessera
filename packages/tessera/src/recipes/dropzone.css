@@ -247,7 +247,7 @@
       padding: calc(var(--ts-shape-inset) + var(--ts-space-dialog)) calc(var(--ts-shape-inset) + var(--ts-space-dialog) + var(--ts-space-dialog));
       border-radius: var(--ts-shape-surface);
       corner-shape: var(--ts-shape-corner);
-      background: var(--ts-depth-modal-bg);
+      background: color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-indicator-track) * 100%), var(--ts-depth-modal-bg));
       box-shadow: var(--ts-depth-modal-shadow);
     }
   }

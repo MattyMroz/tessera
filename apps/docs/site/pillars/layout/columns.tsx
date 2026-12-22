@@ -12,7 +12,7 @@ import { useReading } from '../use-reading'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const WIDTH = { min: 200, max: 780, start: 620 }
+const SHARE = { min: 25, max: 100, start: 80 }
 const LEAST = { min: 100, max: 260 }
 const ASIDE = 12
 const TILES = ['Library', 'Notes', 'Voices', 'Archive', 'Photos', 'Drafts']
@@ -95,7 +95,7 @@ function Sums({ width, columns, gap, least, most, tiles: [first] }: Grid) {
 
 export function Columns() {
   const host = useRef<HTMLDivElement>(null)
-  const [width, setWidth] = useState(WIDTH.start)
+  const [share, setShare] = useState(SHARE.start)
   const [least, setLeast] = useState<number>()
   const reading = useReading(host, readGrid)
   return (
@@ -104,9 +104,9 @@ export function Columns() {
         <div ref={host} className="relative flex min-h-96 w-full justify-center pt-10">
           <Scope
             data-columns="4"
-            values={{ '--_wide': `${width}px`, ...(least !== undefined && { '--_ts-layout-tile': `${least}px` }) }}
+            values={{ '--_wide': `${share}%`, ...(least !== undefined && { '--_ts-layout-tile': `${least}px` }) }}
             paint={{ width: '--_wide' }}
-            className="max-w-full min-w-0"
+            className="min-w-0"
           >
             <Bento>
               {TILES.map((name) => (
@@ -122,7 +122,14 @@ export function Columns() {
         </div>
       </Stage>
       <div className="grid grid-cols-1 gap-card sm:grid-cols-2 sm:gap-8">
-        <Slider label="Room" min={WIDTH.min} max={WIDTH.max} step={4} value={width} onValueChange={setWidth} format={(value) => `${value} px`} />
+        <Slider
+          label="Room"
+          min={SHARE.min}
+          max={SHARE.max}
+          value={share}
+          onValueChange={setShare}
+          format={(value) => `${Math.round(((reading?.width ?? 0) * value) / share)} px`}
+        />
         <Slider
           label="Least tile"
           min={LEAST.min}

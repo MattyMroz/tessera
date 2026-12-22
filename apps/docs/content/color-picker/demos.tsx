@@ -1,7 +1,9 @@
 'use client'
 
-import { Card, CardHeader } from '@mattymroz/tessera/card'
+import { Button } from '@mattymroz/tessera/button'
+import { Card, CardActions, CardHeader } from '@mattymroz/tessera/card'
 import { ColorPicker } from '@mattymroz/tessera/color-picker'
+import { DateField } from '@mattymroz/tessera/date-field'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@mattymroz/tessera/field'
 import { Swatch, SwatchGroup } from '@mattymroz/tessera/swatch'
 import { Text } from '@mattymroz/tessera/text'
@@ -18,6 +20,7 @@ const LABELS = {
   swatches: 'Palette',
   format: 'Notation',
 }
+const DATE_LABELS = { open: 'Open the calendar', previous: 'Previous', next: 'Next', choose: 'choose a month' }
 const PALETTE = [
   { value: '#ef4444', label: 'Red' },
   { value: '#f97316', label: 'Orange' },
@@ -132,7 +135,7 @@ export function Form() {
       className="flex w-80 flex-col gap-group"
       onSubmit={(event) => {
         event.preventDefault()
-        setSaved(String(new FormData(event.currentTarget).get('brand')))
+        setSaved([...new FormData(event.currentTarget).values()].join(', '))
       }}
     >
       <Card>
@@ -142,7 +145,16 @@ export function Form() {
           <ColorPicker labels={LABELS} placeholder="#rrggbb" value={color} onValueChange={setColor} formats={['oklch', 'hex']} />
           {color === '' && <FieldError match>Pick a color.</FieldError>}
         </Field>
+        <Field name="since">
+          <FieldLabel>Valid from</FieldLabel>
+          <DateField locale="en-US" labels={DATE_LABELS} defaultValue="2027-01-01" />
+        </Field>
         <Text variant="description">{`Sent: ${saved}`}</Text>
+        <CardActions>
+          <Button type="submit" variant="solid">
+            Save
+          </Button>
+        </CardActions>
       </Card>
     </form>
   )

@@ -39,7 +39,7 @@
       min-inline-size: var(--ts-size-height);
     }
 
-    [dir='rtl'] & [data-slot='step'] {
+    [dir='rtl'] & [data-slot='step'] > [data-slot='icon'] {
       scale: -1 1;
     }
 

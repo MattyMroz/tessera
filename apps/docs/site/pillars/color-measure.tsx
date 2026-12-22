@@ -1,6 +1,6 @@
 'use client'
 
-import { distance, linearOfBytes, type Linear } from '@mattymroz/tessera/theme/color-math'
+import { distance, linearOfBytes, readingContrast, type Linear } from '@mattymroz/tessera/theme/color-math'
 import { comparisonsOf, differenceOf, type ColorPair } from '@mattymroz/tessera/theme/color-spec'
 import type { Choices } from '@mattymroz/tessera/theme/theme'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
@@ -85,6 +85,14 @@ export function differencesIn(host: HTMLElement, pairs: readonly ColorPair[]): D
   return lowest
 }
 
+export function lowestReadingIn(host: HTMLElement, pairs: readonly ColorPair[]): number {
+  const paints = paintsIn(host, pairs.flatMap((pair) => comparisonsOf(pair).flatMap(({ front, ground }) => [front, ground])))
+  return paints.reduce((lowest, ground, index) => {
+    const front = paints[index - 1]
+    return index % 2 === 0 || !front ? lowest : Math.min(lowest, readingContrast(front, ground))
+  }, Infinity)
+}
+
 // ── Share ─────────────────────────────────────────────────────────────────────
 
 type Box = { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
@@ -136,6 +144,10 @@ function accentShare(host: HTMLElement): number {
 export function shownRatio(contrast: number): string {
   const digits = contrast >= 10 ? 0 : contrast >= 2 ? 1 : 2
   return `${(Math.floor(contrast * 10 ** digits) / 10 ** digits).toFixed(digits)}:1`
+}
+
+export function shownReading(contrast: number): string {
+  return `Lc ${Math.floor(contrast)}`
 }
 
 export function shownPoints(step: number): string {

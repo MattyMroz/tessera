@@ -1,7 +1,7 @@
 ---
 kind: session
 status: in-progress
-updated: 2026-12-22T02:24:00Z
+updated: 2026-12-22T02:33:00Z
 transcript: C:/Users/MattyMroz/.claude/projects/c--Users-MattyMroz-Desktop-PROJECTS-tessera/830dd584-267c-4e2e-827d-0940b9bed8c1.jsonl
 ---
 
@@ -36,7 +36,7 @@ Skutek: (1) wszystkie elementy podstawowe gotowe do oceny; (2) system liści dzi
 
 ### Wytworzone w sesji
 
-Commity lokalne na `feat/slider`, niewysłane: do `47da931` (poprzednie zapisy), `11ab43d` (liście, Picture, Bento, nowe drabinki), `1ed72e5` (Tabs z „×”, dwie reguły lintera, krawędź zdjęć), `a41d250` (Counter, Stat, Status dot), `9c00ac4` (Description list, Expandable text, Banner, Image compare, linia teczki przy powiększeniu), `5a0a57f` (dokument Image compare, źródła z liczbami, `data-press`), `a756e46` (strona główna: `site/showcase/overview.tsx`, Bento z nowymi elementami; usunięte `/docs/sliding`), `bf60088` (dziesiąty filar `pillars/layout.css`). Od `bf60088` niezapisane jest tylko to, co wykonawcy zmienili później.
+Commity lokalne na `feat/slider`, niewysłane: do `47da931` (poprzednie zapisy), `11ab43d` (liście, Picture, Bento, nowe drabinki), `1ed72e5` (Tabs z „×”, dwie reguły lintera, krawędź zdjęć), `a41d250` (Counter, Stat, Status dot), `9c00ac4` (Description list, Expandable text, Banner, Image compare, linia teczki przy powiększeniu), `5a0a57f` (dokument Image compare, źródła z liczbami, `data-press`), `a756e46` (strona główna: `site/showcase/overview.tsx`, Bento z nowymi elementami; usunięte `/docs/sliding`), `bf60088` (dziesiąty filar `pillars/layout.css`), `d220d1d` (grupa more-a, strażnicy czasu i pomiaru). Od `d220d1d` niezapisane jest tylko to, co wykonawcy zmienili później.
 
 Po 01:40 doszło, wszystko w commitach:
 
@@ -101,8 +101,8 @@ Wszyscy Opus, piszą w głównym folderze bez gita; raport przychodzi w tej sesj
 - `aa9b0daf10f91a540` (logo): `site/logos.tsx`, `/docs/logo`; cztery nowe znaki, E i G jako „Earlier”, znak w nagłówku bez zmian do wyboru właściciela.
 - Sonnet `a425f3a0b5bc090c4` SKOŃCZYŁ: `docs/research/interface-rules-sources.md` (17 KB, 40 źródeł, 13 propozycji); właściciel dostał sześć adresów, osiem jest na `/docs/inspiration` („Rules with numbers”). Zlecone: APCA i jaśniejsze opisy w ciemnym (wykonawca koloru), tracking zależny od wielkości i lista pól trafienia (wykonawca filarów). Nieprzydzielone: punkty 4, 6, 7, 9, 10, 13 pliku.
 - `affe97e5be2da2145` (testy przeglądarkowe, port 4460): dostał też test ściskania ikony, `spacing.spec.ts` (sąsiedzi co najmniej 2 px, pigułki się nie stykają; szkic `gaps.mjs`), Nav w rzędzie; do uruchomienia na świeżej budowie `scale`, `toggle-group`, `button-group`, `lab`, `a11y` po zmianie kolorów; ma pominąć krzyżyki schowanych toastów (`[data-behind]:not([data-expanded])`).
-- `aa2c6211343578d4c` (liście): http://localhost:4450/leaves pokazane właścicielowi; w toku strona elementu, dokument, kontrole; dostał magnes ze Splittera i `followDrags`.
-- `acbab8e605d773634` (more-a): Link i Choice card gotowe; Action button, One-time code w toku.
+- `aa2c6211343578d4c` (liście): strona http://localhost:4450/components/leaves i pełne okno /leaves gotowe, warunek właściciela (sześć punktów) spełniony, właściciel dostał linki; w toku dowody w Chromium i WebKit, koszt klatki, raport.
+- more-a (`acbab8e605d773634`) SKOŃCZONE i odebrane: Link, Choice card, Action button, One-time code; plan wspólny wpuszczony. Uwagi do zrobienia: `site/copy-button.tsx` zamienić na `ActionButton` w wersji z samą ikoną; obroty na samym `<svg>` w `combobox.css`, `chip-group.css`, `tag-field.css` przenieść na slot (w `control.css` i `tree.css` zrobione); sprawdzić odstęp pierścienia fokusu w `link.css`.
 - `a275accb93c0bd03a` (kolor): nowe drabinki (ciemna „jak edytor kodu”, jasna „mleko”) są domyślne; przerabia wersje na stronie koloru na „As it was”; czeka zgoda na plan: licznik w wybranym wierszu bierze kolor napisu (`row.css`, `tree.css`; dziś 3,98:1) → zgodzić się.
 - `a3b599f21f2d29818` (filary): strony shape, depth, size, space, state, type gotowe; plan linii teczki wpuszczony; focus i motion też gotowe i pokazane właścicielowi; filar layout w bibliotece (plan wpuszczony), jego strona `/docs/pillars/layout` w toku; potem odstęp liter zależny od wielkości (wersje do wyboru), pola trafienia i zebranie wyborów filarów w `/review`.
 - `a10ca502e9d8b9936` (more-b): Color picker gotowy; Calendar i Date field w toku. Wyjątki gradientów próbnika (`color-picker.css` linie 5, 131, 135, 139) dopisać do strażnika po raporcie.

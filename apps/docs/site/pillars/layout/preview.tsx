@@ -2,20 +2,18 @@
 
 import { Bento, BentoItem } from '@mattymroz/tessera/bento'
 import { Card, CardHeader } from '@mattymroz/tessera/card'
-import { Leaves, type LeavesLabels, type LeavesLayout, type LeavesPanes } from '@mattymroz/tessera/leaves'
 import { Slider } from '@mattymroz/tessera/slider'
 import { Splitter, SplitterHandle, SplitterPanel } from '@mattymroz/tessera/splitter'
 import { Text } from '@mattymroz/tessera/text'
-import FileText from 'lucide-react/icons/file-text'
-import ImageIcon from 'lucide-react/icons/image'
-import Layers from 'lucide-react/icons/layers'
-import { useState, type ReactNode } from 'react'
+import { useRef, useState, type ReactNode } from 'react'
 import { Scope } from '../paint'
 import { Stage } from '../stage'
+import { useReading } from '../use-reading'
+import { IN_A_ROW, Islands } from './islands'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const WIDTH = { min: 260, max: 780, start: 780 }
+const SHARE = { min: 40, max: 100, start: 100 }
 
 const PLACES = [
   { name: 'Library', text: '128 books' },
@@ -23,64 +21,6 @@ const PLACES = [
   { name: 'Voices', text: '6 recordings' },
   { name: 'Archive', text: 'Since 2019' },
 ]
-
-const LABELS: LeavesLabels = {
-  tabs: 'Panels',
-  menu: 'Panel menu',
-  moveLeft: 'Move left',
-  moveRight: 'Move right',
-  moveUp: 'Move up',
-  moveDown: 'Move down',
-  join: 'Add as a tab to',
-  swap: 'Swap with',
-  open: 'Open',
-  close: 'Close',
-  asTab: 'Tab',
-  asSwap: 'Swap',
-  dirty: (title) => `${title}, not saved`,
-  moved: (title) => `${title} moved`,
-  opened: (title) => `${title} is open`,
-  closed: (title) => `${title} is closed`,
-}
-
-const LEAST = { width: 72, height: 48 }
-
-function paneOf(title: string, icon: ReactNode, text: string): LeavesPanes[string] {
-  return {
-    title,
-    icon,
-    min: LEAST,
-    children: (
-      <div className="p-card-small">
-        <Text as="p" variant="description">
-          {text}
-        </Text>
-      </div>
-    ),
-  }
-}
-
-const PANES: LeavesPanes = {
-  layers: paneOf('Layers', <Layers />, 'Title, cover, date'),
-  page: paneOf('Page', <ImageIcon />, 'The page you work on'),
-  notes: paneOf('Notes', <FileText />, 'Ask about the cover'),
-}
-
-const LAYOUT: LeavesLayout = {
-  version: 1,
-  main: 'page',
-  root: {
-    type: 'split',
-    id: 'window',
-    axis: 'columns',
-    sizes: [0.25, 0.5, 0.25],
-    children: [
-      { type: 'leaf', id: 'left', panes: ['layers'], active: 'layers', bar: 'labels' },
-      { type: 'leaf', id: 'centre', panes: ['page'], active: 'page', bar: 'labels' },
-      { type: 'leaf', id: 'right', panes: ['notes'], active: 'notes', bar: 'labels' },
-    ],
-  },
-}
 
 // ── Scene ─────────────────────────────────────────────────────────────────────
 
@@ -127,22 +67,19 @@ function Panels() {
   )
 }
 
-function Panes() {
-  const [layout, setLayout] = useState(LAYOUT)
-  return (
-    <div data-recipe="surface" data-level="raised" data-surface="" data-inset="group" className="h-36 overflow-hidden p-0">
-      <Leaves layout={layout} onLayoutChange={setLayout} panes={PANES} labels={LABELS} />
-    </div>
-  )
+function widthOf(host: HTMLElement): number {
+  return host.clientWidth
 }
 
 export function LayoutPreview() {
-  const [width, setWidth] = useState(WIDTH.start)
+  const host = useRef<HTMLDivElement>(null)
+  const [share, setShare] = useState(SHARE.start)
+  const room = useReading(host, widthOf) ?? 0
   return (
     <div className="flex flex-col gap-card">
       <Stage height="large">
-        <div className="flex min-h-148 w-full justify-center">
-          <Scope values={{ '--_wide': `${width}px` }} paint={{ width: '--_wide' }} className="flex max-w-full min-w-0 flex-col gap-card">
+        <div ref={host} className="flex min-h-176 w-full justify-center">
+          <Scope values={{ '--_wide': `${share}%` }} paint={{ width: '--_wide' }} className="flex min-w-0 flex-col gap-card">
             <Named name="Bento: tiles">
               <Tiles />
             </Named>
@@ -150,13 +87,13 @@ export function LayoutPreview() {
               <Panels />
             </Named>
             <Named name="Leaves: islands">
-              <Panes />
+              <Islands start={IN_A_ROW} height="h-44" />
             </Named>
           </Scope>
         </div>
       </Stage>
       <div className="w-72 max-w-full">
-        <Slider label="Room" min={WIDTH.min} max={WIDTH.max} step={4} value={width} onValueChange={setWidth} format={(value) => `${value} px`} />
+        <Slider label="Room" min={SHARE.min} max={SHARE.max} value={share} onValueChange={setShare} format={(value) => `${Math.round((room * value) / 100)} px`} />
       </div>
     </div>
   )

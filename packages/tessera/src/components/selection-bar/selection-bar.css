@@ -22,9 +22,11 @@
     justify-self: center;
   }
 
-  [data-component='selection-bar'] [data-slot='count'] {
+  [data-component='selection-bar'] [data-slot='count'],
+  [data-component='selection-bar'] [data-slot='tools'] {
     display: grid;
-    flex: none;
+    flex: 0 1 auto;
+    grid-template-columns: 100%;
   }
 
   [data-component='selection-bar'] [data-slot='count'] > [data-slot='sizer'],

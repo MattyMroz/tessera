@@ -132,7 +132,7 @@ export type DateRangeFieldProps = CommonProps &
     readonly onValueChange?: (value: DateSpan | null) => void
   }
 
-type InputProps = ComponentProps<'input'>
+type InputProps = Unstyled<ComponentProps<'input'>>
 
 type FormProps = { readonly type: 'date' | 'datetime-local' | 'text'; readonly min?: string | undefined; readonly max?: string | undefined }
 

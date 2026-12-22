@@ -4,6 +4,7 @@ import { headingInto } from '../menu/submenu-pointer'
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 export const LIST_LEVEL = 3
+export const WINDOW_MARGIN = 16
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 

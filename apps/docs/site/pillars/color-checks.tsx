@@ -10,16 +10,17 @@ import {
   isBrown,
   isNeutral,
   LEAST,
+  LEAST_READING,
   LIMITS,
   PLANES,
-  shownDifference,
+  READING_EXCEPTIONS,
   within,
   type ColorException,
   type Lowest,
   type PairKind,
 } from '@mattymroz/tessera/theme/color-spec'
 import { THEME_CONFIG } from '@mattymroz/tessera/theme/theme'
-import { differencesIn, paintsIn, shownPoints, shownRatio, useBothModes } from './color-measure'
+import { differencesIn, lowestReadingIn, paintsIn, shownPoints, shownRatio, shownReading, useBothModes } from './color-measure'
 
 // ── Questions ─────────────────────────────────────────────────────────────────
 
@@ -49,6 +50,17 @@ function lowestOf(names: readonly string[], kind: PairKind, show: (value: number
   }
 }
 
+function readable(names: readonly string[]) {
+  const pairs = COLOR_PAIRS.filter(({ name }) => names.includes(name))
+  return (host: HTMLElement): Answer => {
+    const lowest = Math.min(...Array.from(differencesIn(host, pairs).values(), ({ value }) => value))
+    const reading = lowestReadingIn(host, pairs)
+    return { shown: `${shownRatio(lowest)}, ${shownReading(reading)}`, good: lowest >= LEAST.text && reading >= LEAST_READING.seen }
+  }
+}
+
+const TO_READ = `${LEAST.text}:1, ${shownReading(LEAST_READING.seen)}`
+
 function colored(host: HTMLElement): readonly string[] {
   const accent = host.getAttribute('data-accent') ?? ''
   return [...STATUSES, ...(GRAY_ACCENTS.includes(accent) ? [] : ['tint'])].map(role)
@@ -58,10 +70,10 @@ const QUESTIONS: readonly Question[] = [
   {
     question: 'Can you read it?',
     text: 'Words and descriptions, on the hardest plane.',
-    needs: `${LEAST.text}:1`,
-    answer: lowestOf(['Text', 'Description', 'Comment in code', 'Tooltip', 'Label of a pressed button', 'Label and counter of a chosen row'], 'text', shownRatio),
+    needs: TO_READ,
+    answer: readable(['Text', 'Description', 'Comment in code', 'Tooltip', 'Label of a pressed button', 'Label and counter of a chosen row']),
   },
-  { question: 'Can you read it on the accent?', text: 'The label of the main button, also while it is pressed.', needs: `${LEAST.text}:1`, answer: lowestOf(['Label of a solid accent button'], 'text', shownRatio) },
+  { question: 'Can you read it on the accent?', text: 'The label of the main button, also while it is pressed.', needs: TO_READ, answer: readable(['Label of a solid accent button']) },
   {
     question: 'Do you see that it is there?',
     text: 'The edge of an empty checkbox, the accent, the keyboard ring.',
@@ -135,7 +147,7 @@ function AnswerCell({ answer }: { readonly answer: Answer | undefined }) {
   return (
     <TableCell>
       <span className="flex flex-col">
-        <span>{answer?.shown ?? '…'}</span>
+        <span className="whitespace-nowrap">{answer?.shown ?? '…'}</span>
         <Text variant="description">{answer === undefined ? '…' : answer.good ? 'enough' : 'below, see why'}</Text>
       </span>
     </TableCell>
@@ -185,25 +197,45 @@ function lowestIn(lowest: Lowest | undefined): number {
   return typeof lowest === 'number' ? lowest : Math.min(...Object.values(lowest))
 }
 
-function shownLowest(name: string, { light, dark }: ColorException): string {
+type Miss = { readonly name: string; readonly shown: string; readonly because: string; readonly open: boolean }
+
+function missesIn(exceptions: Readonly<Record<string, ColorException>>, show: (name: string, lowest: number) => string): readonly Miss[] {
+  return Object.entries(exceptions).map(([name, { because, open = false, light, dark }]) => ({ name, because, open, shown: show(name, Math.min(lowestIn(light), lowestIn(dark))) }))
+}
+
+function shownMiss(name: string, lowest: number): string {
   const kind = COLOR_PAIRS.find((pair) => pair.name === name)?.kind ?? 'text'
-  const lowest = shownDifference(kind, Math.min(lowestIn(light), lowestIn(dark)))
   return AS_POINTS.has(kind) ? shownPoints(lowest) : shownRatio(lowest)
 }
 
+const MISSES = [...missesIn(COLOR_EXCEPTIONS, shownMiss), ...missesIn(READING_EXCEPTIONS, (_, lowest) => shownReading(lowest))]
+
 function Reasons({ open }: { readonly open: boolean }) {
-  const exceptions = Object.entries(COLOR_EXCEPTIONS).filter(([, exception]) => (exception.open ?? false) === open)
-  const reasons = [...new Set(exceptions.map(([, { because }]) => because))]
+  const misses = MISSES.filter((miss) => miss.open === open)
+  const reasons = [...new Set(misses.map(({ because }) => because))]
   return (
-    <ul className="flex flex-col gap-4">
-      {reasons.map((reason) => (
-        <li key={reason} className="flex flex-col gap-1">
-          <Text as="p">{reason}</Text>
-          <Text as="p" variant="description">
-            {exceptions.filter(([, { because }]) => because === reason).map(([name, exception]) => `${name} ${shownLowest(name, exception)}`).join(', ')}
-          </Text>
-        </li>
-      ))}
+    <ul className="flex flex-col gap-6">
+      {reasons.map((reason) => {
+        const here = misses.filter(({ because }) => because === reason)
+        const names = [...new Set(here.map(({ name }) => name))]
+        return (
+          <li key={reason} className="flex flex-col gap-2">
+            <Text as="p">{reason}</Text>
+            <dl className="flex flex-col gap-1">
+              {names.map((name) => (
+                <div key={name} className="flex justify-between gap-4">
+                  <dt>
+                    <Text variant="description">{name}</Text>
+                  </dt>
+                  <dd className="flex-none">
+                    <Text variant="description">{here.filter((miss) => miss.name === name).map(({ shown }) => shown).join(', ')}</Text>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </li>
+        )
+      })}
     </ul>
   )
 }
@@ -217,7 +249,10 @@ export function ColorChecks() {
   return (
     <div className="flex flex-col gap-8">
       <Answers />
-      <Text as="p">{`A test asks the same of ${COLOR_PAIRS.length} pairs, what lies on what, in all ${THEMES} themes: both modes, twenty accents and four blacks. A color that slips below the line stops the change.`}</Text>
+      <div className="flex max-w-[60ch] flex-col gap-3">
+        <Text as="p">Words are measured with two formulas. WCAG, written as 4.5:1, is the one that audits and the law ask for. APCA, written as Lc, is newer and closer to the eye on a dark plane, where WCAG calls a gray clear that is hard to read.</Text>
+        <Text as="p">{`A test asks the same of ${COLOR_PAIRS.length} pairs, what lies on what, in all ${THEMES} themes: both modes, twenty accents and four blacks. A color that slips below the line stops the change.`}</Text>
+      </div>
       <div className="@container">
         <div className="grid gap-8 @2xl:grid-cols-2">
           <div className="flex flex-col gap-3">

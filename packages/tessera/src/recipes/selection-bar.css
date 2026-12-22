@@ -23,13 +23,25 @@
       pointer-events: none;
     }
 
+    & [data-slot='tools'] {
+      min-inline-size: 0;
+    }
+
     & [data-slot='count'] {
+      min-inline-size: min(var(--ts-type-measure-min), 100%);
       font-family: var(--ts-type-family-sans);
       font-size: var(--ts-size-text);
       line-height: var(--ts-size-leading);
       font-weight: var(--ts-type-weight-medium);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+    }
+
+    & [data-slot='count'] > [data-slot='sizer'],
+    & [data-slot='count'] > [data-slot='now'] {
+      min-inline-size: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     & [data-slot='count'] > [data-slot='sizer'] {

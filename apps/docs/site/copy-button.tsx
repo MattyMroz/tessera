@@ -1,26 +1,16 @@
 'use client'
 
-import { Button } from '@mattymroz/tessera/button'
-import Check from 'lucide-react/icons/check'
+import { ActionButton } from '@mattymroz/tessera/action-button'
 import Copy from 'lucide-react/icons/copy'
-import { useState } from 'react'
 
-const SHOWN_FOR = 1600
+const WORDS = { workingLabel: 'Copying', doneLabel: 'Copied', failedLabel: 'Not copied' } as const
 
 export function CopyButton({ text, label }: { readonly text: string; readonly label?: string }) {
-  const [state, setState] = useState<'idle' | 'copied' | 'failed'>('idle')
-  const copy = async () => {
-    const next = await navigator.clipboard.writeText(text).then(
-      () => 'copied' as const,
-      () => 'failed' as const,
-    )
-    setState(next)
-    window.setTimeout(() => setState('idle'), SHOWN_FOR)
-  }
-  const shown = state === 'copied' ? 'Copied' : state === 'failed' ? 'Copy failed' : (label ?? 'Copy')
+  const copy = () => navigator.clipboard.writeText(text)
+  if (label === undefined) return <ActionButton size="md" aria-label="Copy the code" icon={<Copy />} {...WORDS} onAction={copy} />
   return (
-    <Button size="md" icon={state === 'copied' ? <Check /> : <Copy />} onClick={() => void copy()}>
-      {shown}
-    </Button>
+    <ActionButton size="md" icon={<Copy />} {...WORDS} onAction={copy}>
+      {label}
+    </ActionButton>
   )
 }
