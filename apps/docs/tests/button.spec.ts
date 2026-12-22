@@ -1,7 +1,7 @@
 import { THEME_CONFIG } from '@mattymroz/tessera/theme/theme'
 import { TONES } from '@mattymroz/tessera/parts/tone'
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { box, colorOf, pressReport, raisedShadow, settle, srgbOf, TONE_ROLES, visit } from './helpers'
+import { appears, box, colorOf, pressReport, raisedShadow, settle, srgbOf, TONE_ROLES, visit } from './helpers'
 
 const PAGE = '/lab/components'
 const EDGES = '/lab/edges'
@@ -529,7 +529,7 @@ test('names a cut label with a title on hover and focus, never over a title of t
   await expect(own).toHaveAttribute('title', 'Own title')
   const tipped = cut.and(narrow.locator('[data-variant="soft"]:not([aria-busy])'))
   await tipped.hover()
-  await expect(page.locator('[data-variant="tooltip"]')).toBeVisible()
+  await appears(page.locator('[data-variant="tooltip"]'))
   await expect(tipped).not.toHaveAttribute('title')
   const short = edgeButtons(page, 'full').getByRole('button', { name: 'A', exact: true })
   await short.hover()

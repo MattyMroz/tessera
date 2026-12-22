@@ -22,6 +22,7 @@ const COMPONENT_BYTES_RAISED: Readonly<Record<string, number>> = {
   'components/tag-field/tag-field.js': 5632,
   'components/dropzone/dropzone.js': 5632,
   'components/carousel/carousel.js': 5632,
+  'components/menu/menu.js': 3200,
   'components/meter/meter.js': 5888,
   'components/navigation-menu/navigation-menu.js': 7168,
   'components/rating/rating.js': 3584,
