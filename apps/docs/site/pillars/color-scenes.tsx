@@ -100,11 +100,11 @@ export function ChoiceScene({ name }: { readonly name: string }) {
             ))}
           </ToggleGroup>
           <PercentSlider label="Brightness" value={60} />
+          <div className="flex justify-end gap-group">
+            <Button variant="soft">Cancel</Button>
+            <Button variant="solid">Save</Button>
+          </div>
         </div>
-        <CardActions>
-          <Button variant="soft">Cancel</Button>
-          <Button variant="solid">Save</Button>
-        </CardActions>
       </Card>
     </div>
   )
@@ -139,11 +139,11 @@ export function LibraryScene({ name, dose = 'calm' }: { readonly name: string; r
               <Switch defaultChecked>Turn pages by itself</Switch>
               <Checkbox defaultChecked>Keep a copy</Checkbox>
               <Progress label="Cleaning pages" value={64} max={100} format={percent} />
+              <div className="flex justify-end gap-group">
+                <Button variant={second}>Cancel</Button>
+                <Button variant="solid">Export</Button>
+              </div>
             </div>
-            <CardActions>
-              <Button variant={second}>Cancel</Button>
-              <Button variant="solid">Export</Button>
-            </CardActions>
           </Card>
         </div>
       </div>

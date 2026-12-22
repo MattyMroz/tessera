@@ -53,7 +53,7 @@ export function Preview() {
     <>
       <div className="w-72 max-w-full">
         <Card>
-          <CardHeader level={2} title="Voice" />
+          <CardHeader level={2} title="Voice" action={<Text variant="value">3 languages</Text>} />
           <Listbox aria-label="Voice" options={VOICES} defaultValue="ava" maxHeight={284} />
         </Card>
       </div>
@@ -114,7 +114,7 @@ export function Typefaces() {
   const [typeface, setTypeface] = useState('Inter')
   const found = TYPEFACES.filter((name) => name.toLowerCase().includes(text.trim().toLowerCase()))
   return (
-    <div className="w-72 max-w-full">
+    <div className="min-h-77 w-72 max-w-full">
       <Card>
         <CardHeader level={3} title="Typeface" action={<Text variant="value">{typeface}</Text>} />
         <Input aria-label="Filter typefaces" placeholder="Filter" start={<Search />} value={text} onChange={(event) => setText(event.target.value)} />

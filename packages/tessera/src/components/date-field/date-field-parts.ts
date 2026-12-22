@@ -1,13 +1,19 @@
-import { daysInMonth, dayText, formatOf, MONTHS, readDay } from '../calendar/calendar-dates'
+import { daysInMonth, dayText, formatOf, isOutside, monthNames, MONTHS, readDay, spanOf, writeDay, writeSpan, type Bounds, type Span } from '../calendar/calendar-dates'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 export const PART_NAMES = ['year', 'month', 'day', 'hour', 'minute', 'dayPeriod'] as const
 
+export const QUARTER = 15
+
+export const RANGE_MONTHS = 2
+
 const HALF_DAY = 12
 const AFTERNOON = 13
 const LAST_HOUR = 23
 const LAST_MINUTE = 59
+const MINUTES = 60
+const FIRST_FULL_YEAR = 1000
 const LAST_YEAR = 9999
 const LONGEST_MONTH = 31
 const LEAP_YEAR = 2024
@@ -15,14 +21,21 @@ const CENTURY = 100
 const THIS_MILLENNIUM = 2000
 const TWO_DIGITS = 2
 const YEAR_DIGITS = 4
+const DATE_LETTERS = 10
+const WIDE_DAY = 28
+const WIDE_TIME = '22:48'
 const DECIMAL = 10
 const PAGES: Readonly<Record<PartName, number>> = { year: 10, month: 3, day: 7, hour: 6, minute: 15, dayPeriod: 1 }
 const RIGHT_TO_LEFT_MARK = '\u200f'
 const NO_PERIOD = '––'
 const IDEOGRAPH = /\p{Script=Han}|\p{Script=Hangul}/u
+const OTHER_DIGIT = /(?![0-9])\p{Nd}/gu
+const ANY_DIGIT = /\p{Nd}/u
 const ISO = /^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}):(\d{2}))?/
 const DATE_PIECES = { year: 'numeric', month: '2-digit', day: '2-digit', numberingSystem: 'latn' } as const
 const TIME_PIECES = { ...DATE_PIECES, hour: '2-digit', minute: '2-digit' } as const
+const SHORT_TIME = { timeStyle: 'short' } as const
+const SHORT_DATE = { dateStyle: 'medium' } as const
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -44,6 +57,8 @@ export type Pattern = {
 export type Limits = { readonly min: number; readonly max: number }
 
 export type Typed = { readonly text: string; readonly value: number | undefined; readonly full: boolean }
+
+export type Ends = readonly [from: Draft, to: Draft]
 
 type Clock = Pick<Pattern, 'names' | 'periods'>
 
@@ -77,7 +92,7 @@ export function partLabel(name: PartName, locale: string): string {
   return new Intl.DisplayNames(locale, { type: 'dateTimeField' }).of(name) ?? name
 }
 
-export function digitsOf(name: PartName): number {
+function digitsOf(name: PartName): number {
   return name === 'year' ? YEAR_DIGITS : TWO_DIGITS
 }
 
@@ -87,12 +102,21 @@ export function blankOf(name: PartName, locale: string): string {
   return IDEOGRAPH.test(letter) ? letter : letter.repeat(digitsOf(name))
 }
 
+export function roomOf(name: PartName, periods: Periods): string {
+  return name === 'dayPeriod' ? (periods ?? []).join('\n') : '0'.repeat(digitsOf(name))
+}
+
 // ── Values ────────────────────────────────────────────────────────────────────
+
+function lastDayIn({ year, month }: Draft): number {
+  if (month === undefined) return LONGEST_MONTH
+  return daysInMonth(year === undefined || year < FIRST_FULL_YEAR ? LEAP_YEAR : year, month)
+}
 
 export function limitsOf(name: PartName, draft: Draft, periods: Periods): Limits {
   if (name === 'year') return { min: 1, max: LAST_YEAR }
   if (name === 'month') return { min: 1, max: MONTHS }
-  if (name === 'day') return { min: 1, max: draft.month === undefined ? LONGEST_MONTH : daysInMonth(draft.year ?? LEAP_YEAR, draft.month) }
+  if (name === 'day') return { min: 1, max: lastDayIn(draft) }
   if (name === 'hour') return periods ? { min: 1, max: HALF_DAY } : { min: 0, max: LAST_HOUR }
   return { min: 0, max: name === 'minute' ? LAST_MINUTE : 1 }
 }
@@ -101,20 +125,24 @@ export function draftOf(value: string, periods: Periods): Draft {
   const [, date, hours, minutes] = ISO.exec(value) ?? []
   const day = readDay(date)
   if (!day) return {}
-  if (hours === undefined || minutes === undefined) return day
-  const hour = Number(hours)
-  if (!periods) return { ...day, hour, minute: Number(minutes) }
-  return { ...day, hour: hour % HALF_DAY || HALF_DAY, minute: Number(minutes), dayPeriod: hour < HALF_DAY ? 0 : 1 }
+  return hours === undefined || minutes === undefined ? day : withTime(day, `${hours}:${minutes}`, periods)
 }
 
 export function valueOf(draft: Draft, { names, periods }: Clock): string {
-  const { year, month, day, hour, minute, dayPeriod } = draft
-  if (year === undefined || month === undefined || day === undefined) return ''
-  const date = dayText({ year, month, day: Math.min(day, daysInMonth(year, month)) })
+  const { year, month, day } = draft
+  if (year === undefined || year < FIRST_FULL_YEAR || month === undefined || day === undefined) return ''
+  const date = dayText({ year, month, day })
   if (!names.includes('hour')) return date
-  if (hour === undefined || minute === undefined || (periods && dayPeriod === undefined)) return ''
-  const hours = periods ? (hour % HALF_DAY) + (dayPeriod ?? 0) * HALF_DAY : hour
-  return `${date}T${[hours, minute].map((part) => String(part).padStart(TWO_DIGITS, '0')).join(':')}`
+  const time = draftTime(draft, periods)
+  return time === '' ? '' : `${date}T${time}`
+}
+
+export function dayOf(value: string): string {
+  return value.slice(0, DATE_LETTERS)
+}
+
+export function timeOf(value: string): string {
+  return value.slice(DATE_LETTERS + 1)
 }
 
 export function isBlank(draft: Draft): boolean {
@@ -125,28 +153,144 @@ export function withPart(draft: Draft, name: PartName, value: number | undefined
   const next: { [Name in PartName]?: number } = { ...draft }
   if (value === undefined) delete next[name]
   else next[name] = value
-  if (next.day !== undefined && name !== 'day') next.day = Math.min(next.day, limitsOf('day', next, null).max)
+  if (next.day !== undefined && name !== 'day') next.day = Math.min(next.day, lastDayIn(next))
   return next
 }
 
-export function writePart(name: PartName, value: number, periods: Periods): string {
+export function writePart(name: PartName, value: number | undefined, periods: Periods): string {
+  if (value === undefined) return ''
   if (name === 'dayPeriod') return periods?.[value === 0 ? 0 : 1] ?? ''
   return String(value).padStart(digitsOf(name), '0')
 }
 
+export function spokenPart(name: PartName, value: number | undefined, locale: string, periods: Periods): string {
+  const text = writePart(name, value, periods)
+  const month = name === 'month' && value !== undefined ? monthNames(locale)[value - 1] : undefined
+  if (text === '') return blankOf(name, locale)
+  return month === undefined ? text : `${text}, ${month}`
+}
+
+export function writeDraft(draft: Draft, { pieces, names, periods }: Pattern): string {
+  if (names.some((name) => draft[name] === undefined)) return ''
+  return pieces.map(({ name, text }) => (name === undefined ? text : writePart(name, draft[name], periods))).join('')
+}
+
+export function isOff(value: string, bounds: Bounds, isDisabled: ((day: string) => boolean) | undefined): boolean {
+  const day = dayOf(value)
+  return day !== '' && (isOutside(day, bounds) || isDisabled?.(day) === true)
+}
+
+// ── Ranges ────────────────────────────────────────────────────────────────────
+
+export function spanIn([from, to]: Ends, pattern: Pattern): Span | null {
+  const [first, last] = [valueOf(from, pattern), valueOf(to, pattern)]
+  return first === '' || last === '' || first > last ? null : [first, last]
+}
+
+export function endsOf(span: Span | null): Ends {
+  return span ? [draftOf(span[0], null), draftOf(span[1], null)] : [{}, {}]
+}
+
+export function sameSpan(one: Span | null, other: Span | null): boolean {
+  return one === other || (one !== null && other !== null && one.join() === other.join())
+}
+
+export function inOrder(ends: Ends, pattern: Pattern): Ends {
+  const [first, last] = [valueOf(ends[0], pattern), valueOf(ends[1], pattern)]
+  return first === '' || last === '' ? ends : endsOf(spanOf(first, last))
+}
+
+// ── Times ─────────────────────────────────────────────────────────────────────
+
+function clockText(hour: number, minute: number): string {
+  return [hour, minute].map((part) => String(part).padStart(TWO_DIGITS, '0')).join(':')
+}
+
+function minutesOf(time: string): number {
+  const [hour = 0, minute = 0] = time.split(':').map(Number)
+  return hour * MINUTES + minute
+}
+
+export function timesOf(step: number, own: string): readonly string[] {
+  const count = Math.ceil(((LAST_HOUR + 1) * MINUTES) / step)
+  const times = Array.from({ length: count }, (_, index) => clockText(Math.floor((index * step) / MINUTES), (index * step) % MINUTES))
+  return own === '' || times.includes(own) ? times : [...times, own].toSorted()
+}
+
+export function timeFrom(now: Date, step: number): string {
+  const times = timesOf(step, '')
+  return times.find((time) => minutesOf(time) >= now.getHours() * MINUTES + now.getMinutes()) ?? times.at(-1) ?? ''
+}
+
+export function withTime(draft: Draft, time: string, periods: Periods): Draft {
+  const total = minutesOf(time)
+  const hour = Math.floor(total / MINUTES)
+  const day = { ...draft, minute: total % MINUTES }
+  return periods ? { ...day, hour: hour % HALF_DAY || HALF_DAY, dayPeriod: hour < HALF_DAY ? 0 : 1 } : { ...day, hour }
+}
+
+export function draftTime(draft: Draft, periods: Periods): string {
+  const { hour, minute, dayPeriod } = draft
+  if (hour === undefined || minute === undefined || (periods && dayPeriod === undefined)) return ''
+  return clockText(periods ? (hour % HALF_DAY) + (dayPeriod ?? 0) * HALF_DAY : hour, minute)
+}
+
+export function writeTime(time: string, locale: string): string {
+  return formatOf(locale, SHORT_TIME).format(Date.UTC(LEAP_YEAR, 0, 1, 0, minutesOf(time)))
+}
+
+export function blankTime(locale: string): string {
+  return `${blankOf('hour', locale)}:${blankOf('minute', locale)}`
+}
+
+// ── Texts ─────────────────────────────────────────────────────────────────────
+
+export function writeValue(value: string, locale: string): string {
+  const day = writeDay(dayOf(value), locale, SHORT_DATE)
+  const time = timeOf(value)
+  return time === '' ? day : `${day}, ${writeTime(time, locale)}`
+}
+
+export function writeRange(span: Span, locale: string): string {
+  return writeSpan(span, locale, SHORT_DATE)
+}
+
+export function rangeMark(locale: string): string {
+  const found = formatOf(locale, DATE_PIECES).formatRangeToParts(Date.UTC(LEAP_YEAR, 0, 1), Date.UTC(LEAP_YEAR + 1, 1, WIDE_DAY))
+  return found.find(({ source, type }) => source === 'shared' && type === 'literal')?.value ?? ''
+}
+
+function inEveryMonth(write: (day: string, month: number) => string): string {
+  return Array.from({ length: MONTHS }, (_, index) => write(dayText({ year: LEAP_YEAR, month: index + 1, day: WIDE_DAY }), index + 1)).join('\n')
+}
+
+export function widestValues(locale: string, withTimes: boolean): string {
+  return inEveryMonth((day) => writeValue(withTimes ? `${day}T${WIDE_TIME}` : day, locale))
+}
+
+export function widestSpans(locale: string): string {
+  return inEveryMonth((day, month) => writeRange([day, dayText({ year: LEAP_YEAR + 1, month, day: WIDE_DAY })], locale))
+}
+
 // ── Typing ────────────────────────────────────────────────────────────────────
+
+export function latinDigits(text: string): string {
+  return text.replaceAll(OTHER_DIGIT, (digit) => {
+    const code = digit.codePointAt(0) ?? 0
+    let value = 0
+    while (value < DECIMAL - 1 && ANY_DIGIT.test(String.fromCodePoint(code - value - 1))) value += 1
+    return String(value)
+  })
+}
 
 export function typeDigit(name: PartName, before: string, digit: string, { min, max }: Limits): Typed {
   const fits = before.length < digitsOf(name) && Number(before + digit) <= max
   const text = fits ? before + digit : digit
   const value = Number(text)
-  const full = text.length === digitsOf(name) || value * DECIMAL > max
-  return { text, value: value < min || (name === 'year' && !full) ? undefined : value, full }
+  return { text, value: value < min ? undefined : value, full: text.length === digitsOf(name) || value * DECIMAL > max }
 }
 
-export function yearFrom(text: string): number | undefined {
-  const year = Number(text)
-  if (text === '' || Number.isNaN(year)) return undefined
+export function fullYear(year: number): number {
   return year < CENTURY ? year + THIS_MILLENNIUM : year
 }
 
@@ -169,16 +313,17 @@ export function stepOf(name: PartName, key: string): number {
 }
 
 export function readPasted(text: string, { names, periods }: Clock): Draft {
-  const source = text.trim()
+  const source = latinDigits(text).trim()
   if (ISO.test(source)) return draftOf(source, periods)
   const numbers = source.match(/\d+/g) ?? []
   const read = names
     .filter((name) => name !== 'dayPeriod')
     .reduce<Draft>((draft, name, index) => {
-      const digits = numbers[index] ?? ''
-      const value = name === 'year' ? yearFrom(digits) : digits === '' ? undefined : Number(digits)
+      const digits = numbers[index]
+      if (digits === undefined) return draft
+      const value = name === 'year' ? fullYear(Number(digits)) : Number(digits)
       const { min, max } = limitsOf(name, {}, periods)
-      return value === undefined || value < min || value > max ? draft : withPart(draft, name, value)
+      return value < min || value > max ? draft : withPart(draft, name, value)
     }, {})
   const [letter] = /\p{L}/u.exec(source) ?? []
   const period = letter === undefined ? undefined : periodFrom(letter, periods)

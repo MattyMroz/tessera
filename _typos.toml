@@ -1,3 +1,7 @@
+[default]
+# Unicode classes in regular expressions, such as \p{Nd}.
+extend-ignore-re = ['\\[pP]\{[\w=]+\}']
+
 [default.extend-words]
 # Stylus file extension, matched by the no-local-css rule.
 styl = "styl"

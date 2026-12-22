@@ -8,7 +8,11 @@
 
   [data-component='rating'] > [data-slot='stars'] {
     display: flex;
-    flex: none;
+    flex-wrap: wrap;
+  }
+
+  [data-component='rating'][data-variant='tiles'] > [data-slot='stars'] {
+    gap: var(--ts-space-segment);
   }
 
   [data-component='rating'] [data-slot='star'] {
@@ -19,9 +23,7 @@
   }
 
   [data-component='rating'] [data-slot='glyph'] {
-    display: grid;
-    grid-row: 1;
-    grid-column: 1 / -1;
+    display: block;
     place-self: center;
   }
 

@@ -63,7 +63,7 @@ export default function InstallationPage() {
       <DocSection id="first" title="First element">
         <SourceCode code={FIRST} />
       </DocSection>
-      <DocSection id="lint" title="Lint rules" text="They stop local colors, radii and shadows, so the look stays in one place.">
+      <DocSection id="lint" title="Lint rules" text="They stop local colors, radii and shadows, a second button or field built next to the one from Tessera, and buttons that touch each other.">
         <SourceCode title="eslint.config.js" code={LINT} />
       </DocSection>
     </DocPage>

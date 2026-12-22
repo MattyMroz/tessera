@@ -1,36 +1,130 @@
 'use client'
 
+import { confirm } from '@mattymroz/tessera/alert-dialog'
 import { Button } from '@mattymroz/tessera/button'
 import { Card, CardHeader } from '@mattymroz/tessera/card'
+import { CodeBlock } from '@mattymroz/tessera/code'
 import { Input } from '@mattymroz/tessera/input'
 import { Tab, TabPanel, Tabs, TabsList } from '@mattymroz/tessera/tabs'
 import { Text } from '@mattymroz/tessera/text'
 import BookOpen from 'lucide-react/icons/book-open'
+import Braces from 'lucide-react/icons/braces'
+import FileCode from 'lucide-react/icons/file-code'
+import FileText from 'lucide-react/icons/file-text'
 import Folder from 'lucide-react/icons/folder'
+import Hash from 'lucide-react/icons/hash'
 import History from 'lucide-react/icons/history'
+import Plus from 'lucide-react/icons/plus'
 import { useState } from 'react'
 
-const VIEWS = [
-  { value: 'overview', title: 'Overview', text: 'Twelve pages are translated and three wait for a review.' },
-  { value: 'files', title: 'Files', text: 'A cover, twelve pages and a list of notes, 22 MB in all.' },
-  { value: 'history', title: 'History', text: 'Page 12 was changed today at 14:20 and saved by Ada.' },
+// ── Data ──────────────────────────────────────────────────────────────────────
+
+const FILES = [
+  {
+    name: 'page.tsx',
+    icon: <FileCode />,
+    dirty: false,
+    code: `export default function Page() {
+  const { files, open } = useFiles()
+
+  return <Editor files={files} onOpen={open} />
+}`,
+  },
+  {
+    name: 'use-files.ts',
+    icon: <FileCode />,
+    dirty: false,
+    code: `export function useFiles() {
+  const [files, setFiles] = useState(['page.tsx'])
+  const open = (name: string) => setFiles([...files, name])
+  return { files, open }
+}`,
+  },
+  {
+    name: 'theme.css',
+    icon: <Hash />,
+    dirty: true,
+    code: `@import '@mattymroz/tessera/tessera.css';
+
+:root {
+  color-scheme: light dark;
+}`,
+  },
+  {
+    name: 'README.md',
+    icon: <FileText />,
+    dirty: false,
+    code: `# Atlas
+
+Install with bun install.
+Start with bun run dev.
+The site answers on port 3000.`,
+  },
+  {
+    name: 'package.json',
+    icon: <Braces />,
+    dirty: false,
+    code: `{
+  "name": "atlas",
+  "type": "module",
+  "scripts": { "dev": "next dev" }
+}`,
+  },
+  {
+    name: 'use-files.test.ts',
+    icon: <FileCode />,
+    dirty: false,
+    code: `it('opens a second file', () => {
+  const { result } = renderHook(useFiles)
+  act(() => result.current.open('theme.css'))
+  expect(result.current.files).toHaveLength(2)
+})`,
+  },
+  {
+    name: 'next.config.ts',
+    icon: <FileCode />,
+    dirty: false,
+    code: `import type { NextConfig } from 'next'
+
+export default {
+  output: 'export',
+} satisfies NextConfig`,
+  },
 ]
+const DRAFT = `export function draft() {
+  const today = new Date()
+
+  return today.getFullYear()
+}`
 const STEPS = ['name', 'members', 'done']
 
+// ── Demos ─────────────────────────────────────────────────────────────────────
+
 export function Preview() {
+  const [files, setFiles] = useState(FILES)
+  const [open, setOpen] = useState('use-files.ts')
+  const [drafts, setDrafts] = useState(1)
+  const close = (name: string) => setFiles((now) => now.filter((file) => file.name !== name))
+  const add = () => {
+    const name = `draft-${drafts}.ts`
+    setDrafts(drafts + 1)
+    setFiles([...files, { name, icon: <FileCode />, dirty: true, code: DRAFT }])
+    setOpen(name)
+  }
   return (
-    <div className="w-full max-w-72">
-      <Tabs defaultValue="overview">
-        <TabsList aria-label="Project">
-          {VIEWS.map(({ value, title }) => (
-            <Tab key={value} value={value}>
-              {title}
+    <div className="w-full">
+      <Tabs value={open} onValueChange={setOpen}>
+        <TabsList aria-label="Open files">
+          {files.map(({ name, icon, dirty }) => (
+            <Tab key={name} value={name} icon={icon} dirty={dirty} onClose={() => close(name)}>
+              {name}
             </Tab>
           ))}
         </TabsList>
-        {VIEWS.map(({ value, text }) => (
-          <TabPanel key={value} value={value}>
-            <Text as="p">{text}</Text>
+        <Button variant="ghost" size="sm" aria-label="New file" icon={<Plus />} onClick={add} />
+        {files.map(({ name, code }) => (
+          <TabPanel key={name} value={name}>
+            <CodeBlock aria-label={name}>{code}</CodeBlock>
           </TabPanel>
         ))}
       </Tabs>
@@ -126,11 +220,39 @@ export function Line() {
   )
 }
 
+export function Unsaved() {
+  const [chapters, setChapters] = useState(['Chapter 1', 'Chapter 2', 'Chapter 3'])
+  const close = async (name: string) => {
+    const sure =
+      name !== 'Chapter 2' ||
+      (await confirm({ title: 'Close Chapter 2?', description: 'Your last change is not saved.', tone: 'danger', confirmLabel: 'Close', cancelLabel: 'Keep it' }))
+    if (sure) setChapters((now) => now.filter((chapter) => chapter !== name))
+  }
+  return (
+    <div className="w-full max-w-120">
+      <Tabs defaultValue="Chapter 2">
+        <TabsList aria-label="Open chapters">
+          {chapters.map((name) => (
+            <Tab key={name} value={name} dirty={name === 'Chapter 2'} onClose={() => void close(name)}>
+              {name}
+            </Tab>
+          ))}
+        </TabsList>
+        {chapters.map((name) => (
+          <TabPanel key={name} value={name}>
+            <Text as="p">{`The text of ${name}.`}</Text>
+          </TabPanel>
+        ))}
+      </Tabs>
+    </div>
+  )
+}
+
 export function Steps() {
   const [step, setStep] = useState('name')
   const next = STEPS[STEPS.indexOf(step) + 1]
   return (
-    <Tabs variant="track" defaultValue="name" value={step} onValueChange={setStep}>
+    <Tabs variant="track" value={step} onValueChange={setStep}>
       <TabsList aria-label="New project">
         <Tab value="name">Name</Tab>
         <Tab value="members">Members</Tab>

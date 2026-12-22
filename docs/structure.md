@@ -140,8 +140,8 @@ Każda reguła ma strażnika: maszynę albo jawną bramkę właściciela. Skrót
 
 ### Strona i laboratorium
 
-- Strona i laboratorium składają się z Tessery i klas układu Tailwinda, bez własnego CSS i bez stylowania dzieci elementu (`*:`, `**:`, warianty z `&`). Strażnik: wtyczka konsumenta (`no-local-css`, `no-local-appearance`, `no-literal-colors`, `compositor-motion`).
-- Wyjątki lintu to dokładna lista bloków w `eslint.config.js`: `/lab/foundation` i strony filarów rysują wyjścia filarów stylem, `/lab/proposals` ma prototypy, a trzy pliki testów czytają klatki z podanym powodem. Strażnik: contracts (`LAB_BLOCKS`).
+- Strona i laboratorium składają się z Tessery i klas układu Tailwinda, bez własnego CSS i bez stylowania dzieci elementu (`*:`, `**:`, warianty z `&`). Strażnik: wtyczka konsumenta (`no-local-css`, `no-local-appearance`, `no-literal-colors`, `compositor-motion`, `no-rebuilt-elements`, `no-touching-controls`).
+- Wyjątki lintu to dokładna lista bloków w `eslint.config.js`: `/lab/foundation` i strony filarów rysują wyjścia filarów stylem, `/lab/proposals` ma prototypy, `lab/bare-recipes` to miejsca, które sprawdzają gołe przepisy i natywne znaczniki, a trzy pliki testów czytają klatki z podanym powodem. Strażnik: contracts (`LAB_BLOCKS`).
 - Kod przykładu na stronie jest wycinany z `content/<nazwa>/demos.tsx` po nazwie funkcji (`site/source.ts`), więc nie różni się od tego, co działa. Strażnik: budowa strony.
 
 ### Proces

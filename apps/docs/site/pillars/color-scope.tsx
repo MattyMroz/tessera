@@ -34,7 +34,6 @@ export function usePageMode(): Mode {
 // ── Scope ─────────────────────────────────────────────────────────────────────
 
 const NO_TRIAL: PillarOverrides = {
-  '--_draft-pill': 'initial',
   '--_draft-pill-label': 'initial',
   '--_draft-fill': 'initial',
   '--_draft-button': 'initial',

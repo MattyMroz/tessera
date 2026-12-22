@@ -4,6 +4,8 @@ import { compositorMotion } from './compositor-motion'
 import { noLiteralColors } from './no-literal-colors'
 import { noLocalAppearance } from './no-local-appearance'
 import { noLocalCss } from './no-local-css'
+import { noRebuiltElements } from './no-rebuilt-elements'
+import { noTouchingControls } from './no-touching-controls'
 
 export type { MotionOptions } from './compositor-motion'
 
@@ -14,6 +16,8 @@ const rules = {
   'no-local-appearance': noLocalAppearance,
   'no-literal-colors': noLiteralColors,
   'compositor-motion': compositorMotion,
+  'no-rebuilt-elements': noRebuiltElements,
+  'no-touching-controls': noTouchingControls,
 }
 
 const tessera: ESLint.Plugin & { configs: { recommended: Linter.Config[] } } = {

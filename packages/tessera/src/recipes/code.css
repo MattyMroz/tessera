@@ -52,6 +52,18 @@
       border-end-start-radius: var(--ts-shape-surface);
       border-end-end-radius: var(--ts-shape-surface);
     }
+
+    [data-variant='sheet'] > &[data-variant='block'] {
+      margin: calc(var(--ts-shape-stroke) - var(--_inset));
+      border-width: 0;
+      border-radius: 0;
+    }
+
+    [data-variant='sheet'] > &[data-variant='block'] > [data-slot='content'] {
+      padding: calc(var(--_inset) - var(--ts-shape-stroke));
+      border-radius: 0;
+      background: transparent;
+    }
   }
 
   [data-recipe='code'] [data-slot='token'][data-token='word'] {

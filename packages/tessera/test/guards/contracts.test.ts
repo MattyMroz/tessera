@@ -14,6 +14,7 @@ const src = resolve(packageRoot, 'src')
 const repo = resolve(packageRoot, '../..')
 const MEASURING_FILES = [
   'behavior/press.ts',
+  'behavior/sideways-wheel.ts',
   'behavior/title-when-cut.ts',
   'components/bento/bento-travel.ts',
   'components/color-picker/color-picker-drive.ts',
@@ -24,6 +25,7 @@ const MEASURING_FILES = [
   'components/select/select-align.ts',
   'components/slider/slider-drive.ts',
   'components/splitter/splitter-drive.ts',
+  'components/tabs/tabs-drive.ts',
   'components/textarea/textarea-resize.ts',
   'components/toolbar/toolbar-ink.ts',
   'components/tooltip/tip-group.ts',
@@ -258,6 +260,8 @@ const LAB_BLOCKS: Readonly<Record<string, string>> = {
     "files: ['apps/docs/app/lab/foundation/page.tsx'], rules: { 'tessera/no-local-appearance': 'off' },",
   'lab/proposals-draw-prototypes-locally':
     "files: ['apps/docs/app/lab/proposals/**/*.tsx'], rules: { 'tessera/no-local-appearance': 'off', 'tessera/no-local-css': 'off' },",
+  'lab/bare-recipes':
+    "files: ['apps/docs/app/lab/foundation/page.tsx', 'apps/docs/app/lab/edges/indicator-samples.tsx', 'apps/docs/app/lab/proposals/**/*.tsx', 'apps/docs/app/lab/stress/page.tsx'], rules: { 'tessera/no-rebuilt-elements': 'off', 'tessera/no-touching-controls': 'off' },",
   'lab/pillar-pages-draw-pillar-outputs':
     "files: ['apps/docs/site/pillars/paint.tsx', 'apps/docs/site/pillars/color-*.tsx'], rules: { 'tessera/no-local-appearance': 'off', 'tessera/no-local-css': 'off' },",
   'lab/first-frame-probe':
@@ -268,13 +272,14 @@ const LAB_BLOCKS: Readonly<Record<string, string>> = {
     "files: ['apps/docs/tests/sliding.spec.ts'], rules: { 'tessera/compositor-motion': [ 'error', { animationFrameReason: 'the sliding guards read the pill and the menus in every rendering frame' }, ], },",
 }
 
-it('configures the lab with the consumer plugin, one rule turned off for the foundation page, the appearance rules turned off for the proposals prototypes and the drawings of the pillar pages, and one rule configured for each frame probe', () => {
+it('configures the lab with the consumer plugin, one rule turned off for the foundation page, the appearance rules turned off for the proposals prototypes and the drawings of the pillar pages, the element rules turned off for bare recipes, and one rule configured for each frame probe', () => {
   const blocks = [...eslintConfig.matchAll(CONFIG_BLOCK)].map(([, body = '']) => body.replace(/\s+/g, ' ').trim())
   const lab = blocks.filter((body) => body.includes('apps/docs'))
   expect(Object.fromEntries(lab.map((body) => [BLOCK_NAME.exec(body)?.[1], body.replace(BLOCK_NAME, '').trim()]))).toEqual(LAB_BLOCKS)
   expect(blocks.filter((body) => RULE_DISABLED.test(body))).toEqual([
     `name: 'lab/foundation-draws-engine-outputs-inline', ${LAB_BLOCKS['lab/foundation-draws-engine-outputs-inline']}`,
     `name: 'lab/proposals-draw-prototypes-locally', ${LAB_BLOCKS['lab/proposals-draw-prototypes-locally']}`,
+    `name: 'lab/bare-recipes', ${LAB_BLOCKS['lab/bare-recipes']}`,
     `name: 'lab/pillar-pages-draw-pillar-outputs', ${LAB_BLOCKS['lab/pillar-pages-draw-pillar-outputs']}`,
   ])
 })

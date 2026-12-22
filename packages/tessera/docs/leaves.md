@@ -76,7 +76,7 @@ The gray rectangle is the result: it is counted by the same functions as the dro
 - `[data-slot="ghosts"]`, `[data-slot="offer"]` and `[data-slot="carry"]`: the preview, the switch in the middle of a leaf and the panel in the hand;
 - `[data-slot="news"]`, `role="status"`: the last move for a screen reader.
 
-While a panel is carried the root has `data-carrying`.
+While a panel is carried the root has `data-carrying`. The root gets `data-placed` when the script has measured the window; before that the leaves are hidden, because their place is not known yet.
 
 ## Behaviour
 
@@ -84,7 +84,7 @@ While a panel is carried the root has `data-carrying`.
 - React renders once for a drop, a chosen tab or a released edge. While a panel is carried or an edge is moved, only CSS variables change.
 - Leaves stand on their new places in one frame. Only the preview slides, the leading side first and across stiffly, and the panel in the hand flies to its new tab.
 - An edge changes two neighbours and keeps the least size of both. It catches at a quarter, a half and three quarters, and not while Alt is held. Past the end the bar gives way and springs back. A double click makes the two even, or gives a leaf beside the main panel a quarter of the window. Escape brings the sizes back.
-- When the names of the tabs do not fit, only the chosen tab keeps its name, then none. The full name stays in the title and for a screen reader.
+- When the names of the tabs do not fit, only the chosen tab keeps its name, cut with an ellipsis when it is long, then none. The full name stays in the title and for a screen reader.
 - When the least sizes do not fit, the leaf farthest from the main panel folds to its icons, then the next one. An icon opens its panel over the main one until Escape or a press elsewhere. The saved layout does not change, and the leaf unfolds when there is room.
 - Sides are physical: `left` stays left from right to left. The bars are mirrored.
 - With the motion `off` and under reduced motion nothing slides or flies.

@@ -7,7 +7,7 @@ import { Progress } from '@mattymroz/tessera/progress'
 import { Switch } from '@mattymroz/tessera/switch'
 import { Text } from '@mattymroz/tessera/text'
 import { ACCENT_COLORS } from '@mattymroz/tessera/theme/accents'
-import { contrast, luminance } from '@mattymroz/tessera/theme/color-math'
+import { contrast, luminance, oklchOfLinear, type Linear } from '@mattymroz/tessera/theme/color-math'
 import { LEAST } from '@mattymroz/tessera/theme/color-spec'
 import { isAccentColor, type AccentColor, type Choices, type NamedAccent } from '@mattymroz/tessera/theme/theme'
 import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
@@ -20,6 +20,15 @@ import { ColorScope, usePageMode, type Mode } from './color-scope'
 
 const FIRST_OWN: AccentColor = '#ff5c35'
 const HALF_BRIGHT = 0.5
+const GRAY = 0.05
+const SAME_HUE = 15
+const NOTHING: Linear = [0, 0, 0]
+const STATUSES = [
+  { name: 'success', meaning: 'done' },
+  { name: 'warning', meaning: 'look here' },
+  { name: 'danger', meaning: 'failed' },
+  { name: 'info', meaning: 'good to know' },
+] as const
 const NAMES = Object.keys(ACCENT_COLORS).filter((name): name is NamedAccent => Object.hasOwn(ACCENT_COLORS, name))
 const MODES = [
   { mode: 'light', title: 'Light', page: 'light page' },
@@ -32,11 +41,21 @@ function titleOf(accent: string): string {
 
 // ── Reading ───────────────────────────────────────────────────────────────────
 
-type AccentReading = { readonly label: number; readonly white: boolean; readonly page: number }
+type AccentReading = { readonly label: number; readonly white: boolean; readonly page: number; readonly twin: string | undefined }
+
+function hueApart(one: Linear, other: Linear): number {
+  const [[, oneChroma, oneHue], [, otherChroma, otherHue]] = [oklchOfLinear(one), oklchOfLinear(other)]
+  if (Math.min(oneChroma, otherChroma) < GRAY) return Infinity
+  return Math.abs(((oneHue - otherHue + 540) % 360) - 180)
+}
 
 function readAccent(host: HTMLElement): AccentReading {
-  const [tint = [0, 0, 0], label = [0, 0, 0], page = [0, 0, 0]] = paintsIn(host, [['var(--ts-color-tint)'], ['var(--ts-color-on-tint)'], ['var(--ts-color-background)']])
-  return { label: contrast(label, tint), white: luminance(label) > HALF_BRIGHT, page: contrast(tint, page) }
+  const [tint = NOTHING, label = NOTHING, page = NOTHING, ...statuses] = paintsIn(
+    host,
+    ['tint', 'on-tint', 'background', ...STATUSES.map(({ name }) => name)].map((name) => [`var(--ts-color-${name})`]),
+  )
+  const twin = STATUSES.find((_, index) => hueApart(tint, statuses[index] ?? NOTHING) < SAME_HUE)
+  return { label: contrast(label, tint), white: luminance(label) > HALF_BRIGHT, page: contrast(tint, page), twin: twin?.meaning }
 }
 
 // ── Tiles ─────────────────────────────────────────────────────────────────────
@@ -73,7 +92,7 @@ function Verdict({ color, mode, page }: { readonly color: AccentColor; readonly 
   return (
     <li>
       <ColorScope ref={host} mode={mode} accent={color} hidden />
-      {reading ? `${shownRatio(reading.page)} on the ${page}${reading.page < LEAST.mark ? ', hard to spot' : ''}` : '…'}
+      {reading ? `${shownRatio(reading.page)} on the ${page}${reading.page < LEAST.mark ? ', hard to spot' : ''}${reading.twin === undefined ? '' : `, and the color of “${reading.twin}”`}` : '…'}
     </li>
   )
 }

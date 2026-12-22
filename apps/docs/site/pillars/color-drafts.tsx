@@ -5,40 +5,18 @@ import type { PillarOverrides } from './paint'
 
 export type Draft = { readonly values: PillarOverrides; readonly inner?: PillarOverrides }
 
-type Planes = {
-  readonly page: string
-  readonly stage: string
-  readonly island: string
-  readonly card: string
-  readonly track: string
-  readonly window: string
-}
-
-// ── Chosen pills ──────────────────────────────────────────────────────────────
-
-const LIKE_A_CHOSEN_ROW = 'color-mix(in srgb, var(--ts-state-ink) 16%, var(--ts-depth-sunken-bg))'
-
-const LIGHTER_PILL: PillarOverrides = { '--_draft-pill': LIKE_A_CHOSEN_ROW, '--_draft-fill': LIKE_A_CHOSEN_ROW }
-
-export const PILLS = {
-  lighter: { values: LIGHTER_PILL },
-  white: { values: { ...LIGHTER_PILL, '--_draft-pill': 'var(--ts-color-label)', '--_draft-pill-label': 'var(--ts-color-background)' } },
-} as const satisfies Record<string, Draft>
+type Planes = { readonly page: string; readonly stage: string; readonly card: string }
 
 // ── Ladders ───────────────────────────────────────────────────────────────────
 
-function ladder({ page, stage, island, card, track, window }: Planes, rest: PillarOverrides = {}): Draft {
+function ladder({ page, stage, card }: Planes, rest: PillarOverrides = {}): Draft {
   return {
     values: {
       '--ts-color-background': page,
       '--ts-color-secondary-background': stage,
+      '--ts-color-raised-background': card,
       '--ts-color-inverse-label': page,
       '--ts-color-tooltip-label': page,
-      '--ts-depth-base-bg': island,
-      '--ts-depth-raised-bg': card,
-      '--ts-depth-sunken-bg': track,
-      '--ts-depth-overlay-bg': window,
-      '--ts-depth-modal-bg': window,
       ...rest,
     },
   }
@@ -47,31 +25,48 @@ function ladder({ page, stage, island, card, track, window }: Planes, rest: Pill
 export const NOW: Draft = { values: {} }
 
 export const LIGHT = {
-  milk: ladder({ page: '#fafafb', stage: '#f6f6f8', island: '#ffffff', card: '#ffffff', track: '#ebebed', window: '#ffffff' }),
-  firm: ladder(
-    { page: '#fafafb', stage: '#f6f6f8', island: '#ffffff', card: '#ffffff', track: '#e7e7ea', window: '#ffffff' },
-    { '--ts-state-rest': 0.06, '--ts-state-hover': 0.1, '--ts-state-press': 0.14 },
-  ),
-  islands: ladder(
-    { page: '#f7f7f9', stage: '#ffffff', island: '#f7f7f9', card: '#f7f7f9', track: '#e8e8eb', window: '#f7f7f9' },
-    { '--ts-depth-base-shadow': 'none', '--ts-depth-raised-shadow': 'none' },
-  ),
-} as const
+  former: ladder({ page: '#fdfdfe', stage: '#f9f9fb', card: '#ffffff' }, { '--ts-depth-base-bg': '#fdfdfe', '--ts-color-secondary-label': '#64646d', '--ts-color-hint-label': '#64646d' }),
+  firm: { values: { '--ts-depth-sunken-bg': '#e7e7ea', '--ts-state-rest': 0.06, '--ts-state-hover': 0.1, '--ts-state-press': 0.14 } },
+  islands: ladder({ page: '#f7f7f9', stage: '#ffffff', card: '#f7f7f9' }, { '--ts-depth-base-shadow': 'none', '--ts-depth-raised-shadow': 'none' }),
+} as const satisfies Record<string, Draft>
+
+const FORMER_PILL: PillarOverrides = { '--ts-state-selected-pill': 'var(--ts-depth-raised-bg)' }
 
 export const DARK = {
-  charcoal: ladder(
-    { page: '#121212', stage: '#161616', island: '#191919', card: '#1f1f1f', track: '#0c0c0c', window: '#272727' },
-    { '--ts-color-opaque-separator': '#2e2e2e', ...LIGHTER_PILL },
+  former: ladder(
+    { page: '#080808', stage: '#0d0d0d', card: '#282828' },
+    {
+      '--ts-depth-base-bg': '#131313',
+      '--ts-depth-sunken-bg': '#121212',
+      '--ts-depth-overlay-bg': '#333333',
+      '--ts-depth-modal-bg': '#333333',
+      '--ts-color-separator': 'rgb(139 139 139 / 0.24)',
+      '--ts-color-opaque-separator': '#2d2d2d',
+      '--ts-color-control-border': 'rgb(139 139 139 / 0.74)',
+      '--ts-color-secondary-label': '#b9b9b9',
+      '--ts-state-indicator-track': 0.025,
+      ...FORMER_PILL,
+    },
   ),
-  editor: ladder(
-    { page: '#181818', stage: '#1f1f1f', island: '#1f1f1f', card: '#262626', track: '#121212', window: '#2d2d2d' },
-    { '--ts-color-separator': 'rgb(139 139 139 / 0.16)', '--ts-color-opaque-separator': '#333333', '--ts-color-control-border': 'rgb(139 139 139 / 0.84)', ...LIGHTER_PILL },
-  ),
+  charcoal: ladder({ page: '#121212', stage: '#191919', card: '#202020' }, { '--ts-color-opaque-separator': '#2f2f2f' }),
   graphite: ladder(
-    { page: '#1c1c1c', stage: '#202020', island: '#242424', card: '#2b2b2b', track: '#141414', window: '#343434' },
-    { '--ts-color-opaque-separator': '#383838', '--ts-color-control-border': 'rgb(158 158 158 / 0.84)', '--ts-color-secondary-label': '#bfbfbf', ...LIGHTER_PILL },
+    { page: '#1e1e1e', stage: '#262626', card: '#2f2f2f' },
+    { '--ts-color-opaque-separator': '#3e3e3e', '--ts-color-control-border': 'rgb(158 158 158 / 0.84)', '--ts-color-secondary-label': '#c4c4c4' },
   ),
-} as const
+} as const satisfies Record<string, Draft>
+
+// ── Chosen pills ──────────────────────────────────────────────────────────────
+
+export const PILLS = {
+  former: { values: FORMER_PILL },
+  white: {
+    values: {
+      '--ts-state-selected-pill': 'var(--ts-color-label)',
+      '--_draft-pill-label': 'var(--ts-color-background)',
+      '--_draft-fill': 'color-mix(in srgb, var(--ts-state-ink) 16%, var(--ts-color-background))',
+    },
+  },
+} as const satisfies Record<string, Draft>
 
 // ── Accent use ────────────────────────────────────────────────────────────────
 

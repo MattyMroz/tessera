@@ -37,6 +37,11 @@ export default defineConfig([
     rules: { 'tessera/no-local-appearance': 'off', 'tessera/no-local-css': 'off' },
   },
   {
+    name: 'lab/bare-recipes',
+    files: ['apps/docs/app/lab/foundation/page.tsx', 'apps/docs/app/lab/edges/indicator-samples.tsx', 'apps/docs/app/lab/proposals/**/*.tsx', 'apps/docs/app/lab/stress/page.tsx'],
+    rules: { 'tessera/no-rebuilt-elements': 'off', 'tessera/no-touching-controls': 'off' },
+  },
+  {
     name: 'lab/pillar-pages-draw-pillar-outputs',
     files: ['apps/docs/site/pillars/paint.tsx', 'apps/docs/site/pillars/color-*.tsx'],
     rules: { 'tessera/no-local-appearance': 'off', 'tessera/no-local-css': 'off' },

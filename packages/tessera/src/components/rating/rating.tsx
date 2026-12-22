@@ -9,11 +9,24 @@ import type { Unstyled } from '../../parts/unstyled'
 import type { Choices } from '../../theme/theme'
 import { neighbourInRtl, shareOf, STARS, valueOfKey, valuesOf } from './rating-values'
 
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+export const RATING_VARIANTS = ['plain', 'tiles'] as const
+
+const HIT = '[data-value]:not([data-disabled])'
+const RTL = ':dir(rtl)'
+const CLEARING: readonly string[] = ['Backspace', 'Delete']
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-type OwnKeys = 'children' | 'value' | 'defaultValue' | 'onValueChange' | 'readOnly' | 'inputRef'
+type OwnKeys = 'children' | 'defaultValue' | 'role'
 
-export type RatingProps = Unstyled<BaseRadioGroup.Props<number | null>, OwnKeys> & {
+type FormProps = Pick<BaseRadioGroup.Props<number | null>, 'disabled' | 'required' | 'name' | 'form'>
+
+export type RatingVariant = (typeof RATING_VARIANTS)[number]
+
+export type RatingProps = Unstyled<ComponentProps<'div'>, OwnKeys> & FormProps & {
+  readonly variant?: RatingVariant
   readonly value?: number | null
   readonly defaultValue?: number | null
   readonly onValueChange?: (value: number | null) => void
@@ -30,10 +43,6 @@ export type RatingProps = Unstyled<BaseRadioGroup.Props<number | null>, OwnKeys>
 type StarProps = { readonly at: number; readonly shown: number; readonly kept?: number; readonly icon: ReactNode; readonly children?: ReactNode }
 
 type GroupKeys = NonNullable<ComponentProps<typeof BaseRadioGroup>['onKeyDown']>
-
-const HIT = '[data-value]:not([data-disabled])'
-const RTL = ':dir(rtl)'
-const CLEARING: readonly string[] = ['Backspace', 'Delete']
 
 // ── Parts ─────────────────────────────────────────────────────────────────────
 
@@ -83,6 +92,7 @@ function valueUnder({ pointerType, target, clientX, clientY, currentTarget }: Po
 // ── Rating ────────────────────────────────────────────────────────────────────
 
 export function Rating({
+  variant = 'plain',
   value,
   defaultValue,
   onValueChange,
@@ -110,7 +120,8 @@ export function Rating({
   const shown = pointed ?? chosen ?? 0
   const icon = glyph ?? <StarIcon />
   const stars = Array.from({ length: count }, (_, index) => index + 1)
-  const look = { 'data-component': 'rating', 'data-recipe': 'rating', 'data-size': size } as const
+  const look = { 'data-component': 'rating', 'data-recipe': 'rating', 'data-variant': variant, 'data-size': size } as const
+  const row = { 'data-slot': 'stars', 'data-join': variant === 'tiles' ? 'x' : undefined } as const
 
   if (readOnly) {
     const { 'aria-label': label, 'aria-labelledby': labelledBy } = props
@@ -123,7 +134,7 @@ export function Rating({
         aria-labelledby={labelledBy === undefined ? undefined : `${labelledBy} ${id ?? ownId}`}
         {...look}
       >
-        <span data-slot="stars">
+        <span {...row}>
           {stars.map((at) => (
             <Star key={at} at={at} shown={shown} icon={icon} />
           ))}
@@ -184,7 +195,7 @@ export function Rating({
       {...look}
     >
       <span
-        data-slot="stars"
+        {...row}
         onPointerDown={(event) => {
           before.current = chosen
           point(event)

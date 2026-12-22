@@ -1,22 +1,24 @@
 @layer components {
   [data-component='tabs'] {
-    display: flex;
-    flex-direction: column;
-    align-items: start;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    justify-items: start;
     gap: var(--ts-space-group);
   }
 
   [data-component='tabs'][data-layout^='folder'] {
-    gap: 0;
+    row-gap: 0;
   }
 
   [data-component='tabs'] > [data-slot='list'] {
-    display: inline-flex;
+    display: flex;
     align-items: center;
   }
 
   [data-component='tabs'] > [data-slot='panel'],
-  [data-component='tabs'][data-layout^='folder'] > [data-slot='list'] {
-    align-self: stretch;
+  [data-component='tabs'][data-layout^='folder']:not(:has(> :not([role='tablist'], [role='tabpanel']))) > [data-slot='list'] {
+    grid-column: 1 / -1;
+    justify-self: stretch;
   }
 }

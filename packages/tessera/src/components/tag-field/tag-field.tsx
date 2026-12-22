@@ -3,7 +3,7 @@
 import { Combobox as BaseCombobox } from '@base-ui/react/combobox'
 import ChevronDown from 'lucide-react/icons/chevron-down'
 import X from 'lucide-react/icons/x'
-import { useCallback, useRef, useState, type ClipboardEvent, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react'
+import { useCallback, useRef, useState, type ReactNode } from 'react'
 import { titleWhenCut } from '../../behavior/title-when-cut'
 import { composeRefs } from '../../parts/compose-refs'
 import { createScopeAnchor, ScopeContext } from '../../parts/scope'
@@ -11,6 +11,7 @@ import type { Unstyled } from '../../parts/unstyled'
 import type { Choices } from '../../theme/theme'
 import { Button } from '../button/button'
 import { ComboboxContent, ComboboxItem } from '../combobox/combobox'
+import { Tooltip } from '../tooltip/tooltip'
 import { flashTag, lastShown, watchRoom, watchTags } from './tag-field-drive'
 import { fromOptions, isSameTag, readPasted, readTyped, splitTags, withTags, type TagDraft, type TagOption } from './tag-field-values'
 
@@ -28,10 +29,10 @@ type Source =
   | { readonly options?: undefined; readonly empty?: undefined; readonly addLabel?: undefined }
   | { readonly options: readonly TagOption[]; readonly empty: ReactNode; readonly addLabel?: (text: string) => string }
 
-type Taken = 'size' | 'type' | 'value' | 'defaultValue' | 'children' | 'name' | 'disabled' | 'readOnly' | 'required'
+type InputProps = Omit<Unstyled<BaseCombobox.Input.Props>, 'size' | 'type' | 'value' | 'defaultValue' | 'children' | 'name' | 'disabled' | 'readOnly' | 'required'>
 
 export type TagFieldProps = Pick<RootProps, 'name' | 'disabled' | 'readOnly' | 'required'> &
-  Unstyled<BaseCombobox.Input.Props, Taken> &
+  InputProps &
   Source & {
     readonly value?: readonly string[]
     readonly defaultValue?: readonly string[]
@@ -44,9 +45,9 @@ export type TagFieldProps = Pick<RootProps, 'name' | 'disabled' | 'readOnly' | '
 
 type TagProps = { readonly value: string; readonly label: string; readonly removeLabel: string | undefined; readonly hidden: boolean }
 
-type InputKey = KeyboardEvent<HTMLInputElement> & { preventBaseUIHandler: () => void }
+type EventOf<Name extends 'onKeyDown' | 'onPaste' | 'onBlur'> = Parameters<NonNullable<InputProps[Name]>>[0]
 
-type ChipKey = KeyboardEvent<HTMLElement> & { preventBaseUIHandler: () => void }
+type ChipKey = Parameters<NonNullable<BaseCombobox.Chips.Props['onKeyDown']>>[0]
 
 const READ_OPTION = { getValue: ({ value }: TagOption) => value, getLabel: ({ label }: TagOption) => label }
 const PLAIN_TEXT = 'text/plain'
@@ -124,14 +125,14 @@ export function TagField({
     if (draft) take(draft)
     else setText(next)
   }
-  const paste = (event: ClipboardEvent<HTMLInputElement>): void => {
+  const paste = (event: EventOf<'onPaste'>): void => {
     onPaste?.(event)
     const draft = readPasted(event.clipboardData.getData(PLAIN_TEXT), text)
     if (!draft || event.defaultPrevented || readOnly) return
     event.preventDefault()
     take(draft)
   }
-  const press = (event: InputKey): void => {
+  const press = (event: EventOf<'onKeyDown'>): void => {
     onKeyDown?.(event)
     const { key, currentTarget: field } = event
     if (event.nativeEvent.isComposing) return
@@ -155,7 +156,7 @@ export function TagField({
     event.preventBaseUIHandler()
     root.current?.querySelector('input')?.focus()
   }
-  const leave = (event: FocusEvent<HTMLInputElement>): void => {
+  const leave = (event: EventOf<'onBlur'>): void => {
     onBlur?.(event)
     if (!options && typed !== '') add(splitTags(text))
     setText('')
@@ -180,9 +181,11 @@ export function TagField({
       {start != null && <span data-slot="icon">{start}</span>}
       {layout !== 'below' && chips}
       {layout === 'line' && (
-        <span data-slot="count" data-overflow={shown < tags.length ? undefined : ''}>
-          +{tags.length - shown}
-        </span>
+        <Tooltip content={tags.slice(shown).map(labelOf).join(', ')}>
+          <span data-slot="count" data-overflow={shown < tags.length ? undefined : ''}>
+            <span data-slot="label">+{tags.length - shown}</span>
+          </span>
+        </Tooltip>
       )}
       <BaseCombobox.Input spellCheck={false} {...input} {...(options ? {} : NO_LIST)} onKeyDown={press} onPaste={paste} onBlur={leave} data-slot="input" />
       {options && (

@@ -59,7 +59,7 @@ const QUESTIONS: readonly Question[] = [
     question: 'Can you read it?',
     text: 'Words and descriptions, on the hardest plane.',
     needs: `${LEAST.text}:1`,
-    answer: lowestOf(['Text', 'Description', 'Comment in code', 'Tooltip', 'Label of a pressed button', 'Label of a chosen row'], 'text', shownRatio),
+    answer: lowestOf(['Text', 'Description', 'Comment in code', 'Tooltip', 'Label of a pressed button', 'Label and counter of a chosen row'], 'text', shownRatio),
   },
   { question: 'Can you read it on the accent?', text: 'The label of the main button, also while it is pressed.', needs: `${LEAST.text}:1`, answer: lowestOf(['Label of a solid accent button'], 'text', shownRatio) },
   {

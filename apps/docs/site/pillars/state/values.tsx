@@ -16,8 +16,7 @@ export const STATE_VALUES: Omit<ValueTableProps, 'pillar'> = {
       title: 'In a list',
       values: {
         '--ts-state-indicator': { draw: opacity, text: 'The pill under the pointer in a menu.', used: 'menu' },
-        '--ts-state-indicator-track': { draw: opacity, text: 'The same in a track, where the chosen one stands beside it.', used: 'toggle-group' },
-        '--ts-state-indicator-beside': { draw: opacity, text: 'The same beside a chosen row, so the chosen one stays stronger.', used: 'nav' },
+        '--ts-state-indicator-track': { draw: opacity, text: 'The same in a track and beside a chosen row, so the chosen one stays stronger.', used: 'toggle-group' },
         '--ts-state-selected-fill': { draw: opacity, text: 'How much color a chosen row gets.', used: 'nav' },
         '--ts-state-selected-fill-color': { draw: color, text: 'That color: the ink, or the accent when there is one.', used: 'nav' },
         '--ts-state-selected-pill': { draw: color, text: 'The chosen pill in a track.', used: 'toggle-group' },

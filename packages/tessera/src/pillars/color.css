@@ -61,7 +61,7 @@
     --ts-color-inverse-press: #cccccc;
     --ts-color-thumb: #ffffff;
     --ts-color-separator: rgb(139 139 139 / 0.2);
-    --ts-color-opaque-separator: #363636;
+    --ts-color-opaque-separator: #414141;
     --ts-color-control-border: rgb(139 139 139 / 0.82);
     --ts-color-success: oklch(72% 0.155 151);
     --ts-color-warning: oklch(76% 0.145 60);
@@ -92,7 +92,7 @@
     --ts-color-inverse-hover: #dddde1;
     --ts-color-inverse-press: #cbccd0;
     --ts-color-separator: rgb(138 138 145 / 0.2);
-    --ts-color-opaque-separator: #363639;
+    --ts-color-opaque-separator: #414144;
     --ts-color-control-border: rgb(138 138 145 / 0.82);
   }
 
@@ -114,7 +114,7 @@
     --ts-color-inverse-hover: #d9dee3;
     --ts-color-inverse-press: #c8ccd2;
     --ts-color-separator: rgb(134 140 148 / 0.2);
-    --ts-color-opaque-separator: #33363b;
+    --ts-color-opaque-separator: #3e4146;
     --ts-color-control-border: rgb(134 140 148 / 0.82);
   }
 
@@ -136,7 +136,7 @@
     --ts-color-inverse-hover: #dddde0;
     --ts-color-inverse-press: #cccccf;
     --ts-color-separator: rgb(139 139 143 / 0.2);
-    --ts-color-opaque-separator: #2e2e30;
+    --ts-color-opaque-separator: #39393b;
     --ts-color-control-border: rgb(139 139 143 / 0.82);
   }
 

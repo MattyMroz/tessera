@@ -108,8 +108,8 @@ export const COLOR_PAIRS: readonly ColorPair[] = [
   { name: 'Tooltip', kind: 'text', front: role('tooltip-label'), on: [{ name: 'tooltip', layers: [role('tooltip')] }] },
   { name: 'Label of a solid neutral button', kind: 'text', front: role('inverse-label'), on: solid('label', 'label', 'inverse-label') },
   { name: 'Label of a pressed button', kind: 'text', front: role('label'), on: under(wash(INK, 'press'), BUTTONS_STAND_ON) },
-  { name: 'Label of a chosen row', kind: 'text', front: role('label'), on: under(CHOSEN, BUTTONS_STAND_ON) },
-  { name: 'Counter in a chosen row', kind: 'text', front: role('secondary-label'), on: under(CHOSEN, BUTTONS_STAND_ON) },
+  { name: 'Label and counter of a chosen row', kind: 'text', front: role('label'), on: under(CHOSEN, BUTTONS_STAND_ON) },
+  { name: 'Description of a chosen item', kind: 'text', front: role('secondary-label'), on: under(CHOSEN, BUTTONS_STAND_ON) },
   { name: 'Shortcut in a row under the pointer', kind: 'text', front: role('secondary-label'), on: under(wash(INK, 'indicator'), planes('window')) },
   { name: 'Label of a solid accent button', kind: 'text', front: role('on-tint'), on: solid('tint', 'tint', 'on-tint') },
   { name: 'Accent word on its soft fill', kind: 'text', front: role('tint'), on: soft('tint') },
@@ -122,7 +122,7 @@ export const COLOR_PAIRS: readonly ColorPair[] = [
   { name: 'Knob of a switch that is off', kind: 'mark', front: role('thumb'), on: under(wash(INK, 'press'), BUTTONS_STAND_ON) },
 
   { name: 'Separator', kind: 'line', front: role('separator'), on: EVERYWHERE },
-  { name: 'Edge of a sheet', kind: 'line', front: role('opaque-separator'), on: planes('page', 'stage', 'island', 'card') },
+  { name: 'Edge of a sheet', kind: 'line', front: role('opaque-separator'), on: planes('page', 'stage', 'island', 'card', 'window') },
   { name: 'Grip, arrow between links', kind: 'line', front: role('tertiary-label'), on: EVERYWHERE },
   { name: 'Scrollbar, line of a tree', kind: 'line', front: role('quaternary-label'), on: EVERYWHERE },
   { name: 'Track of a progress bar', kind: 'line', front: wash(INK, 'press'), on: BUTTONS_STAND_ON },
@@ -238,7 +238,7 @@ export const COLOR_EXCEPTIONS: Readonly<Record<string, ColorException>> = {
   'Label of a solid button: danger': { because: WHITE_ON_COLOR, light: 3.72, dark: 2.91 },
   'Label of a solid button: info': { because: WHITE_ON_COLOR, light: 3.88, dark: 2.32 },
 
-  'Counter in a chosen row': { because: 'A counter keeps the gray of a description, also in a chosen row of a dark window.', open: true, dark: { contrast: 3.98 } },
+  'Description of a chosen item': { because: 'A description stays gray in a chosen item, and a dark window under it is light already.', open: true, dark: { contrast: 3.98 } },
   'Hover of a solid accent button': {
     because: FAINT_WHITE,
     open: true,

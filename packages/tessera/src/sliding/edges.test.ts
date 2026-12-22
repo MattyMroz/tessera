@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { framesOf, planFlight, restingOn, SETTLED, spareOf, springTo, type Box, type PillFlight, type Slide, type Walls } from './edges'
+import { footFrames, framesOf, legAt, legFrames, planFlight, restingOn, SETTLED, spareOf, springTo, within, type Box, type PillFlight, type Slide, type Walls } from './edges'
 
 const STRETCH: Slide = { lead: 160, trail: 320, climb: 240, damping: 1 }
 const GLIDE: Slide = { lead: 200, trail: 200, climb: 240, damping: 1 }
@@ -108,6 +108,50 @@ describe('planFlight', () => {
     const near: Box = { ...LEFT, x: LEFT.x + SETTLED / 2 }
     expect(planFlight({ axis: 'x', from: restingOn(LEFT, 'x'), to: near, walls: OPEN, slide: STRETCH })).toBeUndefined()
     expect(planFlight({ axis: 'x', from: restingOn(LEFT, 'x'), to: RIGHT, walls: OPEN, slide: { ...STRETCH, lead: 0 } })).toBeUndefined()
+  })
+})
+
+describe('within', () => {
+  it.each([
+    ['leaves the last edge of the new place when the removed one stood after it', RIGHT, LEFT, { x: 60, y: 4, width: 0, height: 28 }],
+    ['leaves the first edge of the new place when the removed one stood before it', LEFT, RIGHT, { x: 180, y: 4, width: 0, height: 28 }],
+    ['keeps the common part when the new place took over the removed one', { x: 0, y: 4, width: 90, height: 28 }, LEFT, LEFT],
+  ])('%s', (_, removed, room, start) => {
+    expect(within(removed, room)).toEqual(start)
+  })
+})
+
+describe('legAt', () => {
+  const corner = { radius: 9, line: 1 }
+  const middle = corner.radius - corner.line / 2
+
+  it.each([0, 0.5, 1, 4, 9, 14, 17])('keeps the foot and the corner of the sheet tangent %s px from its edge', (gap) => {
+    const foot = { x: gap + corner.line - corner.radius, y: corner.line - corner.radius + legAt(gap, corner).sink }
+    const corners = { x: corner.radius, y: corner.radius }
+    expect(Math.hypot(corners.x - foot.x, corners.y - foot.y)).toBeCloseTo(middle + middle, 6)
+  })
+
+  it('cuts the foot at the point where it meets the corner of the sheet', () => {
+    const { drop, sink } = legAt(4, corner)
+    const foot = corner.line - corner.radius + sink
+    expect(corner.line + drop).toBeCloseTo((foot + corner.radius) / 2, 6)
+  })
+
+  it.each([17, 60, -30])('leaves the whole foot in place %s px from the edge', (gap) => {
+    expect(legAt(gap, corner)).toEqual({ drop: 0, sink: 0 })
+  })
+})
+
+describe('legFrames', () => {
+  const sheet: Walls = { start: 0, end: 400 }
+  const corner = { radius: 9, line: 1 }
+
+  it('moves the leg only on the side that comes near the edge of the sheet', () => {
+    const flight = fly(LEFT, RIGHT, STRETCH)
+    expect(legFrames(flight, 'start', sheet, corner)?.leg.at(0)).toEqual({ offset: 0, translate: '0px 8px' })
+    expect(legFrames(flight, 'start', sheet, corner)?.leg.at(-1)).toEqual({ offset: 1, translate: '0px 0px' })
+    expect(legFrames(flight, 'end', sheet, corner)).toBeUndefined()
+    expect(footFrames(flight, RIGHT, 'start').at(0)).toEqual({ offset: 0, translate: '-180px 0px' })
   })
 })
 

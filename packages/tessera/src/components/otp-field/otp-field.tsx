@@ -16,6 +16,7 @@ import { shake } from './otp-field-shake'
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const INPUT = "[data-slot='input']"
+const ZERO_WIDTH_SPACE = '\u200b'
 const OWN_FIELD = { 'data-recipe': 'control', 'data-variant': 'field', 'data-focus': 'outer' } as const
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -103,6 +104,9 @@ function Row({ ref, code, length, wrong, cellLabel, variant, groups, mask, statu
       data-sliding={sliding}
     >
       <Pill variant="hover" pill={light.pill} />
+      <span data-slot="strut" aria-hidden="true">
+        {ZERO_WIDTH_SPACE}
+      </span>
       {groupCells(length, groups).map((cells, part) => (
         <Fragment key={part}>
           {part > 0 && <span data-slot="dash" aria-hidden="true" />}

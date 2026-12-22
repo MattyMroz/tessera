@@ -8,7 +8,7 @@ import { FROZEN } from './steps'
 // ── Samples ───────────────────────────────────────────────────────────────────
 
 const BARELY = { '--_wash': 'var(--_ink)', '--_step': 'calc(var(--_quiet) * 1.2)' }
-const HOVERED = 'color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-indicator-beside) * 100%), transparent)'
+const HOVERED = 'color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-indicator-track) * 100%), transparent)'
 const CHOSEN = 'color-mix(in oklab, var(--ts-state-selected-fill-color) calc(var(--ts-state-selected-fill) * 100%), transparent)'
 
 const PLACES = [

@@ -55,10 +55,7 @@ type BlockProps = Block & { readonly variant: 'active' | 'raised' }
 
 const OPTION = '[role="option"]'
 
-const LOOKS = {
-  plain: {},
-  track: { 'data-recipe': 'surface', 'data-level': 'sunken', 'data-surface': 'track', 'data-inset': 'inset' },
-} as const satisfies Record<ListboxVariant, object>
+const TRACK = { 'data-recipe': 'surface', 'data-level': 'sunken', 'data-surface': 'track' } as const
 
 // ── Values ────────────────────────────────────────────────────────────────────
 
@@ -129,8 +126,9 @@ export function Listbox({
   const list = useRef<HTMLDivElement>(null)
   const active = usePill({ axis: 'y', items: OPTION })
   const hover = usePill({ axis: 'y', items: OPTION, hover: true, focus: true })
-  const look = variant ?? 'plain'
-  const pill = look === 'track' ? 'raised' : 'active'
+  const track = variant === 'track'
+  const pill = track ? 'raised' : 'active'
+  const scrolls = maxHeight !== undefined
   const chosen = value === undefined ? own : listed(value)
   const one = chosen.length === 1 ? chosen[0] : undefined
   const asInFiles = multiple === true && !finger
@@ -162,7 +160,7 @@ export function Listbox({
       ref={composeRefs(ref, list, active.container, hover.container)}
       onPointerDownCapture={press}
       data-slot="rows"
-      data-level={look === 'track' ? 'sunken' : undefined}
+      data-level={track ? 'sunken' : undefined}
       data-content="controls"
     >
       <Pill variant="hover" pill={hover.pill} />
@@ -186,7 +184,14 @@ export function Listbox({
   )
 
   return (
-    <div data-component="listbox" data-listbox={look} {...LOOKS[look]} data-size={size} data-sliding={sliding}>
+    <div
+      {...(track ? { ...TRACK, 'data-inset': scrolls ? 'group' : 'inset' } : {})}
+      data-component="listbox"
+      data-listbox={variant ?? 'plain'}
+      data-scrolls={scrolls ? '' : undefined}
+      data-size={size}
+      data-sliding={sliding}
+    >
       {options.length === 0 && empty != null ? (
         <div data-recipe="row" data-slot="empty">
           <span data-slot="label">{empty}</span>
@@ -199,12 +204,12 @@ export function Listbox({
           value={multiple ? chosen : (chosen[0] ?? null)}
           onValueChange={(next) => change(listed(next))}
         >
-          {maxHeight === undefined ? (
-            rows
-          ) : (
+          {scrolls ? (
             <ScrollArea aria-label={props['aria-label']} maxHeight={maxHeight}>
               {rows}
             </ScrollArea>
+          ) : (
+            rows
           )}
         </BaseListbox.Root>
       )}

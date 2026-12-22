@@ -48,13 +48,13 @@ export type CalendarLook = {
   readonly labels: CalendarLabels
   readonly min?: string | undefined
   readonly max?: string | undefined
-  readonly isDisabled?: (day: string) => boolean
+  readonly isDisabled?: ((day: string) => boolean) | undefined
   readonly months?: 1 | 2
-  readonly weekLabel?: string
-  readonly weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6
+  readonly weekLabel?: string | undefined
+  readonly weekStart?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | undefined
   readonly defaultMonth?: string
   readonly onMonthChange?: (month: string) => void
-  readonly today?: string
+  readonly today?: string | undefined
   readonly size?: Choices['size']
   readonly sliding?: Choices['sliding']
   readonly 'aria-label'?: string
@@ -465,7 +465,6 @@ export function Calendar({ value, defaultValue, onValueChange, ...look }: Calend
   const day = value === undefined ? own : value
   const chosen: Span | null = day !== null && readDay(day) ? [day, day] : null
   const choose = (next: string): void => {
-    if (next === day) return
     setOwn(next)
     onValueChange?.(next)
   }

@@ -268,7 +268,7 @@
 
       & > [data-slot='body'] {
         position: absolute;
-        inset: calc(-1 * var(--ts-size-wrap)) 0 calc(-1 * var(--ts-size-wrap) - var(--ts-shape-stroke) - var(--ts-shape-stroke));
+        inset: 0 0 calc(-1 * var(--ts-shape-stroke));
         width: auto;
         height: auto;
       }
@@ -306,49 +306,98 @@
         border-top-right-radius: var(--ts-shape-folder);
       }
 
-      & > [data-slot='body'] > [data-slot='foot']::before {
-        content: '';
+      & > [data-slot='body'] > [data-slot='foot'] > [data-slot='leg'] {
         position: absolute;
-        right: calc(100% - var(--ts-shape-stroke));
+        right: calc(100% - var(--ts-shape-folder));
         bottom: 0;
-        box-sizing: content-box;
+        width: calc(var(--ts-shape-folder) + var(--ts-shape-folder));
+        height: var(--ts-shape-folder);
+        overflow: clip;
+      }
+
+      & > [data-slot='body'] > [data-slot='foot']:last-child > [data-slot='leg'] {
+        right: auto;
+        left: calc(100% - var(--ts-shape-folder));
+      }
+
+      & > [data-slot='body'] > [data-slot='foot'][data-hidden] > [data-slot='leg'] {
+        display: none;
+      }
+
+      & > [data-slot='body'] > [data-slot='foot'] > [data-slot='leg'] > [data-slot='arc'] {
+        position: absolute;
+        right: calc(var(--ts-shape-folder) - var(--ts-shape-stroke));
+        bottom: 0;
         width: var(--ts-shape-foot);
         height: var(--ts-shape-folder);
-        border-bottom: var(--ts-shape-stroke) solid currentColor;
         background: var(--ts-shape-foot-start);
       }
 
-      & > [data-slot='body'] > [data-slot='foot']:last-child::before {
+      & > [data-slot='body'] > [data-slot='foot']:last-child > [data-slot='leg'] > [data-slot='arc'] {
         right: auto;
-        left: calc(100% - var(--ts-shape-stroke));
+        left: calc(var(--ts-shape-folder) - var(--ts-shape-stroke));
         background: var(--ts-shape-foot-end);
+      }
+
+      & > [data-slot='body'] > [data-slot='foot'] > [data-slot='leg'] > [data-slot='arc']::before {
+        content: '';
+        position: absolute;
+        right: 0;
+        bottom: 100%;
+        box-sizing: border-box;
+        width: calc(var(--ts-shape-stroke) + var(--ts-shape-stroke));
+        height: calc(var(--ts-shape-folder) + var(--ts-shape-folder));
+        border: 0 solid var(--ts-color-opaque-separator);
+        border-left-width: var(--ts-shape-stroke);
+        background: currentColor;
+      }
+
+      & > [data-slot='body'] > [data-slot='foot'] > [data-slot='leg'] > [data-slot='arc']::after {
+        content: '';
+        position: absolute;
+        bottom: 0;
+        left: 100%;
+        width: var(--ts-shape-folder);
+        height: calc(var(--ts-shape-folder) + var(--ts-shape-folder) + var(--ts-shape-folder));
+        background: currentColor;
+      }
+
+      & > [data-slot='body'] > [data-slot='foot']:last-child > [data-slot='leg'] > [data-slot='arc']::before {
+        right: auto;
+        left: 0;
+        border-right-width: var(--ts-shape-stroke);
+        border-left-width: 0;
+      }
+
+      & > [data-slot='body'] > [data-slot='foot']:last-child > [data-slot='leg'] > [data-slot='arc']::after {
+        right: 100%;
+        left: auto;
       }
 
       [data-bare] > & > [data-slot='body'] {
         --_below: var(--ts-space-group);
-        bottom: calc(-1 * var(--ts-size-wrap) - var(--ts-shape-stroke) - var(--ts-shape-stroke) - var(--_below));
+        bottom: calc(-1 * var(--ts-shape-stroke) - var(--_below));
         filter: var(--ts-depth-raised-drop);
       }
 
+      [data-bare] > & > [data-slot='body'] > [data-slot='foot'] > [data-slot='leg'] {
+        bottom: var(--_below);
+      }
+
       [data-bare] > & > [data-slot='body'] > [data-slot='foot'],
+      [data-bare] > & > [data-slot='body'] > [data-slot='foot'] > [data-slot='leg'] > [data-slot='arc']::before,
       [data-bare] > & > [data-slot='body'] > [data-slot='frame'] > [data-slot='fill'] {
         border-color: currentColor;
       }
 
-      [data-bare] > & > [data-slot='body'] > [data-slot='foot']::before {
-        bottom: var(--_below);
+      [data-bare] > & > [data-slot='body'] > [data-slot='foot'] > [data-slot='leg'] > [data-slot='arc'] {
         background: currentColor;
         mask-image: var(--ts-shape-foot-start);
       }
 
-      [data-bare] > & > [data-slot='body'] > [data-slot='foot']:last-child::before {
+      [data-bare] > & > [data-slot='body'] > [data-slot='foot']:last-child > [data-slot='leg'] > [data-slot='arc'] {
         mask-image: var(--ts-shape-foot-end);
       }
-    }
-
-    [data-variant='folder']:not([dir='rtl'] *):has(> :nth-child(3)[aria-selected='true']) > &[data-variant='folder'] > [data-slot='body'] > [data-slot='foot']:nth-child(2)::before,
-    [dir='rtl'] [data-variant='folder']:has(> :nth-child(3)[aria-selected='true']) > &[data-variant='folder'] > [data-slot='body'] > [data-slot='foot']:last-child::before {
-      content: none;
     }
 
     [data-variant='folder'] > &[data-variant='hover'] {
@@ -358,8 +407,10 @@
     }
 
     [data-variant='folder'] > &[data-variant='hover'] > [data-slot='body'] {
+      position: absolute;
+      inset: var(--ts-size-wrap);
       width: auto;
-      margin-inline: var(--ts-size-wrap);
+      height: auto;
     }
 
     &[data-variant='thumb'] {
@@ -462,13 +513,18 @@
   }
 
   @media (forced-colors: active) {
-    [data-recipe='indicator']:is([data-variant='raised'], [data-variant='active'], [data-variant='solid'], [data-variant='line']) {
+    [data-recipe='indicator']:is([data-variant='raised'], [data-variant='active'], [data-variant='solid'], [data-variant='line'], [data-variant='folder']) {
       --_fill: Highlight;
       --_fill-opacity: 1;
     }
 
-    [data-recipe='indicator']:is([data-variant='raised'], [data-variant='active'], [data-variant='solid'], [data-variant='line']) > [data-slot='body'] > [data-slot='frame'] > [data-slot='fill'] {
+    [data-recipe='indicator']:is([data-variant='raised'], [data-variant='active'], [data-variant='solid'], [data-variant='line'], [data-variant='folder']) > [data-slot='body'] > [data-slot='frame'] > [data-slot='fill'],
+    [data-recipe='indicator'][data-variant='folder'] > [data-slot='body'] > [data-slot='foot'] {
       background: Highlight;
+    }
+
+    [data-recipe='indicator'][data-variant='folder'] > [data-slot='body'] > [data-slot='foot'] > [data-slot='leg'] {
+      display: none;
     }
 
     [data-recipe='indicator'][data-variant='fill'] {

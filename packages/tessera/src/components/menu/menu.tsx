@@ -3,6 +3,7 @@
 import { Menu as BaseMenu } from '@base-ui/react/menu'
 import ChevronRight from 'lucide-react/icons/chevron-right'
 import { createContext, use, useState, type ReactElement, type ReactNode, type Ref, type RefObject } from 'react'
+import { markCutEnds } from '../../behavior/cut-ends'
 import { composeRefs } from '../../parts/compose-refs'
 import { usePill } from '../../sliding/pill'
 import { Pill } from '../../sliding/pill-element'
@@ -36,6 +37,7 @@ type Submenus = {
 }
 
 const MENU_ITEM = '[role^="menuitem"]'
+const ROW = "[data-recipe='row']"
 const SubmenusContext = createContext<Submenus | null>(null)
 const SubmenuTriggerContext = createContext<((trigger: HTMLElement | null) => void) | null>(null)
 
@@ -54,9 +56,13 @@ export const LIST_POPUP = {
 
 export const FillContext = createContext<true | null>(null)
 
+function shadeEnds(popup: Element | null): (() => void) | undefined {
+  return popup ? markCutEnds(popup, ROW) : undefined
+}
+
 export function useListPill(items: string, fill: true | null = null, hover = true, axis: 'x' | 'y' = 'y') {
   const { container, pill, select } = usePill({ axis, items, hover, follow: !hover, focus: true })
-  return { container, select, pill: <Pill variant="hover" fill={fill} pill={pill} /> }
+  return { container: composeRefs(container, shadeEnds), select, pill: <Pill variant="hover" fill={fill} pill={pill} /> }
 }
 
 export function ListRow({ mark, icon, trail, label }: Omit<RowContent, 'children'> & { mark?: MarkKind | undefined; label: ReactElement }) {

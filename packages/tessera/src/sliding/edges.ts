@@ -3,6 +3,8 @@
 export const SAMPLE_STEP = 1 / 60
 export const SETTLED = 0.5
 
+const LEG_STEPS: readonly number[] = [0, 0.25, 0.5, 0.75]
+
 const MILLISECONDS_PER_SECOND = 1000
 const CRITICAL_DAMPING = 1
 const CRITICAL_SETTLE = 7.43
@@ -38,6 +40,14 @@ export type FlightRequest = {
 }
 
 export type PieceFrames = { readonly frame: Keyframe[]; readonly fill: Keyframe[] }
+
+export type Side = 'start' | 'end'
+
+export type Corner = { readonly radius: number; readonly line: number }
+
+export type Leg = { readonly drop: number; readonly sink: number }
+
+export type LegFrames = { readonly leg: Keyframe[]; readonly arc: Keyframe[] }
 
 export type Spring = (elapsed: number) => Edge
 
@@ -93,6 +103,13 @@ function held(edge: Edge, walls: Walls): Edge {
   return edge.at > walls.end ? still(walls.end) : edge
 }
 
+export function within(box: Box, room: Box): Box {
+  const clamp = (at: number, start: number, length: number): number => Math.min(start + length, Math.max(start, at))
+  const x = clamp(box.x, room.x, room.width)
+  const y = clamp(box.y, room.y, room.height)
+  return { x, y, width: clamp(box.x + box.width, room.x, room.width) - x, height: clamp(box.y + box.height, room.y, room.height) - y }
+}
+
 export function planFlight({ axis, from, to, walls, slide }: FlightRequest): PillFlight | undefined {
   const target = spanOf(to, axis)
   const cross = crossOf(to, axis)
@@ -116,6 +133,20 @@ export function planFlight({ axis, from, to, walls, slide }: FlightRequest): Pil
       return { start: held(start(elapsed), room), end: held(end(elapsed), room), cross: across(elapsed) }
     },
   }
+}
+
+// ── Legs ──────────────────────────────────────────────────────────────────────
+
+export function gapAt({ start, end }: PillState, side: Side, sheet: Walls): number {
+  return side === 'start' ? start.at - sheet.start : sheet.end - end.at
+}
+
+export function legAt(gap: number, { radius, line }: Corner): Leg {
+  const reach = radius + radius - line
+  if (gap <= -SETTLED || gap >= reach) return { drop: 0, sink: 0 }
+  const away = Math.max(0, gap)
+  const rise = Math.sqrt(away * (reach + reach - away))
+  return { drop: Math.max(0, radius - line - rise / 2), sink: reach - rise }
 }
 
 // ── Frames ────────────────────────────────────────────────────────────────────
@@ -144,14 +175,26 @@ export function framesOf({ axis, duration, at }: PillFlight, base: Box, mirrored
   return { frame, fill }
 }
 
-export function footFrames({ axis, duration, at }: PillFlight, base: Box): readonly [Keyframe[], Keyframe[]] {
+export function footFrames({ axis, duration, at }: PillFlight, base: Box, side: Side): Keyframe[] {
   const rest = restingOn(base, axis)
-  const side = (edge: 'start' | 'end'): Keyframe[] =>
-    sampleTimes(duration).map((offset) => {
-      const state = at(offset * duration)
-      return { offset, translate: moved(axis, state[edge].at - rest[edge].at, state.cross.at - rest.cross.at) }
-    })
-  return [side('start'), side('end')]
+  return sampleTimes(duration).map((offset) => {
+    const state = at(offset * duration)
+    return { offset, translate: moved(axis, state[side].at - rest[side].at, state.cross.at - rest.cross.at) }
+  })
+}
+
+export function legFrames({ duration, at }: PillFlight, side: Side, sheet: Walls, corner: Corner): LegFrames | undefined {
+  const places = sampleTimes(duration).map((offset) => ({ offset, gap: gapAt(at(offset * duration), side, sheet) }))
+  const steps = places.flatMap(({ offset, gap }, index) => {
+    const next = places[index + 1]
+    if (!next) return [{ offset, ...legAt(gap, corner) }]
+    return LEG_STEPS.map((part) => ({ offset: offset + part * (next.offset - offset), ...legAt(gap + part * (next.gap - gap), corner) }))
+  })
+  if (steps.every(({ sink }) => sink === 0)) return undefined
+  return {
+    leg: steps.map(({ offset, drop }) => ({ offset, translate: moved('y', drop, 0) })),
+    arc: steps.map(({ offset, drop, sink }) => ({ offset, translate: moved('y', sink - drop, 0) })),
+  }
 }
 
 export function spareOf({ axis, duration, at }: PillFlight, base: Box): number {

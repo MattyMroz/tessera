@@ -13,6 +13,16 @@ export type PillProps = {
   readonly pill: RefCallback<HTMLElement>
 }
 
+function Foot() {
+  return (
+    <span data-slot="foot">
+      <span data-slot="leg">
+        <span data-slot="arc" />
+      </span>
+    </span>
+  )
+}
+
 export function Pill({ variant, fill, on, pill }: PillProps) {
   return (
     <span
@@ -27,8 +37,8 @@ export function Pill({ variant, fill, on, pill }: PillProps) {
         <span data-slot="frame">
           <span data-slot="fill" />
         </span>
-        {variant === 'folder' && <span data-slot="foot" />}
-        {variant === 'folder' && <span data-slot="foot" />}
+        {variant === 'folder' && <Foot />}
+        {variant === 'folder' && <Foot />}
       </span>
     </span>
   )

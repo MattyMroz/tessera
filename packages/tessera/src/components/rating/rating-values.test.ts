@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { shareOf, valueOfKey, valuesOf } from './rating-values'
+import { neighbourInRtl, shareOf, valueOfKey, valuesOf } from './rating-values'
 
 it('gives a star one value, or two with halves', () => {
   expect(valuesOf(3, false)).toEqual([3])
@@ -29,4 +29,15 @@ it.each([
   ['Tab', false, undefined],
 ] as const)('reads the key "%s" with halves %s as the rating %s of five', (key, halves, value) => {
   expect(valueOfKey(key, 5, halves)).toBe(value)
+})
+
+it.each([
+  ['ArrowLeft', 2, false, 3],
+  ['ArrowRight', 2, false, 1],
+  ['ArrowLeft', 5, false, 1],
+  ['ArrowRight', 1, false, 5],
+  ['ArrowLeft', 2, true, 2.5],
+  ['ArrowDown', 2, false, undefined],
+] as const)('moves the key %s from %s with halves %s to %s when stars run right to left', (key, from, halves, value) => {
+  expect(neighbourInRtl(key, from, 5, halves)).toBe(value)
 })

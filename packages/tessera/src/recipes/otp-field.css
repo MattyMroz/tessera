@@ -2,52 +2,21 @@
   [data-recipe='otp-field'] {
     --_line: calc(var(--ts-shape-stroke) + var(--ts-shape-stroke));
     --_dash: calc(var(--ts-size-rail) + var(--ts-size-rail));
+    min-inline-size: 0;
     max-inline-size: 100%;
+    font-family: var(--ts-type-family-sans);
+
+    & > [data-slot='strut'] {
+      inline-size: 0;
+      margin-inline-end: calc(-1 * var(--ts-space-group));
+      padding-block: var(--ts-size-cap-pad);
+      font-size: var(--ts-size-text);
+      line-height: var(--ts-size-leading);
+      text-box: trim-both cap alphabetic;
+    }
 
     & > [data-slot='part'] {
       min-inline-size: 0;
-    }
-
-    &[data-variant='field'] > [data-slot='part'] {
-      --_step: var(--ts-state-rest);
-      --_edge: transparent;
-      position: relative;
-      isolation: isolate;
-      border-radius: var(--ts-shape-control-radius);
-      corner-shape: var(--ts-shape-control-corner);
-    }
-
-    &[data-variant='field'] > [data-slot='part']::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      box-sizing: border-box;
-      border: var(--ts-shape-stroke) solid var(--_edge);
-      border-radius: inherit;
-      corner-shape: inherit;
-      background: color-mix(in oklab, var(--ts-state-ink) calc(var(--_step) * 100%), transparent);
-      pointer-events: none;
-    }
-
-    @media (hover: hover) {
-      &[data-variant='field'] > [data-slot='part']:hover:not(:has([data-slot='input']:is(:disabled, [readonly]))) {
-        --_step: var(--ts-state-hover);
-      }
-    }
-
-    &[data-variant='field'] > [data-slot='part']:has([data-slot='input']:is([aria-invalid='true'], :user-invalid)) {
-      --_edge: var(--ts-state-invalid-color);
-    }
-
-    &[data-variant='field'] > [data-slot='part']:has([data-slot='input']:focus-visible) {
-      outline: var(--ts-shape-stroke) solid var(--ts-focus-field-color);
-      outline-offset: calc(-1 * var(--ts-shape-stroke));
-      box-shadow: 0 0 0 var(--ts-focus-halo) var(--ts-focus-halo-color);
-    }
-
-    &[data-variant='field'] > [data-slot='part']:has([data-slot='input']:disabled) {
-      opacity: var(--ts-state-disabled);
     }
 
     & > [data-slot='dash'],
@@ -58,7 +27,12 @@
       background: var(--ts-color-tertiary-label);
     }
 
+    & > [data-slot='dash'] {
+      background: var(--ts-color-quaternary-label);
+    }
+
     & [data-slot='cell'] {
+      --_turn: calc(var(--ts-i-value) * var(--ts-motion-duration-press-in));
       position: relative;
       isolation: isolate;
       box-sizing: border-box;
@@ -103,6 +77,7 @@
       outline: none;
       background: transparent;
       color: transparent;
+      font: inherit;
       caret-color: transparent;
       text-align: center;
       cursor: inherit;
@@ -138,6 +113,7 @@
       inline-size: var(--ts-size-icon);
       block-size: var(--ts-size-icon);
       overflow: clip;
+      color: var(--ts-color-success);
       pointer-events: none;
       translate: -100% 0;
     }
@@ -148,6 +124,137 @@
       block-size: 100%;
       stroke-width: var(--ts-size-icon-stroke);
       translate: 100% 0;
+    }
+
+    &[data-status] [data-slot='cell'] {
+      color: var(--ts-color-secondary-label);
+      cursor: default;
+    }
+
+    &[data-status='checking'] [data-slot='digit'] {
+      animation: var(--ts-motion-pulse) var(--ts-motion-loop) infinite;
+      animation-delay: var(--_turn);
+    }
+
+    &[data-status='verified'] [data-slot='cell'] {
+      --_ink: var(--ts-color-success);
+      --_quiet: var(--ts-state-tint-hover);
+    }
+
+    &[data-status='verified'] [data-slot='cell']::before {
+      transition-delay: var(--_turn);
+    }
+
+    &[data-status='verified'] [data-slot='cell'][data-filled] > [data-slot='digit'] {
+      opacity: 0;
+      transition: opacity var(--ts-motion-duration-press-in) var(--ts-motion-ease-out);
+      transition-delay: var(--_turn);
+    }
+
+    &[data-status='verified'] [data-slot='tick'],
+    &[data-status='verified'] [data-slot='tick'] > svg {
+      translate: none;
+      transition: translate var(--ts-motion-duration-draw-in) var(--ts-motion-ease-draw);
+      transition-delay: calc(var(--_turn) + var(--ts-motion-duration-press-in));
+    }
+
+    &[data-variant='field'] > [data-slot='part'] {
+      position: relative;
+      isolation: isolate;
+      border-radius: var(--ts-shape-control-radius);
+      corner-shape: var(--ts-shape-control-corner);
+    }
+
+    &[data-variant='field'] > [data-slot='part']::before,
+    &[data-variant='field'] > [data-slot='part']::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      box-sizing: border-box;
+      border: var(--ts-shape-stroke) solid transparent;
+      border-radius: inherit;
+      corner-shape: inherit;
+      background: color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-rest) * 100%), transparent) border-box;
+      pointer-events: none;
+    }
+
+    &[data-variant='field'] > [data-slot='part']::after {
+      background: color-mix(in oklab, var(--ts-state-ink) calc((var(--ts-state-hover) - var(--ts-state-rest)) * 100%), transparent) border-box;
+      opacity: 0;
+      transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover);
+    }
+
+    @media (hover: hover) {
+      &[data-variant='field'] > [data-slot='part']:hover:not(:has([data-slot='input']:is(:disabled, [readonly])))::after {
+        opacity: 1;
+        transition: none;
+      }
+    }
+
+    &[data-variant='field'] > [data-slot='part']:has([data-slot='input']:is([aria-invalid='true'], :user-invalid))::before {
+      border-color: var(--ts-state-invalid-color);
+    }
+
+    &[data-variant='field'] > [data-slot='part']:has([data-slot='input']:focus-visible) {
+      outline: var(--ts-shape-stroke) solid var(--ts-focus-field-color);
+      outline-offset: calc(-1 * var(--ts-shape-stroke));
+      box-shadow: 0 0 0 var(--ts-focus-halo) var(--ts-focus-halo-color);
+    }
+
+    &[data-variant='field'] > [data-slot='part']:has([data-slot='input']:is([aria-invalid='true'], :user-invalid):focus-visible) {
+      outline-color: var(--ts-state-invalid-color);
+    }
+
+    &[data-variant='field'] > [data-slot='part']:has([data-slot='input']:disabled) {
+      opacity: var(--ts-state-disabled);
+    }
+
+    &[data-variant='field'][data-status='verified'] > [data-slot='part']::before {
+      opacity: 0;
+      transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover);
+    }
+
+    &[data-variant='field'][data-status='verified'] > [data-slot='part']::after {
+      background: color-mix(in oklab, var(--ts-color-success) calc(var(--ts-state-tint-hover) * 100%), transparent) border-box;
+      opacity: 1;
+    }
+
+    &[data-variant='field'] [data-slot='input'] {
+      inset: 0;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-recipe='otp-field'] {
+      & > [data-slot='dash'],
+      & [data-slot='cell']::after {
+        forced-color-adjust: none;
+        background: GrayText;
+      }
+
+      & [data-slot='cell']:has(> [data-slot='input']:focus)::after {
+        background: Highlight;
+      }
+
+      & [data-slot='cell']:has(> [data-slot='input']:focus-visible) {
+        outline: var(--ts-focus-width) solid Highlight;
+      }
+
+      & [data-slot='digit'] > [data-slot='dot'] {
+        forced-color-adjust: none;
+        background: ButtonText;
+      }
+
+      & [data-slot='input'] {
+        opacity: 0;
+      }
+
+      &[data-variant='field'] > [data-slot='part']:has([data-slot='input']:is([aria-invalid='true'], :user-invalid))::before {
+        border-width: calc(var(--ts-shape-stroke) + var(--ts-shape-stroke));
+      }
     }
   }
 }

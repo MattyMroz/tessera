@@ -427,7 +427,8 @@ test('paints the hover pill under the chosen pill, also where the two overlap', 
   await range.evaluate((element) => {
     const [hover, active] = [...element.querySelectorAll<HTMLElement>(':scope > [data-recipe="indicator"]')]
     if (!hover || !active) throw new Error('no pills')
-    hover.style.transform = active.style.transform
+    hover.style.left = active.style.left
+    hover.style.top = active.style.top
     for (const key of ['--ts-i-inline-size', '--ts-i-block-size']) hover.style.setProperty(key, active.style.getPropertyValue(key))
     hover.setAttribute('data-visible', 'true')
     hover.querySelector<HTMLElement>('[data-slot="body"]')?.style.setProperty('opacity', '1')

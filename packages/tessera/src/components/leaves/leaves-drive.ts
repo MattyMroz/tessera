@@ -12,9 +12,11 @@ import { connectResize, type ResizeControl } from './leaves-resize'
 
 const NEWS = ":scope > [data-slot='news']"
 const LIST = ":scope > [data-slot='bar'] [data-slot='list']"
+const LEAST_NAME = 2
 const RAIL = 'rail'
 const NAMES = 'data-names'
 const LOOSE = 'data-loose'
+const PLACED = 'data-placed'
 const NOWHERE: Arrangement = { leaves: new Map(), splits: new Map(), edges: [] }
 const NO_FRAME: Frame = { width: 0, height: 0, gap: 0, inset: 0, bar: 0 }
 const UNFOLDED: LeavesFolds = { folded: new Map(), floating: null }
@@ -118,10 +120,11 @@ export function createLeaves(): LeavesControl {
 
   const fitNames = (leaf: HTMLElement, width: number, active: string): void => {
     const room = wanted.get(leaf)
-    if (!room || room.widths.size < 2) return
+    if (!room) return
     const free = width - frame.bar - rim - rim
     const icons = (room.widths.size - 1) * (frame.bar - rim - rim + room.gap)
-    const names = room.whole <= free ? null : (room.widths.get(active) ?? 0) + icons <= free ? 'chosen' : 'none'
+    const name = Math.min(room.widths.get(active) ?? 0, frame.bar * LEAST_NAME)
+    const names = room.whole <= free ? null : name + icons <= free ? 'chosen' : 'none'
     if (names === leaf.getAttribute(NAMES)) return
     if (names) leaf.setAttribute(NAMES, names)
     else leaf.removeAttribute(NAMES)
@@ -259,6 +262,7 @@ export function createLeaves(): LeavesControl {
       settleNow()
     }
     host = root
+    root.setAttribute(PLACED, '')
     drive = {
       settle() {
         settleNow()

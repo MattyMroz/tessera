@@ -29,7 +29,7 @@ Dziennik przebudowy Tessery w bibliotekę elementów ze stroną dokumentacji. �
 
 ## Kolory
 
-- **Ciemny tryb jaśniejszy, drabinka jak w edytorze kodu.** Właściciel 2026-12-22, dwa razy: „jest taki za ciemny”. Strona #181818, obszar pracy i wyspa #202020, karta #282828, okno #303030, tor #0e0e0e: każdy stopień jest o 9 do 12 % jaśniejszy dla oka, więc nic nie świeci i nic nie znika. Było: strona #080808, wyspa #131313, karta #282828, okno #333333 i tor #121212, którego nie było widać na wyspie. Odrzucone: głębsza czerń (uwaga właściciela), węgiel #121212 (za mała zmiana), grafit #1c1c1c (bliżej szarości niż czerni). Dawne wartości stoją na `/docs/pillars/color` jako „As it was”.
+- **Ciemny tryb jaśniejszy, drabinka jak w edytorze kodu.** Właściciel 2026-12-22, dwa razy: „jest taki za ciemny”. Strona #181818, obszar pracy i wyspa #202020, karta #282828, okno #323232, tor #0e0e0e: każdy stopień jest o 9 do 15 % jaśniejszy dla oka, więc nic nie świeci i nic nie znika. Okno stoi o 0,04 jasności nad kartą, tak jak wymaga decyzja o krawędzi nakładek (`e3-size-scale.md`, punkt 7). Było: strona #080808, wyspa #131313, karta #282828, okno #333333 i tor #121212, którego nie było widać na wyspie. Odrzucone: głębsza czerń (uwaga właściciela), węgiel #121212 (za mała zmiana), grafit #1c1c1c (bliżej szarości niż czerni). Dawne wartości stoją na `/docs/pillars/color` jako „As it was”.
 - **Jasny tryb „mleko”.** Strona #fafafb, obszar pracy #f6f6f8, karty i wyspy czysto białe, więc karta wychodzi do przodu bez samego cienia. Było #fdfdfe i #f9f9fb, prawie ta sama biel co karta. Właściciel: „poprawny biały, który nie daje po oczach, ale nie jest zżółkły”.
 - **Wybrane ma w ciemnym trybie jeden ton.** Pigułka w torze ma kolor wybranego wiersza na stronie (#3d3d3d, `--ts-state-selected-pill`). Wcześniej miała dokładnie kolor karty i trzymał ją tylko cień. Biała pigułka czeka w wyborze na stronie koloru, bo jest mocna jak główny przycisk.
 - **Opisy w jasnym trybie** mają #60606a zamiast #64646d, bo licznik na wybranym wierszu miał kontrast 4,44:1 zamiast 4,5:1.
@@ -54,10 +54,21 @@ Dziennik przebudowy Tessery w bibliotekę elementów ze stroną dokumentacji. �
 ## Budowa
 
 - **Foldery:** jeden folder na element, wygląd w `recipes/`, liczby w `pillars/`. Właściciel: „Nie patrz na to, jaka struktura obecnie jest”.
+
 - **ScrollArea własna, nie z Base UI:** Base UI ustawia uchwyt skryptem przy każdym przewinięciu i skacze po kliknięciu w tor. Pasek pojawia się od razu, gaśnie w 800 ms, jak w MangaShift.
+
 - **Strażnik stylów:** `svg` prosto w slocie przepisu jest dozwolony ogólną regułą zamiast listy ośmiu wyjątków; zmienna lokalna z liczbą jest sprawdzana w swoim przepisie, bo przy 46 przepisach nazwy się powtarzają.
+
 - **Budżety rozmiaru** podniesione do zmierzonych: Slider 7680 B, NumberField i Splitter 5632 B, Toolbar 4352 B, Tooltip 4096 B, Tree 3328 B. Reszta elementów mieści się w 3072 B.
+
 - **Każdy element musi stać obok innych** poza własną stroną (`contracts.test.ts`), bo błędy kształtu i koloru wychodzą dopiero w złożeniu.
+
+- **Zasady z https://interfaces.dev sprawdzone wobec dziewięciu filarów** (2026-12-22, wskazał właściciel: „dam ci jeszcze do tych 9 enginów takie zasady”). Prawie wszystkie filary już pilnują: róg wewnętrzny z zewnętrznego i odstępu, mniejszy odstęp po stronie ikony, cień zamiast obrysu, wciśnięcie 0,97, hover w jednej klatce, menu bez ruchu przy otwieraniu, brak przejść przy zmianie motywu, cyfry równej szerokości, nazwy kolorów od roli, osobna paleta ciemna. Weszło to, czego brakowało:
+
+  - cienka krawędź tuszu na `Picture`, bo biały obraz zlewał się z białą kartą;
+  - reguła wtyczki ESLint `no-rebuilt-elements`: natywny `<button>`, `<input>`, `<img>` i dziewięć innych znaczników wskazuje element Tessery. Właściciel: „Nie rób podwójnych tych elementów”. Wyjątki: ukryte pole i obraz podany jako `media`;
+  - reguła `no-touching-controls`: rząd z dwoma przyciskami bez odstępu jest błędem. Właściciel: „robisz silnik odstępów, a tutaj batony się nachodzą na siebie”. Na stronie znalazła trzy takie miejsca.
+  - Odrzucone: wchodzenie elementów małymi grupami i rozmycie przy znikaniu, bo filar `motion` nie animuje filtrów, a strona ma stać od razu.
 
 ## Czeka na właściciela
 

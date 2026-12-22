@@ -21,7 +21,7 @@ export const doc: ComponentDoc = {
       demo: 'Edge',
       title: 'Edge to edge',
       good: ['The picture is as big as the card allows.', 'Takes the corners of the card on the side where it stands.'],
-      bad: ['Works only in a card, and best as its first part.', 'A white picture melts into a white page.'],
+      bad: ['Works only in a card, and best as its first part.'],
     },
     {
       id: 'C',
@@ -54,6 +54,7 @@ export const doc: ComponentDoc = {
   keys: [],
   pillars: [
     'Shape: the corner is the corner of the card minus the distance to it, counted by the pillar.',
+    'State: a thin line of the ink, 8 % in the light and 12 % in the dark, so a white picture does not melt into a white card.',
     'Size: the ratio is an output of the pillar, so the place is ready in the first frame.',
     'Motion: the picture fades in for 250 ms. Only opacity changes.',
   ],

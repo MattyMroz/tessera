@@ -95,7 +95,7 @@ export const DARK_LADDER = {
   'secondary-background': 0.243,
   'tertiary-background': 0.26,
   'raised-background': 0.277,
-  'opaque-separator': 0.333,
+  'opaque-separator': 0.375,
   chip: 0.343,
   'quaternary-label': 0.412,
   'tertiary-label': 0.582,

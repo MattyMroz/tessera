@@ -14,6 +14,8 @@ import { LAYOUT_CLASSES, LAYOUT_FAMILIES } from './layout'
 import { noLiteralColors } from './no-literal-colors'
 import { noLocalAppearance } from './no-local-appearance'
 import { noLocalCss } from './no-local-css'
+import { noRebuiltElements } from './no-rebuilt-elements'
+import { noTouchingControls } from './no-touching-controls'
 import { appearanceProperty, classColor, layoutClass } from './style-policy'
 
 RuleTester.afterAll = afterAll
@@ -24,6 +26,44 @@ RuleTester.itOnly = it.only
 const tester = new RuleTester({ languageOptions: { parser, parserOptions: { ecmaFeatures: { jsx: true } } } })
 
 const testRule = (rule: Rule.RuleModule) => rule as unknown as Parameters<RuleTester['run']>[1]
+
+tester.run('no-rebuilt-elements', testRule(noRebuiltElements), {
+  valid: [
+    '<Button />; <div />; <a href="#top">Top</a>; <Menu.button />',
+    '<input type="hidden" name="id" value="1" />',
+    '<ChoiceCard media={<img src="strip.png" alt="" />} />',
+    { code: '<img src="chart.png" alt="Sales" />', options: [{ allow: ['img'] }] },
+  ],
+  invalid: [
+    { code: '<button type="button">Save</button>', errors: [{ messageId: 'element', data: { tag: 'button', path: 'button' } }] },
+    { code: '<input type="text" />', errors: [{ messageId: 'element', data: { tag: 'input', path: 'input' } }] },
+    { code: '<details><summary>More</summary></details>', errors: [{ messageId: 'element', data: { tag: 'details', path: 'accordion' } }] },
+    { code: '<img src="a.png" alt="" />', errors: [{ messageId: 'element', data: { tag: 'img', path: 'picture' } }] },
+    { code: '<button />', options: [{ allow: ['img'] }], errors: [{ messageId: 'element' }] },
+    { code: '<Item media={<button />} />', errors: [{ messageId: 'element' }] },
+  ],
+})
+
+const BUTTONS = 'import { Button } from "@mattymroz/tessera/button";'
+
+tester.run('no-touching-controls', testRule(noTouchingControls), {
+  valid: [
+    `${BUTTONS} <div className="flex gap-group"><Button /><Button /></div>`,
+    `${BUTTONS} <div className="flex items-center gap-x-2">{items.map((item) => <Button key={item} />)}</div>`,
+    `${BUTTONS} <div className="flex justify-between"><Button /><Button /></div>`,
+    `${BUTTONS} <div className="flex"><Button /><span /></div>`,
+    `${BUTTONS} <div className="flex"><div><Button /></div><div><Button /></div></div>`,
+    `${BUTTONS} <div className="p-4"><Button /><Button /></div>`,
+    `${BUTTONS} <ButtonGroup><Button /><Button /></ButtonGroup>`,
+    'import { Button } from "./button"; <div className="flex"><Button /><Button /></div>',
+  ],
+  invalid: [
+    { code: `${BUTTONS} <div className="flex items-center"><Button /><Button /></div>`, errors: [{ messageId: 'gap' }] },
+    { code: `${BUTTONS} <nav className="hidden sm:flex">{LINKS.map(({ href }) => (<Button key={href} href={href} />))}</nav>`, errors: [{ messageId: 'gap' }] },
+    { code: `${BUTTONS} <div className="grid gap-0">{items.map((item) => { return <Button key={item} /> })}</div>`, errors: [{ messageId: 'gap' }] },
+    { code: 'import { Toggle as Mark } from "@mattymroz/tessera/toggle"; <div className="inline-flex"><Mark /><Mark /></div>', errors: [{ messageId: 'gap' }] },
+  ],
+})
 
 tester.run('no-local-appearance', testRule(noLocalAppearance), {
   valid: [
@@ -263,9 +303,12 @@ const lint = async (code: string, file: string, config: Linter.Config[] = []) =>
   return result?.messages ?? []
 }
 
+const jsx: Linter.Config = { languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } } }
+
 describe('recommended flat config', () => {
   it('enables every rule as an error with the native ESLint parser', async () => {
-    const messages = await lint('import "./local.css"; cn("bg-primary", "text-[#fff]"); requestAnimationFrame(tick);', 'app.js')
+    const elements = `${BUTTONS} <div className="flex"><Button /><Button /><hr /></div>;`
+    const messages = await lint(`import "./local.css"; ${elements} cn("bg-primary", "text-[#fff]"); requestAnimationFrame(tick);`, 'app.js', [jsx])
     expect(new Set(messages.map((message) => message.ruleId))).toEqual(new Set(Object.keys(tessera.rules ?? {}).map((name) => `tessera/${name}`)))
     expect(messages.every((message) => message.severity === 2)).toBe(true)
   })
@@ -286,8 +329,6 @@ describe('recommended flat config', () => {
       expect((await lint(`import "${file}";`, 'app.js')).map((message) => message.messageId)).toEqual(['css'])
     }
   })
-
-  const jsx: Linter.Config = { languageOptions: { parserOptions: { ecmaFeatures: { jsx: true } } } }
 
   it('scopes a requestAnimationFrame exception with ESLint files and refuses an unused one', async () => {
     const loop: Linter.Config[] = [{ files: ['loop/**'], rules: { 'tessera/compositor-motion': ['error', ...animationFrame] } }]

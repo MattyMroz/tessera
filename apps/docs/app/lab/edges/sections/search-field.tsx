@@ -1,5 +1,6 @@
 import { Button } from '@mattymroz/tessera/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@mattymroz/tessera/field'
+import { Popover, PopoverPopup, PopoverTrigger } from '@mattymroz/tessera/popover'
 import { SearchField } from '@mattymroz/tessera/search-field'
 import { Edge, LONG } from '../edge'
 
@@ -38,6 +39,12 @@ export function SearchFieldEdge() {
         <SearchField defaultValue={LONG} clearLabel="Clear" />
         <FieldError match>{LONG}</FieldError>
       </Field>
+      <Popover>
+        <PopoverTrigger variant="outline">Search in a popover</PopoverTrigger>
+        <PopoverPopup aria-label="Search in a popover">
+          <SearchField aria-label="In a popover" placeholder={LONG} clearLabel="Clear" shortcut="alt+8" />
+        </PopoverPopup>
+      </Popover>
       <SearchField aria-label="Beside a button" placeholder="Find" clearLabel="Clear" />
       <Button variant="soft">Beside it</Button>
     </Edge>

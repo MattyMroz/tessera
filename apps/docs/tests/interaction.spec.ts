@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { box, choose, clearRecorded, hover, PRESS_GROUPS, pressReport, recordAnimations, recorded, row, timingReport, visit, type PressGroup } from './helpers'
+import { box, choose, clearRecorded, hover, pressReport, recordAnimations, recorded, row, timingReport, visit, type PressGroup } from './helpers'
 
 declare global {
   interface Window {
@@ -16,6 +16,7 @@ const FOUND_ON: Readonly<Record<PressGroup, (typeof LAB_PAGES)[number]>> = {
   field: '/lab/components',
   handle: '/lab/edges',
   still: '/lab/foundation',
+  shared: '/lab/edges',
   owner: '/lab/foundation',
   area: '/lab/edges',
   toast: '/lab/edges',
@@ -143,6 +144,57 @@ test.describe('the press mechanism', () => {
     }
   })
 })
+
+type SharedPress = { readonly name: string; readonly target: (page: Page) => Locator; readonly scaled: string }
+
+const SHARED_PRESSES: readonly SharedPress[] = [
+  {
+    name: 'the tile of an item',
+    target: (page) => region(page, 'Item').getByTestId('full').locator("[data-variant='tile'] [data-slot='target']").first(),
+    scaled: 'xpath=ancestor::*[@data-recipe="item"][1]',
+  },
+  {
+    name: 'a choice card',
+    target: (page) => region(page, 'Choice card').getByTestId('full').getByRole('radiogroup', { name: 'Cut cards', exact: true }).getByText('A', { exact: true }),
+    scaled: 'xpath=ancestor::label',
+  },
+  {
+    name: 'the bars of a level',
+    target: (page) =>
+      region(page, 'Meter')
+        .getByTestId('full')
+        .locator("[data-variant='level']", { has: page.getByRole('slider', { name: 'Full level', exact: true }) })
+        .getByRole('button', { name: 'Less', exact: true }),
+    scaled: 'xpath=../*[@role="slider"]',
+  },
+]
+
+for (const { name, target, scaled } of SHARED_PRESSES) {
+  test(`scales ${name} by the press of the engine while the pointer holds its target and gives the size back after`, async ({ page }) => {
+    await visit(page, EDGES)
+    const held = target(page)
+    await held.scrollIntoViewIfNeeded()
+    const host = held.locator(scaled)
+    const scaleOf = (): Promise<string> => host.evaluate((element) => getComputedStyle(element).scale)
+    const [rest, pressed] = await host.evaluate((element) =>
+      ['rest', 'scale'].map((step) => {
+        const probe = document.createElement('div')
+        probe.style.scale = getComputedStyle(element).getPropertyValue(`--ts-motion-press-${step}`)
+        document.body.append(probe)
+        const scale = getComputedStyle(probe).scale
+        probe.remove()
+        return scale
+      }),
+    )
+    const { x, y, width, height } = await box(held)
+    expect(await scaleOf()).toBe(rest)
+    await page.mouse.move(x + width / 2, y + height / 2)
+    await page.mouse.down()
+    await expect.poll(scaleOf).toBe(pressed)
+    await page.mouse.up()
+    await expect.poll(scaleOf).toBe(rest)
+  })
+}
 
 const OVERLAYS = '/lab/overlays'
 const SETTLE = 600

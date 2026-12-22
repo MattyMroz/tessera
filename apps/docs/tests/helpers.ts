@@ -474,7 +474,7 @@ async function countOf(page: Page, captured: readonly CapturedLayer[]): Promise<
 
 const BLOCKED = ":disabled, [data-disabled], [aria-disabled='true'], [aria-busy='true']"
 const ANCHOR = "[aria-haspopup], [aria-expanded], [data-popup-open], [data-tooltip-trigger]"
-const BUTTON_KIND = "[data-recipe='control']:is(button:not([role]), button[role='combobox'], [role='button'], [data-slot='box'], [data-slot='track'], a[href]:not([role])):not([data-variant='field'])"
+const BUTTON_KIND = "[data-recipe='control']:is(button:not([role]), button[role='combobox'], button[role='gridcell'], [role='button'], [data-slot='box'], [data-slot='track'], a[href]:not([role])):not([data-variant='field'])"
 const PILL_KIND = ":has(> [data-recipe='indicator']) > [data-recipe='control']:is([role='radio'], [role='tab'], [role='menuitem']), [data-recipe='row'][role='menuitem'], [data-recipe='row']:is(a[href], button)"
 
 export const FORM_PROXY = "input[aria-hidden='true'][tabindex='-1']"
@@ -484,6 +484,7 @@ export const INTERACTIVE_ELEMENTS = `:is(a[href], button, input, select, textare
 const FLAT = "[aria-haspopup='listbox'], [data-surface='joined'] > *, [data-slot='track'], [data-recipe='pagination'] [data-slot='page']"
 
 const FIELD_HOST = "[data-recipe='control']:is([data-variant='field'], [data-variant='inline'])"
+const LEVEL_LANE = "[data-recipe='meter'] > [role='slider']"
 
 export const PRESS_GROUPS = {
   scale: `${BUTTON_KIND}:not(${BLOCKED}, ${ANCHOR}, ${FLAT})`,
@@ -493,11 +494,12 @@ export const PRESS_GROUPS = {
   field: `${FIELD_HOST} > :is([data-slot='input'], [data-slot='icon']:is([role='button'], [aria-haspopup]))`,
   handle: "[role='separator'][tabindex]",
   still: `:is(${BUTTON_KIND}, ${PILL_KIND}):is(${BLOCKED})`,
-  owner: "a[href][data-recipe='surface'], [role='switch']:not([data-slot='track']), [role='slider'], [role='option'], [role='treeitem'], [role='menuitemcheckbox'], [role='menuitemradio']",
+  shared: `[data-slot='target'], ${LEVEL_LANE}`,
+  owner: `a[href][data-recipe='surface'], [role='switch']:not([data-slot='track']), [role='slider']:not(${LEVEL_LANE}), [role='option'], [role='treeitem'], [role='menuitemcheckbox'], [role='menuitemradio']`,
   area: ":is([role='region'], [role='tabpanel'], pre)[tabindex]",
   toast: "[data-variant='toast'][tabindex]",
   link: "a[href][data-recipe='link']",
-  lab: "a[href]:not([data-recipe]), [data-testid='field-sizing']",
+  lab: "a[href]:not([data-recipe], [data-slot='target']), [data-testid='field-sizing']",
 } as const
 
 export type PressGroup = keyof typeof PRESS_GROUPS
@@ -590,7 +592,7 @@ export function pressReport(page: Page, only: readonly PressGroup[] = Object.key
             const place = `${own.scale} ${own.transform}`
             if (pressed && stacked.get(host) !== place) problems.push(`${label}: scaled from ${stacked.get(host)} to ${place}`)
             stacked.set(host, place)
-          } else if (group !== 'lab') {
+          } else if (group !== 'lab' && group !== 'shared') {
             const moved = [own, plate, ...parts(host).map((slot) => look(slot))].filter((seen) => seen.scale !== 'none' || seen.transform !== 'none')
             if (moved.length > 0) problems.push(`${label}: scaled`)
           }

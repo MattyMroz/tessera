@@ -117,7 +117,8 @@ export function accentShare(host: HTMLElement): number {
 // ── Words ─────────────────────────────────────────────────────────────────────
 
 export function shownRatio(contrast: number): string {
-  return contrast >= 10 ? `${Math.floor(contrast)}:1` : `${(Math.floor(contrast * 10) / 10).toFixed(1)}:1`
+  const digits = contrast >= 10 ? 0 : contrast >= 2 ? 1 : 2
+  return `${(Math.floor(contrast * 10 ** digits) / 10 ** digits).toFixed(digits)}:1`
 }
 
 export function shownPoints(step: number): string {

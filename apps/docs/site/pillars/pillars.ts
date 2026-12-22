@@ -57,7 +57,7 @@ const FACTS: Readonly<Record<PillarName, Omit<Pillar, 'name'>>> = {
     title: 'State',
     text: 'One ladder of rest, hover and press for everything you can click.',
     axes: ['platform'],
-    ready: false,
+    ready: true,
   },
   focus: {
     title: 'Focus',

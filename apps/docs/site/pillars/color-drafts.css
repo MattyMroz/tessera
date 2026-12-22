@@ -1,10 +1,6 @@
 @media (forced-colors: none) {
-  [data-recipe='indicator'][data-variant='raised'] {
-    --_fill: var(--_draft-pill, var(--ts-depth-raised-bg));
-  }
-
   [data-recipe='indicator'][data-variant='fill'] {
-    --_fill: var(--_draft-fill, var(--ts-depth-raised-bg));
+    --_fill: var(--_draft-fill, var(--ts-state-selected-pill));
   }
 
   [data-recipe='indicator'][data-variant='raised'] ~ [data-recipe='control']:is([aria-checked='true'], [aria-selected='true'], [aria-current]) {

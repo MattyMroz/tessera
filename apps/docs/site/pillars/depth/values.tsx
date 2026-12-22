@@ -29,7 +29,6 @@ export const DEPTH_VALUES: Omit<ValueTableProps, 'pillar'> = {
       values: {
         '--ts-depth-raised-drop': { draw: drop, text: 'The shadow of a card for a plate that is cut or clipped, like the sliding pill.', used: 'toggle-group' },
         '--ts-depth-tint-drop': { draw: drop, text: 'The same for a pill in the accent color.', used: 'toolbar' },
-        '--ts-depth-folder-drop': { draw: drop, text: 'A thin line around three sides of a folder tab. No element reads it any more.', used: '' },
       },
     },
     {

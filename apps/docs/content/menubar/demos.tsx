@@ -299,7 +299,7 @@ export function TitleBar() {
       <div className="flex items-center gap-group">
         <Menubar moreLabel="More menus">{MENUS}</Menubar>
         <Text variant="description">winter.tess</Text>
-        <div className="flex">
+        <div className="flex gap-inset">
           <Button aria-label="Minimize" icon={<Minus />} />
           <Button aria-label="Close" icon={<X />} />
         </div>

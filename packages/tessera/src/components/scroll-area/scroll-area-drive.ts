@@ -1,3 +1,4 @@
+import { turnWheelSideways } from '../../behavior/sideways-wheel'
 import { writeInstance } from '../../parts/instance'
 import type { ScreenAxis } from '../../sliding/edges'
 import { readMotion } from '../../sliding/motion'
@@ -65,7 +66,7 @@ export function driveScrollArea(root: HTMLElement, { always, fades }: ScrollArea
   let reaches: readonly Reach[] = []
   let measured = ''
   let runs: readonly Animation[] = []
-  let wanted: number | null = null
+
 
   const way = (axis: ScreenAxis): number => (axis === 'x' && root.matches(RTL) ? -1 : 1)
   const scrolledOf = (axis: ScreenAxis): number => alongOf(axis, viewport.scrollLeft, viewport.scrollTop)
@@ -148,7 +149,6 @@ export function driveScrollArea(root: HTMLElement, { always, fades }: ScrollArea
 
   const rest = (): void => {
     if (reasons.has('held')) return
-    wanted = null
     unlink()
     show('scrolling', false)
     viewport.addEventListener('scroll', scroll, { passive: true, once: true })
@@ -192,15 +192,6 @@ export function driveScrollArea(root: HTMLElement, { always, fades }: ScrollArea
     if (scrollLeft !== viewport.scrollLeft || scrollTop !== viewport.scrollTop) event.preventDefault()
   }
 
-  const wheelSideways = (event: WheelEvent): void => {
-    if (event.ctrlKey || event.shiftKey || event.deltaX !== 0) return
-    const from = wanted ?? way('x') * scrolledOf('x')
-    const next = Math.min(viewport.scrollWidth - viewport.clientWidth, Math.max(0, from + event.deltaY))
-    if (next === from) return
-    event.preventDefault()
-    wanted = next
-    scrollTo('x', way('x') * next)
-  }
 
   // ── Life ────────────────────────────────────────────────────────────────────
 
@@ -216,7 +207,7 @@ export function driveScrollArea(root: HTMLElement, { always, fades }: ScrollArea
   viewport.addEventListener('scrollend', rest, { signal })
   window.addEventListener(THEME_CONFIG.changeEvent, measure, { signal })
   if (!linked) viewport.addEventListener('scroll', place, { passive: true, signal })
-  if (lanes.every(({ axis }) => axis === 'x')) viewport.addEventListener('wheel', wheelSideways, { passive: false, signal })
+  if (lanes.every(({ axis }) => axis === 'x')) turnWheelSideways(viewport, signal)
   lanes.forEach((lane, index) => {
     lane.track.addEventListener('pointerdown', (event) => down(lane, reaches[index] ?? NOWHERE, event), { signal })
     lane.track.addEventListener('mousedown', (event) => event.preventDefault(), { signal })

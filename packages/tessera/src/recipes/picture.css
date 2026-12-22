@@ -13,6 +13,16 @@
     color: var(--ts-color-secondary-label);
     aspect-ratio: var(--ts-size-ratio);
 
+    &::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border: var(--ts-shape-stroke) solid color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-hover) * 100%), transparent);
+      border-radius: inherit;
+      corner-shape: inherit;
+      pointer-events: none;
+    }
+
     & > [data-slot='photo'] {
       inline-size: 100%;
       block-size: 100%;

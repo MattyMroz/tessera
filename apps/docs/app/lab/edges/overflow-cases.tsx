@@ -24,6 +24,7 @@ import { Input } from '@mattymroz/tessera/input'
 import { Item, ItemList } from '@mattymroz/tessera/item'
 import { Kbd } from '@mattymroz/tessera/kbd'
 import { Link as TextLink } from '@mattymroz/tessera/link'
+import { Listbox } from '@mattymroz/tessera/listbox'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@mattymroz/tessera/menu'
 import { Menubar, MenubarMenu } from '@mattymroz/tessera/menubar'
 import { LevelField, Meter } from '@mattymroz/tessera/meter'
@@ -35,6 +36,7 @@ import { PreviewCard, PreviewCardHeader } from '@mattymroz/tessera/preview-card'
 import { Progress } from '@mattymroz/tessera/progress'
 import { ProgressRing } from '@mattymroz/tessera/progress-ring'
 import { Radio, RadioGroup } from '@mattymroz/tessera/radio'
+import { Rating } from '@mattymroz/tessera/rating'
 import { ScrollArea } from '@mattymroz/tessera/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@mattymroz/tessera/select'
 import { Separator } from '@mattymroz/tessera/separator'
@@ -48,6 +50,7 @@ import { Swatch, SwatchGroup } from '@mattymroz/tessera/swatch'
 import { Switch } from '@mattymroz/tessera/switch'
 import { Table, TableBody, TableCell, TableRow } from '@mattymroz/tessera/table'
 import { Tab, TabPanel, Tabs, TabsList } from '@mattymroz/tessera/tabs'
+import { TagField } from '@mattymroz/tessera/tag-field'
 import { Text } from '@mattymroz/tessera/text'
 import { Textarea } from '@mattymroz/tessera/textarea'
 import { Toggle } from '@mattymroz/tessera/toggle'
@@ -154,6 +157,34 @@ const INPUTS: readonly OverflowCase[] = [
       </Combobox>
     ),
   ],
+  [
+    'tag-field',
+    (text) => (
+      <TagField
+        aria-label={`Tags ${text.slice(0, 6)}`}
+        options={[{ value: 'first', label: text }]}
+        empty={text}
+        placeholder={text}
+        removeLabel={(tag) => `Remove ${tag}`}
+        defaultValue={['first', 'second']}
+      />
+    ),
+  ],
+  [
+    'listbox',
+    (text) => (
+      <Listbox
+        aria-label={`List ${text.slice(0, 6)}`}
+        multiple
+        mark="check"
+        options={[
+          { label: text, options: [{ value: 'first', label: text, icon: <Link />, trail: text }] },
+          { value: 'second', label: text },
+        ]}
+        defaultValue={['first', 'second']}
+      />
+    ),
+  ],
   ['checkbox', (text) => <Checkbox defaultChecked>{text}</Checkbox>],
   [
     'choice-card',
@@ -186,6 +217,7 @@ const INPUTS: readonly OverflowCase[] = [
     ),
   ],
   ['slider', (text) => <Slider min={0} max={100} defaultValue={40} label={text} />],
+  ['rating', (text) => <Rating aria-label={text} words={['None', 'Poor', 'Fair', text, 'Great', 'Excellent']} valueLabel={(value, count) => `${value} of ${count}`} defaultValue={3} />],
   [
     'swatch',
     (text) => (

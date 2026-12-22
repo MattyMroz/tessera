@@ -67,7 +67,7 @@ export function Preview() {
       <Card>
         <CardHeader level={2} title="Cities" action={<Text variant="description" role="status" numeric>{`${found.length} of ${CITIES.length}`}</Text>} />
         <SearchField aria-label="Find a city" placeholder="City or country" clearLabel="Clear the search" shortcut="/" value={query} onValueChange={setQuery} />
-        <div className="flex h-64 flex-col">
+        <div className="-mx-3 grid h-64 grid-rows-1">
           {found.length > 0 ? (
             <ScrollArea aria-label="Cities">
               <ItemList aria-label="Cities">

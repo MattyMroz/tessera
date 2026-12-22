@@ -3,7 +3,7 @@
 import { Text } from '@mattymroz/tessera/text'
 import { oklchOfLinear } from '@mattymroz/tessera/theme/color-math'
 import { PLANES } from '@mattymroz/tessera/theme/color-spec'
-import { useRef, type CSSProperties } from 'react'
+import { useRef } from 'react'
 import { paintsIn, useColorReading } from './color-measure'
 import { ColorScope, type Mode } from './color-scope'
 import { Scope } from './paint'
@@ -11,16 +11,16 @@ import { Scope } from './paint'
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const STEPS = [
-  { plane: 'track', title: 'Track', shadow: '--ts-depth-sunken-shadow' },
-  { plane: 'page', title: 'Page', shadow: '--ts-depth-sunken-shadow' },
-  { plane: 'island', title: 'Island', shadow: '--ts-depth-base-shadow' },
-  { plane: 'card', title: 'Card', shadow: '--ts-depth-raised-shadow' },
-  { plane: 'window', title: 'Window', shadow: '--ts-depth-modal-shadow' },
+  { plane: 'track', title: 'Track' },
+  { plane: 'page', title: 'Page' },
+  { plane: 'island', title: 'Island' },
+  { plane: 'card', title: 'Card' },
+  { plane: 'window', title: 'Window' },
 ] as const
 
 const MODES = [
-  { mode: 'light', title: 'Light', text: 'Almost flat. A white page has no room above it, so the shadow does the lifting.' },
-  { mode: 'dark', title: 'Dark', text: 'Steep. A shadow is hard to see on black, so every plane is lighter than the one below it.' },
+  { mode: 'light', title: 'Light', text: 'Almost flat. There is no room above white, so a shadow lifts a window over a card.' },
+  { mode: 'dark', title: 'Dark', text: 'A shadow is hard to see on black, so every plane is one step lighter than the one below it.' },
 ] as const
 
 const FOOT = 36
@@ -43,8 +43,8 @@ function Stairs({ mode, title, text }: { readonly mode: Mode; readonly title: st
     <figure className="flex min-w-0 flex-col gap-3">
       <Scope className="overflow-clip" paint={{ borderRadius: '--ts-space-card', boxShadow: '--ts-depth-base-shadow' }}>
         <ColorScope ref={host} mode={mode} data-recipe="surface" data-variant="page">
-          <div className="grid h-56 grid-cols-5 items-end gap-1 px-4 pt-4">
-            {STEPS.map(({ plane, title: step, shadow }, index) => {
+          <div className="grid h-56 grid-cols-5 items-end gap-2 px-4 pt-4">
+            {STEPS.map(({ plane, title: step }, index) => {
               const own = lightness?.[index]
               return (
                 <div key={plane} className="flex min-w-0 flex-col gap-2">
@@ -55,14 +55,12 @@ function Stairs({ mode, title, text }: { readonly mode: Mode; readonly title: st
                     </span>
                   </div>
                   <div
-                    style={
-                      {
-                        height: FOOT + (own === undefined ? 0 : (own - lowest) * PIXELS_PER_LIGHTNESS),
-                        background: PLANES[plane],
-                        boxShadow: `0 0 0 1px var(--ts-color-separator), var(${shadow})`,
-                        borderRadius: 'var(--ts-space-group) var(--ts-space-group) 0 0',
-                      } as CSSProperties
-                    }
+                    style={{
+                      height: FOOT + (own === undefined ? 0 : (own - lowest) * PIXELS_PER_LIGHTNESS),
+                      background: PLANES[plane],
+                      boxShadow: '0 0 0 var(--ts-shape-stroke) var(--ts-color-separator)',
+                      borderRadius: 'var(--ts-space-group) var(--ts-space-group) 0 0',
+                    }}
                   />
                 </div>
               )

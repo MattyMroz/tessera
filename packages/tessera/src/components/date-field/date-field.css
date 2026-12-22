@@ -1,2 +1,70 @@
 @layer components {
+  [data-component='date-field'] {
+    display: grid;
+  }
+
+  [data-component='date-field'][data-variant='button'] {
+    display: inline-grid;
+  }
+
+  [data-component='date-field'] [data-slot='parts'] {
+    display: flex;
+    flex: 0 1 auto;
+    align-items: baseline;
+  }
+
+  [data-component='date-field'] [data-slot='part'] {
+    display: inline-grid;
+    flex: none;
+  }
+
+  [data-component='date-field'] [data-slot='part'] > [data-slot='input'],
+  [data-component='date-field'] [data-slot='part'] > [data-slot='swap-out'] {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
+  [data-component='date-field'] [data-slot='part'] > [data-slot='swap-out'] {
+    align-self: center;
+  }
+
+  [data-component='date-field'] [data-slot='between'] {
+    flex: none;
+  }
+
+  [data-component='date-field'][data-variant='panel'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ts-space-card-small);
+  }
+
+  [data-component='date-field'] > [data-slot='choices'] {
+    display: flex;
+    gap: var(--ts-space-card-small);
+  }
+
+  [data-component='date-field'] [data-slot='presets'] {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--ts-space-segment);
+  }
+
+  [data-component='date-field'] > [data-slot='foot'] {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--ts-space-group);
+  }
+
+  @container (inline-size < 400px) {
+    [data-component='date-field'] > [data-slot='choices'] {
+      flex-direction: column;
+    }
+
+    [data-component='date-field'] [data-slot='presets'] {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+  }
 }
