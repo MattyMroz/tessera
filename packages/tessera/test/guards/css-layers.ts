@@ -207,9 +207,17 @@ const PICKED_COLORS: Readonly<Record<string, string>> = {
     'background: linear-gradient(to right, #ff0000 var(--_inset), #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000 calc(100% - var(--_inset)))',
   [`${PICKER} > [data-slot='tracks'] > [data-track='alpha'] > [data-slot='paint']`]: 'background: linear-gradient(to right, transparent var(--_inset), var(--_paint) calc(100% - var(--_inset)))',
 }
+const DROP_LINE: Readonly<Record<string, string>> = {
+  "[data-recipe='dropzone'][data-line='dashed']": 'border: var(--ts-shape-stroke) dashed var(--ts-color-control-border)',
+}
+const CAROUSEL = "[data-recipe='carousel']"
+const CAROUSEL_SNAP: Readonly<Record<string, string>> = {
+  [`${CAROUSEL} > [data-slot='viewport']`]: 'scroll-snap-type: inline mandatory',
+  [`${CAROUSEL}:is([data-variant='focus'], [data-variant='single']) [data-slot='slide']`]: 'scroll-snap-stop: always',
+}
 const SOURCE_LISTS: Lists = {
   selectors: RECIPE_SELECTOR_EXCEPTIONS,
-  values: { row: ARIA_LEVEL_INDENT, control: { ...HOVER_EXIT, [CHOICE_HOST]: 'contain: layout' }, indicator: MARK_DRAW, surface: TIP_MOTION, skeleton: SKELETON_LIGHT, 'color-picker': PICKED_COLORS },
+  values: { row: ARIA_LEVEL_INDENT, dropzone: DROP_LINE, control: { ...HOVER_EXIT, [CHOICE_HOST]: 'contain: layout' }, indicator: MARK_DRAW, surface: TIP_MOTION, skeleton: SKELETON_LIGHT, 'color-picker': PICKED_COLORS, carousel: CAROUSEL_SNAP },
   vendor: VENDOR_VARIABLES,
 }
 

@@ -66,6 +66,24 @@ export function moved<T>(items: readonly T[], from: number, to: number): T[] {
   return [...rest.slice(0, to), ...items.slice(from, from + 1), ...rest.slice(to)]
 }
 
+export function jumped(before: readonly string[], after: readonly string[]): string[] {
+  const places = new Map(before.map((id, index) => [id, index]))
+  const rows = after.flatMap((id) => {
+    const place = places.get(id)
+    return place === undefined ? [] : [{ id, place }]
+  })
+  const lengths: number[] = []
+  const previous: number[] = []
+  rows.forEach(({ place }, index) => {
+    const earlier = rows.slice(0, index).reduce((best, other, at) => (other.place < place && (lengths[at] ?? 0) > (lengths[best] ?? 0) ? at : best), -1)
+    lengths.push((lengths[earlier] ?? 0) + 1)
+    previous.push(earlier)
+  })
+  const kept = new Set<number>()
+  for (let index = lengths.indexOf(Math.max(...lengths)); index >= 0; index = previous[index] ?? -1) kept.add(index)
+  return rows.filter((_, index) => !kept.has(index)).map(({ id }) => id)
+}
+
 // ── Scrolling ─────────────────────────────────────────────────────────────────
 
 export function reachOf(view: Span, list: Span, scrolled: number, farthest: number): Reach {

@@ -11,6 +11,7 @@ const CORNER = 10
 const CHANNEL_TOLERANCE = 48
 const TRANSPARENT = 'rgba(0, 0, 0, 0)'
 const FRACTIONAL_RATIOS: readonly number[] = [1.25, 1.5]
+const WINDOW = { width: 1280, height: 720 } as const
 const SEAM_OFFSETS: readonly number[] = [-3, -1, -0.5, 0, 0.5, 1, 3]
 const SEAM_ROW = 4
 const OPAQUE_GROUPS: readonly string[] = ['Export', 'Filter']
@@ -223,33 +224,35 @@ test.describe('on the edges screen at 320 px', () => {
 })
 
 for (const ratio of FRACTIONAL_RATIOS) {
-  test.describe(`on the components page at DPR ${ratio}`, () => {
-    test.use({ deviceScaleFactor: ratio })
-
-    test('paints the seams between the segments of a joined group in the colour of the segments, without a light or dark line', async ({ page, browserName }) => {
-      await visit(page, PAGE)
-      for (const mode of ['light', 'dark'] as const) {
-        await page.evaluate((value) => document.documentElement.setAttribute('data-mode', value), mode)
-        for (const name of browserName === 'webkit' ? OPAQUE_GROUPS : [...OPAQUE_GROUPS, ...TRANSLUCENT_GROUPS]) {
-          const joined = group(page, name)
-          await joined.scrollIntoViewIfNeeded()
-          const seams = await joined.evaluate((element) =>
-            [...element.children]
-              .filter((child) => child.matches('[data-recipe="control"]'))
-              .slice(1)
-              .map((child) => child.getBoundingClientRect())
-              .map((rect) => ({ x: rect.x, y: rect.y })),
-          )
-          expect(seams.length, name).toBeGreaterThan(0)
-          for (const seam of seams) {
-            const [outsideStart = 0, ...rest] = (await pixels(page, SEAM_OFFSETS.map((offset) => ({ x: seam.x + offset, y: seam.y + SEAM_ROW })))).map(lightness)
-            const outsideEnd = rest.pop() ?? 0
-            const ground = (outsideStart + outsideEnd) / HALF
-            expect(Math.max(...rest.map((value) => Math.abs(value - ground))), `${mode} ${name} at ${seam.x}`).toBeLessThanOrEqual(SEAM_STEP)
-          }
+  test(`paints the seams between the segments of a joined group in the colour of the segments, without a light or dark line, at a real device scale of ${ratio}`, async ({ playwright, browser, browserName, baseURL }) => {
+    const real = browserName === 'chromium'
+    const engine = real ? await playwright.chromium.launch({ args: [`--force-device-scale-factor=${ratio}`] }) : browser
+    const page = await engine.newPage({ baseURL: baseURL ?? '', viewport: WINDOW, deviceScaleFactor: ratio })
+    await visit(page, PAGE)
+    expect(await page.evaluate(() => devicePixelRatio)).toBe(ratio)
+    for (const mode of ['light', 'dark'] as const) {
+      await page.evaluate((value) => document.documentElement.setAttribute('data-mode', value), mode)
+      for (const name of real ? [...OPAQUE_GROUPS, ...TRANSLUCENT_GROUPS] : OPAQUE_GROUPS) {
+        const joined = group(page, name)
+        await joined.scrollIntoViewIfNeeded()
+        const seams = await joined.evaluate((element) =>
+          [...element.children]
+            .filter((child) => child.matches('[data-recipe="control"]'))
+            .slice(1)
+            .map((child) => child.getBoundingClientRect())
+            .map((rect) => ({ x: rect.x, y: rect.y })),
+        )
+        expect(seams.length, name).toBeGreaterThan(0)
+        for (const seam of seams) {
+          const [outsideStart = 0, ...rest] = (await pixels(page, SEAM_OFFSETS.map((offset) => ({ x: seam.x + offset, y: seam.y + SEAM_ROW })))).map(lightness)
+          const outsideEnd = rest.pop() ?? 0
+          const ground = (outsideStart + outsideEnd) / HALF
+          expect(Math.max(...rest.map((value) => Math.abs(value - ground))), `${mode} ${name} at ${seam.x}`).toBeLessThanOrEqual(SEAM_STEP)
         }
       }
-    })
+    }
+    await page.close()
+    if (real) await engine.close()
   })
 }
 

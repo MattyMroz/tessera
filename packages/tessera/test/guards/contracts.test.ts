@@ -602,6 +602,8 @@ it('accepts data attributes, labels from props, clicks on interactive elements a
 })
 
 const OPTIONAL_CONTEXT_REASONS: Readonly<Record<string, string>> = {
+  PreviewGroupContext: 'a PreviewCard outside a PreviewCardGroup owns its card, so no group is a state, not a misplaced part',
+  ListContext: 'an Item outside an ItemList stands alone, so no list is a state, not a misplaced part',
   BarContext: 'a Tooltip outside a TooltipBar owns its popup, so no bar is a state, not a misplaced part',
   FillContext: 'a menu outside an accent menubar fills its hover pill with the neutral hover step, so no fill is a state, not a misplaced part',
 }

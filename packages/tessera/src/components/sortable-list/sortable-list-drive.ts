@@ -1,7 +1,7 @@
 import { followDrags, type Drag } from '../../behavior/drag'
 import { writeInstance } from '../../parts/instance'
 import { MILLISECONDS_PER_SECOND, readMotion } from '../../sliding/motion'
-import { moved, placeAt, placeShift, pullAt, pulledTo, reachOf, shiftOf, wayTo, within, type Place } from './sortable-list-places'
+import { jumped, moved, placeAt, placeShift, pullAt, pulledTo, reachOf, shiftOf, wayTo, within, type Place } from './sortable-list-places'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -46,8 +46,12 @@ function rowsIn(list: HTMLElement): Parts[] {
   })
 }
 
-function orderOf(rows: readonly Parts[]): string {
-  return rows.map(({ id }) => id).join('\n')
+function sameOrder(one: readonly string[], other: readonly string[]): boolean {
+  return one.length === other.length && one.every((id, index) => id === other[index])
+}
+
+function wayOf(tile: HTMLElement): number {
+  return Number.parseFloat(getComputedStyle(tile).translate.split(' ')[1] ?? '') || 0
 }
 
 function handleOf(target: EventTarget | null): HTMLButtonElement | null {
@@ -67,7 +71,7 @@ function viewOf(list: HTMLElement): View {
 
 export function connectSortable(list: HTMLElement, host: SortableHost): SortableDrive {
   let grip: Grip | undefined
-  let order = ''
+  let order: readonly string[] = []
   let known: Tops = new Map()
   let left: { readonly tops: Tops; readonly id: string } | undefined
 
@@ -77,7 +81,7 @@ export function connectSortable(list: HTMLElement, host: SortableHost): Sortable
   }
 
   const remember = (rows: readonly Parts[]): void => {
-    order = orderOf(rows)
+    order = rows.map(({ id }) => id)
     known = topsOf(rows, 'row')
   }
 
@@ -149,15 +153,18 @@ export function connectSortable(list: HTMLElement, host: SortableHost): Sortable
   const settle = (): void => {
     release(false)
     const rows = rowsIn(list)
+    const now = rows.map(({ id }) => id)
     const before = left
     left = undefined
-    if (!before && orderOf(rows) === order) {
+    if (!before && sameOrder(order, now)) {
       remember(rows)
       return
     }
-    const tops = before?.tops ?? known
+    const tops = before?.tops ?? new Map(rows.flatMap(({ id, tile }) => (known.has(id) ? [[id, (known.get(id) ?? 0) + wayOf(tile)] as const] : [])))
+    const jumpers = new Set(before ? [before.id] : jumped(order, now))
     list.setAttribute(STILL, '')
-    for (const { row, tile, number } of rows) {
+    for (const { id, row, tile, number } of rows) {
+      row.toggleAttribute(LIFTED, jumpers.has(id))
       tile.getAnimations().forEach((animation) => animation.cancel())
       push(tile, 0)
       push(number, 0)

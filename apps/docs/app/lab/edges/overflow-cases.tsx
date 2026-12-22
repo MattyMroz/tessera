@@ -53,6 +53,7 @@ import { SelectionBar } from '@mattymroz/tessera/selection-bar'
 import { Separator } from '@mattymroz/tessera/separator'
 import { Sheet, SheetActions, SheetClose, SheetDescription, SheetPopup, SheetTitle, SheetTrigger } from '@mattymroz/tessera/sheet'
 import { ShortcutField } from '@mattymroz/tessera/shortcut-field'
+import { Sidebar, SidebarBody, SidebarFold, SidebarFooter } from '@mattymroz/tessera/sidebar'
 import { Skeleton, SkeletonText } from '@mattymroz/tessera/skeleton'
 import { Slider } from '@mattymroz/tessera/slider'
 import { Spinner } from '@mattymroz/tessera/spinner'
@@ -391,6 +392,25 @@ const NAVIGATION: readonly OverflowCase[] = [
         </NavigationMenuItem>
         <NavigationMenuItem label={text} href="#long" />
       </NavigationMenu>
+    ),
+  ],
+  [
+    'sidebar',
+    (text) => (
+      <div className="h-48 max-w-full">
+        <Sidebar aria-label={`Column ${text.slice(0, 6)}`}>
+          <SidebarBody>
+            <Nav aria-label={`Rows ${text.slice(0, 6)}`}>
+              <NavItem href="#long" current trail={128}>
+                {text}
+              </NavItem>
+            </Nav>
+          </SidebarBody>
+          <SidebarFooter>
+            <SidebarFold foldLabel={text} unfoldLabel={text} />
+          </SidebarFooter>
+        </Sidebar>
+      </div>
     ),
   ],
   [

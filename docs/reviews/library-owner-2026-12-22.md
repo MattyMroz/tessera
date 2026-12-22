@@ -26,8 +26,8 @@ Druga runda po [pierwszej](library-owner-2026-12-21.md). Uwagi podyktowane w tra
 
 ## Kolor
 
-- [~] „Ja chcę mieć dużo kolorów do wybrania, nie tylko parę. Wcześniej było tu bardzo dużo kolorów”: wszystkie 20 akcentów i własny kolor wszędzie, gdzie wybiera się wygląd.
-- [~] „Dark theme trochę mi się nie podoba, bo jest taki za ciemny. Ale to jeszcze dopracujemy”: jaśniejsze wersje ciemnego trybu; polecane wcześniej B (głębsza czerń) odpada.
+- [x] „Ja chcę mieć dużo kolorów do wybrania, nie tylko parę. Wcześniej było tu bardzo dużo kolorów”: wszystkie 20 akcentów i własny kolor wszędzie, gdzie wybiera się wygląd.
+- [x] „Dark theme trochę mi się nie podoba, bo jest taki za ciemny. Ale to jeszcze dopracujemy”: jaśniejsza drabinka „jak edytor kodu” jest domyślna, dawna stoi obok jako „As it was”.
 - [x] Toolbar: nie „takie super mocne kolory, tylko powinien być jakieś zblazowane”: wybrane narzędzie na cichej szarej pigułce, nie na czarnej.
 - [x] Textarea, licznik po przekroczeniu: „z tym pomarańczowym […] czerwone powinno być”. Sprawdzone: pomarańczowy w ostatniej dziesiątej części, czerwony z ramką i komunikatem po przekroczeniu, jak we wzorze.
 
@@ -40,25 +40,35 @@ Druga runda po [pierwszej](library-owner-2026-12-21.md). Uwagi podyktowane w tra
 
 ## Układ
 
-- [~] Splitter: „taki bouncing. Czasem się blokuje, patrz”: błąd do odtworzenia.
-- [~] Splitter: „najlepiej, żeby też do połowy tak było takie przyciąganie […] Albo na przykład taki do 1/4, też fajnie byłoby. A to też zależy”: magnesy na połowie i ćwiartkach.
-- [~] Liście: „że można wziąć jeden z tych kawałków i przejść jeden na drugi, albo zmienić na przykład, że layers jest w posters, że można przenosić”: to system liści, w budowie.
-- [ ] Responsywność: https://x.com/davidm_ml/status/2131830099188371942 jako wzór układu kart, które przekładają się przy progach.
+- [x] Splitter: „taki bouncing. Czasem się blokuje, patrz”: błąd odtworzony i naprawiony.
+- [x] Splitter: „najlepiej, żeby też do połowy tak było takie przyciąganie […] Albo na przykład taki do 1/4, też fajnie byłoby. A to też zależy”: magnesy na połowie i ćwiartkach.
+- [x] Liście: „że można wziąć jeden z tych kawałków i przejść jeden na drugi, albo zmienić na przykład, że layers jest w posters, że można przenosić”: `/leaves`, zapis układu, gotowe układy, panel wyjmowany z zakładki.
+- [x] Responsywność: https://x.com/davidm_ml/status/2131830099188371942 jako wzór układu kart, które przekładają się przy progach: element Bento, liczba kolumn liczy się sama z szerokości.
 
 ## Elementy
 
-- [ ] „Jeszcze chyba mało jest tych elementów, to nie powinno być ich 90, z 80?”: rozszerzyć listę ponad 66.
-- [~] „Color picker by się też przydał”. Dodatkowy wzór: https://x.com/Volorf/status/2126272845973967125 („To jest ciekawe, takie. Nie wiem, czy to jest to, co chcemy osiągnąć”).
+- [x] „Jeszcze chyba mało jest tych elementów, to nie powinno być ich 90, z 80?”: 87 elementów.
+- [x] „Color picker by się też przydał”. Dodatkowy wzór: https://x.com/Volorf/status/2126272845973967125 („To jest ciekawe, takie. Nie wiem, czy to jest to, co chcemy osiągnąć”).
 - [ ] Ponownie wskazane wzory, „widzę, że nie stosujesz jakoś super, obsesyjnie”: pole tekstu „Summary” https://x.com/Jamie_Merrill/status/2128781667150266440, kreator reguł https://x.com/Jamie_Merrill/status/2082323480981221495, graf gałęzi z jadącym dymkiem https://x.com/builtbysasha/status/2128905924794622075. Sprawdzić element po elemencie, czego z tych wzorów u nas brakuje.
 - [x] Automatyczne łączenia, „na przykład button group”: jedna reguła filaru, kafelki z fugą.
 - [x] Button group: „trudno mi powiedzieć, co tu nie gra. […] Ja będę przechodził każdy z tych elementów osobno”. Przejrzeć surowo i uprościć przed jego oceną.
 
 ## Strona
 
-- [x] Logo: „takie sobie, moim zdaniem […] musimy wymyślić jakieś nowe”: trzy nowe, E–G.
+- [?] Logo: „takie sobie, moim zdaniem […] musimy wymyślić jakieś nowe”: E–G ocenione („Coś w tych jest […] Oba mi się tych w sumie nie podobają”), cztery nowe H–K czekają na wybór.
 - [x] „Inspiracje fajnie byłoby zamieszczać też, tam linki”: `/docs/inspiration` i sekcja Inspiration na stronie elementu.
-- [x] „Jakie są te silniki?”: dziewięć filarów (kolor, pismo, ruch, odstępy, rozmiar, kształt, głębia, stany, fokus), stale na `/docs/pillars`.
+- [x] „Jakie są te silniki?”: dziesięć filarów (kolor, pismo, odstępy, rozmiar, układ, kształt, głębia, stany, fokus, ruch), stale na `/docs/pillars`.
+
+## Uwagi z dalszej części dnia
+
+- [x] „Dark mode […] tekst się nie zmienia, bo jest ustawiony na light mode”: próbki mają własny tryb razem z kolorami.
+- [x] „Robisz silnik odstępów, a tutaj batony się nachodzą na siebie”: nagłówek na Nav w rzędzie, strażnik `spacing.spec.ts` i reguła lintera `no-touching-controls`.
+- [x] „Dlaczego w appearance nie skaluje się ikonka, jak klikam? […] Nie rób podwójnych tych elementów”: ten sam Button wszędzie, ikona ściska się razem z nim; reguła lintera `no-rebuilt-elements`.
+- [x] https://interfaces.dev i https://designparser.de jako zasady dla filarów, oraz „więcej takich linków […] które bazują na matematyce”: 40 źródeł w `docs/research/interface-rules-sources.md`, osiem na `/docs/inspiration`.
+- [x] „W ogóle focus i motion nie są zrobione […] Może jakiś jeszcze filar wymyślisz […] te bento, pudełkowe te rzeczy”: strony focus i motion, dziesiąty filar `layout`.
+- [ ] „Ship i commit są przetestowane […] te hooki […] Wszystko to możesz kopiować”: hooki ze standardu `agents` osobnym commitem.
 
 ## Praca
 
 - „Ile ty tych opusów odpaliłeś? […] Dobrze, ale kurwa 12”: nie dokładać kolejnych, dopóki obecni nie skończą.
+- „Idę spać. Tylko nie przepal mi wszystkich tokenów, please.”: bez nowych wykonawców, tylko domknięcie zaczętego.

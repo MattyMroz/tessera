@@ -30,4 +30,13 @@
   [data-component='sortable-list'] > [data-slot='rows'] > [data-slot='row'] > [data-slot='number'] {
     display: grid;
     flex: none;
-    align-content:
+    align-content: center;
+    justify-items: end;
+  }
+
+  [data-component='sortable-list'] > [data-slot='rows'] > [data-slot='row'] > [data-slot='number'] > [data-slot='sizer'],
+  [data-component='sortable-list'] > [data-slot='rows'] > [data-slot='row'] > [data-slot='number'] > [data-slot='now'] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+}

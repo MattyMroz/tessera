@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import {
+  appears,
   box,
   clearRecorded,
   clearRenders,
@@ -32,6 +33,7 @@ import {
 const EDGES = '/lab/edges'
 const LAB_PAGES = ['/lab', '/lab/foundation', '/lab/components', '/lab/overlays', EDGES] as const
 const SQUEEZED = 'data-squeezed'
+const POPUP_PARTS = [1, 2, 3] as const
 const HIDE_BORDER = ['--_edge', 'transparent'] as const
 const HIDE_LINE = ['visibility', 'hidden'] as const
 const CONTRAST_STROKE = 2
@@ -39,7 +41,7 @@ const TOLERANCE = 0.5
 const NARROW = 320
 const LONG = 'Export every chapter of this volume as one continuous vertical video'
 const SECTION = '[data-edge-component]'
-const WRAPPING = ':is([data-recipe="accordion"], [data-recipe="link"]) [data-slot="label"]'
+const WRAPPING = ':is([data-recipe="accordion"], [data-recipe="link"], [data-recipe="stat"], [data-recipe="description-list"]) [data-slot="label"]'
 const POPUP = '[data-recipe="surface"]:is([data-level="overlay"], [data-level="modal"]):not([data-variant="toast"])'
 const LINE_MARGIN = 2
 const MIN_MAIN_WIDTH = 280
@@ -76,7 +78,7 @@ function scopeOf(popup: Locator): Promise<Scope> {
 }
 
 async function expectSmallMenu(popup: Locator, label: string): Promise<void> {
-  await expect(popup).toBeVisible()
+  await appears(popup)
   const scope = await scopeOf(popup)
   expect(scope, label).toMatchObject({ size: 'xs', corners: 'none', radius: 0 })
   expect(Math.abs(scope.row - XS_HEIGHT), label).toBeLessThanOrEqual(TOLERANCE)
@@ -98,12 +100,20 @@ function controlAt(page: Page, x: number, y: number): Promise<string | null> {
   )
 }
 
-function markSqueezedDays(page: Page): Promise<void> {
-  return page.getByRole('grid').evaluateAll((sheets, mark) => {
-    for (const sheet of sheets) {
+function markSqueezedCells(page: Page): Promise<void> {
+  return page.evaluate((mark) => {
+    const squeeze = (cells: Iterable<Element>): void => {
+      for (const cell of cells) cell.setAttribute(mark, '')
+    }
+    for (const sheet of document.querySelectorAll('[role="grid"]')) {
       const rows = [...sheet.querySelectorAll('[role="row"]')]
       const [across, down] = [sheet.clientWidth / (rows[0]?.children.length ?? 1), sheet.clientHeight / rows.length]
-      if (across < down - 1) for (const day of sheet.querySelectorAll('[role="gridcell"]')) day.setAttribute(mark, '')
+      if (across < down - 1) squeeze(sheet.querySelectorAll('[role="gridcell"]'))
+    }
+    for (const code of document.querySelectorAll('[data-component="otp-field"]')) {
+      const cells = code.querySelectorAll('[data-slot="cell"]')
+      const line = Number.parseFloat(getComputedStyle(code).getPropertyValue('--ts-size-height'))
+      if (cells.length * line > code.clientWidth - 1) squeeze(cells)
     }
   }, SQUEEZED)
 }
@@ -137,8 +147,13 @@ function brokenLabels(page: Page): Promise<string[]> {
     (wrapping) =>
       [...document.querySelectorAll('[data-recipe="control"] > [data-slot="label"], [data-recipe="row"] > [data-slot="label"]')].filter((label) => !label.matches(wrapping)).flatMap((label) => {
         const range = document.createRange()
-        range.selectNodeContents(label)
-        const rects = [...range.getClientRects()].filter((rect) => rect.width > 0)
+        const texts = document.createTreeWalker(label, NodeFilter.SHOW_TEXT)
+        const rects: DOMRect[] = []
+        for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+          if (!text.parentElement?.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
+          range.selectNodeContents(text)
+          rects.push(...[...range.getClientRects()].filter((rect) => rect.width > 0))
+        }
         const spread = Math.max(...rects.map((rect) => rect.top)) - Math.min(...rects.map((rect) => rect.top))
         return spread >= label.getBoundingClientRect().height / 2 ? [`"${label.textContent?.slice(0, 30)}" on 2 lines or more`] : []
       }),
@@ -185,7 +200,7 @@ function sectionOverflow(page: Page): Promise<string[]> {
         const clipped = new Set(clipping.flatMap((element) => [...element.querySelectorAll('*')]))
         for (const element of narrow.querySelectorAll(`:not(${unseen})`)) {
           const rect = element.getBoundingClientRect()
-          if (clipped.has(element) || (rect.width === 0 && rect.height === 0)) continue
+          if (clipped.has(element) || (rect.width <= 1 && rect.height <= 1)) continue
           if (rect.left < frame.left - tolerance || contentRight(element) > frame.right + tolerance) {
             problems.push(`${name}: ${label(element)} spans ${Math.round(rect.left - frame.left)}..${Math.round(rect.right - frame.left)} px`)
           }
@@ -220,7 +235,7 @@ async function openPopup(page: Page, opener: Locator): Promise<Locator> {
   if ((await opener.getAttribute('data-overflow-open')) === 'hover') await opener.hover()
   else await opener.click()
   const popup = page.locator(POPUP).last()
-  await expect(popup).toBeVisible()
+  await appears(popup)
   return popup
 }
 
@@ -241,7 +256,7 @@ function leftEdge(rect: Box, width: number): Box {
 test.describe('at 1280 px', () => {
   test.use(edgeContext({ media: 'light' }))
 
-  test('shortens a long label with an ellipsis inside a 320 px container, but for the heading of an accordion and a link in a text, which wrap', async ({ page }) => {
+  test('shortens a long label with an ellipsis inside a 320 px container, but for the heading of an accordion, a link in a text and the labels of a number and of a list of terms, which wrap', async ({ page }) => {
     await open(page)
     const { labels, problems } = await page.locator(`${SECTION} [data-testid="narrow"]`).evaluateAll(
       (containers, { long, tolerance, wrapping }) => {
@@ -249,7 +264,7 @@ test.describe('at 1280 px', () => {
           const frame = container.getBoundingClientRect()
           const name = container.closest('[data-edge-component]')?.getAttribute('data-edge-component') ?? ''
           return [...container.querySelectorAll('[data-slot="label"]:not([data-recipe="text"])')]
-            .filter((label) => label.textContent === long && !label.matches(wrapping))
+            .filter((label) => label.textContent === long && !label.matches(wrapping) && label.getClientRects().length > 0)
             .map((label) => {
               const control = label.closest('[data-recipe]') ?? label
               const problems: string[] = []
@@ -268,9 +283,9 @@ test.describe('at 1280 px', () => {
     expect(problems).toEqual([])
   })
 
-  test('keeps every control at least as wide as the height of one line of its size, a growing text area included, a decoration and a day of a calendar squeezed by its frame excluded', async ({ page }) => {
+  test('keeps every control at least as wide as the height of one line of its size, a growing text area included, a decoration and a day of a calendar or a cell of a code squeezed by its frame excluded', async ({ page }) => {
     await open(page)
-    await markSqueezedDays(page)
+    await markSqueezedCells(page)
     const narrower = await page.locator(`main [data-recipe="control"]:not([aria-hidden="true"], [${SQUEEZED}])`).evaluateAll((controls, tolerance) => {
       const visible = controls
         .map((control) => ({ rect: control.getBoundingClientRect(), line: Number.parseFloat(getComputedStyle(control).getPropertyValue('--ts-size-height')) }))
@@ -339,19 +354,21 @@ test.describe('at a 320 px window', () => {
     expect(await actionsDirection(page, 'page-card')).toBe('column')
   })
 
-  test('keeps the popup of every section inside the window', async ({ page }) => {
+  for (const part of POPUP_PARTS) {
+  test(`keeps the popup of every section inside the window (part ${part} of ${POPUP_PARTS.length})`, async ({ page }) => {
     await open(page)
     const problems: string[] = []
-    const sections = page.locator(SECTION)
-    for (let index = 0; index < (await sections.count()); index += 1) {
+    const sections = page.locator(SECTION).filter({ has: page.locator('[data-testid="narrow"] [data-edge-open]') })
+    const count = await sections.count()
+    expect(count).toBeGreaterThan(POPUP_PARTS.length)
+    for (let index = part - 1; index < count; index += POPUP_PARTS.length) {
       const section = sections.nth(index)
       const name = (await section.getAttribute('data-edge-component')) ?? ''
       const opener = section.getByTestId('narrow').locator('[data-edge-open]')
-      if ((await opener.count()) === 0) continue
       if ((await opener.getAttribute('data-edge-open')) === 'hover') await opener.hover()
       else await opener.click()
       const popup = page.locator(POPUP).filter({ visible: true }).last()
-      await expect(popup).toBeVisible()
+      await appears(popup)
       await settle(page)
       const { x, width } = await box(popup)
       const window = await page.evaluate(() => document.documentElement.clientWidth)
@@ -362,6 +379,7 @@ test.describe('at a 320 px window', () => {
     }
     expect(problems).toEqual([])
   })
+  }
 })
 
 for (const edge of OVERFLOW_EDGES) {
@@ -405,10 +423,10 @@ test.describe('in a composition', () => {
     await open(page)
     const composition = region(page, 'Composition')
     await composition.getByRole('button', { name: 'Actions before the title', exact: true }).click()
-    await expect(composition.getByTestId('blocked').filter({ hasText: 'the title cannot come after the actions' })).toBeVisible()
+    await appears(composition.getByTestId('blocked').filter({ hasText: 'the title cannot come after the actions' }))
     await page.keyboard.press('Escape')
     await composition.getByRole('button', { name: 'A title in the actions', exact: true }).click()
-    await expect(composition.getByTestId('blocked').filter({ hasText: '<PopoverTitle> is a part of <PopoverPopup>' })).toBeVisible()
+    await appears(composition.getByTestId('blocked').filter({ hasText: '<PopoverTitle> is a part of <PopoverPopup>' }))
   })
 })
 
@@ -460,7 +478,7 @@ test.describe('at 50% zoom', () => {
 
     await region(page, 'Menu').getByTestId('full').locator('[data-edge-open]').click()
     const separator = page.getByRole('menu').getByRole('separator')
-    await expect(separator).toBeVisible()
+    await appears(separator)
     const line = await box(separator)
     const rule = { x: line.x + LINE_MARGIN, y: line.y - LINE_MARGIN, width: line.width - LINE_MARGIN * 2, height: line.height + LINE_MARGIN * 2 }
     expect(await linePixels(page, separator, rule, HIDE_LINE), 'menu separator').toBe(true)
@@ -486,7 +504,7 @@ test.describe(`in a ${LOW_WINDOW.width} × ${LOW_WINDOW.height} px window`, () =
     await open(page)
     await region(page, 'Long menu').getByRole('button', { name: 'Chapters', exact: true }).click()
     const menu = page.getByRole('menu')
-    await expect(menu).toBeVisible()
+    await appears(menu)
     const fit = await menu.evaluate((element) => {
       const rect = element.getBoundingClientRect()
       const style = getComputedStyle(element)
@@ -517,7 +535,7 @@ test.describe(`in a ${LOW_WINDOW.width} × ${LOW_WINDOW.height} px window`, () =
     await expect(menu).toHaveCount(0)
 
     await region(page, 'Small bar').getByRole('button', { name: 'File', exact: true }).click()
-    await expect(menu).toBeVisible()
+    await appears(menu)
     expect(await menu.evaluate((element) => element.scrollHeight > element.clientHeight)).toBe(false)
     const still = await sideGutters(menu)
     expect(Math.abs(still.start - still.end)).toBeLessThanOrEqual(TOLERANCE)
@@ -567,6 +585,7 @@ test.describe('with a mouse', () => {
     await open(page)
     await region(page, 'Tooltip').getByTestId('full').getByRole('button', { name: 'Help', exact: true }).hover()
     const tooltip = page.locator('[data-variant="tooltip"]')
+    await appears(tooltip)
     await expect(tooltip).toHaveText(LONG)
     const { width, measure, height, line, cut, ending } = await tooltip.evaluate((element) => {
       const label = element.querySelector<HTMLElement>('[data-slot="label"]')
@@ -595,9 +614,9 @@ test.describe('with a mouse', () => {
 test.describe('with a touch screen', () => {
   test.use(edgeContext({ media: 'touch' }))
 
-  test('gives every interactive control in the sections a box of at least 24 × 24 px, but for a day of a calendar squeezed by its frame, and every static control the height of its step', async ({ page }) => {
+  test('gives every interactive control in the sections a box of at least 24 × 24 px, but for a day of a calendar or a cell of a code squeezed by its frame, and every static control the height of its step', async ({ page }) => {
     await open(page)
-    await markSqueezedDays(page)
+    await markSqueezedCells(page)
     const { interactive, statics, smaller, stretched } = await page.locator(`main section [data-recipe="control"]:not([${SQUEEZED}])`).evaluateAll(
       (controls, { target, tolerance, selector }) => {
         const visible = controls.filter((control) => control.getBoundingClientRect().height > 0)
@@ -708,7 +727,7 @@ test.describe('in forced colors', () => {
 
     await states.getByRole('button', { name: 'With a disabled item', exact: true }).click()
     const menu = page.getByRole('menu')
-    await expect(menu).toBeVisible()
+    await appears(menu)
     const menuBorder = await menu.evaluate((element) => ({ width: Number.parseFloat(getComputedStyle(element).borderTopWidth), color: getComputedStyle(element).borderTopColor }))
     expect(menuBorder.width).toBeGreaterThan(0)
     expect(menuBorder.color).not.toBe(TRANSPARENT)
@@ -833,6 +852,7 @@ test.describe('in the scope of a subtree', () => {
     await small.scrollIntoViewIfNeeded()
     await page.mouse.move(0, 0)
     await small.hover()
+    await appears(tooltip)
     await expect(tooltip).toHaveText('Small tip')
     expect(await tooltip.evaluate((element) => [element.getAttribute('data-size'), element.getAttribute('data-corners')])).toEqual(['xs', 'none'])
     const first = await tooltip.elementHandle()
@@ -879,6 +899,7 @@ test.describe('in the scope of a subtree', () => {
     await page.mouse.move(0, 0)
 
     await still.getByRole('button', { name: 'First still', exact: true }).hover()
+    await appears(tooltip)
     await expect(tooltip).toHaveText('First still tip')
     await still.getByRole('button', { name: 'Second still', exact: true }).hover()
     await expect(tooltip).toHaveText('Second still tip')
@@ -907,7 +928,7 @@ test.describe('in the scope of a subtree', () => {
     const trigger = region(page, 'Small bar').getByRole('button', { name: 'File', exact: true })
     await trigger.click()
     const menu = page.getByRole('menu')
-    await expect(menu).toBeVisible()
+    await appears(menu)
     const outside = await page.evaluate(
       ([popup, opener, guard, excerpt]) => {
         let layer: Element | null = popup

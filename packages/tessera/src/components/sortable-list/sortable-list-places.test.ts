@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { moved, placeAt, placeShift, pullAt, pulledTo, reachOf, shiftOf, wayTo, within, type Place } from './sortable-list-places'
+import { jumped, moved, placeAt, placeShift, pullAt, pulledTo, reachOf, shiftOf, wayTo, within, type Place } from './sortable-list-places'
 
 const EQUAL: readonly Place[] = [0, 1, 2, 3].map((index) => ({ top: index * 42, height: 40 }))
 const UNEQUAL: readonly Place[] = [
@@ -58,6 +58,14 @@ describe('new order', () => {
     expect(moved(['a', 'b', 'c', 'd'], 0, 2)).toEqual(['b', 'c', 'a', 'd'])
     expect(moved(['a', 'b', 'c', 'd'], 3, 0)).toEqual(['d', 'a', 'b', 'c'])
     expect(moved(['a', 'b'], 1, 1)).toEqual(['a', 'b'])
+  })
+
+  it('names only the rows that jump over others, not those that make room', () => {
+    expect(jumped(['a', 'b', 'c', 'd'], ['b', 'c', 'd', 'a'])).toEqual(['a'])
+    expect(jumped(['a', 'b', 'c', 'd'], ['d', 'a', 'b', 'c'])).toEqual(['d'])
+    expect(jumped(['a', 'b', 'c', 'd', 'e'], ['c', 'a', 'e', 'b', 'd'])).toHaveLength(2)
+    expect(jumped(['a', 'b', 'c'], ['a', 'x', 'c'])).toEqual([])
+    expect(jumped([], ['a'])).toEqual([])
   })
 })
 

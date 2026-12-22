@@ -51,6 +51,7 @@ export const MOTION_HOLD = 'data-motion-hold'
 const ROW = '[role^="menuitem"]'
 const MOVE_STEPS = 4
 const DRIVEN_PILL = '[data-recipe="indicator"]:not([data-slot])'
+const APPEARS = 5000
 const PILL_SAMPLE = 8
 const PILL_LANDED = 0.5
 const CHANNEL_MAX = 255
@@ -153,6 +154,10 @@ export async function visit(page: Page, path: string): Promise<void> {
   await page.addInitScript(`window.pillBox = ${paintedBox.toString()}`)
   await page.goto(path)
   await hydrated(page)
+}
+
+export function appears(target: Locator): Promise<void> {
+  return target.waitFor({ timeout: APPEARS })
 }
 
 export async function visitSite(page: Page, path: string): Promise<void> {

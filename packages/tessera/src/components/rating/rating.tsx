@@ -93,15 +93,15 @@ function valueUnder({ pointerType, target, clientX, clientY, currentTarget }: Po
 // ── Rating ────────────────────────────────────────────────────────────────────
 
 export function Rating({
-  variant = 'plain',
+  variant: wantedVariant,
   value,
   defaultValue,
   onValueChange,
   valueLabel,
-  count = STARS,
-  halves = false,
-  clearable = false,
-  readOnly = false,
+  count: wantedCount,
+  halves: wantedHalves,
+  clearable,
+  readOnly,
   words,
   icon: glyph,
   size,
@@ -117,6 +117,9 @@ export function Rating({
   const [pointed, setPointed] = useState<number | null>(null)
   const before = useRef<number | null>(null)
   const ownId = useId()
+  const variant = wantedVariant ?? 'plain'
+  const count = wantedCount ?? STARS
+  const halves = wantedHalves ?? false
   const chosen = value === undefined ? own : value
   const shown = pointed ?? chosen ?? 0
   const icon = glyph ?? <StarIcon />

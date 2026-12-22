@@ -562,12 +562,13 @@ test('keeps at most two backdrop filters with a popover over a dialog', async ({
 test.describe('at DPR 1.5', () => {
   test.use({ viewport: LAYER_VIEWPORT, deviceScaleFactor: LAYER_RATIO })
 
-  test('gives no pill and no content over a pill a compositor layer at rest', async ({ page, browserName }) => {
+  test('gives no pill and no content over a pill a compositor layer at rest while no loop runs', async ({ page, browserName }) => {
     test.skip(browserName !== 'chromium', 'WebKit has no CDP LayerTree, see docs/structure.md')
     await visit(page, EDGES)
     const groups = region(page, 'Eight groups')
     await groups.scrollIntoViewIfNeeded()
     await expect(groups.locator('[data-recipe="indicator"][data-visible="true"]')).toHaveCount(EIGHT_GROUPS)
+    await stopOtherLoops(page.locator('body'))
     const layers = await watchLayers(page)
     const rest = await layers.now()
     expect(rest.count).toBeGreaterThan(0)

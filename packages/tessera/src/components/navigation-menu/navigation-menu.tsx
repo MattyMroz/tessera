@@ -169,7 +169,8 @@ function ListLink({ label, current, href, link, onClick, leave }: Omit<LinkItem,
   )
 }
 
-export function NavigationMenuItem({ label, current = false, ...item }: NavigationMenuItemProps) {
+export function NavigationMenuItem({ label, current: isCurrent, ...item }: NavigationMenuItemProps) {
+  const current = isCurrent ?? false
   const id = useId()
   const place = useHost(PlaceContext, HOST, 'NavigationMenuItem')
   if (place.room === 'bar') {
@@ -255,7 +256,8 @@ function MenuList({ label, menuLabel, closeLabel, actions, children }: ListProps
   )
 }
 
-export function NavigationMenu({ 'aria-label': label, menuLabel, closeLabel, panel = 'item', actions, size, sliding, children, ref, ...props }: NavigationMenuProps) {
+export function NavigationMenu({ 'aria-label': label, menuLabel, closeLabel, panel: wantedPanel, actions, size, sliding, children, ref, ...props }: NavigationMenuProps) {
+  const panel = wantedPanel ?? 'item'
   const [menu, setMenu] = useState<HTMLElement | null>(null)
   const [lane, setLane] = useState<HTMLElement | null>(null)
   const [end, setEnd] = useState<HTMLElement | null>(null)

@@ -163,24 +163,25 @@ export function Carousel({
   nextLabel,
   placeLabel,
   roleLabels,
-  variant = 'row',
+  variant: wantedVariant,
   indicator,
   title,
   thumbs,
   value,
-  defaultValue = 0,
+  defaultValue,
   onValueChange,
   size,
   sliding,
   children,
   ...props
 }: CarouselProps) {
+  const variant = wantedVariant ?? 'row'
   const slides = Children.toArray(children)
   const count = slides.length
   const lane = useRef<HTMLDivElement>(null)
   const drive = useRef<CarouselDrive | null>(null)
   const changed = useRef(onValueChange)
-  const [first] = useState(value ?? defaultValue)
+  const [first] = useState(value ?? defaultValue ?? 0)
   const [at, setAt] = useState(first)
   const [stops, setStops] = useState<readonly number[]>(() => slides.map((_, index) => index))
   const centered = variant === 'focus'

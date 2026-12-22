@@ -5,6 +5,8 @@
     max-inline-size: 100%;
     block-size: 100%;
     min-block-size: 0;
+    border-radius: min(var(--ts-shape-control) + var(--ts-shape-inset), var(--ts-shape-control) + var(--ts-shape-control));
+    corner-shape: var(--ts-shape-control-corner);
 
     &[data-fill] {
       inline-size: auto;

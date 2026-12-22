@@ -6,7 +6,7 @@ import { contrast, edgeContext, MIN_CONTRAST, srgbOf, visit } from './helpers'
 const EDGES = '/lab/edges'
 const SHORT_PAGES = ['/lab', '/lab/foundation', '/lab/components', '/lab/overlays'] as const
 const LAB_PAGES = [...SHORT_PAGES, EDGES] as const
-const PARTS = [1, 2, 3, 4] as const
+const PARTS = [1, 2, 3, 4, 5, 6, 7, 8] as const
 const PART = 'data-axe-part'
 const TALL = 4000
 const OVERLAP = 100

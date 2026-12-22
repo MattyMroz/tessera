@@ -15,7 +15,7 @@ Jedna strona, http://localhost:4450, na której jest każdy podstawowy element: 
 
 ## Warunki końcowe
 
-- Każdy z 66 elementów ma stronę z co najmniej dwoma wariantami i jedną rekomendacją, dokument w `packages/tessera/docs/`, sekcję na stronie skrajności i działa w jasnym i ciemnym trybie. Pilnuje tego `contracts.test.ts`.
+- Każdy z 87 elementów ma stronę z co najmniej dwoma wariantami i jedną rekomendacją, dokument w `packages/tessera/docs/`, sekcję na stronie skrajności i działa w jasnym i ciemnym trybie. Pilnuje tego `contracts.test.ts`.
 - Każdy wybór jednej rzeczy z kilku przesuwa pigułkę tym samym mechanizmem (`src/sliding/`).
 - System liści działa na pełnym oknie pod http://localhost:4450/leaves, w trzech wyglądach do wyboru.
 - Każdy z dziesięciu filarów ma stronę z regułą, żywym pokazem, wersjami do wyboru i wszystkimi wartościami.
@@ -75,23 +75,23 @@ Zasada: nazwa folderu mówi, co jest w środku, a element ma wszystko swoje w je
 
 ## Elementy podstawowe
 
-66 elementów w siedmiu grupach. Pogrubione doszły 2026-12-22.
+87 elementów w siedmiu grupach. Pogrubione doszły 2026-12-22. Właściciel: „to nie powinno być ich 90, z 80?”.
 
-- **Akcje:** Button, Button group, Toggle, Toggle group, Toolbar, **Link**, **Action button**.
-- **Pola:** Field, Input, Textarea, Number field, Select, Combobox, Checkbox, Radio, Switch, Slider, Swatch, **Choice card**, **One-time code**, **Tag field**, **Dropzone**, **Calendar**, **Date field**, **Color picker**, **Rating**.
-- **Nawigacja:** Nav, Tabs, Breadcrumb, Pagination, Menu, Context menu, Menubar, Tree, **Command**, **Stepper**, **Navigation menu**.
+- **Akcje:** Button, Button group, Toggle, Toggle group, Toolbar, **Link**, **Action button**, **Cycle button**, **Chip group**, **Selection bar**.
+- **Pola:** Field, Input, Textarea, Number field, Select, Combobox, Checkbox, Radio, Switch, Slider, Swatch, **Choice card**, **One-time code**, **Tag field**, **Dropzone**, **Calendar**, **Date field**, **Color picker**, **Rating**, **Search field**, **Password field**, **Inline edit**, **Shortcut field**, **Link field**, **Duration field**, **Listbox**.
+- **Nawigacja:** Nav, Tabs, Breadcrumb, Pagination, Menu, Context menu, Menubar, Tree, **Command**, **Stepper**, **Navigation menu**, **Sidebar**.
 - **Okna:** Dialog, Alert dialog, Popover, Tooltip, Toast, **Sheet**, **Preview card**.
-- **Treść:** Text, Heading, Badge, Kbd, Avatar, Card, Table, Code, Separator, **Item**, **Carousel**.
-- **Informacja zwrotna:** Alert, Progress, Progress ring, Spinner, Skeleton, Empty state, **Meter**.
-- **Układ:** Accordion, Scroll area, Splitter, **Leaves**.
+- **Treść:** Text, Heading, Badge, Kbd, Avatar, Card, Table, Code, Separator, **Item**, **Carousel**, **Picture**, **Image compare**, **Description list**, **Expandable text**, **Stat**, **Counter**, **Sortable list**.
+- **Informacja zwrotna:** Alert, Progress, Progress ring, Spinner, Skeleton, Empty state, **Meter**, **Status dot**, **Banner**.
+- **Układ:** Accordion, Scroll area, Splitter, **Leaves**, **Bento**.
 
-Skąd wybór: 24 elementy Tessera już miała, 22 doszły, bo MangaShift albo typowa strona ich używa, a Swatch wyszedł z przeglądu właściciela. 19 ostatnich to różnica między naszą listą a częściami Base UI, listą shadcn i podstawowymi grupami uiarc.dev, uzupełniona wzorami z 30 linków właściciela. Karty wzorów: `tmp/ref/patterns/` i `tmp/ref/x/`.
+Skąd wybór: 24 elementy Tessera już miała, 22 doszły, bo MangaShift albo typowa strona ich używa, a Swatch wyszedł z przeglądu właściciela. Kolejne 19 to różnica między naszą listą a częściami Base UI, listą shadcn i podstawowymi grupami uiarc.dev, uzupełniona wzorami z 30 linków właściciela. Karty wzorów: `tmp/ref/patterns/` i `tmp/ref/x/`.
 
-Co świadomie nie jest osobnym elementem, bo robi to istniejący: hasło i szukanie (Input), pole wyboru wielu z listy (Tag field), przycisk dzielony (Button group), segmenty (Toggle group), zwijana część (Accordion), szufladka z dołu (Sheet), oś zdarzeń (Stepper w pionie), natywny select (Select).
+Co świadomie nie jest osobnym elementem, bo robi to istniejący: pole wyboru wielu z listy (Tag field), przycisk dzielony (Button group), segmenty (Toggle group), zwijana część (Accordion), szufladka z dołu (Sheet), oś zdarzeń (Stepper w pionie), natywny select (Select), wiersz ustawienia (Item).
 
 ### Zaawansowane, później
 
-Kolejność według użycia w MangaShift i linków właściciela: wiersz ustawienia, Duration field, pasek miniatur, oś czasu montażu, kreator reguł, karta przebiegu agenta, tabela z sortowaniem, wykresy. System liści ma osobny plan: [leaves.md](leaves.md).
+Kolejność według użycia w MangaShift i linków właściciela: pasek miniatur, oś czasu montażu, kreator reguł, karta przebiegu agenta, tabela z sortowaniem, wykresy. System liści ma osobny plan: [leaves.md](leaves.md).
 
 ## Kolory: co zdecydowane, co do wyboru
 

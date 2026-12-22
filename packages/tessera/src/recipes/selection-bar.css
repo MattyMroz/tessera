@@ -23,11 +23,11 @@
       pointer-events: none;
     }
 
-    & [data-slot='tools'] {
+    & > [data-slot='panel'] > [data-slot='tools'] {
       min-inline-size: 0;
     }
 
-    & [data-slot='count'] {
+    & > [data-slot='panel'] > [data-slot='count'] {
       box-sizing: border-box;
       max-inline-size: calc(100% - var(--ts-size-height) - var(--ts-size-height) - var(--ts-size-height));
       font-family: var(--ts-type-family-sans);
@@ -38,14 +38,14 @@
       white-space: nowrap;
     }
 
-    & [data-slot='count'] > [data-slot='sizer'],
-    & [data-slot='count'] > [data-slot='now'] {
+    & > [data-slot='panel'] > [data-slot='count'] > [data-slot='sizer'],
+    & > [data-slot='panel'] > [data-slot='count'] > [data-slot='now'] {
       min-inline-size: 0;
       overflow: hidden;
       text-overflow: ellipsis;
     }
 
-    & [data-slot='count'] > [data-slot='sizer'] {
+    & > [data-slot='panel'] > [data-slot='count'] > [data-slot='sizer'] {
       visibility: hidden;
     }
 
@@ -63,7 +63,7 @@
       box-shadow: var(--ts-depth-overlay-shadow);
     }
 
-    &[data-variant='raised'] [data-slot='count'] {
+    &[data-variant='raised'] > [data-slot='panel'] > [data-slot='count'] {
       padding-inline-start: var(--ts-shape-control-side);
     }
 

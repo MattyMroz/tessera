@@ -38,6 +38,7 @@ It also takes every native `<aside>` prop except `className` and `style`.
 ## Behaviour
 
 - The folded column is as wide as one icon with the padding of a row (`2 × --ts-shape-control-side-icon + --ts-size-icon`) and its own padding. No icon changes its place in either direction.
+- The corner is the corner of a row plus the padding around it, so both arcs share one center.
 - The width changes in one frame. After unfolding the names fade in (`--ts-motion-duration-choice`); nothing else moves.
 - The name of a row stays in the DOM with no width, so a screen reader reads it in both states. Counts, shortcuts and the second icon of a button are hidden; a group label becomes a short line of the same height, so the rows under it do not jump.
 - The tooltip takes its text from the label of the row or from its `aria-label`. Going down the icons moves one bubble; keyboard focus shows it at once. A row that already has a `Tooltip` of its own keeps it.

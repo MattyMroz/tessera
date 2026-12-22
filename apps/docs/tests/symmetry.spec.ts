@@ -1,6 +1,6 @@
 import type { Choices } from '@mattymroz/tessera/theme/theme'
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { box, opticalGaps, visit, type OpticalGaps } from './helpers'
+import { appears, box, opticalGaps, visit, type OpticalGaps } from './helpers'
 
 const PAGE = '/lab/components'
 const OVERLAYS = '/lab/overlays'
@@ -126,7 +126,7 @@ async function sized(target: Locator, size: Choices['size']): Promise<void> {
 
 async function opened(page: Page, trigger: Locator, popup: Locator): Promise<Locator> {
   await trigger.click()
-  await expect(popup).toBeVisible()
+  await appears(popup)
   await expect
     .poll(() => popup.evaluate((element) => element.getAnimations({ subtree: true }).length === 0 && getComputedStyle(element).opacity === '1'))
     .toBe(true)
@@ -344,11 +344,11 @@ test.describe('optical symmetry', () => {
   })
 
   for (const corners of CORNERS) {
-    test(`pads a card, a popover and a dialog composed of their parts alone evenly at every size, with the actions at the end (${corners})`, async ({ page }) => {
-      await visit(page, EDGES)
-      const composition = region(page, 'Composition')
-      for (const size of COMPOSED_SIZES) {
-        const label = `${corners} ${size}`
+    for (const size of COMPOSED_SIZES) {
+      const label = `${corners} ${size}`
+      test(`pads a card, a popover and a dialog composed of their parts alone evenly, with the actions at the end (${label})`, async ({ page }) => {
+        await visit(page, EDGES)
+        const composition = region(page, 'Composition')
         const card = composition.getByTestId(`composed-card-${corners}-${size}`)
         await expectSurface(card, `${label} card`)
         expect(await card.evaluate((element) => element.scrollWidth <= element.clientWidth), `${label} card overflow`).toBe(true)
@@ -360,8 +360,8 @@ test.describe('optical symmetry', () => {
         const dialog = await opened(page, composition.getByRole('button', { name: 'Composed dialog', exact: true }), page.locator(DIALOG))
         await expectComposed(dialog, `${label} dialog`)
         await closed(page, dialog)
-      }
-    })
+      })
+    }
   }
 
   for (const corners of CORNER_CLOSE) {

@@ -31,6 +31,7 @@ export const LAYOUT_VALUES: Omit<ValueTableProps, 'pillar'> = {
     {
       title: 'Islands',
       values: {
+        '--ts-layout-sidebar': { draw: length, text: 'The wide sidebar. It is the same at every density, so the page beside it does not jump.', used: 'sidebar' },
         '--ts-layout-panel-gap': { draw: length, text: 'Between two panels. You grab the edge here.', used: 'splitter' },
         '--ts-layout-leaf-gap': { draw: length, text: 'Between two leaves, side by side, and around all of them.', used: 'leaves' },
         '--ts-layout-leaf-rim': { draw: length, text: 'Between two leaves, one above the other, and around the tabs in a leaf.', used: 'leaves' },

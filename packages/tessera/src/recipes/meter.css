@@ -316,8 +316,8 @@
       outline-offset: calc(-1 * var(--ts-shape-stroke));
     }
 
-    [data-recipe='meter'] [data-slot='used'],
-    [data-recipe='meter'] [data-slot='bar'],
+    [data-recipe='meter'][data-variant] [data-slot='track'] > [data-slot='used'],
+    [data-recipe='meter'][data-variant] [data-slot='fill'] > [data-slot='bar'],
     [data-recipe='meter'] [data-slot='cell'][data-full] [data-slot='fill'] {
       background: Highlight;
     }

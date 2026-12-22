@@ -11,6 +11,7 @@ const KILOBYTE = 1024
 const MEGABYTE = KILOBYTE * KILOBYTE
 const MOST = 10 * MEGABYTE
 const PACE = MEGABYTE / 8
+const AT_ONCE = 3
 const PICTURES = 'image/png,image/jpeg,image/webp'
 
 const PAGE =
@@ -43,15 +44,21 @@ function explain([first, ...others]: readonly FileRejection[]) {
 
 function detailOf({ bytes, sent, failed }: Upload) {
   if (failed) return 'The connection was lost'
+  if (sent === 0) return 'Waiting'
   return sent < bytes ? `${amount(sent)} of ${amount(bytes)}` : amount(bytes)
 }
 
-function useUploads(start: readonly Upload[]) {
+function sendMore(uploads: readonly Upload[]) {
+  const sending = uploads.filter((upload) => !isDone(upload) && !upload.failed).slice(0, AT_ONCE)
+  return uploads.map((upload) => (sending.includes(upload) ? { ...upload, sent: Math.min(upload.bytes, upload.sent + PACE) } : upload))
+}
+
+function useUploads(start: readonly Upload[], running = true) {
   const [uploads, setUploads] = useState(start)
-  const busy = uploads.some((upload) => !isDone(upload) && !upload.failed)
+  const busy = running && uploads.some((upload) => !isDone(upload) && !upload.failed)
   useEffect(() => {
     if (!busy) return
-    const clock = setInterval(() => setUploads((all) => all.map((upload) => (upload.failed ? upload : { ...upload, sent: Math.min(upload.bytes, upload.sent + PACE) }))), 200)
+    const clock = setInterval(() => setUploads(sendMore), 200)
     return () => clearInterval(clock)
   }, [busy])
   return {
@@ -234,10 +241,11 @@ export function WholePage() {
 }
 
 export function InSheet() {
-  const { uploads, add, remove } = useUploads(CHAPTER)
+  const [open, setOpen] = useState(false)
+  const { uploads, add, remove } = useUploads(CHAPTER, open)
   const done = uploads.filter(isDone).length
   return (
-    <Sheet>
+    <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger variant="raised">Add pages</SheetTrigger>
       <SheetPopup>
         <SheetTitle>Pages of chapter 12</SheetTitle>

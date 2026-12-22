@@ -47,7 +47,7 @@ export const doc: ComponentDoc = {
     },
   ],
   examples: [
-    { demo: 'InSheet', title: 'A chapter in a sheet', text: 'Twenty-four files, one after another. Only the list scrolls, and the count at the top says how far it is.' },
+    { demo: 'InSheet', title: 'A chapter in a sheet', text: 'Twenty-four files, three at a time. Only the list scrolls, and the count at the top says how far it is.' },
     {
       demo: 'WholePage',
       title: 'The whole window',

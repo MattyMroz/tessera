@@ -1,2 +1,23 @@
 @layer components {
+  [data-component='link-field'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ts-space-segment);
+  }
+
+  [data-component='link-field'][data-variant='pill'] {
+    display: inline-flex;
+  }
+
+  [data-component='link-field'][data-settled] [data-slot='icon']:has(> [data-link-field='site']) {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+  }
+
+  [data-component='link-field'] > [data-slot='page'],
+  [data-component='link-field'] > [data-slot='page'] > [data-slot='lines'] {
+    display: flex;
+    flex-direction: column;
+  }
 }

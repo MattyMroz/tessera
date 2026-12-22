@@ -90,7 +90,7 @@ export const doc: ComponentDoc = {
     'Size: the folded column is as wide as one icon with the padding of a row, so no icon moves by a pixel.',
     'Layout: the wide column is 240 px.',
     'Motion: the width changes in one frame, because a moving width would lay out the whole page again and again. Only the names fade in.',
-    'Shape: the corner and the padding of the column come from the same rule as those of a card.',
+    'Shape: the corner of the column is the corner of a row plus the padding around it, so both arcs share one center.',
     'State: the count of a row and the end of a button hide with the name, and a short line stands where a group had its label.',
   ],
 }

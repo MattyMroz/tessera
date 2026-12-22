@@ -22,19 +22,19 @@
     justify-self: center;
   }
 
-  [data-component='selection-bar'] [data-slot='count'],
-  [data-component='selection-bar'] [data-slot='tools'] {
+  [data-component='selection-bar'] > [data-slot='panel'] > [data-slot='count'],
+  [data-component='selection-bar'] > [data-slot='panel'] > [data-slot='tools'] {
     display: grid;
     flex: none;
     grid-template-columns: 100%;
   }
 
-  [data-component='selection-bar'] [data-slot='tools'] {
+  [data-component='selection-bar'] > [data-slot='panel'] > [data-slot='tools'] {
     flex-shrink: 1;
   }
 
-  [data-component='selection-bar'] [data-slot='count'] > [data-slot='sizer'],
-  [data-component='selection-bar'] [data-slot='count'] > [data-slot='now'] {
+  [data-component='selection-bar'] > [data-slot='panel'] > [data-slot='count'] > [data-slot='sizer'],
+  [data-component='selection-bar'] > [data-slot='panel'] > [data-slot='count'] > [data-slot='now'] {
     grid-column: 1;
     grid-row: 1;
   }
