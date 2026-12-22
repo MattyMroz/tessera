@@ -6,6 +6,10 @@ const EDGE = 48
 
 export type Place = { readonly top: number; readonly height: number }
 
+type Span = { readonly top: number; readonly bottom: number }
+
+type Reach = { readonly from: number; readonly to: number }
+
 // ── Places ────────────────────────────────────────────────────────────────────
 
 const NOWHERE: Place = { top: 0, height: 0 }
@@ -63,6 +67,17 @@ export function moved<T>(items: readonly T[], from: number, to: number): T[] {
 }
 
 // ── Scrolling ─────────────────────────────────────────────────────────────────
+
+export function reachOf(view: Span, list: Span, scrolled: number, farthest: number): Reach {
+  return {
+    from: Math.max(0, scrolled + Math.min(0, list.top - view.top - EDGE)),
+    to: Math.min(farthest, scrolled + Math.max(0, list.bottom - view.bottom + EDGE)),
+  }
+}
+
+export function pulledTo(position: number, step: number, { from, to }: Reach): number {
+  return step < 0 ? Math.max(Math.min(position, from), position + step) : Math.min(Math.max(position, to), position + step)
+}
 
 export function pullAt(pointer: number, top: number, bottom: number): number {
   const edge = Math.min(EDGE, (bottom - top) / 2)

@@ -178,6 +178,27 @@
       padding-inline-start: var(--ts-shape-control-side-icon);
     }
 
+    [data-folded] & {
+      gap: 0;
+    }
+
+    [data-folded] & > [data-slot='label'] {
+      flex: none;
+      inline-size: 0;
+    }
+
+    [data-folded] & > [data-slot='trail'] {
+      display: none;
+    }
+
+    [data-folded] &[data-variant='group-label']::after {
+      content: '';
+      flex: none;
+      inline-size: var(--ts-size-icon);
+      block-size: var(--ts-shape-stroke);
+      background: var(--ts-color-separator);
+    }
+
     &[data-variant='separator'] {
       height: var(--ts-shape-stroke);
       margin-block: var(--ts-space-inset);

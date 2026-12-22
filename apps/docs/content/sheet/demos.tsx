@@ -58,7 +58,7 @@ export function Preview() {
             </Field>
             <Field>
               <FieldLabel>Labels</FieldLabel>
-              <TagField placeholder="Add" removeLabel={(tag) => `Remove ${tag}`} defaultValue={['drama', 'snow']} />
+              <TagField placeholder="Add" removeLabel={(tag) => `Remove ${tag}`} changeLabel={(tags, news) => `${tags}: ${news}`} defaultValue={['drama', 'snow']} />
             </Field>
             <Field>
               <FieldLabel>Translate to</FieldLabel>

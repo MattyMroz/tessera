@@ -353,6 +353,11 @@
       white-space: nowrap;
     }
 
+    &[data-layout='list'] [data-slot='state']:has(> [data-slot='sent']) > [data-slot='detail'] {
+      min-inline-size: calc(var(--ts-type-measure-min) + var(--ts-size-height));
+      text-align: end;
+    }
+
     & > [data-slot='file'][data-failed] [data-slot='detail'] {
       color: var(--ts-color-danger);
     }

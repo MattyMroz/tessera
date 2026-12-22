@@ -33,6 +33,7 @@ export const doc: ComponentDoc = {
   ],
   examples: [
     { demo: 'Failed', title: 'A step that failed', text: 'The mark turns red and the description says what to do. Nothing after it has started.' },
+    { demo: 'Tour', title: 'Over slides', text: 'The page holds the index. The bars open a slide, and dragging a slide moves the bars.' },
     { demo: 'History', title: 'Timeline', text: 'Events with dates in the same column. An icon, an avatar or a dot, and a tone where the result matters.' },
   ],
   parts: [

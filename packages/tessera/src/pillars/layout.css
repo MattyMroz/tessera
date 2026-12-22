@@ -4,6 +4,7 @@
     --_ts-layout-most: 4;
     --ts-layout-tile-row: minmax(var(--_ts-layout-tile), auto);
     --ts-layout-tile-double: span 2;
+    --ts-layout-sidebar: 240px;
   }
 
   [data-columns='2'] {

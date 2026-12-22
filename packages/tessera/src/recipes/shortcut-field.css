@@ -4,7 +4,12 @@
     min-inline-size: 0;
     max-inline-size: 100%;
 
+    &[data-variant='field'] {
+      min-inline-size: var(--ts-size-label-min);
+    }
+
     & > [data-slot='field'][data-recipe='control'] {
+      min-width: 0;
       height: auto;
       min-height: var(--ts-size-height);
       cursor: var(--ts-state-cursor);
@@ -12,14 +17,19 @@
     }
 
     &[data-variant='inline'] > [data-slot='field'][data-recipe='control'] {
-      --_side-start: calc(var(--_rim) - var(--ts-shape-stroke));
-      --_side-end: calc(var(--_rim) - var(--ts-shape-stroke));
+      --_reach: var(--_rim);
+      --_side-start: calc(var(--_reach) - var(--ts-shape-stroke));
+      --_side-end: calc(var(--_reach) - var(--ts-shape-stroke));
       min-width: var(--ts-size-height);
       max-inline-size: none;
       margin-block: 0;
-      margin-inline: calc(-1 * var(--_rim));
+      margin-inline: calc(-1 * var(--_reach));
       border-radius: var(--ts-shape-control-radius);
       font-weight: var(--ts-type-weight-regular);
+    }
+
+    &[data-variant='inline'] > [data-slot='field'][data-recipe='control']:not([data-recording]):has(> [data-slot='input'] > [data-slot='prompt']) {
+      --_reach: calc(var(--ts-size-gap) + var(--ts-size-wrap));
     }
 
     & > [data-slot='field'][data-recording] {
@@ -87,7 +97,11 @@
     }
 
     &[data-variant='inline'] > [data-slot='field'] > [data-slot='input'] > [data-slot='prompt'] {
-      padding-inline: var(--ts-size-gap);
+      padding-inline-start: calc(var(--ts-size-gap) + var(--ts-size-wrap) - var(--_reach));
+    }
+
+    &[data-variant='inline'] > [data-slot='field'][data-recording] > [data-slot='input'] > [data-slot='prompt'] {
+      padding-inline-end: var(--ts-size-wrap);
     }
 
     & [data-slot='pulse'] {

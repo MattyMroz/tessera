@@ -198,9 +198,18 @@ const SKELETON_BEAM = "[data-recipe='skeleton'] > [data-slot='light'] > [data-sl
 const SKELETON_LIGHT: Readonly<Record<string, string>> = {
   [SKELETON_BEAM]: 'background: linear-gradient(to right, var(--_away) 100cqi, var(--_light), var(--_away) calc(100% - 100cqi))',
 }
+const PICKER = "[data-recipe='color-picker']"
+const PICKED_COLORS: Readonly<Record<string, string>> = {
+  [PICKER]: '--_checker: repeating-conic-gradient(var(--ts-color-quaternary-label) 0 25%, var(--ts-color-background) 0 50%) 0 0 / var(--_square) var(--_square)',
+  [`${PICKER} > [data-slot='area'] > [data-slot='paint']`]:
+    'background: linear-gradient(to top, #000000 var(--_inset), transparent calc(100% - var(--_inset))), linear-gradient(to right, #ffffff var(--_inset), transparent calc(100% - var(--_inset))) 0 0 / 100% calc(100% - var(--_inset)) no-repeat',
+  [`${PICKER} > [data-slot='tracks'] > [data-track='hue'] > [data-slot='paint']`]:
+    'background: linear-gradient(to right, #ff0000 var(--_inset), #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000 calc(100% - var(--_inset)))',
+  [`${PICKER} > [data-slot='tracks'] > [data-track='alpha'] > [data-slot='paint']`]: 'background: linear-gradient(to right, transparent var(--_inset), var(--_paint) calc(100% - var(--_inset)))',
+}
 const SOURCE_LISTS: Lists = {
   selectors: RECIPE_SELECTOR_EXCEPTIONS,
-  values: { row: ARIA_LEVEL_INDENT, control: { ...HOVER_EXIT, [CHOICE_HOST]: 'contain: layout' }, indicator: MARK_DRAW, surface: TIP_MOTION, skeleton: SKELETON_LIGHT },
+  values: { row: ARIA_LEVEL_INDENT, control: { ...HOVER_EXIT, [CHOICE_HOST]: 'contain: layout' }, indicator: MARK_DRAW, surface: TIP_MOTION, skeleton: SKELETON_LIGHT, 'color-picker': PICKED_COLORS },
   vendor: VENDOR_VARIABLES,
 }
 

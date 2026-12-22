@@ -26,6 +26,21 @@
       flex-wrap: nowrap;
     }
 
+    &[data-unmeasured] [data-slot='field'][data-variant='field'] {
+      flex-wrap: wrap;
+      block-size: var(--ts-size-height);
+      overflow: clip;
+    }
+
+    & > [data-slot='spoken'] {
+      position: absolute;
+      inline-size: var(--ts-shape-stroke);
+      block-size: var(--ts-shape-stroke);
+      overflow: clip;
+      opacity: 0;
+      pointer-events: none;
+    }
+
     & [data-slot='field'] > [data-slot='icon'] {
       margin-inline: calc(var(--ts-shape-control-side-icon) - var(--ts-size-wrap)) 0;
       color: var(--ts-color-secondary-label);

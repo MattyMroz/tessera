@@ -25,7 +25,7 @@ export function isHotkey(event: HotkeyPress, hotkey: string, apple: boolean): bo
   )
 }
 
-export function useCommandHotkey(hotkey: string, onPress: () => void): void {
+export function useHotkey(hotkey: string | undefined, onPress: () => void): void {
   const latest = useRef(onPress)
 
   useLayoutEffect(() => {
@@ -33,6 +33,7 @@ export function useCommandHotkey(hotkey: string, onPress: () => void): void {
   })
 
   useEffect(() => {
+    if (hotkey === undefined) return
     const apple = APPLE.test(navigator.platform)
     const press = (event: KeyboardEvent): void => {
       if (event.defaultPrevented || !isHotkey(event, hotkey, apple)) return

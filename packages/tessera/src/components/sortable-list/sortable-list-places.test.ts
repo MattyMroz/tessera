@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { moved, placeAt, placeShift, pullAt, shiftOf, wayTo, within, type Place } from './sortable-list-places'
+import { moved, placeAt, placeShift, pullAt, pulledTo, reachOf, shiftOf, wayTo, within, type Place } from './sortable-list-places'
 
 const EQUAL: readonly Place[] = [0, 1, 2, 3].map((index) => ({ top: index * 42, height: 40 }))
 const UNEQUAL: readonly Place[] = [
@@ -74,5 +74,21 @@ describe('pull at an edge', () => {
     expect(pullAt(10, 0, 40)).toBe(-0.5)
     expect(pullAt(30, 0, 40)).toBe(0.5)
     expect(pullAt(5, 0, 0)).toBe(0)
+  })
+
+  it('reaches as far as the hidden rows and not farther', () => {
+    const view = { top: 0, bottom: 400 }
+    expect(reachOf(view, { top: 100, bottom: 300 }, 500, 2000)).toEqual({ from: 500, to: 500 })
+    expect(reachOf(view, { top: -200, bottom: 900 }, 500, 2000)).toEqual({ from: 252, to: 1048 })
+    expect(reachOf(view, { top: -200, bottom: 900 }, 200, 700)).toEqual({ from: 0, to: 700 })
+  })
+
+  it('stops at the end of the reach and never jumps back into it', () => {
+    const reach = { from: 100, to: 300 }
+    expect(pulledTo(290, 20, reach)).toBe(300)
+    expect(pulledTo(110, -20, reach)).toBe(100)
+    expect(pulledTo(340, 20, reach)).toBe(340)
+    expect(pulledTo(40, -20, reach)).toBe(40)
+    expect(pulledTo(40, 20, reach)).toBe(60)
   })
 })

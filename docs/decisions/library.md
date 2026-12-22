@@ -25,6 +25,9 @@ Dziennik przebudowy Tessery w bibliotekę elementów ze stroną dokumentacji. �
 - **Radio i Checkbox:** kropka dzieli ramkę z kółkiem i w spoczynku nie ma transformacji (Chromium gubił ułamek piksela), ptaszek jest grubszy.
 - **Okna i karty:** więcej miejsca między częściami (okno 20 px, karta 12 px przy najmniejszej gęstości).
 - **Swatch:** nowy element, bo właściciel pytał, gdzie zmienia się kolory.
+- **Kolumna boczna:** zwija się do ikon w jednej klatce, a żadna ikona nie zmienia miejsca, bo szyna ma szerokość jednej ikony z odstępem wiersza. Nazwy przechodzą do jednego dymka, który jedzie za kursorem. Wiersze to `Nav`, środek to `ScrollArea`, dymek to ten sam `TipBubble` co w `Tooltip`, więc nic nie powstało drugi raz. Odrzucone: animowana szerokość (shadcn robi to przez 200 ms), bo w każdej klatce przelicza układ całej strony.
+- **Skrót klawiszowy aplikacji** to jedno zachowanie, `useHotkey` w `behavior/hotkey.ts`; używają go paleta poleceń i kolumna boczna.
+- **Menu może otwierać się w bok** (`MenuContent side`), bo w szynie z ikonami zasłaniało ikony pod sobą.
 - **Lista elementów:** 66, czyli części Base UI, lista shadcn i podstawowe grupy uiarc.dev razem ze wzorami z linków właściciela; dalsze dochodzą, bo spodziewał się „80, 90”.
 
 ## Liście (układ całej aplikacji)
@@ -86,6 +89,8 @@ Zbudowane 2026-12-22 według [planu](../plans/leaves.md). Warunek właściciela:
 ## Czeka na właściciela
 
 - Tooltip (A–D), Toolbar (A–D), Button group (A–D), teczka z linią albo bez, na stronach tych elementów.
-- Logo: trzy nowe (E–G) na `/docs/logo`, bo cztery pierwsze były „takie sobie”. Polecane i założone na stronie E: trzy kafelki, a fuga między nimi rysuje T.
+- Logo, runda 3: cztery znaki (H–K) na `/docs/logo`. Właściciel o E i G: „Coś w tych jest […] Oba mi się tych w sumie nie podobają. Coś takiego z pomyślunkiem […] Chodzi o to, żeby ona reprezentowała, czym jest tessera”. Polecane H: kafelek robi miejsce drugiemu, a szczelina i duży róg mają wspólny środek, czyli ta sama reguła, którą filar `shape` zagnieżdża rogi. Do wyboru znak w nagłówku zostaje bez zmian. Odrzucone w tej rundzie: pomysły zbyt podobne do LangGraph i Flow Launcher (porównanie z 4924 znakami).
+- Kolumna boczna: wyspa, przy krawędzi z linią albo szara, na stronie elementu.
+- Liście: wyspy, sklejone albo szuflady, na `/leaves`.
 - Breadcrumb: zwykłe linki czy przyciski; Toggle: jak mocno ma być widać włączenie.
 - Kolory, na `/docs/pillars/color`: jak biały jasny tryb, jak czarny ciemny, wybrana pigułka w ciemnym (szara albo biała) i gdzie wolno użyć akcentu. Polecane wersje bieli, czerni i pigułki są już w bibliotece, dawne stoją obok jako „As it was”.

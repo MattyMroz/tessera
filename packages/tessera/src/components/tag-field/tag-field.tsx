@@ -13,9 +13,9 @@ import { Button } from '../button/button'
 import { ComboboxContent, ComboboxItem } from '../combobox/combobox'
 import { Tooltip } from '../tooltip/tooltip'
 import { flashTag, lastShown, watchRoom, watchTags } from './tag-field-drive'
-import { fromOptions, isSameTag, readPasted, readTyped, splitTags, withTags, type TagDraft, type TagOption } from './tag-field-values'
+import { fromOptions, isSameTag, newsOf, readPasted, readTyped, splitTags, withTags, type TagChange, type TagDraft, type TagNews, type TagOption } from './tag-field-values'
 
-export type { TagOption } from './tag-field-values'
+export type { TagNews, TagOption } from './tag-field-values'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -38,6 +38,7 @@ export type TagFieldProps = Pick<RootProps, 'name' | 'disabled' | 'readOnly' | '
     readonly defaultValue?: readonly string[]
     readonly onValueChange?: (tags: string[]) => void
     readonly removeLabel: (tag: string) => string
+    readonly changeLabel: (tags: string, news: TagNews) => string
     readonly variant?: TagFieldVariant
     readonly size?: Choices['size']
     readonly start?: ReactNode
@@ -78,6 +79,7 @@ export function TagField({
   defaultValue,
   onValueChange,
   removeLabel,
+  changeLabel,
   variant,
   size,
   start,
@@ -93,6 +95,7 @@ export function TagField({
   const [anchor] = useState(createScopeAnchor)
   const [own, setOwn] = useState<readonly string[]>(defaultValue ?? [])
   const [text, setText] = useState('')
+  const [spoken, setSpoken] = useState({ words: '', turn: 0 })
   const [room, setRoom] = useState(Number.POSITIVE_INFINITY)
   const root = useRef<HTMLDivElement>(null)
   const { register } = anchor
@@ -106,15 +109,17 @@ export function TagField({
   const shown = layout === 'line' ? Math.min(room, tags.length) : tags.length
   const free = !options || addLabel !== undefined
 
-  const change = (next: readonly string[]): void => {
-    setOwn(next)
-    onValueChange?.([...next])
-  }
-  const add = (added: readonly string[]): void => {
-    const next = withTags(tags, added)
-    if (next.tags.length > tags.length) change(next.tags)
+  const change = (next: TagChange): void => {
+    const news = newsOf(tags, next)
+    if (news.length === 0) return
+    const words = news.map(([what, found]) => changeLabel(found.map(labelOf).join(', '), what)).join(', ')
+    setSpoken(({ turn }) => ({ words, turn: turn + 1 }))
     if (next.repeated !== undefined) flashTag(root.current, next.repeated)
+    if (next.tags.length === tags.length) return
+    setOwn(next.tags)
+    onValueChange?.([...next.tags])
   }
+  const add = (added: readonly string[]): void => change(withTags(tags, added))
   const take = (draft: TagDraft): void => {
     const { added, rest } = free ? draft : fromOptions(draft, known)
     add(added)
@@ -203,7 +208,7 @@ export function TagField({
         multiple
         items={BaseCombobox.createItems(items, READ_OPTION)}
         value={[...tags]}
-        onValueChange={(next) => change(next)}
+        onValueChange={(next) => change({ tags: next, repeated: undefined })}
         inputValue={text}
         onInputValueChange={(next) => type(next)}
         autoHighlight
@@ -218,6 +223,7 @@ export function TagField({
           data-component="tag-field"
           data-recipe="tag-field"
           data-variant={layout}
+          data-unmeasured={layout === 'line' && room === Number.POSITIVE_INFINITY ? '' : undefined}
           data-alone={layout === 'line' && shown === 1 ? '' : undefined}
           data-size={size}
         >
@@ -233,6 +239,9 @@ export function TagField({
               {parts}
             </BaseCombobox.InputGroup>
           )}
+          <span role="status" data-slot="spoken">
+            <span key={spoken.turn}>{spoken.words}</span>
+          </span>
         </div>
         {options && (
           <ComboboxContent empty={empty}>

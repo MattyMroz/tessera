@@ -51,6 +51,7 @@ export const doc: ComponentDoc = {
       text: 'The whole field. Every other prop of the text input, such as placeholder, id or aria-label, reaches the input.',
       props: [
         { name: 'removeLabel', type: '(tag: string) => string', required: true, text: 'Names the cross of a tag for a screen reader.' },
+        { name: 'changeLabel', type: "(tags: string, news: 'added' | 'removed' | 'repeated') => string", required: true, text: 'Read by a screen reader after a change. A tag that was already there is repeated.' },
         { name: 'options', type: 'readonly { value, label }[]', text: 'The list to pick from. Without it any text becomes a tag.' },
         { name: 'empty', type: 'ReactNode', required: true, text: 'Shown in the list when nothing matches. Only with options.' },
         { name: 'addLabel', type: '(text: string) => string', text: 'Lets a text outside the list become a tag, and names the row that adds it.' },

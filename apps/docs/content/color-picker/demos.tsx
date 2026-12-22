@@ -30,7 +30,6 @@ const PALETTE = [
   { value: '#0ea5e9', label: 'Sky' },
   { value: '#3b82f6', label: 'Blue' },
   { value: '#8b5cf6', label: 'Violet' },
-  { value: '#ec4899', label: 'Pink' },
   { value: '#737373', label: 'Gray' },
 ]
 const READY = 7

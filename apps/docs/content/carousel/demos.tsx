@@ -1,12 +1,15 @@
 'use client'
 
+import { Button } from '@mattymroz/tessera/button'
 import { Card, CardHeader } from '@mattymroz/tessera/card'
 import { Carousel } from '@mattymroz/tessera/carousel'
 import { Heading } from '@mattymroz/tessera/heading'
-import { Item } from '@mattymroz/tessera/item'
+import { NavigationMenu, NavigationMenuGroup, NavigationMenuItem, NavigationMenuLink } from '@mattymroz/tessera/navigation-menu'
 import { Picture } from '@mattymroz/tessera/picture'
 import { Rating } from '@mattymroz/tessera/rating'
+import { Stepper } from '@mattymroz/tessera/stepper'
 import { Text } from '@mattymroz/tessera/text'
+import { useState } from 'react'
 
 const HERE = '#stories'
 const of = (at: number, count: number) => `${at} of ${count}`
@@ -37,7 +40,7 @@ const STORIES = [
     about: '28 pages',
     rating: 4.6,
     src: drawing(
-      "<path fill='#64646d' d='M0 0h320v448H0z'/><path fill='#86868f' d='M150 148 320 78v132zM150 148 0 96v96z'/><path fill='#f8f8fa' d='M128 176h44l16 190h-76z'/><path fill='#3c3c43' d='M126 204h48l4 42h-56zM119 288h62l4 42h-70zM124 128h52v48h-52zM130 118h40l-20-30z'/><path fill='#f8f8fa' d='M136 138h28v26h-28z'/><path fill='#141417' d='M0 364c60-20 120-8 160-8s110-14 160 10v82H0z'/>",
+      "<path fill='#64646d' d='M0 0h320v448H0z'/><path fill='#86868f' d='M150 148 320 78v132zM150 148 0 96v96z'/><path fill='#f8f8fa' d='M128 176h44l16 190h-76z'/><path fill='#3c3c43' d='M125 204h50l4 42h-58zM118 288h64l4 42h-72zM124 128h52v48h-52zM130 118h40l-20-30z'/><path fill='#f8f8fa' d='M136 138h28v26h-28z'/><path fill='#141417' d='M0 364c60-20 120-8 160-8s110-14 160 10v82H0z'/>",
     ),
   },
   {
@@ -108,9 +111,10 @@ export function Focus() {
   )
 }
 
-export function Single() {
+export function Gallery() {
+  const thumbs = STORIES.map(({ name, src }) => <Picture key={name} src={src} alt="" ratio="square" />)
   return (
-    <Carousel variant="single" aria-label="Stories" previousLabel="Previous story" nextLabel="Next story" placeLabel={of}>
+    <Carousel variant="single" thumbs={thumbs} aria-label="Stories" previousLabel="Previous story" nextLabel="Next story" placeLabel={of}>
       {STORIES.map(({ name, src }) => (
         <Picture key={name} src={src} alt={name} ratio="photo" />
       ))}
@@ -119,18 +123,10 @@ export function Single() {
 }
 
 export function Pages() {
+  const thumbs = PAGES.map(({ page, src }) => <Picture key={page} src={src} alt="" ratio="page" />)
   return (
     <div className="w-80 max-w-full">
-      <Carousel
-        variant="single"
-        aria-label="Pages of the chapter"
-        previousLabel="Previous page"
-        nextLabel="Next page"
-        placeLabel={(at, count) => `Page ${at} of ${count}`}
-        thumbs={PAGES.map(({ page, src }) => (
-          <Picture key={page} src={src} alt="" ratio="page" />
-        ))}
-      >
+      <Carousel variant="single" thumbs={thumbs} aria-label="Pages of the chapter" previousLabel="Previous page" nextLabel="Next page" placeLabel={(at, count) => `Page ${at} of ${count}`}>
         {PAGES.map(({ page, src }) => (
           <Picture key={page} src={src} alt={`Page ${page}`} ratio="page" />
         ))}
@@ -151,14 +147,61 @@ export function Many() {
   )
 }
 
-export function Links() {
+export function Site() {
   return (
-    <div className="w-104 max-w-full">
+    <div className="flex w-full flex-col gap-card">
+      <NavigationMenu aria-label="Harbour" menuLabel="Menu" closeLabel="Close the menu" actions={<Button variant="solid">Start free</Button>}>
+        <NavigationMenuItem label="Stories" current>
+          <NavigationMenuGroup aria-label="Stories">
+            <NavigationMenuLink href={HERE} title="New this week" current />
+            <NavigationMenuLink href={HERE} title="Most read" />
+            <NavigationMenuLink href={HERE} title="Finished" />
+          </NavigationMenuGroup>
+        </NavigationMenuItem>
+        <NavigationMenuItem label="About us" href={HERE} />
+      </NavigationMenu>
+      <Carousel title={<Heading level={3}>Keep reading</Heading>} aria-label="Keep reading" previousLabel="Previous chapters" nextLabel="Next chapters" placeLabel={of}>
+        {STORIES.map(({ name, about, src }) => (
+          <div key={name} className="flex w-60">
+            <Card href={HERE}>
+              <Picture edge src={src} alt="" ratio="wide" />
+              <CardHeader level={4} title={name} description={about} />
+            </Card>
+          </div>
+        ))}
+      </Carousel>
+    </div>
+  )
+}
+
+const LESSONS = [
+  { label: 'Drop a page', about: 'A scan or a photo, as it is. The app finds the bubbles.', picture: 3 },
+  { label: 'Clean it', about: 'The old text goes, the drawing stays.', picture: 2 },
+  { label: 'Set the text', about: 'Type it into the bubble. It finds its own size.', picture: 1 },
+] as const
+
+export function FirstSteps() {
+  const [at, setAt] = useState(0)
+  return (
+    <div className="w-88 max-w-full">
       <Card>
-        <Carousel title={<CardHeader level={3} title="Keep reading" />} aria-label="Keep reading" previousLabel="Previous chapters" nextLabel="Next chapters" placeLabel={of}>
-          {STORIES.map(({ name, about, src }) => (
-            <div key={name} className="w-56">
-              <Item href={HERE} media={<Picture src={src} alt="" ratio="square" />} title={name} description={about} />
+        <Stepper
+          variant="bars"
+          aria-label="First steps"
+          steps={LESSONS.map(({ label }) => ({ label }))}
+          value={at}
+          reached={LESSONS.length}
+          onValueChange={setAt}
+          stateLabels={{ done: 'Seen', current: 'Open', error: 'Failed', upcoming: 'Not seen' }}
+          countLabel={of}
+        />
+        <Carousel variant="single" indicator="none" value={at} onValueChange={setAt} aria-label="First steps" previousLabel="Previous step" nextLabel="Next step" placeLabel={of}>
+          {LESSONS.map(({ label, about, picture }) => (
+            <div key={label} className="flex flex-col gap-group">
+              <Picture src={STORIES[picture].src} alt="" ratio="wide" />
+              <Text as="p" variant="description">
+                {about}
+              </Text>
             </div>
           ))}
         </Carousel>

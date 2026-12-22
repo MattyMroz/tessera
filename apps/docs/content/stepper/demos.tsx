@@ -3,6 +3,7 @@
 import { Avatar } from '@mattymroz/tessera/avatar'
 import { Button } from '@mattymroz/tessera/button'
 import { Card, CardActions, CardHeader } from '@mattymroz/tessera/card'
+import { Carousel } from '@mattymroz/tessera/carousel'
 import { Stepper, Timeline, TimelineItem, type StepperStep } from '@mattymroz/tessera/stepper'
 import { Text } from '@mattymroz/tessera/text'
 import Languages from 'lucide-react/icons/languages'
@@ -67,6 +68,29 @@ export function Vertical() {
   return (
     <div className="w-64 max-w-full">
       <Stepper orientation="vertical" aria-label="Order" steps={CHECKOUT} value={step} reached={3} onValueChange={setStep} stateLabels={STATES} countLabel={count} />
+    </div>
+  )
+}
+
+const TOUR = [
+  { label: 'Upload', about: 'Drop the pages in the order they are read.' },
+  { label: 'Translate', about: 'Pick the language. Names stay as they are.' },
+  { label: 'Check', about: 'Read it once. The doubtful bubbles are marked.' },
+  { label: 'Publish', about: 'Send a link, or files a printing house accepts.' },
+] as const
+
+export function Tour() {
+  const [at, setAt] = useState(0)
+  return (
+    <div className="flex w-full max-w-140 flex-col gap-group">
+      <Stepper variant="bars" aria-label="How it works" steps={TOUR.map(({ label }) => ({ label }))} value={at} reached={TOUR.length} onValueChange={setAt} stateLabels={STATES} countLabel={count} />
+      <Carousel variant="single" indicator="none" value={at} onValueChange={setAt} aria-label="How it works" previousLabel="Previous step" nextLabel="Next step" placeLabel={count}>
+        {TOUR.map(({ label, about }) => (
+          <Card key={label}>
+            <CardHeader level={3} title={label} description={about} />
+          </Card>
+        ))}
+      </Carousel>
     </div>
   )
 }

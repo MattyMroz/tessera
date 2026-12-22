@@ -17,7 +17,6 @@ import { Spinner } from '../spinner/spinner'
 import { driveRows } from './command-drive'
 import { optionsIn, pagesAt, recentFirst, rowsShown, searchGroups, type CommandGroup, type CommandOption, type CommandRecent } from './command-match'
 
-export { useCommandHotkey } from './command-hotkey'
 export type { CommandGroup, CommandOption, CommandPage, CommandRecent } from './command-match'
 
 // ── Types ─────────────────────────────────────────────────────────────────────

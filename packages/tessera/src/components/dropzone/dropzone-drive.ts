@@ -47,9 +47,10 @@ function watchDrops(place: Place, zone: HTMLElement, { over, take }: FileWatch, 
     if (shown === (drag !== null)) return
     shown = drag !== null
     over(drag)
+    if (shown) window.addEventListener('pointermove', () => show(null), { once: true, signal })
   }
   const inAnother = ({ target }: Event): boolean => target instanceof Element && (target.closest(ZONE) ?? zone) !== zone
-  const listen = (type: 'dragenter' | 'dragover' | 'dragleave' | 'drop', act: (event: DragEvent) => void): void =>
+  const listen = (type: 'dragenter' | 'dragover' | 'drop', act: (event: DragEvent) => void): void =>
     place.addEventListener(type, (event) => carriesFiles(event) && act(event), { signal })
 
   listen('dragenter', (event) => {
@@ -62,7 +63,7 @@ function watchDrops(place: Place, zone: HTMLElement, { over, take }: FileWatch, 
     event.preventDefault()
     if (event.dataTransfer) event.dataTransfer.dropEffect = 'copy'
   })
-  listen('dragleave', ({ target }) => target === entered && show(null))
+  place.addEventListener('dragleave', ({ target }) => target === entered && show(null), { signal })
   listen('drop', (event) => {
     show(null)
     if (event.defaultPrevented || inAnother(event)) return

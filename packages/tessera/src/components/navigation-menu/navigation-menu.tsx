@@ -6,7 +6,6 @@ import MenuIcon from 'lucide-react/icons/menu'
 import {
   createContext,
   createElement,
-  use,
   useId,
   useLayoutEffect,
   useRef,
@@ -88,7 +87,7 @@ type Place =
   | { readonly room: 'list'; readonly leave: () => void }
 
 const PlaceContext = createContext<Place | null>(null)
-const PanelLinkContext = createContext<ButtonLink | null>(null)
+const PanelLinkContext = createContext<ButtonLink | 'a' | null>(null)
 
 // ── Items ─────────────────────────────────────────────────────────────────────
 
@@ -190,7 +189,7 @@ export function NavigationMenuItem({ label, current = false, ...item }: Navigati
 // ── Panel ─────────────────────────────────────────────────────────────────────
 
 function PanelLink({ href, children, ...props }: ComponentProps<ButtonLink>) {
-  const anchor = createElement(use(PanelLinkContext) ?? 'a', { href })
+  const anchor = createElement(useHost(PanelLinkContext, 'NavigationMenuLink', 'PanelLink'), { href })
   return (
     <BaseMenu.Link {...props} closeOnClick render={anchor}>
       {children}
@@ -220,7 +219,7 @@ export function NavigationMenuLink({ link, onClick, ...item }: NavigationMenuLin
   }
   if (place.room === 'list') return <Item {...item} {...(link && { link })} onClick={follow} />
   return (
-    <PanelLinkContext value={link ?? null}>
+    <PanelLinkContext value={link ?? 'a'}>
       <Item {...item} link={PanelLink} onClick={follow} />
     </PanelLinkContext>
   )

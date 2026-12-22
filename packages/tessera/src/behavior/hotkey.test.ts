@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isHotkey, type HotkeyPress } from './command-hotkey'
+import { isHotkey, type HotkeyPress } from './hotkey'
 
 const press = (key: string, extra: Partial<HotkeyPress> = {}): HotkeyPress => ({
   key,
@@ -13,7 +13,7 @@ const press = (key: string, extra: Partial<HotkeyPress> = {}): HotkeyPress => ({
   ...extra,
 })
 
-describe('command hotkey', () => {
+describe('hotkey', () => {
   it('takes Mod for Control, and for Command on Apple', () => {
     expect(isHotkey(press('k', { ctrlKey: true }), 'Mod+K', false)).toBe(true)
     expect(isHotkey(press('k', { metaKey: true }), 'Mod+K', false)).toBe(false)

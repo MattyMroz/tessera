@@ -1,13 +1,17 @@
 'use client'
 
+import { Badge } from '@mattymroz/tessera/badge'
+import { Button } from '@mattymroz/tessera/button'
 import { Card, CardHeader } from '@mattymroz/tessera/card'
 import { Heading } from '@mattymroz/tessera/heading'
 import { Text } from '@mattymroz/tessera/text'
-import { useRef } from 'react'
-import { Scope, type PillarOverrides } from '../paint'
+import { useRef, type ReactNode } from 'react'
+import { Painted, Scope, type PillarOverrides } from '../paint'
 import { pixelsOf, shown } from '../shape/corners'
+import type { Size } from '../size/sizes'
 import { useReading } from '../use-reading'
 import { Versions } from '../versions'
+import { BY_SIZE } from './spacing'
 
 // ── Scales ────────────────────────────────────────────────────────────────────
 
@@ -63,9 +67,81 @@ function Sample({ scale }: { readonly scale?: Scale }) {
   )
 }
 
-// ── Choice ────────────────────────────────────────────────────────────────────
+// ── Letters ───────────────────────────────────────────────────────────────────
 
-export function TypeChoices() {
+function Line({ variant, children }: { readonly variant: 'display' | 'screen-title' | 'lead'; readonly children: ReactNode }) {
+  return (
+    <Painted data-recipe="text" data-variant={variant} className="block" paint={{ letterSpacing: '--ts-type-tracking' }}>
+      {children}
+    </Painted>
+  )
+}
+
+function Small({ size, children }: { readonly size: Size; readonly children: ReactNode }) {
+  return (
+    <Painted data-size={size} className="flex" paint={{ fontSize: '--ts-size-text', letterSpacing: '--ts-type-tracking' }}>
+      {children}
+    </Painted>
+  )
+}
+
+function Letters({ values }: { readonly values?: PillarOverrides }) {
+  return (
+    <Scope data-typeset="inter" values={values} className="flex w-80 max-w-full flex-col gap-6">
+      <div className="flex flex-col gap-card-small">
+        <Line variant="display">A library that waits</Line>
+        <Line variant="lead">Open a book where you left it.</Line>
+      </div>
+      <Line variant="screen-title">New this week in translation</Line>
+      <div className="flex flex-wrap items-center gap-group">
+        <Small size="sm">
+          <Button size="sm" variant="soft">
+            Duplicate the chapter
+          </Button>
+        </Small>
+        <Small size="xs">
+          <Button size="xs" variant="soft">
+            Illustrations
+          </Button>
+        </Small>
+        <Small size="xs">
+          <Badge size="xs">24 pages</Badge>
+        </Small>
+      </div>
+    </Scope>
+  )
+}
+
+function LettersChoice() {
+  return (
+    <Versions
+      name="pillar-type-letters"
+      question="How close do the letters stand?"
+      text="Look at the two titles and at the smallest labels."
+      versions={[
+        {
+          id: 'A',
+          title: 'As it is now',
+          good: 'One space for every size, so there is nothing to learn. Only the hero stands closer.',
+          bad: 'The larger a title is, the looser it looks.',
+          sample: <Letters />,
+        },
+        {
+          id: 'B',
+          title: 'By size',
+          good: 'A title holds together and the smallest labels get a little air. A line of text keeps its space.',
+          bad: 'A title gets a little shorter, so it may break at another word.',
+          pick: true,
+          sample: <Letters values={BY_SIZE} />,
+        },
+      ]}
+    />
+  )
+}
+
+// ── Choices ───────────────────────────────────────────────────────────────────
+
+function ScaleChoice() {
   return (
     <Versions
       name="pillar-type"
@@ -96,5 +172,14 @@ export function TypeChoices() {
         },
       ]}
     />
+  )
+}
+
+export function TypeChoices() {
+  return (
+    <div className="flex flex-col gap-16">
+      <ScaleChoice />
+      <LettersChoice />
+    </div>
   )
 }

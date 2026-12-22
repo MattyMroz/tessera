@@ -15,12 +15,12 @@
     stroke-width: var(--ts-size-icon-stroke);
   }
 
-  [data-sheet] {
+  [data-recipe='toast'][data-swiping] {
     opacity: calc(1 - var(--drawer-swipe-progress));
     transition-duration: calc(var(--ts-motion-duration-scene) * var(--drawer-swipe-strength));
   }
 
-  [data-side='top'] {
+  [data-recipe='toast'][data-side='top'] {
     inline-size: var(--positioner-width);
     block-size: var(--positioner-height);
   }

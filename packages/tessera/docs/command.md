@@ -4,14 +4,13 @@ A palette of commands: a search field over one list, in a window opened with a s
 
 ## Parts
 
-| Part               | Notes                                                                                                                        |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------- |
-| `Command`          | the palette as a part of the page; it fills the width of the element around it                                               |
-| `CommandDialog`    | the same palette in a modal window; also takes `open` and `onOpenChange` (both required) and closes before it runs a command |
-| `CommandHint`      | one key hint for the `hints` prop: `keys: readonly string[]` and a word                                                      |
-| `useCommandHotkey` | `(hotkey: string, onPress: () => void)`: calls `onPress` for a shortcut pressed anywhere in the document                     |
+| Part            | Notes                                                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `Command`       | the palette as a part of the page; it fills the width of the element around it                                               |
+| `CommandDialog` | the same palette in a modal window; also takes `open` and `onOpenChange` (both required) and closes before it runs a command |
+| `CommandHint`   | one key hint for the `hints` prop: `keys: readonly string[]` and a word                                                      |
 
-The palette has no shortcut of its own. `useCommandHotkey('Mod+K', …)` is the behaviour to hook up, in the component that holds `open`. `Mod` is Command on Apple and Control elsewhere; `Ctrl`, `Meta`, `Alt` and `Shift` are themselves. The key is found by its letter and by its place on the keyboard, so it works with a Cyrillic layout too. A press that something else has already handled (`defaultPrevented`) is left alone.
+The palette has no shortcut of its own. `useHotkey('Mod+K', …)` from `@mattymroz/tessera/behavior/hotkey` is the behaviour to hook up, in the component that holds `open`. `Mod` is Command on Apple and Control elsewhere; `Ctrl`, `Meta`, `Alt` and `Shift` are themselves. The key is found by its letter and by its place on the keyboard, so it works with a Cyrillic layout too. A press that something else has already handled (`defaultPrevented`) is left alone.
 
 ## Props of `Command` and `CommandDialog`
 
@@ -56,7 +55,8 @@ Every word of the query has to match. A name that starts with it comes first, th
 ## Example
 
 ```tsx
-import { CommandDialog, useCommandHotkey, type CommandGroup } from '@mattymroz/tessera/command'
+import { useHotkey } from '@mattymroz/tessera/behavior/hotkey'
+import { CommandDialog, type CommandGroup } from '@mattymroz/tessera/command'
 
 const groups: CommandGroup[] = [
   {
@@ -70,7 +70,7 @@ const groups: CommandGroup[] = [
 
 export function Commands() {
   const [open, setOpen] = useState(false)
-  useCommandHotkey('Mod+K', () => setOpen((shown) => !shown))
+  useHotkey('Mod+K', () => setOpen((shown) => !shown))
   return <CommandDialog open={open} onOpenChange={setOpen} aria-label="Commands" placeholder="Search for a command" empty="Nothing has this name" groups={groups} />
 }
 ```

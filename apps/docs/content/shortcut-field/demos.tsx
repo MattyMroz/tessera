@@ -40,7 +40,7 @@ export function Preview() {
           level={2}
           title="Shortcuts"
           action={
-            <Button size="sm" disabled={shortcuts === DEFAULTS} onClick={() => setShortcuts(DEFAULTS)}>
+            <Button variant="soft" size="sm" disabled={shortcuts === DEFAULTS} onClick={() => setShortcuts(DEFAULTS)}>
               Restore all
             </Button>
           }
@@ -111,26 +111,18 @@ export function Working() {
   const [shortcut, setShortcut] = useState('mod+shift+s')
   const [saved, setSaved] = useState(0)
   const caps = useShortcutCaps(shortcut)
-  const save = () => setSaved((times) => times + 1)
-  useShortcut(shortcut, save)
+  useShortcut(shortcut, () => setSaved((times) => times + 1))
   return (
-    <div className="w-full max-w-80">
-      <Card>
-        <Field>
-          <FieldLabel>Save the page</FieldLabel>
-          <FieldDescription>Record other keys, then press them.</FieldDescription>
-          <ShortcutField placeholder="No shortcut" recordingLabel="Press the keys" clearLabel="Clear the shortcut" value={shortcut} onValueChange={setShortcut} />
-        </Field>
-        <div className="flex items-center justify-between gap-group">
-          <Button variant="soft" onClick={save}>
-            Save
-            {caps.length > 0 && <Kbd keys={caps} />}
-          </Button>
-          <Text variant="description" role="status" numeric>
-            {`Saved ${saved} times`}
-          </Text>
-        </div>
-      </Card>
+    <div className="@container flex w-full max-w-72 flex-col gap-card">
+      <Field>
+        <FieldLabel>Save the page</FieldLabel>
+        <FieldDescription>Record other keys, then press them.</FieldDescription>
+        <ShortcutField placeholder="No shortcut" recordingLabel="Press the keys" clearLabel="Clear the shortcut" value={shortcut} onValueChange={setShortcut} />
+      </Field>
+      <div className="flex items-center justify-between gap-group">
+        {caps.length > 0 ? <Kbd keys={caps} /> : <Text variant="description">Nothing saves the page</Text>}
+        <Text variant="description" role="status" numeric>{`Saved ${saved} times`}</Text>
+      </div>
     </div>
   )
 }

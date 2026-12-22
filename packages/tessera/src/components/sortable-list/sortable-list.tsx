@@ -94,14 +94,16 @@ export function SortableList<T extends SortableItem>({
               </span>
             )}
             <div data-slot="tile">
-              <Button
-                icon={<GripVertical />}
-                disabled={disabled}
-                aria-label={labels.handle(item.name)}
-                aria-pressed={false}
-                aria-describedby={hint}
-                data-slot="handle"
-              />
+              <span data-slot="grip">
+                <Button
+                  icon={<GripVertical />}
+                  disabled={disabled}
+                  aria-label={labels.handle(item.name)}
+                  aria-pressed={false}
+                  aria-describedby={hint}
+                  data-slot="handle"
+                />
+              </span>
               <div data-slot="content">{children ? children(item) : item.name}</div>
             </div>
           </li>

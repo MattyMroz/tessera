@@ -6,6 +6,7 @@ const leading = letters('lineHeight', 'line-height')
 const family = letters('fontFamily', 'font-family')
 const weight = letters('fontWeight', 'font-weight')
 const tracking = letters('letterSpacing')
+const spacing = letters('letterSpacing', 'letter-spacing')
 const share = letters('lineHeight')
 
 export const TYPE_VALUES: Omit<ValueTableProps, 'pillar'> = {
@@ -48,6 +49,7 @@ export const TYPE_VALUES: Omit<ValueTableProps, 'pillar'> = {
         '--ts-type-weight-regular': { draw: weight, text: 'Text.', used: 'text' },
         '--ts-type-weight-medium': { draw: weight, text: 'The label of a control.', used: 'button' },
         '--ts-type-weight-semibold': { draw: weight, text: 'Headings.', used: 'heading' },
+        '--ts-type-tracking': { draw: spacing, text: 'The space between letters, counted from their size. Zero for every size until you choose it above.', used: '' },
         '--ts-type-tracking-caps': { draw: tracking, text: 'A name of a group in capitals needs a little air.', used: 'nav' },
       },
     },

@@ -2,7 +2,7 @@
 
 import ChevronLeft from 'lucide-react/icons/chevron-left'
 import ChevronRight from 'lucide-react/icons/chevron-right'
-import { Children, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { Children, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from 'react'
 import { watchPresses } from '../../behavior/press'
 import { composeRefs } from '../../parts/compose-refs'
 import type { Unstyled } from '../../parts/unstyled'
@@ -11,7 +11,7 @@ import { Pill } from '../../sliding/pill-element'
 import type { Choices } from '../../theme/theme'
 import { ButtonGroup } from '../button-group/button-group'
 import { Button } from '../button/button'
-import { driveCarousel, revealThumb, slideUnder, type CarouselDrive } from './carousel-drive'
+import { driveCarousel, revealThumb, type CarouselDrive } from './carousel-drive'
 import { MOST_DOTS } from './carousel-values'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -99,7 +99,9 @@ function Count({ at, stops, placeLabel }: Omit<MarksProps, 'onGo'>) {
       <span data-slot="widest" aria-hidden="true">
         {placeLabel(count, count)}
       </span>
-      <span aria-live="polite">{placeLabel(Math.max(0, stops.indexOf(at)) + 1, count)}</span>
+      <span aria-live="polite" data-slot="place">
+        {placeLabel(Math.max(0, stops.indexOf(at)) + 1, count)}
+      </span>
     </span>
   )
 }
@@ -121,28 +123,30 @@ function Thumbs({ at, thumbs, placeLabel, onGo }: Omit<MarksProps, 'stops'> & { 
   }, [at])
 
   return (
-    <div ref={composeRefs(strip, active.container, hover.container)} data-slot="strip">
-      <Pill variant="hover" pill={hover.pill} />
-      <Pill variant="active" pill={active.pill} />
-      {thumbs.map((thumb, index) => (
-        <button
-          key={index}
-          ref={watchPresses}
-          type="button"
-          tabIndex={-1}
-          aria-label={placeLabel(index + 1, thumbs.length)}
-          aria-current={index === at ? 'true' : undefined}
-          onClick={() => onGo(index)}
-          data-slot="thumb"
-          data-current={index === at ? '' : undefined}
-          data-press=""
-        >
-          <span data-slot="picture">{thumb}</span>
-          <span data-slot="number" aria-hidden="true">
-            {index + 1}
-          </span>
-        </button>
-      ))}
+    <div data-slot="strip">
+      <div ref={composeRefs(strip, active.container, hover.container)} data-slot="viewport">
+        <Pill variant="hover" pill={hover.pill} />
+        <Pill variant="active" pill={active.pill} />
+        {thumbs.map((thumb, index) => (
+          <button
+            key={index}
+            ref={watchPresses}
+            type="button"
+            tabIndex={-1}
+            aria-label={placeLabel(index + 1, thumbs.length)}
+            aria-current={index === at ? 'true' : undefined}
+            onClick={() => onGo(index)}
+            data-slot="thumb"
+            data-current={index === at ? '' : undefined}
+            data-press=""
+          >
+            <span data-slot="picture">{thumb}</span>
+            <span data-slot="number" aria-hidden="true">
+              {index + 1}
+            </span>
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -223,9 +227,6 @@ export function Carousel({
     event.preventDefault()
   }
 
-  const bring = (event: MouseEvent<HTMLDivElement>): void => {
-    if (centered && event.target === event.currentTarget) go(slideUnder(event.currentTarget, event.clientX))
-  }
 
   const marks = { at, stops, placeLabel, onGo: go }
   const previous = <Arrow label={previousLabel} blocked={at === stops[0]} icon={<ChevronLeft />} onClick={() => step(-1)} />
@@ -258,7 +259,7 @@ export function Carousel({
           )}
         </div>
       )}
-      <div ref={lane} role="group" aria-label={label} tabIndex={0} onKeyDown={press} onClick={bring} data-slot="lane" data-focus="inset" data-still={alone ? '' : undefined}>
+      <div ref={lane} role="group" aria-label={label} tabIndex={0} onKeyDown={press} data-slot="viewport" data-focus="outer" data-still={alone ? '' : undefined}>
         {slides.map((slide, index) => (
           <div
             key={index}

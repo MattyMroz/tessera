@@ -5,36 +5,29 @@
     gap: var(--ts-space-segment);
   }
 
-  [data-component='sortable-list'] [data-slot='row'] {
+  [data-component='sortable-list'] > [data-slot='rows'] > [data-slot='row'] {
     display: flex;
-    align-items: center;
     gap: var(--ts-space-group);
   }
 
-  [data-component='sortable-list'] [data-slot='tile'] {
+  [data-component='sortable-list'] > [data-slot='rows'] > [data-slot='row'] > [data-slot='tile'] {
     display: flex;
     flex: 1 1 0;
-    align-items: center;
-    gap: var(--ts-space-inset);
+    gap: var(--ts-space-group);
   }
 
-  [data-component='sortable-list'] [data-slot='handle'] {
-    flex: none;
-  }
-
-  [data-component='sortable-list'] [data-slot='content'] {
-    flex: 1 1 0;
-  }
-
-  [data-component='sortable-list'] [data-slot='number'] {
+  [data-component='sortable-list'] > [data-slot='rows'] > [data-slot='row'] > [data-slot='tile'] > [data-slot='grip'] {
     display: grid;
     flex: none;
-    justify-items: end;
+    align-content: center;
   }
 
-  [data-component='sortable-list'] [data-slot='number'] > [data-slot='sizer'],
-  [data-component='sortable-list'] [data-slot='number'] > [data-slot='now'] {
-    grid-column: 1;
-    grid-row: 1;
+  [data-component='sortable-list'] > [data-slot='rows'] > [data-slot='row'] > [data-slot='tile'] > [data-slot='content'] {
+    flex: 1 1 0;
+    align-self: center;
   }
-}
+
+  [data-component='sortable-list'] > [data-slot='rows'] > [data-slot='row'] > [data-slot='number'] {
+    display: grid;
+    flex: none;
+    align-content:

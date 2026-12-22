@@ -9,6 +9,7 @@ import { Button } from '@mattymroz/tessera/button'
 import { ButtonGroup } from '@mattymroz/tessera/button-group'
 import { Calendar } from '@mattymroz/tessera/calendar'
 import { Card, CardActions, CardHeader } from '@mattymroz/tessera/card'
+import { Carousel } from '@mattymroz/tessera/carousel'
 import { Checkbox } from '@mattymroz/tessera/checkbox'
 import { ChipGroup } from '@mattymroz/tessera/chip-group'
 import { ChoiceCard, ChoiceCardGroup } from '@mattymroz/tessera/choice-card'
@@ -51,6 +52,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger } from '@mattymroz/tes
 import { SelectionBar } from '@mattymroz/tessera/selection-bar'
 import { Separator } from '@mattymroz/tessera/separator'
 import { Sheet, SheetActions, SheetClose, SheetDescription, SheetPopup, SheetTitle, SheetTrigger } from '@mattymroz/tessera/sheet'
+import { ShortcutField } from '@mattymroz/tessera/shortcut-field'
 import { Skeleton, SkeletonText } from '@mattymroz/tessera/skeleton'
 import { Slider } from '@mattymroz/tessera/slider'
 import { Spinner } from '@mattymroz/tessera/spinner'
@@ -193,6 +195,17 @@ const INPUTS: readonly OverflowCase[] = [
       </>
     ),
   ],
+  [
+    'shortcut-field',
+    (text) => (
+      <>
+        <ShortcutField aria-label="Long placeholder" placeholder={text} recordingLabel={text} clearLabel="Clear" />
+        <ShortcutField aria-label="Long key" placeholder="No shortcut" recordingLabel="Press the keys" clearLabel="Clear" keyNames={{ ctrl: text }} defaultValue="ctrl+alt+shift+k" />
+        <ShortcutField caps="joined" aria-label="Long keys joined" placeholder="No shortcut" recordingLabel="Press the keys" clearLabel="Clear" keyNames={{ ctrl: text }} defaultValue="ctrl+alt+shift+k" />
+        <ShortcutField variant="inline" aria-label="Long keys in a row" placeholder="No shortcut" recordingLabel="Press the keys" keyNames={{ ctrl: text }} defaultValue="ctrl+alt+shift+k" />
+      </>
+    ),
+  ],
   ['number-field', (text) => <NumberField aria-label="Long number" start={text} unit={text} defaultValue={123456789012} />],
   [
     'otp-field',
@@ -234,6 +247,7 @@ const INPUTS: readonly OverflowCase[] = [
         empty={text}
         placeholder={text}
         removeLabel={(tag) => `Remove ${tag}`}
+        changeLabel={(tags, news) => `${tags}: ${news}`}
         defaultValue={['first', 'second']}
       />
     ),
@@ -608,6 +622,29 @@ const DISPLAY: readonly OverflowCase[] = [
         <Item href="#long" current icon={<Link />} title={text} description={text} badge={<Badge>{text.slice(0, 6)}</Badge>} trail={text} actions={<Button variant="soft">{text}</Button>} />
         <Item icon={<Link />} title={text} />
       </ItemList>
+    ),
+  ],
+  [
+    'carousel',
+    (text) => (
+      <>
+        {(['row', 'focus', 'single'] as const).map((variant) => (
+          <Carousel
+            key={variant}
+            variant={variant}
+            title={variant === 'row' ? <Text variant="label">{text}</Text> : undefined}
+            indicator={variant === 'single' ? 'count' : 'dots'}
+            aria-label={`Slides ${variant} ${text.slice(0, 6)}`}
+            previousLabel="Back"
+            nextLabel="On"
+            placeLabel={(at, count) => `${at} of ${count} ${text}`}
+          >
+            <Card>{text}</Card>
+            <Card>{text}</Card>
+            <Card>{text}</Card>
+          </Carousel>
+        ))}
+      </>
     ),
   ],
 ]

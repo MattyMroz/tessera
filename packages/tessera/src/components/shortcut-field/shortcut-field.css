@@ -1,10 +1,14 @@
 @layer components {
   [data-component='shortcut-field'] {
-    display: grid;
+    display: flex;
   }
 
   [data-component='shortcut-field'][data-variant='inline'] {
-    display: inline-grid;
+    display: inline-flex;
+  }
+
+  [data-component='shortcut-field'] > [data-slot='field'] {
+    flex: 1 1 auto;
   }
 
   [data-component='shortcut-field'] > [data-slot='field'] > [data-slot='input'] {

@@ -25,11 +25,13 @@ type RowContent = {
 
 export type MenuWidth = 'content' | 'trigger'
 
+export type MenuSide = 'top' | 'right' | 'bottom' | 'left'
+
 type MenuPopupProps = Unstyled<BaseMenu.Popup.Props>
 
 type MenuPopupWidthProps = MenuPopupProps & { width?: MenuWidth }
 
-export type MenuContentProps = MenuPopupWidthProps & { anchor?: RefObject<Element | null>; positioner?: Ref<HTMLDivElement>; place?: 'context' | 'bar' }
+export type MenuContentProps = MenuPopupWidthProps & { side?: MenuSide; anchor?: RefObject<Element | null>; positioner?: Ref<HTMLDivElement>; place?: 'context' | 'bar' }
 
 type Submenus = {
   readonly open: SubmenuStore<HTMLElement>
@@ -115,11 +117,11 @@ export function MenuTrigger(props: ButtonProps) {
   return <BaseMenu.Trigger ref={register} render={<Button {...props} />} />
 }
 
-export function MenuContent({ anchor, positioner, ...props }: MenuContentProps) {
+export function MenuContent({ side, anchor, positioner, ...props }: MenuContentProps) {
   const scope = useHost(ScopeContext, 'Menu', 'MenuContent')
   return (
     <BaseMenu.Portal>
-      <BaseMenu.Positioner align="start" anchor={anchor} ref={positioner}>
+      <BaseMenu.Positioner align="start" side={side} anchor={anchor} ref={positioner}>
         <MenuPopup {...props} scope={scope} />
       </BaseMenu.Positioner>
     </BaseMenu.Portal>

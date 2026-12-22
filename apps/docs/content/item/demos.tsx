@@ -6,6 +6,7 @@ import { Button } from '@mattymroz/tessera/button'
 import { Card, CardHeader } from '@mattymroz/tessera/card'
 import { Item, ItemList } from '@mattymroz/tessera/item'
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@mattymroz/tessera/menu'
+import { Meter } from '@mattymroz/tessera/meter'
 import { Switch } from '@mattymroz/tessera/switch'
 import ArrowRight from 'lucide-react/icons/arrow-right'
 import Bell from 'lucide-react/icons/bell'
@@ -130,9 +131,9 @@ export function Settings() {
 }
 
 const PLACES = [
-  { id: 'computer', icon: <HardDrive />, title: 'This computer', description: '214 GB free' },
-  { id: 'server', icon: <Server />, title: 'Studio server', description: 'Shared with 6 people' },
-  { id: 'cloud', icon: <Cloud />, title: 'Cloud', description: 'Opens on every device you sign in on' },
+  { id: 'computer', icon: <HardDrive />, title: 'This computer', description: '214 GB free', taken: 58 },
+  { id: 'server', icon: <Server />, title: 'Studio server', description: 'Shared with 6 people', taken: 86 },
+  { id: 'cloud', icon: <Cloud />, title: 'Cloud', description: 'Opens on every device', taken: 12 },
 ] as const
 
 export function Chosen() {
@@ -140,9 +141,14 @@ export function Chosen() {
   return (
     <Narrow>
       <ItemList aria-label="Places">
-        {PLACES.map(({ id, ...place }) => (
-          <Item key={id} {...place} current={open === id} onClick={() => setOpen(id)} />
-        ))}
+        {PLACES.map(({ id, taken, ...place }) => {
+          const room = (
+            <div className="w-16">
+              <Meter aria-label={`Taken on ${place.title}`} value={taken} max={100} format={(value) => `${value}%`} />
+            </div>
+          )
+          return <Item key={id} {...place} trail={room} current={open === id} onClick={() => setOpen(id)} />
+        })}
       </ItemList>
     </Narrow>
   )

@@ -37,7 +37,7 @@ function scrollTo(lane: Element, place: number, still = false): void {
   lane.scrollTo({ left: place * wayOf(lane), behavior: smooth ? 'smooth' : 'instant' })
 }
 
-export function slideUnder(lane: HTMLElement, x: number): number {
+function slideUnder(lane: HTMLElement, x: number): number {
   return [...lane.querySelectorAll(SLIDE)].findIndex((slide) => {
     const { left, right } = slide.getBoundingClientRect()
     return x >= left && x <= right
@@ -60,8 +60,11 @@ export function driveCarousel(lane: HTMLElement, { centered, first, onStops, onP
   let current = first
   let goal: number | undefined
   let dragged = false
+  let gripped = false
 
   const offset = (): number => lane.scrollLeft * wayOf(lane)
+
+  const reached = (place: number | undefined): boolean => place === undefined || Math.abs(place - offset()) <= 1
 
   const measure = (): void => {
     const frame = lane.getBoundingClientRect()
@@ -90,6 +93,7 @@ export function driveCarousel(lane: HTMLElement, { centered, first, onStops, onP
   }
 
   const settle = (): void => {
+    if (gripped || (goal !== undefined && !reached(places[goal]))) return
     goal = undefined
     lane.removeAttribute(HELD)
     show(nearestPlace(places, offset()))
@@ -98,14 +102,10 @@ export function driveCarousel(lane: HTMLElement, { centered, first, onStops, onP
   const go = (index: number): void => {
     const place = places[index]
     if (place === undefined) return
-    const stop = nearestPlace(places, place)
-    show(stop)
-    if (Math.abs(place - offset()) < 1) {
-      settle()
-      return
-    }
-    goal = stop
-    scrollTo(lane, place)
+    goal = nearestPlace(places, place)
+    show(goal)
+    if (reached(place)) settle()
+    else scrollTo(lane, place)
   }
 
   const onScroll = (): void => {
@@ -118,10 +118,13 @@ export function driveCarousel(lane: HTMLElement, { centered, first, onStops, onP
 
   const onClick = (event: MouseEvent): void => {
     const byKeyboard = event.detail === 0
-    if (!dragged || byKeyboard) return
-    dragged = false
-    event.preventDefault()
-    event.stopPropagation()
+    if (dragged && !byKeyboard) {
+      dragged = false
+      event.preventDefault()
+      event.stopPropagation()
+      return
+    }
+    if (centered && event.target === lane) go(slideUnder(lane, event.clientX))
   }
 
   const stopDrags = followDrags(lane, (press) => {
@@ -143,6 +146,7 @@ export function driveCarousel(lane: HTMLElement, { centered, first, onStops, onP
         if (!dragged && Math.abs(event.clientX - press.clientX) <= TAP_SLOP) return
         if (!dragged) {
           dragged = true
+          gripped = true
           letGo()
           lane.setAttribute(HELD, '')
           lane.setPointerCapture(event.pointerId)
@@ -153,7 +157,8 @@ export function driveCarousel(lane: HTMLElement, { centered, first, onStops, onP
         lane.scrollLeft = way * from + press.clientX - event.clientX
       },
       end() {
-        if (!dragged) return
+        if (!gripped) return
+        gripped = false
         const speed = performance.now() - lastAt > SUBMENU_REST ? 0 : velocity
         go(landingOf(places, index, offset(), speed, readMotion(lane).choice))
       },

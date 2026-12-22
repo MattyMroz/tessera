@@ -1,7 +1,7 @@
 import { followDrags, type Drag } from '../../behavior/drag'
 import { writeInstance } from '../../parts/instance'
 import { MILLISECONDS_PER_SECOND, readMotion } from '../../sliding/motion'
-import { moved, placeAt, placeShift, pullAt, shiftOf, wayTo, within, type Place } from './sortable-list-places'
+import { moved, placeAt, placeShift, pullAt, pulledTo, reachOf, shiftOf, wayTo, within, type Place } from './sortable-list-places'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -187,26 +187,31 @@ export function connectSortable(list: HTMLElement, host: SortableHost): Sortable
     tile.getAnimations().forEach((animation) => animation.cancel())
     const taken = lift(handle, 'pointer')
     if (!taken) return undefined
-    const view = viewOf(list)
-    const { element } = view
+    const { element, top, bottom } = viewOf(list)
     const scrolled = element.scrollTop
+    const box = list.getBoundingClientRect()
+    const reach = reachOf({ top, bottom }, box, scrolled, element.scrollHeight - element.clientHeight)
+    const listening = new AbortController()
     let at = event.clientY
     let position = scrolled
     let frame = 0
     let last = 0
 
     const follow = (): void => {
+      if (grip !== taken) return
       const offset = within(taken.places, taken.from, lag + at - event.clientY + element.scrollTop - scrolled)
       push(taken.own.tile, offset)
       go(taken, placeAt(taken.places, taken.from, offset))
     }
     const pull = (now: number): void => {
-      const speed = grip === taken ? pullAt(at, view.top, view.bottom) : 0
+      const speed = grip === taken ? pullAt(at, top, bottom) : 0
       const passed = last === 0 ? 0 : (now - last) / MILLISECONDS_PER_SECOND
+      const next = pulledTo(position, speed * PULL * passed, reach)
+      const stands = speed === 0 || (passed > 0 && next === position)
       frame = 0
-      last = speed === 0 ? 0 : now
-      if (speed === 0) return
-      position = Math.min(element.scrollHeight - element.clientHeight, Math.max(0, position + speed * PULL * passed))
+      last = stands ? 0 : now
+      if (stands) return
+      position = next
       element.scrollTop = position
       follow()
       frame = requestAnimationFrame(pull)
@@ -218,7 +223,8 @@ export function connectSortable(list: HTMLElement, host: SortableHost): Sortable
       release(false)
     }
     follow()
-    window.addEventListener('keydown', give, { capture: true })
+    window.addEventListener('keydown', give, { capture: true, signal: listening.signal })
+    window.addEventListener('scroll', follow, { capture: true, passive: true, signal: listening.signal })
 
     return {
       move({ clientY }) {
@@ -231,7 +237,7 @@ export function connectSortable(list: HTMLElement, host: SortableHost): Sortable
       },
       end(how) {
         cancelAnimationFrame(frame)
-        window.removeEventListener('keydown', give, { capture: true })
+        listening.abort()
         if (grip === taken) release(how === 'released')
       },
     }

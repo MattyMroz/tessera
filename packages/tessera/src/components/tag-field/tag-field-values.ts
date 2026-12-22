@@ -4,6 +4,8 @@ export type TagOption = { readonly value: string; readonly label: string }
 
 export type TagChange = { readonly tags: readonly string[]; readonly repeated: string | undefined }
 
+export type TagNews = 'added' | 'removed' | 'repeated'
+
 export type TagDraft = { readonly added: readonly string[]; readonly rest: string }
 
 // ── Tags ──────────────────────────────────────────────────────────────────────
@@ -31,6 +33,15 @@ export function withTags(current: readonly string[], added: readonly string[]): 
     else repeated = known
   }
   return { tags, repeated }
+}
+
+export function newsOf(before: readonly string[], { tags, repeated }: TagChange): (readonly [news: TagNews, tags: readonly string[]])[] {
+  const news: (readonly [TagNews, readonly string[]])[] = [
+    ['added', tags.filter((tag) => !before.includes(tag))],
+    ['removed', before.filter((tag) => !tags.includes(tag))],
+    ['repeated', repeated === undefined ? [] : [repeated]],
+  ]
+  return news.filter(([, found]) => found.length > 0)
 }
 
 // ── Drafts ────────────────────────────────────────────────────────────────────

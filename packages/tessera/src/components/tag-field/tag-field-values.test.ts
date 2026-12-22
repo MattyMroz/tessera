@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fromOptions, readPasted, readTyped, splitTags, withTags } from './tag-field-values'
+import { fromOptions, newsOf, readPasted, readTyped, splitTags, withTags } from './tag-field-values'
 
 const OPTIONS = [
   { value: 'sf', label: 'Science fiction' },
@@ -15,6 +15,15 @@ describe('tags', () => {
   it('join the ones already there and name the last repeated one as it is written there', () => {
     expect(withTags(['Night'], ['rain', 'night', 'RAIN'])).toEqual({ tags: ['Night', 'rain'], repeated: 'rain' })
     expect(withTags(['Night'], ['snow'])).toEqual({ tags: ['Night', 'snow'], repeated: undefined })
+  })
+
+  it('are news only when something was added, removed or repeated', () => {
+    expect(newsOf(['night'], { tags: ['night', 'rain', 'snow'], repeated: 'night' })).toEqual([
+      ['added', ['rain', 'snow']],
+      ['repeated', ['night']],
+    ])
+    expect(newsOf(['night', 'rain'], { tags: ['night'], repeated: undefined })).toEqual([['removed', ['rain']]])
+    expect(newsOf(['night'], { tags: ['night'], repeated: undefined })).toEqual([])
   })
 })
 

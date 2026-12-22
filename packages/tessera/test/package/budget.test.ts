@@ -17,6 +17,9 @@ const COMPONENT_BYTES_RAISED: Readonly<Record<string, number>> = {
   'components/splitter/splitter.js': 5632,
   'components/toolbar/toolbar.js': 4352,
   'components/tree/tree.js': 3328,
+  'components/calendar/calendar.js': 5632,
+  'components/color-picker/color-picker.js': 11264,
+  'components/date-field/date-field.js': 12288,
 }
 const V2_CSS_BYTES = 80_707
 const CSS_SHARE_OF_V2 = 0.7

@@ -4,19 +4,20 @@ A field that holds several short values as tags: picked from a list, typed freel
 
 ## Props
 
-| Prop                                       | Type                                          | Default        | Notes                                                                                                                        |
-| ------------------------------------------ | --------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `removeLabel`                              | `(tag: string) => string`                     | required       | names the cross of a tag, for example `Remove Drama`; gets the label                                                         |
-| `options`                                  | `readonly { value: string; label: string }[]` | —              | the list; without it every typed text becomes a tag                                                                          |
-| `empty`                                    | `ReactNode`                                   | with `options` | shown in the list when nothing matches                                                                                       |
-| `addLabel`                                 | `(text: string) => string`                    | —              | only with `options`: a text outside the list may become a tag too; names the row that adds it, for example `Add “win”`       |
-| `value`                                    | `readonly string[]`                           | —              | controlled tags: the `value` of an option, or the text itself                                                                |
-| `defaultValue`                             | `readonly string[]`                           | `[]`           | starting tags                                                                                                                |
-| `onValueChange`                            | `(tags: string[]) => void`                    | —              | a tag was added or removed                                                                                                   |
-| `variant`                                  | `'inside' \| 'line' \| 'below'`               | `'inside'`     | tags in the field, on as many lines as they need; on one line with `+3` for the rest; or under a field that keeps its height |
-| `start`                                    | `ReactNode`                                   | —              | an icon before the first tag                                                                                                 |
-| `size`                                     | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`        | inherited      | sets `data-size`; one line of tags is exactly as tall as an `Input`                                                          |
-| `name`, `disabled`, `readOnly`, `required` | of the Base UI root                           | —              | with a `name` every tag is one hidden input of the form                                                                      |
+| Prop                                       | Type                                                                 | Default        | Notes                                                                                                                        |
+| ------------------------------------------ | -------------------------------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `removeLabel`                              | `(tag: string) => string`                                            | required       | names the cross of a tag, for example `Remove Drama`; gets the label                                                         |
+| `changeLabel`                              | `(tags: string, news: 'added' \| 'removed' \| 'repeated') => string` | required       | spoken by a screen reader after a change, for example `Winter added`; `repeated` is a tag that was already there             |
+| `options`                                  | `readonly { value: string; label: string }[]`                        | —              | the list; without it every typed text becomes a tag                                                                          |
+| `empty`                                    | `ReactNode`                                                          | with `options` | shown in the list when nothing matches                                                                                       |
+| `addLabel`                                 | `(text: string) => string`                                           | —              | only with `options`: a text outside the list may become a tag too; names the row that adds it, for example `Add “win”`       |
+| `value`                                    | `readonly string[]`                                                  | —              | controlled tags: the `value` of an option, or the text itself                                                                |
+| `defaultValue`                             | `readonly string[]`                                                  | `[]`           | starting tags                                                                                                                |
+| `onValueChange`                            | `(tags: string[]) => void`                                           | —              | a tag was added or removed                                                                                                   |
+| `variant`                                  | `'inside' \| 'line' \| 'below'`                                      | `'inside'`     | tags in the field, on as many lines as they need; on one line with `+3` for the rest; or under a field that keeps its height |
+| `start`                                    | `ReactNode`                                                          | —              | an icon before the first tag                                                                                                 |
+| `size`                                     | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                               | inherited      | sets `data-size`; one line of tags is exactly as tall as an `Input`                                                          |
+| `name`, `disabled`, `readOnly`, `required` | of the Base UI root                                                  | —              | with a `name` every tag is one hidden input of the form                                                                      |
 
 Every other prop of the text input reaches it: `placeholder`, `id`, `aria-label`, `aria-invalid`, `onBlur`, `ref`. In a `Field` the label, the description and the error connect by themselves.
 
@@ -47,12 +48,15 @@ A tag is at most 24 characters wide and never wider than the field; its name end
 ## Example
 
 ```tsx
-import { TagField } from '@mattymroz/tessera/tag-field'
+import { TagField, type TagNews } from '@mattymroz/tessera/tag-field'
+
+const remove = (tag: string) => `Remove ${tag}`
+const changed = (tags: string, news: TagNews) => `${tags} ${news === 'repeated' ? 'is already there' : news}`
 
 <Field>
   <FieldLabel>Genres</FieldLabel>
-  <TagField options={genres} empty="No such genre" placeholder="Add a genre" removeLabel={(tag) => `Remove ${tag}`} value={picked} onValueChange={setPicked} />
+  <TagField options={genres} empty="No such genre" placeholder="Add a genre" removeLabel={remove} changeLabel={changed} value={picked} onValueChange={setPicked} />
 </Field>
 
-<TagField aria-label="Labels" placeholder="A label" removeLabel={(tag) => `Remove ${tag}`} />
+<TagField aria-label="Labels" placeholder="A label" removeLabel={remove} changeLabel={changed} />
 ```

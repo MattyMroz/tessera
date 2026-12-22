@@ -1,2 +1,26 @@
 @layer components {
+  [data-component='sidebar'] {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--ts-space-group);
+  }
+
+  [data-component='sidebar'][data-fill] {
+    flex: 1;
+  }
+
+  [data-component='sidebar'] > [data-slot='header'],
+  [data-component='sidebar'] > [data-slot='footer'] {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    gap: var(--ts-space-segment);
+  }
+
+  [data-component='sidebar'] > [data-component='scroll-area'] > [data-slot='viewport'] > [data-slot='content'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ts-space-group);
+  }
 }

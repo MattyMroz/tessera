@@ -24,6 +24,8 @@
     --ts-type-family-sans: 'Inter Variable', 'Inter Fallback', 'Segoe UI Variable Text', 'Segoe UI', system-ui, sans-serif;
     --ts-type-family-mono: 'Cascadia Code Variable', 'Cascadia Code', 'Cascadia Mono', ui-monospace, monospace;
     --ts-type-family-heading: var(--ts-type-family-sans);
+    --_ts-type-tracking-most: 0em;
+    --ts-type-tracking: calc(var(--_ts-type-tracking-most) * (exp(1 - tan(atan2(1em, var(--ts-type-body-size)))) - 1));
   }
 
   :root {

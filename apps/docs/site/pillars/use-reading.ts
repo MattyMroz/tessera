@@ -21,9 +21,11 @@ export function useReading<T>(host: RefObject<HTMLElement | null>, read: (host: 
     resized.observe(element)
     changed.observe(element, { attributes: true, childList: true, subtree: true })
     changed.observe(document.documentElement, { attributes: true })
+    document.fonts.addEventListener('loadingdone', measure)
     return () => {
       resized.disconnect()
       changed.disconnect()
+      document.fonts.removeEventListener('loadingdone', measure)
     }
   }, [host, read])
 

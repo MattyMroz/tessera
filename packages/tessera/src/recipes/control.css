@@ -639,6 +639,31 @@
       white-space: pre;
     }
 
+    [data-sidebar] > :is([data-slot='header'], [data-slot='footer']) > & {
+      --_side-start: calc(var(--ts-shape-control-side-icon) - var(--ts-shape-stroke));
+      --_side-end: calc(var(--ts-shape-control-side-icon) - var(--ts-shape-stroke));
+      justify-content: flex-start;
+    }
+
+    [data-sidebar] > :is([data-slot='header'], [data-slot='footer']) > & > [data-slot='label'] {
+      flex: 1;
+      text-align: start;
+    }
+
+    [data-folded] > :is([data-slot='header'], [data-slot='footer']) > & {
+      min-width: 0;
+      gap: 0;
+    }
+
+    [data-folded] > :is([data-slot='header'], [data-slot='footer']) > & > [data-slot='label'] {
+      flex: none;
+      inline-size: 0;
+    }
+
+    [data-folded] > :is([data-slot='header'], [data-slot='footer']) > & > [data-slot='icon']:not(:first-child) {
+      display: none;
+    }
+
     &[data-variant='inline']:focus-within {
       color: var(--ts-color-label);
     }

@@ -65,6 +65,7 @@ export const doc: ComponentDoc = {
       text: 'The list. It opens under the button and above it when there is no room below.',
       props: [
         { name: 'width', type: "'content' | 'trigger'", default: "'content'", text: 'As wide as its rows, or at least as wide as the button.' },
+        { name: 'side', type: "'top' | 'right' | 'bottom' | 'left'", default: "'bottom'", text: 'Where it opens. Take the right side in a narrow column of icons.' },
         { name: 'anchor', type: 'RefObject<Element>', default: 'the button', text: 'Another element to open at, such as a whole button group.' },
       ],
     },
