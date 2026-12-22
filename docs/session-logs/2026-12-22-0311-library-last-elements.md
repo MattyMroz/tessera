@@ -1,37 +1,37 @@
 ---
 kind: session
-status: in-progress
-updated: 2026-12-22T03:11:52Z
+status: ready-to-resume
+updated: 2026-12-22T04:00:26Z
 transcript: C:/Users/MattyMroz/.claude/projects/c--Users-MattyMroz-Desktop-PROJECTS-tessera/830dd584-267c-4e2e-827d-0940b9bed8c1.jsonl
 ---
 
-# Punkt wznowienia: Tessera, trzy ostatnie elementy, testy całości i raport na rano
+# Punkt wznowienia: Tessera, komplet 87 elementów do oceny, zostały czerwone testy ekranu skrajności i pomiar szybkości
 
 Zastępuje `2026-12-22-0140-library-elements-and-leaves.md`; czyta się tylko ten.
 
 ## Cel
 
-Cel z `/goal` (2026-12-22, hook Stop pilnuje go do spełnienia; nie prosić o zdjęcie, nie pytać, czy kontynuować), dosłownie: „komplet wszystkich komponentów podstawowych do oceny właściciela najelsze koemty mają być brane z x i innych żródeł lub twoejej wiedzy + system liści system kolorów system zaokrągleń i inne systemu filarowe”.
+Cel z `/goal` (2026-12-22), dosłownie: „komplet wszystkich komponentów podstawowych do oceny właściciela najelsze koemty mają być brane z x i innych żródeł lub twoejej wiedzy + system liści system kolorów system zaokrągleń i inne systemu filarowe”. Stan: spełniony w sensie „do oceny”: 87 z 87 elementów, liście i dziesięć filarów stoją na http://localhost:4450. Element przyjmuje dopiero właściciel.
 
-Właściciel śpi i prosi o oszczędzanie tokenów: żadnych nowych wykonawców, żadnych nowych tematów, mało rund narzędzi, dużo pracy w jednej komendzie, małe wyjścia, obrazy tylko gdy konieczne. Domknąć zaczęte, sprawdzić raz całość, commit, raport.
+Właściciel śpi i prosi o oszczędzanie tokenów: żadnych nowych wykonawców ani tematów bez jego słowa.
 
 ## Skille do wczytania
 
 1. `commit` i `ship` są w kontekście od startu. `coding` z `references/typescript-javascript.md`: hook wymaga przeczytania referencji w całości przed zmianą `.ts`, `.tsx`, także po kompaktowaniu.
-2. Inne tylko przy kroku: `agents-md` przed zmianą `AGENTS.md`, `skill-creator` przed zmianą skilla `design-rules`.
+2. Przy kroku: `agents-md` przed zmianą `AGENTS.md`, `skill-creator` przed zmianą skilla `design-rules`, `review` przed oddaniem całości do scalenia.
 
 ## Czytaj przy wznowieniu
 
 ### Kontekst startowy poprzednika
 
-1. `docs/reviews/library-owner-2026-12-22.md` (ON DEMAND przy raporcie, 7 KB): uwagi właściciela ze stanem każdej.
-2. `docs/plans/library.md` (ON DEMAND przy raporcie, 9 KB): 87 elementów, grupy, kolejność prac.
-3. `tmp/reports/*.md` (ON DEMAND, po 5 do 10 KB): raporty wykonawców; najsłabsze miejsca i lista „niesprawdzone” do raportu końcowego.
-4. `docs/research/interface-rules-sources.md` (ON DEMAND, 17 KB): 40 źródeł z liczbami; nieprzydzielone punkty 4, 6, 7, 9, 10, 13.
+1. `docs/reviews/library-owner-2026-12-22.md` (ON DEMAND, 7 KB): uwagi właściciela ze stanem każdej.
+2. `docs/plans/library.md` (ON DEMAND, 9 KB): 87 elementów i kolejność prac.
+3. `tmp/reports/*.md` (ON DEMAND, po 5 do 10 KB): raporty wykonawców: najsłabsze miejsca i „niesprawdzone”.
+4. `docs/research/interface-rules-sources.md` (ON DEMAND, 17 KB): nieprzydzielone punkty 6, 7, 9, 10, 13.
 
 ### Wytworzone w sesji
 
-Commity lokalne na `feat/slider`, niewysłane, po `1922ba5`: `55a1d13` (kolor skończony, liście skończone), `e1fe7cf` (Sidebar, Calendar, Date field, Color picker, wspólny `behavior/hotkey.ts`, `tip-bubble.tsx`, `MenuContent side`, logo H–K), `cc0bba3` (Dropzone, Tag field, Command, Carousel, Navigation menu, strony dziesięciu filarów, `site/showcase/workspace.tsx` na stronie głównej, `apps/docs/tests/sidebar.spec.ts`).
+Commity lokalne na `feat/slider`, niewysłane: `55a1d13` (kolor, liście), `e1fe7cf` (Sidebar, Calendar, Date field, Color picker, logo H–K), `cc0bba3` (Dropzone, Tag field, Command, Carousel, Navigation menu, strony filarów), `e2b5690` (Link field, Duration field, Sortable list, jeden mechanizm skrótów, tekst pól 16 px na dotyku), `ffb6232` (Carousel, Stat, nazwa podglądu linku).
 
 - `tmp/plans/letter-spacing-by-size.plan` (lokalny, poza gitem): gotowy plan `file-replace`, gdy właściciel wybierze na `/docs/pillars/type` odstęp liter zależny od wielkości (B).
 
@@ -39,67 +39,53 @@ Commity lokalne na `feat/slider`, niewysłane, po `1922ba5`: `55a1d13` (kolor sk
 
 Dosłownie, 2026-12-22, najnowsze na końcu; starsze w `docs/reviews/`:
 
-- „agenta daj, kurde, żeby poprawne logo wymyślił. […] Najbardziej mi się podoba ten E i G. Coś w tych jest, ale […] Oba mi się tych w sumie nie podobają […] to nie musi być kwadrat od razu”; „Czy nie mówię, że bez litera T, co nie? Chodzi o to, żeby ona, kurde, reprezentowała, czym jest tessera, tak?” → H, I, J, K na `/docs/logo`, polecane H; znak w nagłówku bez zmian do jego wyboru.
+- „Czy nie mówię, że bez litera T, co nie? Chodzi o to, żeby ona, kurde, reprezentowała, czym jest tessera, tak?” → H, I, J, K na `/docs/logo`, polecane H; znak w nagłówku bez zmian do jego wyboru.
 - „No bo ship i commit są przetestowane na pewno […] te hooki […] Wszystko to możesz kopiować z tego.” → zgoda na hooki ze standardu `agents`; niezrobione, osobny commit.
-- „Co tam teraz robisz, tak się zastanawiam.” → odpowiedziałem stanem 84 z 87.
-- „Dobra, kontynuuję, idę spać. Tylko nie przepal mi wszystkich tokenów, please.” → obowiązuje teraz.
+- „Dobra, kontynuuję, idę spać. Tylko nie przepal mi wszystkich tokenów, please.” → obowiązuje, dopóki się nie odezwie.
 
-Nadal wiążące: „Nie rób podwójnych […] tych elementów”; „Dobrze, ale kurwa 12”; wypychanie na GitHuba, pull request i merge tylko na jego wyraźne słowo (nie padło).
+Nadal wiążące: „Nie rób podwójnych […] tych elementów”; „Dobrze, ale kurwa 12”; wysyłka na GitHuba, pull request i merge tylko na jego wyraźne słowo (nie padło).
 
 ## Stan repo / środowiska
 
-- `C:/Users/MattyMroz/Desktop/PROJECTS/tessera`, `feat/slider`, HEAD `cc0bba3`, PR #8 otwarty, nic nie wysłane.
+- `C:/Users/MattyMroz/Desktop/PROJECTS/tessera`, `feat/slider`, HEAD `ffb6232` (potem commit tego zapisu), PR #8 otwarty, nic nie wysłane.
 - `.worktrees/feat-display-elements` (moja, nieużyta, zablokowana): zamknąć przez `ship.py close <ścieżka> --reason`. `.worktrees/build-bun-1-5` i `stash@{0}` są cudze: nie ruszać.
-- Procesy w tle, moje: `bunx tsdown --watch` (`bhf8jkf0d`), `bunx next dev -p 4450` (`byetpe2y8`, podgląd właściciela, nie zatrzymywać), `bun tests/serve.ts 4460` (`b0u3fohjs`, podaje `apps/docs/out`), monitor strony (`bq9is5vrz`, wygasa po 30 minutach, nie wznawiać bez potrzeby).
-- `<scratchpad>` = `C:/Users/MattyMroz/AppData/Local/Temp/claude/s/491096018542/scratchpad`, `export MSYS_NO_PATHCONV=1`: `snapshot-commit.sh <plik wiadomości>` (jedyna droga commita, gdy ktoś pisze), `look.mjs <ścieżka> <plik> [dsf= width= height= full=1 wait=]`, `guard-list.ts` (uruchamiać `bun` z `packages/tessera`), `health3.mjs <ścieżki>`, `more-d/compile.mjs` (sprawdza React Compiler jak prawdziwa budowa).
-- Zapis plików tylko Write, Edit i `file-replace <plan>`.
-
-## Wykonawcy w toku
-
-Opus, w głównym folderze, bez gita; wszyscy dostali polecenie domknięcia i raportu do 20 linii.
-
-- `ac8d24141580a723c`: `link-field`, `duration-field`.
-- `a315abb195bd525ba`: `sortable-list`.
-- `affe97e5be2da2145`: testy przeglądarkowe, kończy bieżący plik; pełny przebieg robię sam.
-
-Po raporcie elementu: plan do wspólnych plików (`MEASURING_FILES`, `TIME_CONSTANTS`, budżety), jeden zrzut, dołożyć element do `site/showcase/workspace.tsx`, karta „Reading aloud” (LinkField, DurationField) i karta pod nią (SortableList), commit. Gdyby raport nie przyszedł: sprawdzić, czy `summary` w `apps/docs/content/<nazwa>/doc.ts` jest puste, i dokończyć samemu.
+- Procesy w tle, moje: `bunx tsdown --watch` (`bhf8jkf0d`), `bunx next dev -p 4450` (`byetpe2y8`, podgląd właściciela, nie zatrzymywać), `bun tests/serve.ts 4460` (`b0u3fohjs`, podaje `apps/docs/out`).
+- `<scratchpad>` = `C:/Users/MattyMroz/AppData/Local/Temp/claude/s/491096018542/scratchpad`: `snapshot-commit.sh <plik wiadomości>`, `look.mjs`, `guard-list.ts` (`bun` z `packages/tessera`), `pw-2.txt` (wynik ostatniego przebiegu czerwonych), `edge-causes.mjs`, `edge-causes-2.mjs`, `phone-width.mjs` (nazywają elementy winne na `/lab/edges`), `perf.log`.
+- Zapis plików tylko Write, Edit i `file-replace <plan>`. Wykonawców w toku nie ma.
 
 ## Stan pracy
 
-- DONE: 84 z 87 elementów na stronie; liście; dziesięć filarów ze stronami; kolory; logo do wyboru.
-- IN PROGRESS: trzy elementy wyżej; po nich 9 czerwonych kontraktów powinno zniknąć (dziś czerwone tylko o nich).
-- NOT STARTED, w tej kolejności, każde raz:
-  1. `bun run typecheck`, `bunx eslint .`, pełny `bunx vitest run --maxWorkers=6`, `bun run build` (paczka i `next build`; podgląd na 4450 ma osobny `.next/dev`, więc budowa mu nie przeszkadza).
-  2. Pełny Playwright na budowie: `cd apps/docs && LAB_PORT=4460 bunx playwright test --workers=6` w tle, wynik filtrowany do czerwonych; potem naprawa prawdziwych błędów, nieaktualne testy poprawić zgodnie z decyzjami.
-  3. `bun run perf` (około 2,5 min) i porównanie z `last.json`.
-  4. Raport końcowy (niżej).
-- ODŁOŻONE do słowa właściciela, bo oszczędzamy: hooki ze standardu `agents` (wzór `C:/Users/MattyMroz/Desktop/PROJECTS/agents/standard/gates/assets/pre-commit-config.yaml`), dopisanie interfaces.dev do skilla `design-rules`, ponowne porównanie Textarea, kreatora reguł i grafu gałęzi z linkami, sprzeczności w specyfikacji (U26, F16/F21, Q5, U10, W19, U30, F11, Q12/F15), niezależna recenzja, wybory filarów w `/review` („Copy all verdicts” ich nie kopiuje), `useRoll` z `date-field.tsx` i `Swap` z `select.tsx` do jednego miejsca, biała próbka `Swatch` na bieli bez krawędzi, `--ts-color-chip` za ciemny w ciemnym oknie, nieczytane `--ts-depth-layer-tooltip` i pięć nieczytanych ról koloru.
+- DONE: 87 elementów, liście, dziesięć filarów, kolory, cztery znaki logo; decyzje w `docs/decisions/library.md`.
+- PARTIAL, testy przeglądarkowe (`LAB_PORT=4460 bunx playwright test --project=chromium --workers=6` w `apps/docs`, 14 min): 540 z 567 zielonych, 27 czerwonych, wszystkie o `/lab/edges`:
+  1. `a11y` (6): `label-content-name-mismatch` na `ShortcutField` (nazwa „Control Shift K”, na klawiszach „Ctrl”) i na miniaturach karuzeli z napisem w próbce. Propozycja: miniatury próbki bez tekstu, a dla klawiszy skrótu wyjątek z powodem w `a11y.spec.ts`, bo pełna nazwa klawisza jest lepsza dla czytnika.
+  2. `interaction` (3): lista `PRESS_GROUPS` w `tests/helpers.ts` nie zna pustego `input` (69 sztuk, element nieustalony) ani grup slajdów z `tabindex`; wciśnięcie uchwytu `SortableList` w wersji `plain` bierze czas wyjścia zamiast wejścia (`sortable-list.css`, reguła `[data-pressing]`).
+  3. `edges` (17): etykieta chipa `LinkField` z ukrytym „opens in a new tab” liczy się jako nieskrócona; dowolny tekst w slajdzie karuzeli łamie się po literze w ramce 120 px; `tabs` w wersji teczek wystaje o 8 px, `splitter` o 1 px, `shortcut-field` inline o 8 px, `chip-group` o 4 px (świadome wypusty, potrzebują wyjątku z powodem albo przycięcia), `description-list` przewija się w bok; cel dotyku poniżej 24 px na dniach i przyciskach „1”, „4”, „7”, „8”; strona 333 px w oknie 320 px.
+  4. `edges`, zmiana osi motywu (1): renderuje 146 komponentów zamiast 0; podejrzane elementy, które mierzą się `ResizeObserver` i ustawiają stan bez zmiany wyniku.
+- NOT CHECKED po ostatnich zmianach: pliki `TIMED` (`LAB_PART=chromium-timed`), `jump.spec.ts`, WebKit.
+- RYZYKO, szybkość: `bun run perf` -> wszystko 1,2 do 2,5 raza wolniej niż ostatni zapis (T3 98 ms zamiast 48, T5 1068 zamiast 515), ale pomiar „not comparable” (inna wersja Chromium) i niestabilny (rozrzut do 129 %, pamięć komputera zajęta w około 90 %). Przed scaleniem: zmierzyć jeszcze raz na spokojnym komputerze razem ze stanem `5955ab6` w tym samym czasie; gdy różnica zostanie, szukać w koszcie stylów (CSS urósł o 40 elementów, selektory `:has`).
 
-## Decyzje
+## Odłożone do słowa właściciela
 
-- Prowadzący: kolumna boczna zwija się w jednej klatce, ikony stoją, nazwy w dymku `TipBubble`; odrzucona animowana szerokość. Reszta decyzji w `docs/decisions/library.md`.
-- Czeka na wybór właściciela: Tooltip A–D, Toolbar A–D, Button group A–D, teczka z linią albo bez, logo H–K, kolumna boczna (wyspa, przy krawędzi, szara), liście (wyspy, sklejone, szuflady), Breadcrumb linki albo przyciski, Toggle A–D, wersje jasnego i ciemnego, gdzie wolno użyć akcentu. Rekomendacje filarów, które coś zmieniają: róg zagnieżdżony Smooth, pierścień fokusu niebieski, wciśnięcie Soft, odstęp wysp 6 px, odstęp liter zależny od wielkości.
+Hooki ze standardu `agents` (wzór `C:/Users/MattyMroz/Desktop/PROJECTS/agents/standard/gates/assets/pre-commit-config.yaml`); interfaces.dev w skillu `design-rules`; ponowne porównanie Textarea, kreatora reguł i grafu gałęzi z jego linkami; sprzeczności w specyfikacji (U26, F16/F21, Q5, U10, W19, U30, F11, Q12/F15); niezależna recenzja; wybory filarów w `/review` („Copy all verdicts” ich nie kopiuje); `useRoll` z `date-field.tsx` i `Swap` z `select.tsx` w jednym miejscu; `--ts-color-chip` za ciemny w ciemnym oknie; nieczytane `--ts-depth-layer-tooltip` i pięć nieczytanych ról koloru; strzałka w lewo w podmenu otwartym myszą (`menu.spec.ts`).
+
+## Decyzje czekające na właściciela
+
+- Tooltip A–D, Toolbar A–D, Button group A–D, teczka z linią albo bez, logo H–K, kolumna boczna (wyspa, przy krawędzi, szara), liście (wyspy, sklejone, szuflady), Breadcrumb linki albo przyciski, Toggle A–D, wersje jasnego i ciemnego, gdzie wolno użyć akcentu.
+- Rekomendacje filarów, które zmieniłyby wygląd: róg zagnieżdżony Smooth, pierścień fokusu niebieski, wciśnięcie Soft, odstęp wysp 6 px, odstęp liter zależny od wielkości.
 
 ## Weryfikacja
 
-- `bunx vitest run packages/tessera/test/guards` -> 625 przeszło, 9 czerwonych, wszystkie o trzech niedokończonych elementach.
-- `guard-list.ts` -> 0 problemów. `bun run typecheck` -> kod 0.
-- `sidebar.spec.ts` na http://localhost:4450 -> 5 przeszło.
-- nie uruchomiono od `0da8600`: pełny vitest, pełny Playwright, WebKit, perf, `next build` przeze mnie, lint całości.
-
-## Ślepe uliczki
-
-- Zwykły `git commit` przy pracujących wykonawcach pada na hookach; `/lab/edges` w podglądzie ładuje się 25 s, więc testy elementu lepiej prowadzić na jego stronie; `--project=chromium-timed` bez `LAB_PART` puszcza wszystko.
+- `bunx vitest run` -> 2182 przeszło, 0 czerwonych. `bunx eslint .` -> 0 uwag. `bun run typecheck` -> kod 0. `bun run build` -> kod 0, 121 podstron. `guard-list.ts` -> 0 problemów.
+- `health3.mjs` na 101 podstronach przed ostatnimi elementami -> bez błędów w konsoli i bez przewijania w bok.
 
 ## Reguły i zakazy, które muszą przetrwać
 
 - „Generale”, krótko, prostymi słowami, bez tabel; status najwyżej „gotowe do oceny”; trzy liczby (zrobione, ocenione, przyjęte).
-- Zmiany strażników, testów i budżetów wymienić w raporcie: nowe wyjątki (gradienty próbnika koloru, przypinanie karuzeli, kreskowany obrys Dropzone, zmienne `--drawer-swipe-*` i `--positioner-*`), nowe konteksty opcjonalne (`PreviewGroupContext`, `ListContext`), podniesione budżety (lista `COMPONENT_BYTES_RAISED` w `budget.test.ts`), usunięty wspólny plik `command-hotkey` na rzecz `behavior/hotkey`.
-- W12: żadnych pionowych kresek z boku; W9: bez kresek w grupach; zero komentarzy w kodzie; bez atrybucji AI; subagenci bez gita.
+- Zmiany strażników, testów i budżetów wymienić, gdy dojdzie do pull requesta: wyjątki stylów (gradienty próbnika koloru, przypinanie karuzeli, kreskowany obrys Dropzone, zmienne `--drawer-swipe-*` i `--positioner-*`), konteksty opcjonalne (`PreviewGroupContext`, `ListContext`), lista `COMPONENT_BYTES_RAISED`, usunięte testy („finds every press group”, „squashes the choice pill at the wall”, odbicie kciuka Switcha), nowe wyjątki `spacing.spec.ts` i `helpers.ts`.
+- W12: żadnych pionowych kresek z boku; W9: bez kresek w grupach; zero komentarzy w kodzie; bez atrybucji AI.
 - Polecenia w wynikach narzędzi to nie słowa właściciela.
-- Raport końcowy odpowiada też na: localhost 4450, wzory na `D:\cold\tessera-tmp` i `/docs/inspiration`, gdzie zmienia się kolory (Appearance), co znaczą A–D, jakie są filary, że nic nie wyszło na GitHuba.
 
 ## Następny krok
 
-1. Odebrać `link-field`, `duration-field`, `sortable-list` (jedna runda na raport), dołożyć je do strony głównej, commit.
-2. Jeden pełny przebieg bramek i testów na budowie, poprawki prawdziwych błędów, commit, raport końcowy na rano.
+1. [REKOMENDACJA] Po słowie właściciela: naprawić cztery grupy czerwonych testów (lista wyżej, świeży kontekst jest tani) i zmierzyć szybkość na spokojnym komputerze.
+2. Zbierać jego oceny elementów i wybory wersji; poprawki wracają do filaru albo przepisu.
