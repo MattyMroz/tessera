@@ -53,13 +53,13 @@ export function Preview() {
     <>
       <div className="w-72 max-w-full">
         <Card>
-          <CardHeader level={2} title="Voice" action={<Text variant="value">3 languages</Text>} />
+          <CardHeader level={2} title="Voice" action={<Text variant="description">3 languages</Text>} />
           <Listbox aria-label="Voice" options={VOICES} defaultValue="ava" maxHeight={284} />
         </Card>
       </div>
       <div className="w-72 max-w-full">
         <Card>
-          <CardHeader level={2} title="Pages" action={<Text variant="value">{`${pages.length} of ${PAGES.length}`}</Text>} />
+          <CardHeader level={2} title="Pages" action={<Text variant="description" numeric>{`${pages.length} of ${PAGES.length}`}</Text>} />
           <Listbox aria-label="Pages" multiple options={PAGES} value={pages} onValueChange={setPages} maxHeight={284} />
         </Card>
       </div>
@@ -116,7 +116,7 @@ export function Typefaces() {
   return (
     <div className="min-h-77 w-72 max-w-full">
       <Card>
-        <CardHeader level={3} title="Typeface" action={<Text variant="value">{typeface}</Text>} />
+        <CardHeader level={3} title="Typeface" action={<Text variant="description">{typeface}</Text>} />
         <Input aria-label="Filter typefaces" placeholder="Filter" start={<Search />} value={text} onChange={(event) => setText(event.target.value)} />
         <Listbox
           aria-label="Typeface"

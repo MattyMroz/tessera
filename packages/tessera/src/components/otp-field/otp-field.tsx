@@ -65,11 +65,13 @@ function Cell({ index, char, masked, own, label, labelledBy }: CellProps) {
     >
       <BaseOtp.Input data-slot="input" aria-label={label} aria-labelledby={labelledBy} />
       <span data-slot="digit" aria-hidden="true">
-        {masked && filled ? <span data-slot="dot" /> : char}
+        {filled && <span data-slot={masked ? 'dot' : 'char'}>{masked ? null : char}</span>}
       </span>
       <span data-slot="tick" aria-hidden="true">
-        <span data-slot="mark">
-          <Check />
+        <span data-slot="window">
+          <span data-slot="mark">
+            <Check />
+          </span>
         </span>
       </span>
     </span>

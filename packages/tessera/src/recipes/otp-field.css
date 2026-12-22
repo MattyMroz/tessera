@@ -92,7 +92,6 @@
       pointer-events: none;
       opacity: 0;
       scale: var(--ts-motion-appear-scale);
-      text-box: trim-both cap alphabetic;
     }
 
     & [data-slot='cell'][data-filled] > [data-slot='digit'] {
@@ -101,8 +100,17 @@
       transition: opacity var(--ts-motion-duration-follow) var(--ts-motion-ease-out), scale var(--ts-motion-duration-choice) var(--ts-motion-ease-elastic);
     }
 
-    & [data-slot='digit'] > [data-slot='dot'] {
+    & [data-slot='char'],
+    & [data-slot='dot'] {
       display: block;
+      transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover);
+    }
+
+    & [data-slot='char'] {
+      text-box: trim-both cap alphabetic;
+    }
+
+    & [data-slot='dot'] {
       inline-size: var(--_dash);
       block-size: var(--_dash);
       border-radius: 100%;
@@ -110,15 +118,22 @@
     }
 
     & [data-slot='tick'] {
-      inline-size: var(--ts-size-icon);
-      block-size: var(--ts-size-icon);
-      overflow: clip;
+      position: absolute;
+      inset: calc(-1 * var(--ts-shape-stroke));
+      border-radius: inherit;
+      corner-shape: inherit;
+      background: color-mix(in oklab, var(--ts-color-success) calc(var(--ts-state-tint-hover) * 100%), transparent);
       color: var(--ts-color-success);
+      opacity: 0;
       pointer-events: none;
+    }
+
+    & [data-slot='window'] {
+      overflow: clip;
       translate: -100% 0;
     }
 
-    & [data-slot='tick'] > [data-slot='mark'] {
+    & [data-slot='mark'] {
       display: block;
       translate: 100% 0;
     }
@@ -135,18 +150,10 @@
       cursor: default;
     }
 
-    &[data-status='checking'] [data-slot='digit'] {
+    &[data-status='checking'] [data-slot='char'],
+    &[data-status='checking'] [data-slot='dot'] {
       animation: var(--ts-motion-pulse) var(--ts-motion-loop) infinite;
       animation-delay: var(--_turn);
-    }
-
-    &[data-status='verified'] [data-slot='cell'] {
-      --_ink: var(--ts-color-success);
-      --_quiet: var(--ts-state-tint-hover);
-    }
-
-    &[data-status='verified'] [data-slot='cell']::before {
-      transition-delay: var(--_turn);
     }
 
     &[data-status='verified'][data-variant='cells'] [data-slot='cell']:has(> [data-slot='input']:focus-visible),
@@ -160,8 +167,14 @@
       transition-delay: var(--_turn);
     }
 
-    &[data-status='verified'] [data-slot='tick'],
-    &[data-status='verified'] [data-slot='tick'] > [data-slot='mark'] {
+    &[data-status='verified'] [data-slot='tick'] {
+      opacity: 1;
+      transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover);
+      transition-delay: var(--_turn);
+    }
+
+    &[data-status='verified'] [data-slot='window'],
+    &[data-status='verified'] [data-slot='mark'] {
       translate: none;
       transition: translate var(--ts-motion-duration-draw-in) var(--ts-motion-ease-draw);
       transition-delay: calc(var(--_turn) + var(--ts-motion-duration-press-in));
@@ -170,6 +183,7 @@
     &[data-variant='field'] > [data-slot='part'] {
       position: relative;
       isolation: isolate;
+      overflow: clip;
       border-radius: var(--ts-shape-control-radius);
       corner-shape: var(--ts-shape-control-corner);
     }
@@ -219,20 +233,14 @@
       opacity: var(--ts-state-disabled);
     }
 
-    &[data-variant='field'][data-status='verified'] > [data-slot='part']::before {
-      opacity: 0;
-      transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover);
-    }
-
-    &[data-variant='field'][data-status='verified'] > [data-slot='part']::after {
-      background: color-mix(in oklab, var(--ts-color-success) calc(var(--ts-state-tint-hover) * 100%), transparent) border-box;
-      opacity: 1;
-    }
-
     &[data-variant='field'] [data-slot='input'] {
       inset: 0;
       inline-size: 100%;
       block-size: 100%;
+    }
+
+    &[data-variant='field'] [data-slot='tick'] {
+      inset: 0;
     }
   }
 
@@ -252,7 +260,7 @@
         outline: var(--ts-focus-width) solid Highlight;
       }
 
-      & [data-slot='digit'] > [data-slot='dot'] {
+      & [data-slot='dot'] {
         forced-color-adjust: none;
         background: ButtonText;
       }

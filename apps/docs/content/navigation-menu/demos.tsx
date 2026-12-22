@@ -1,5 +1,6 @@
 'use client'
 
+import { Badge } from '@mattymroz/tessera/badge'
 import { Button } from '@mattymroz/tessera/button'
 import { Card } from '@mattymroz/tessera/card'
 import { Heading } from '@mattymroz/tessera/heading'
@@ -11,9 +12,8 @@ import Eraser from 'lucide-react/icons/eraser'
 import GraduationCap from 'lucide-react/icons/graduation-cap'
 import Languages from 'lucide-react/icons/languages'
 import LifeBuoy from 'lucide-react/icons/life-buoy'
-import Printer from 'lucide-react/icons/printer'
+import MessagesSquare from 'lucide-react/icons/messages-square'
 import TypeIcon from 'lucide-react/icons/type'
-import Users from 'lucide-react/icons/users'
 
 const HERE = '#harbour'
 
@@ -29,18 +29,26 @@ function Brand() {
   )
 }
 
-function Product() {
+function Tools() {
+  return (
+    <NavigationMenuGroup label="Make">
+      <NavigationMenuLink href={HERE} icon={<Languages />} title="Translate" description="Pages in, pages out" />
+      <NavigationMenuLink href={HERE} icon={<Eraser />} title="Clean" description="Old text off the art" />
+      <NavigationMenuLink href={HERE} icon={<TypeIcon />} title="Letter" description="New text in the bubbles" />
+    </NavigationMenuGroup>
+  )
+}
+
+function Lessons() {
   return (
     <>
-      <NavigationMenuGroup label="Make">
-        <NavigationMenuLink href={HERE} icon={<Languages />} title="Translate" description="Pages in, pages out" />
-        <NavigationMenuLink href={HERE} icon={<Eraser />} title="Clean" description="Old text off the art" />
-        <NavigationMenuLink href={HERE} icon={<TypeIcon />} title="Letter" description="New text in the bubbles" />
+      <NavigationMenuGroup label="Start">
+        <NavigationMenuLink href={HERE} icon={<GraduationCap />} title="First chapter" description="Done in 10 minutes" />
+        <NavigationMenuLink href={HERE} icon={<BookOpen />} title="Handbook" description="Every button explained" />
       </NavigationMenuGroup>
-      <NavigationMenuGroup label="Share">
-        <NavigationMenuLink href={HERE} icon={<BookOpen />} title="Publish" description="A reader with your address" />
-        <NavigationMenuLink href={HERE} icon={<Printer />} title="Print" description="Files a printer accepts" />
-        <NavigationMenuLink href={HERE} icon={<Users />} title="Team" description="Comments and versions" />
+      <NavigationMenuGroup label="Ask">
+        <NavigationMenuLink href={HERE} icon={<MessagesSquare />} title="Forum" description="Talk to other letterers" />
+        <NavigationMenuLink href={HERE} icon={<LifeBuoy />} title="Help" description="We write back today" />
       </NavigationMenuGroup>
     </>
   )
@@ -52,20 +60,14 @@ function News() {
       <svg viewBox="0 0 160 100" className="w-full flex-1" aria-hidden="true">
         <path fill="none" stroke="currentColor" strokeWidth="6" strokeLinecap="round" d="M14 50v0M30 38v24M46 22v56M62 34v32M78 12v76M94 28v44M110 40v20M126 24v52M142 44v12" />
       </svg>
-      <Text variant="label">New: Voices</Text>
+      <span className="flex items-center gap-group">
+        <Text variant="label">Voices</Text>
+        <Badge size="sm">New</Badge>
+      </span>
       <Text as="p" variant="description">
         Every character reads their own lines aloud.
       </Text>
     </>
-  )
-}
-
-function Learn() {
-  return (
-    <NavigationMenuGroup aria-label="Learn">
-      <NavigationMenuLink href={HERE} icon={<GraduationCap />} title="First chapter" description="From a scan to a page in 10 minutes" />
-      <NavigationMenuLink href={HERE} icon={<LifeBuoy />} title="Help" description="Answers, and people who write back" />
-    </NavigationMenuGroup>
   )
 }
 
@@ -87,15 +89,15 @@ export function Preview() {
             }
           >
             <NavigationMenuItem label="Product" aside={<News />} footer={<Link href={HERE}>All features</Link>}>
-              <Product />
+              <Tools />
             </NavigationMenuItem>
             <NavigationMenuItem label="Learn">
-              <Learn />
+              <Lessons />
             </NavigationMenuItem>
             <NavigationMenuItem label="Pricing" href={HERE} />
           </NavigationMenu>
         </header>
-        <div className="flex flex-col items-center gap-group px-4 py-16 text-center">
+        <div className="flex flex-col items-center gap-group py-16 text-center">
           <Heading level={2} variant="display">
             The whole volume by tomorrow
           </Heading>
@@ -108,14 +110,14 @@ export function Preview() {
   )
 }
 
-export function ByItem() {
+export function UnderItem() {
   return (
     <NavigationMenu aria-label="Main" menuLabel="Menu" closeLabel="Close the menu">
       <NavigationMenuItem label="Product">
-        <Product />
+        <Tools />
       </NavigationMenuItem>
       <NavigationMenuItem label="Learn">
-        <Learn />
+        <Lessons />
       </NavigationMenuItem>
       <NavigationMenuItem label="Pricing" href={HERE} />
     </NavigationMenu>
@@ -140,14 +142,53 @@ export function Wide() {
       <NavigationMenuItem label="Learn">
         <NavigationMenuGroup label="Start">
           <NavigationMenuLink href={HERE} title="First chapter" />
-          <NavigationMenuLink href={HERE} title="Examples" />
+          <NavigationMenuLink href={HERE} title="Handbook" />
         </NavigationMenuGroup>
         <NavigationMenuGroup label="Ask">
-          <NavigationMenuLink href={HERE} title="Help" />
           <NavigationMenuLink href={HERE} title="Forum" />
+          <NavigationMenuLink href={HERE} title="Help" />
         </NavigationMenuGroup>
       </NavigationMenuItem>
       <NavigationMenuItem label="Pricing" href={HERE} />
     </NavigationMenu>
+  )
+}
+
+export function Current() {
+  return (
+    <NavigationMenu aria-label="Harbour" menuLabel="Menu" closeLabel="Close the menu">
+      <NavigationMenuItem label="Product">
+        <Tools />
+      </NavigationMenuItem>
+      <NavigationMenuItem label="Learn" current>
+        <NavigationMenuGroup aria-label="Learn">
+          <NavigationMenuLink href={HERE} title="First chapter" />
+          <NavigationMenuLink href={HERE} title="Handbook" current />
+          <NavigationMenuLink href={HERE} title="Forum" badge={<Badge>3 new</Badge>} />
+        </NavigationMenuGroup>
+      </NavigationMenuItem>
+      <NavigationMenuItem label="Pricing" href={HERE} />
+    </NavigationMenu>
+  )
+}
+
+export function Phone() {
+  return (
+    <div className="w-72 max-w-full">
+      <Card>
+        <div className="flex h-10 items-center gap-card">
+          <Brand />
+          <NavigationMenu aria-label="Main" menuLabel="Menu" closeLabel="Close the menu" actions={<Button variant="solid">Start free</Button>}>
+            <NavigationMenuItem label="Product" footer={<Link href={HERE}>All features</Link>}>
+              <Tools />
+            </NavigationMenuItem>
+            <NavigationMenuItem label="Learn">
+              <Lessons />
+            </NavigationMenuItem>
+            <NavigationMenuItem label="Pricing" href={HERE} />
+          </NavigationMenu>
+        </div>
+      </Card>
+    </div>
   )
 }

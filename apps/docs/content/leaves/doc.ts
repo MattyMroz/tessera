@@ -4,8 +4,8 @@ export const doc: ComponentDoc = {
   name: 'leaves',
   title: 'Leaves',
   group: 'Layout',
-  summary: 'A window of panels that people arrange for themselves. Take a panel by its tab and put it anywhere: into another leaf, in its place, beside it or along an edge.',
-  use: ['A tool that stays open all day, such as an editor, where people arrange the panels for themselves.', 'One main panel, such as a canvas, with smaller ones that help to work on it.'],
+  summary: 'The whole app as panels that people arrange for themselves. Take a panel by its tab and put it anywhere: into another leaf, in its place, beside it or along an edge.',
+  use: ['A tool that stays open all day, such as an editor. The app gives its panels and a first layout, and people do the rest.', 'One main panel, such as a canvas, with smaller ones that help to work on it.'],
   avoid: ['Two or three parts that never change places. Use Splitter.', 'Views that are shown one at a time. Use Tabs.', 'A phone. There is no room for two panels side by side.'],
   variants: [
     {
@@ -32,8 +32,14 @@ export const doc: ComponentDoc = {
     },
   ],
   examples: [
-    { demo: 'Saved', title: 'A layout that is kept', text: 'Every change is saved as plain JSON. repairLayout reads it back and mends what no longer fits, such as a panel that the app does not have any more.' },
-    { demo: 'Panels', title: 'Closing and opening', text: 'A closed panel gives its room back. Opened again, it stands where it was, with the size it had.' },
+    {
+      demo: 'App',
+      title: 'The smallest app',
+      text: 'All of it, ready to paste: three panels, a first layout and a place to keep it. Move something and reload the page. Window is only the frame of this preview, so in an app put Leaves in a parent as tall as the window.',
+    },
+    { demo: 'Layouts', title: 'Ready layouts and your own', text: 'A layout is plain data. An app can bring a few, keep the ones people make and always go back to the first.' },
+    { demo: 'Panels', title: 'Closing and opening', text: 'A closed panel gives its room back. Opened again, it stands where it was, with the size it had. The menu of every leaf opens closed panels too.' },
+    { demo: 'Kept', title: 'Nothing starts again', text: 'Press play, scroll the songs and write a line, then move the panels. The content is mounted once, so a move, a swap or a new tab changes nothing in it.' },
   ],
   parts: [
     {
@@ -43,7 +49,7 @@ export const doc: ComponentDoc = {
         { name: 'layout', type: 'LeavesLayout', required: true, text: 'The layout to show. The app keeps it, like the value of a field.' },
         { name: 'onLayoutChange', type: '(layout: LeavesLayout) => void', required: true, text: 'Once for a drop, a chosen tab, a closed panel or a released edge.' },
         { name: 'panes', type: 'Record<string, LeavesPane>', required: true, text: 'Every panel the layout may hold, by its id. Keep the object outside of the component.' },
-        { name: 'labels', type: 'LeavesLabels', required: true, text: 'Every text of the element: menus, the two choices in the middle of a leaf and the news for a screen reader.' },
+        { name: 'labels', type: 'LeavesLabels', required: true, text: 'Every text of the element: the menus, the two choices in the middle of a leaf and the news for a screen reader.' },
         { name: 'look', type: "'islands' | 'joined' | 'drawers'", default: "'islands'", text: 'Separate islands, leaves that touch, or islands over the main panel.' },
       ],
     },
@@ -60,11 +66,23 @@ export const doc: ComponentDoc = {
       ],
     },
     {
-      name: 'repairLayout',
-      text: 'Reads a saved layout. Everything else about it is safe to pass to Leaves.',
+      name: 'LeavesLayout',
+      text: 'Where everything stands, as plain JSON. An app writes the first one by hand and saves the ones it gets.',
       props: [
-        { name: 'saved', type: 'unknown', required: true, text: 'What JSON.parse gave back. Unknown and doubled panels, empty leaves and bad sizes are mended.' },
-        { name: 'fallback', type: 'LeavesLayout', required: true, text: 'The result when nothing can be read or the main panel is gone.' },
+        { name: 'version', type: '1', required: true, text: 'The version of this format.' },
+        { name: 'main', type: 'string', required: true, text: 'The panel that is always there and gets the room that others leave. It moves like every other one.' },
+        { name: 'root', type: 'LeafNode | SplitNode', required: true, text: 'A leaf, or a split: columns or rows of leaves and further splits, with sizes that add up to 1.' },
+        { name: 'bar in a leaf', type: "'labels' | 'icons' | 'hidden'", required: true, text: 'Tabs with names, only icons, or no bar at all. A leaf without a bar shows a small handle instead and takes no tabs.' },
+        { name: 'closed', type: 'Record<string, PaneHome>', text: 'Places of the closed panels. Leaves writes it.' },
+        { name: 'complete', type: 'boolean', text: 'Every panel is named, open or closed. Leaves writes it, so a panel that is new to the app can be told from a closed one.' },
+      ],
+    },
+    {
+      name: 'repairLayout',
+      text: 'Reads a saved layout. Whatever comes in, the result is safe to give to Leaves.',
+      props: [
+        { name: 'saved', type: 'unknown', required: true, text: 'The saved text or object. A panel the app does not know is left out, a panel that is missing goes where the first layout has it, and broken sizes, tabs and splits are mended.' },
+        { name: 'first', type: 'LeavesLayout', required: true, text: 'The first layout. It is the result when nothing can be read.' },
         { name: 'ids', type: 'readonly string[]', required: true, text: 'Ids of the panels that the app has.' },
       ],
     },
@@ -97,7 +115,7 @@ export const doc: ComponentDoc = {
     ['Tab', 'Goes from the tabs of a leaf to its content, then to the next leaf, then to the edges.'],
     ['Arrow left, Arrow right', 'Moves between the tabs of a leaf.'],
     ['Enter, Space', 'Shows the panel of the tab.'],
-    ['Shift F10', 'On a tab, opens the menu that moves, swaps or closes the panel.'],
+    ['Shift F10', 'On a tab, opens the menu that moves, swaps, closes and opens panels.'],
     ['Arrow on an edge', 'Moves the edge by 8 pixels, with Shift by 80.'],
     ['Home, End', 'On an edge, goes to its two ends.'],
     ['Escape', 'Puts back a carried panel or a dragged edge, and folds an opened leaf.'],

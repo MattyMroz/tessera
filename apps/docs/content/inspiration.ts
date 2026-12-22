@@ -81,6 +81,20 @@ export const SOURCE_GROUPS: readonly SourceGroup[] = [
     ],
   },
   {
+    id: 'numbers',
+    title: 'Rules with numbers',
+    sources: [
+      { author: 'Vercel', href: 'https://vercel.com/design/guidelines', idea: 'Sizes of a target, fields on a phone and the delay of a spinner, each with its number.', elements: [] },
+      { author: 'Apple', href: 'https://developer.apple.com/videos/play/wwdc2023/10158/', idea: 'A spring told by its time and its bounce, not by mass and stiffness.', elements: [] },
+      { author: 'Daniel Holden', href: 'https://theorangeduck.com/page/spring-roll-call', idea: 'Every spring worth knowing, with its formula. A move caught on the way keeps its speed.', elements: [] },
+      { author: 'APCA', href: 'https://readtech.org/ARC/tests/bronze-simple-mode/', idea: 'How clear a text is, counted from the size of the letters and the two colors.', elements: [] },
+      { author: 'Björn Ottosson', href: 'https://bottosson.github.io/posts/colorpicker/', idea: 'Lightness as the eye sees it, so two steps of gray look equally far apart.', elements: ['color-picker'] },
+      { author: 'Lea Verou', href: 'https://lea.verou.me/blog/2024/contrast-color/', idea: 'When a colored button takes white letters and when black ones.', elements: ['button'] },
+      { author: 'Rasmus Andersson', href: 'https://d.rsms.me/inter-website/v3/dynmetrics/', idea: 'The bigger the letters, the closer they stand.', elements: [] },
+      { author: 'W3C', href: 'https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html', idea: 'The smallest target is 24 px, or has 24 px around its middle for itself.', elements: [] },
+    ],
+  },
+  {
     id: 'libraries',
     title: 'Libraries and rules',
     sources: [

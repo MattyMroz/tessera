@@ -3,7 +3,7 @@ import { readMotion } from '../sliding/motion'
 
 export const PRESSING = 'data-pressing'
 
-const PRESSABLE = "[data-recipe='control']:is(button, a[href], [role='button'], [tabindex]):not([role='radio']:not([data-slot='box']), [role='tab'], [role='menuitem'])"
+const PRESSABLE = "[data-recipe='control']:is(button, a[href], [role='button'], [tabindex]):not([role='radio']:not([data-slot='box']), [role='tab'], [role='menuitem']), [data-press]"
 const UNPRESSABLE = ":disabled, [data-disabled], [aria-disabled='true'], [aria-busy='true'], [data-variant='field']"
 const STILL_ANCHOR = '[aria-haspopup], [aria-expanded], [data-popup-open], [data-tooltip-trigger]'
 const PRESSED_PARTS = ":scope > :is([data-slot='icon'], [data-slot='label'])"

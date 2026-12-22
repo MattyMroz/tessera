@@ -137,15 +137,15 @@ function TempoChoice() {
         {
           id: 'A',
           title: 'Quick',
-          good: 'The pill is under the pointer all the time.',
+          good: 'The pill is under the pointer at any pace.',
           bad: 'You see that it changed its place, but not how. It reads as a jump.',
           sample: <Lists tempo="120ms" />,
         },
         {
           id: 'B',
           title: 'Calm',
-          good: 'You see it travel, and it still arrives with the pointer. The site uses it now.',
-          bad: 'When you race through a long list it stays about a row behind.',
+          good: 'You see it travel, and at a calm pace it arrives with the pointer. The site uses it now.',
+          bad: 'When you race through a long list it stays a row or more behind.',
           pick: true,
           sample: <Lists />,
         },
@@ -153,7 +153,7 @@ function TempoChoice() {
           id: 'C',
           title: 'Slow',
           good: 'The softest of the three, a real slide.',
-          bad: 'The pointer runs away from it, and for a moment the wrong row is lit.',
+          bad: 'The pointer runs away from it: at a quick pace the wrong row is lit half of the time.',
           sample: <Lists tempo="380ms" />,
         },
       ]}

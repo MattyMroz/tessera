@@ -72,6 +72,9 @@ export function sortFiles({ files, folders = [] }: GivenFiles, { accept, maxSize
 
 const KEPT = 3
 const SHORT = 12
+const HUNDRED = 100
+
+export const percent = (share: number): string => `${Math.round(share * HUNDRED)}%`
 
 export function splitName(name: string): FileName {
   const dot = name.lastIndexOf('.')

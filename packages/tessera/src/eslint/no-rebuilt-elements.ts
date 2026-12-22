@@ -36,7 +36,7 @@ export const noRebuiltElements: Rule.RuleModule = {
     },
   },
   create(context) {
-    const [options] = context.options as readonly [{ readonly allow?: readonly string[] }?]
+    const options = context.options[0] as { readonly allow?: readonly string[] } | undefined
     const allowed = new Set(options?.allow)
     const isHiddenInput = (opening: Node): boolean => {
       const type = children(opening, 'attributes').find((attribute) => child(attribute, 'name')?.name === 'type')

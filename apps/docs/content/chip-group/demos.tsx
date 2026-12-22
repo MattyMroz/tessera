@@ -49,7 +49,7 @@ export function Preview() {
   return (
     <div className="w-96 max-w-full">
       <Card>
-        <CardHeader level={2} title="Library" action={<Text variant="value">{`${found.length} of ${SERIES.length}`}</Text>} />
+        <CardHeader level={2} title="Library" action={<Text variant="description" numeric>{`${found.length} of ${SERIES.length}`}</Text>} />
         <ChipGroup aria-label="Genres" options={GENRES} value={genres} onValueChange={setGenres} max={6} moreLabel={(hidden) => `${hidden} more`} lessLabel="Show less" />
         <div className="-mx-3 flex h-58">
           <ScrollArea aria-label="Series">

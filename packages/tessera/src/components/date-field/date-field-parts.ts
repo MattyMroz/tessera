@@ -1,4 +1,18 @@
-import { daysInMonth, dayText, formatOf, isOutside, monthNames, MONTHS, readDay, spanOf, writeDay, writeSpan, type Bounds, type Span } from '../calendar/calendar-dates'
+import {
+  daysInMonth,
+  dayText,
+  formatOf,
+  isOutside,
+  monthNames,
+  MONTHS,
+  plainSpaces,
+  readDay,
+  spanOf,
+  writeDay,
+  writeSpan,
+  type Bounds,
+  type Span,
+} from '../calendar/calendar-dates'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -29,6 +43,7 @@ const PAGES: Readonly<Record<PartName, number>> = { year: 10, month: 3, day: 7, 
 const RIGHT_TO_LEFT_MARK = '\u200f'
 const NO_PERIOD = '––'
 const LIST_COMMA = /[,،、]/u
+const RANGE_GLYPH = /\s*[^\s.\u200f]+\s*/u
 const IDEOGRAPH = /\p{Script=Han}|\p{Script=Hangul}/u
 const OTHER_DIGIT = /(?![0-9])\p{Nd}/gu
 const ANY_DIGIT = /\p{Nd}/u
@@ -79,7 +94,7 @@ function periodAt(hour: number, locale: string): string {
 
 export function patternOf(locale: string, withTime: boolean): Pattern {
   const found = piecesAt(HALF_DAY, locale, withTime)
-  const pieces = found.map(({ type, value }): Piece => (isPart(type) ? { name: type } : { text: value }))
+  const pieces = found.map(({ type, value }): Piece => (isPart(type) ? { name: type } : { text: plainSpaces(value) }))
   const names = pieces.flatMap(({ name }) => (name === undefined ? [] : [name]))
   return {
     pieces,
@@ -241,7 +256,7 @@ export function draftTime(draft: Draft, periods: Periods): string {
 }
 
 export function writeTime(time: string, locale: string): string {
-  return formatOf(locale, SHORT_TIME).format(Date.UTC(LEAP_YEAR, 0, 1, 0, minutesOf(time)))
+  return plainSpaces(formatOf(locale, SHORT_TIME).format(Date.UTC(LEAP_YEAR, 0, 1, 0, minutesOf(time))))
 }
 
 // ── Texts ─────────────────────────────────────────────────────────────────────
@@ -258,7 +273,8 @@ export function writeRange(span: Span, locale: string): string {
 
 export function rangeMark(locale: string): string {
   const found = formatOf(locale, DATE_PIECES).formatRangeToParts(Date.UTC(LEAP_YEAR, 0, 1), Date.UTC(LEAP_YEAR + 1, 1, WIDE_DAY))
-  return found.find(({ source, type }) => source === 'shared' && type === 'literal')?.value ?? ''
+  const shared = found.filter(({ source, type }) => source === 'shared' && type === 'literal').map(({ value }) => value)
+  return plainSpaces(RANGE_GLYPH.exec(shared.join(''))?.[0] ?? '')
 }
 
 function inEveryMonth(write: (day: string, month: number) => string): string {

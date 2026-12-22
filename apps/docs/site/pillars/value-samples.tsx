@@ -57,7 +57,14 @@ export const layer: Draw = (name) => <Painted {...read(name, 'z-index')} classNa
 
 export const cursor: Draw = tile('cursor', 'cursor', { background: '--ts-color-quaternary-label' })
 
-export const time: Draw = (name) => <Painted {...read(name, 'transition-duration')} className="block" paint={{ transitionDuration: name }} />
+export const time: Draw = (name) => (
+  <Painted
+    {...read(name, 'transition-duration')}
+    className="block h-2 shrink-0"
+    values={{ '--_long': `calc(var(${name}) / 1s * 160px)` }}
+    paint={{ transitionDuration: name, width: '--_long', background: '--ts-color-label' }}
+  />
+)
 
 export const ease: Draw = (name) => <Painted {...read(name, 'transition-timing-function')} className="block" paint={{ transitionTimingFunction: name }} />
 

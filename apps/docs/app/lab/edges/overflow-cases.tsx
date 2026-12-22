@@ -17,6 +17,7 @@ import { ColorPicker } from '@mattymroz/tessera/color-picker'
 import { Combobox, ComboboxContent, ComboboxInput } from '@mattymroz/tessera/combobox'
 import { Command } from '@mattymroz/tessera/command'
 import { ContextMenu, ContextMenuArea, ContextMenuContent } from '@mattymroz/tessera/context-menu'
+import { CycleButton } from '@mattymroz/tessera/cycle-button'
 import { DateField } from '@mattymroz/tessera/date-field'
 import { Dialog, DialogPopup, DialogTitle, DialogTrigger } from '@mattymroz/tessera/dialog'
 import { EmptyState } from '@mattymroz/tessera/empty-state'
@@ -108,6 +109,19 @@ const ACTIONS: readonly OverflowCase[] = [
       <TextLink href="#long" variant="draw" external="opens in a new tab">
         {text}
       </TextLink>
+    ),
+  ],
+  [
+    'cycle-button',
+    (text) => (
+      <CycleButton
+        aria-label={`Mode ${text.slice(0, 6)}`}
+        modes={[
+          { value: 'first', label: text, icon: <Link /> },
+          { value: 'second', label: 'Short' },
+          { value: 'third', label: text },
+        ]}
+      />
     ),
   ],
   [

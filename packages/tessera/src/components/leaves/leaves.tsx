@@ -105,6 +105,10 @@ function paneOf(panes: LeavesPanes, id: string): LeavesPane {
   return pane
 }
 
+function idOf(uid: string, panes: LeavesPanes, pane: string): string {
+  return `${uid}${Object.keys(panes).indexOf(pane)}`
+}
+
 function nameOf({ title, dirty }: LeavesPane, labels: LeavesLabels): string {
   return dirty ? labels.dirty(title) : title
 }
@@ -227,7 +231,7 @@ function LeafBar({ desk, leaf }: { readonly desk: Desk; readonly leaf: LeafNode 
             {leaf.panes.map((id) => {
               const pane = paneOf(panes, id)
               return (
-                <Tab key={id} value={id} icon={<PaneIcon pane={pane} />} aria-label={nameOf(pane, labels)} aria-controls={`${uid}${id}`} data-slot="tab" data-tab={id}>
+                <Tab key={id} value={id} icon={<PaneIcon pane={pane} />} aria-label={nameOf(pane, labels)} aria-controls={idOf(uid, panes, id)} data-slot="tab" data-tab={id}>
                   {pane.title}
                 </Tab>
               )
@@ -371,7 +375,7 @@ export function Leaves({ layout, onLayoutChange, panes, look, labels, onKeyDown,
         return (
           <div
             key={id}
-            id={`${uid}${id}`}
+            id={idOf(uid, panes, id)}
             role={bare ? 'region' : 'tabpanel'}
             aria-label={title}
             tabIndex={0}
@@ -395,7 +399,7 @@ export function Leaves({ layout, onLayoutChange, panes, look, labels, onKeyDown,
           tabIndex={0}
           aria-orientation={axis === 'columns' ? 'vertical' : 'horizontal'}
           aria-label={paneOf(panes, before).title}
-          aria-controls={`${uid}${before}`}
+          aria-controls={idOf(uid, panes, before)}
           data-slot="handle"
           data-split={split}
           data-index={index}

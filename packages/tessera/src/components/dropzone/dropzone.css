@@ -31,7 +31,8 @@
   }
 
   [data-component='dropzone'][data-layout='grid'] {
-    flex-flow: row wrap;
+    flex-direction: row;
+    flex-wrap: wrap;
   }
 
   [data-component='dropzone'] > [data-slot='file'] {

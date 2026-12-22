@@ -13,6 +13,7 @@ const LAST_YEAR = 9999
 const MONTH_LETTERS = 7
 const KNOWN_SUNDAY = '2023-01-01'
 const KNOWN_YEAR = 2023
+const NARROW_SPACE = /[\u2009\u202f]/g
 const FULL_DATE = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' } as const
 const MONTH_AND_YEAR = { year: 'numeric', month: 'long' } as const
 
@@ -158,12 +159,16 @@ export function formatOf(locale: string, options: Intl.DateTimeFormatOptions): I
   return made
 }
 
+export function plainSpaces(text: string): string {
+  return text.replaceAll(NARROW_SPACE, ' ')
+}
+
 export function writeDay(day: string, locale: string, options: Intl.DateTimeFormatOptions = FULL_DATE): string {
-  return formatOf(locale, options).format(timeOf(parts(day)))
+  return plainSpaces(formatOf(locale, options).format(timeOf(parts(day))))
 }
 
 export function writeSpan([from, to]: Span, locale: string, options: Intl.DateTimeFormatOptions): string {
-  return formatOf(locale, options).formatRange(timeOf(parts(from)), timeOf(parts(to)))
+  return plainSpaces(formatOf(locale, options).formatRange(timeOf(parts(from)), timeOf(parts(to))))
 }
 
 export function writeMonth(month: string, locale: string): string {

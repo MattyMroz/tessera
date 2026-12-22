@@ -160,18 +160,26 @@ describe('ranges', () => {
     expect(endsOf(null)).toEqual([{}, {}])
   })
 
-  it('writes a range and the mark between its ends like the locale', () => {
-    const plain = (text: string): string => text.replaceAll(/\s/gu, ' ')
-    expect(plain(writeRange(['2026-12-22', '2027-01-04'], 'en-US'))).toBe('Dec 22, 2026 – Jan 4, 2027')
-    expect(plain(writeRange(['2026-12-10', '2026-12-22'], 'en-US'))).toBe('Dec 10 – 22, 2026')
-    expect([plain(rangeMark('en-US')).trim(), rangeMark('ja').trim()]).toEqual(['–', '～'])
+  it('writes a range like the locale, with the same spaces on the server and in a browser', () => {
+    expect(writeRange(['2026-12-22', '2027-01-04'], 'en-US')).toBe('Dec 22, 2026 – Jan 4, 2027')
+    expect(writeRange(['2026-12-10', '2026-12-22'], 'en-US')).toBe('Dec 10 – 22, 2026')
+  })
+
+  it.each([
+    ['en-US', ' – '],
+    ['pl', '–'],
+    ['hu', ' – '],
+    ['ja', '～'],
+    ['ar-EG', ' – '],
+  ])('puts between the ends of a range in %s only its mark', (locale, mark) => {
+    expect(rangeMark(locale)).toBe(mark)
   })
 
   it('keeps room for a two-digit day of every month', () => {
     expect(widestValues('en-US', false).split('\n')).toHaveLength(12)
     expect(widestValues('en-US', false)).toContain('Sep 28, 2024')
     expect(widestValues('pl', true)).toContain('28 paź 2024, 22:48')
-    expect(widestSpans('en-US').replaceAll(/[^\S\n]/gu, ' ')).toContain('Nov 28, 2024 – Nov 28, 2025')
+    expect(widestSpans('en-US')).toContain('Nov 28, 2024 – Nov 28, 2025')
   })
 })
 
@@ -198,7 +206,7 @@ describe('times', () => {
 
   it('writes times and values like the locale', () => {
     expect(writeTime('21:30', 'pl')).toBe('21:30')
-    expect(writeTime('21:30', 'en-US').replace(/\s/u, ' ')).toBe('9:30 PM')
+    expect(writeTime('21:30', 'en-US')).toBe('9:30 PM')
     expect(writeValue('2026-12-22', 'en-US')).toBe('Dec 22, 2026')
     expect(writeValue('2026-12-22T21:30', 'pl')).toBe('22 gru 2026, 21:30')
   })

@@ -81,12 +81,15 @@ function Hint({ faint }: { readonly faint: boolean }) {
   )
 }
 
-const GRAY_PLANE = { '--ts-depth-raised-bg': 'var(--ts-depth-sunken-bg)' }
-const WHITE_CONTROL = { '--ts-state-rest': 0, '--ts-state-ink': 'var(--ts-color-background)' }
+const GRAY_PLANE = {
+  '--ts-depth-raised-bg': 'color-mix(in srgb, var(--ts-color-label) 14%, var(--ts-color-background))',
+  '--ts-state-ink': 'var(--ts-color-raised-background)',
+  '--ts-state-rest': 1,
+}
 
 function Panel({ gray }: { readonly gray: boolean }) {
   return (
-    <Scope values={gray ? { ...GRAY_PLANE, ...WHITE_CONTROL } : undefined} className="w-64 max-w-full">
+    <Scope values={gray ? GRAY_PLANE : undefined} className="w-64 max-w-full">
       <Card>
         <CardHeader level={4} title="New folder" />
         <Input aria-label="Name" placeholder="Name" />
@@ -135,7 +138,7 @@ export const DO_AND_DONT: readonly Pair[] = [
     bad: <Hint faint />,
   },
   {
-    why: 'Gray belongs on the control, not on the large plane around it. On a gray panel the page looks dirty and the field looks disabled.',
+    why: 'Gray belongs on the control, not on the large plane around it. One gray panel makes the whole screen look dirty.',
     good: <Panel gray={false} />,
     bad: <Panel gray />,
   },

@@ -10,7 +10,7 @@ import type { Choices } from '../../theme/theme'
 import { Button } from '../button/button'
 import { Progress } from '../progress/progress'
 import { driveCurtain, driveList, driveZone, focusNeighbour, type FileDrag } from './dropzone-drive'
-import { isPicture, kindNames, mayBeAccepted, sortFiles, splitName, type FileLimits, type FileRejection, type GivenFiles } from './dropzone-files'
+import { isPicture, kindNames, mayBeAccepted, percent, sortFiles, splitName, type FileLimits, type FileRejection, type GivenFiles } from './dropzone-files'
 
 export type { FileProblem, FileRejection } from './dropzone-files'
 
@@ -63,18 +63,16 @@ export type DropzoneFileProps = Again &
 type Drag = { readonly count: number; readonly fits: boolean }
 
 const NOTHING: Drag = { count: 1, fits: true }
-const HUNDRED = 100
-const percent = (share: number): string => `${Math.round(share * HUNDRED)}%`
 
 // ── Sheets ────────────────────────────────────────────────────────────────────
 
 function Sheets({ kinds }: { readonly kinds: readonly string[] }) {
   return (
     <span data-slot="sheets" aria-hidden="true">
-      <span data-slot="sheet" data-side="start">
+      <span data-slot="sheet" data-side="left">
         <span data-slot="kind">{kinds[0]}</span>
       </span>
-      <span data-slot="sheet" data-side="end">
+      <span data-slot="sheet" data-side="right">
         <span data-slot="kind">{kinds[1]}</span>
       </span>
       <span data-slot="sheet" data-side="front">
@@ -168,6 +166,7 @@ export function Dropzone({
       ref={drive}
       data-component="dropzone"
       data-recipe="dropzone"
+      data-dropzone="zone"
       data-variant={variant ?? 'area'}
       data-line={dashed ? 'dashed' : undefined}
       data-over={wholePage ? undefined : state}
@@ -283,8 +282,8 @@ export function DropzoneFile({ name, detail, preview, progress, done, failed, on
           )}
         </span>
         <span data-slot="state">
-          {progress !== undefined && !done && <Progress aria-labelledby={id} value={progress} max={1} format={percent} size="xs" {...(failed && { tone: 'danger' as const })} />}
-          {detail != null && <span data-slot="detail">{detail}</span>}
+          {progress !== undefined && !done && <Progress aria-labelledby={id} value={progress} max={1} format={percent} size="xs" data-slot="sent" {...(failed && { tone: 'danger' as const })} />}
+          {detail != null && detail !== false && <span data-slot="detail">{detail}</span>}
         </span>
       </span>
       {(onRetry || onRemove) && (

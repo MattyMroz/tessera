@@ -1,7 +1,7 @@
 ---
 kind: session
 status: in-progress
-updated: 2026-12-22T02:02:42Z
+updated: 2026-12-22T02:15:30Z
 transcript: C:/Users/MattyMroz/.claude/projects/c--Users-MattyMroz-Desktop-PROJECTS-tessera/830dd584-267c-4e2e-827d-0940b9bed8c1.jsonl
 ---
 
@@ -36,7 +36,7 @@ Skutek: (1) wszystkie elementy podstawowe gotowe do oceny; (2) system liści dzi
 
 ### Wytworzone w sesji
 
-Commity lokalne na `feat/slider`, niewysłane: do `47da931` (poprzednie zapisy), `11ab43d` (liście, Picture, Bento, nowe drabinki), `1ed72e5` (Tabs z „×”, dwie reguły lintera, krawędź zdjęć), `a41d250` (Counter, Stat, Status dot). Od `a41d250` niezapisane jest tylko to, co wykonawcy zmienili później.
+Commity lokalne na `feat/slider`, niewysłane: do `47da931` (poprzednie zapisy), `11ab43d` (liście, Picture, Bento, nowe drabinki), `1ed72e5` (Tabs z „×”, dwie reguły lintera, krawędź zdjęć), `a41d250` (Counter, Stat, Status dot), `9c00ac4` (Description list, Expandable text, Banner, Image compare, linia teczki przy powiększeniu). Od `9c00ac4` niezapisane jest tylko to, co wykonawcy zmienili później.
 
 Po 01:40 doszło, wszystko w commitach:
 
@@ -99,7 +99,7 @@ Otwartych pytań do niego nie ma; wybory czekające na ocenę są w „Decyzje�
 Wszyscy Opus, piszą w głównym folderze bez gita; raport przychodzi w tej sesji i leży w `tmp/reports/<grupa>.md`. Po raporcie: zrzuty, plan do wspólnych plików, `bun run typecheck`, `bunx eslint`, `guard-list.ts`, `contracts.test.ts`, commit skryptem.
 
 - `aa9b0daf10f91a540` (logo): `site/logos.tsx`, `/docs/logo`; cztery nowe znaki, E i G jako „Earlier”, znak w nagłówku bez zmian do wyboru właściciela.
-- `a425f3a0b5bc090c4` (Sonnet, tylko odczyt i jeden plik): źródła zasad opartych na liczbach. Po raporcie: przeczytać cały plik, piętnaście propozycji sprawdzić wobec filarów, dodać najlepsze adresy do `content/inspiration.ts`, odpowiedzieć właścicielowi.
+- Sonnet `a425f3a0b5bc090c4` SKOŃCZYŁ: `docs/research/interface-rules-sources.md` (17 KB, 40 źródeł, 13 propozycji); właściciel dostał sześć adresów, osiem jest na `/docs/inspiration` („Rules with numbers”). Zlecone: APCA i jaśniejsze opisy w ciemnym (wykonawca koloru), tracking zależny od wielkości i lista pól trafienia (wykonawca filarów). Nieprzydzielone: punkty 4, 6, 7, 9, 10, 13 pliku.
 - `affe97e5be2da2145` (testy przeglądarkowe, port 4460): dostał też test ściskania ikony, `spacing.spec.ts` (sąsiedzi co najmniej 2 px, pigułki się nie stykają; szkic `gaps.mjs`), Nav w rzędzie; do uruchomienia na świeżej budowie `scale`, `toggle-group`, `button-group`, `lab`, `a11y` po zmianie kolorów; ma pominąć krzyżyki schowanych toastów (`[data-behind]:not([data-expanded])`).
 - `aa2c6211343578d4c` (liście): http://localhost:4450/leaves pokazane właścicielowi; w toku strona elementu, dokument, kontrole; dostał magnes ze Splittera i `followDrags`.
 - `acbab8e605d773634` (more-a): Link i Choice card gotowe; Action button, One-time code w toku.
@@ -115,7 +115,7 @@ Skończyli i odebrani dziś: `a1ec3511cda0aeee6` (Number field, Toast, Combobox,
 
 ## Stan pracy
 
-- Elementów jest 87 (66 pierwszych, 21 dalszych bez `setting-row`, z `picture`). Na stronie widać 70; puste miejsca: banner, carousel, cycle-button, date-field, description-list, dropzone, duration-field, expandable-text, image-compare, inline-edit, link-field, navigation-menu, password-field, selection-bar, shortcut-field, sidebar, sortable-list. Bez wykonawcy są z nich: image-compare, sidebar. Description list, Expandable text i Banner zbudowałem i są na stronie; brakuje im dokumentów w `packages/tessera/docs/`, sekcji skrajności i commita.
+- Elementów jest 87 (66 pierwszych, 21 dalszych bez `setting-row`, z `picture`). Na stronie widać 70; puste miejsca: banner, carousel, cycle-button, date-field, description-list, dropzone, duration-field, expandable-text, image-compare, inline-edit, link-field, navigation-menu, password-field, selection-bar, shortcut-field, sidebar, sortable-list. Description list, Expandable text, Banner i Image compare zbudowałem i są na stronie. Bez wykonawcy zostaje tylko `sidebar`: karta `tmp/ref/patterns/sidebar.md`, wyspa zwijana do szyny z ikonami, na `Nav`, `Tooltip` i `ScrollArea`, zawijanie bez animacji szerokości, z `Ctrl+B`; w szynie nazwa w dymku. Oddać wykonawcy `a07e0ed6ad4767777` (more-d), gdy skończy NavigationMenu i Carousel, bo ma podobny kontekst i nie dokłada pamięci.
 - Maszyna ma zajęte 91 % pamięci (VS Code 9 GB, Edge 4 GB): następnego wykonawcę puścić dopiero, gdy któryś skończy.
 - Do sprawdzenia: w logu strony raz pojawiło się „Hydration failed because the server rendered text didn't match the client”; znaleźć stronę przez `health.mjs`.
 - NOT STARTED:

@@ -153,13 +153,14 @@
     & > [data-component='context-menu'] > [data-slot='leaf']:is([data-bar='icons'], [data-names='none']) [data-slot='tab'],
     & > [data-component='context-menu'] > [data-slot='leaf'][data-names='chosen'] [data-slot='tab']:not([aria-selected='true']) {
       flex: none;
+      gap: 0;
       inline-size: var(--ts-size-height);
       padding: 0;
     }
 
     & > [data-component='context-menu'] > [data-slot='leaf']:is([data-bar='icons'], [data-names='none']) [data-slot='tab'] > [data-slot='label'],
     & > [data-component='context-menu'] > [data-slot='leaf'][data-names='chosen'] [data-slot='tab']:not([aria-selected='true']) > [data-slot='label'] {
-      display: none;
+      inline-size: 0;
     }
 
     & [data-slot='icon']:has(> [data-slot='unsaved']) {

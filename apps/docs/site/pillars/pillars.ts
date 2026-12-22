@@ -69,7 +69,7 @@ const FACTS: Readonly<Record<PillarName, Omit<Pillar, 'name'>>> = {
     title: 'Motion',
     text: 'One set of times and curves, a soft press, and a pill that travels to the choice.',
     axes: ['motion', 'sliding'],
-    ready: false,
+    ready: true,
   },
 }
 

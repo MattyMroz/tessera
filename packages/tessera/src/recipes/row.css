@@ -161,6 +161,10 @@
       font-weight: var(--ts-type-weight-medium);
     }
 
+    [data-orientation='horizontal'] &[data-variant='nav'] {
+      max-inline-size: 100%;
+    }
+
     &[data-variant='group-label'] {
       color: var(--ts-color-secondary-label);
       font-size: var(--ts-type-small-size);

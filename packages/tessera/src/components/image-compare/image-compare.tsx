@@ -26,7 +26,7 @@ export function ImageCompare({ before, after, variant, defaultShare, 'aria-label
   const [share, setShare] = useState(defaultShare ?? WHOLE / (1 + 1))
   const [held, setHeld] = useState(false)
   const shown = holds ? (held ? WHOLE : 0) : share
-  const place = { '--ts-i-value': shown / WHOLE } satisfies InstanceValues as CSSProperties
+  const place = shown / WHOLE
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
     const next = shareAfterKey(event.key, share, isBackwards(event.currentTarget))
@@ -55,11 +55,11 @@ export function ImageCompare({ before, after, variant, defaultShare, 'aria-label
       data-focus="outer"
     >
       <img data-slot="after" src={after.src} alt={after.alt} draggable={false} />
-      <span data-slot="window" style={place}>
-        <img data-slot="before" style={place} src={before.src} alt={before.alt} draggable={false} />
+      <span data-slot="window" style={{ '--ts-i-value': place } satisfies InstanceValues as CSSProperties}>
+        <img data-slot="before" style={{ '--ts-i-value': place } satisfies InstanceValues as CSSProperties} src={before.src} alt={before.alt} draggable={false} />
       </span>
       {!holds && (
-        <span data-slot="lane" aria-hidden="true" style={place}>
+        <span data-slot="lane" aria-hidden="true" style={{ '--ts-i-value': place } satisfies InstanceValues as CSSProperties}>
           <span data-slot="edge" />
         </span>
       )}

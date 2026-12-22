@@ -11,7 +11,7 @@ import type { Unstyled } from '../../parts/unstyled'
 import type { Choices } from '../../theme/theme'
 import { Button } from '../button/button'
 import { keepFocus } from '../search-field/field-button'
-import { keptText, stemLength } from './inline-edit-text'
+import { keptText, stemLength, unbroken } from './inline-edit-text'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -182,6 +182,11 @@ export function InlineEdit({
           onKeyDown={keys}
           data-slot="input"
         />
+        {!multiline && (
+          <span data-slot="room" aria-hidden="true">
+            {unbroken((draft ?? current) || placeholder)}
+          </span>
+        )}
       </span>
       {!active && <span data-slot="spoken">{current === '' ? placeholder : current}</span>}
       {labels && <Tools labels={labels} size={size} onEdit={() => selectText(field.current, fileName === true)} onEnd={leave} />}

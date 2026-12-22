@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Drawers, Islands, Joined, Panels, Preview, Saved } from '../../../../content/leaves/demos'
+import { App, Drawers, Islands, Joined, Kept, Layouts, Panels, Preview } from '../../../../content/leaves/demos'
 
 function Stage({ children }: { readonly children: ReactNode }) {
   return (
@@ -27,10 +27,16 @@ export default function Page() {
         </Stage>
       </div>
       <Stage>
-        <Saved />
+        <App />
+      </Stage>
+      <Stage>
+        <Layouts />
       </Stage>
       <Stage>
         <Panels />
+      </Stage>
+      <Stage>
+        <Kept />
       </Stage>
     </div>
   )

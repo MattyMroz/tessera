@@ -18,15 +18,10 @@
     flex: none;
   }
 
-  [data-component='otp-field'] [data-slot='cell'] {
+  [data-component='otp-field'] [data-slot='cell'],
+  [data-component='otp-field'] [data-slot='tick'] {
     display: grid;
     place-content: center;
     place-items: center;
-  }
-
-  [data-component='otp-field'] [data-slot='digit'],
-  [data-component='otp-field'] [data-slot='tick'] {
-    grid-column: 1;
-    grid-row: 1;
   }
 }

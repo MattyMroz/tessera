@@ -43,8 +43,8 @@ function Sample({ panes, start, look }: { readonly panes: LeavesPanes; readonly 
   )
 }
 
-const LONG_PANES = panesFrom([LONG, 'A', 'Notes', 'Files'])
-const MANY_PANES = panesFrom(MANY)
+const LONG_PANES = panesFrom([LONG, 'A', 'Notes'])
+const MANY_PANES = panesFrom([LONG, ...MANY])
 
 export function LeavesOverflow({ text }: { readonly text: string }) {
   const panes = panesFrom([text, `${text} `])
@@ -54,8 +54,8 @@ export function LeavesOverflow({ text }: { readonly text: string }) {
 export function LeavesEdge() {
   return (
     <Edge data-edge-component="leaves" title="Leaves">
-      <Sample panes={LONG_PANES} start={beside([0.3, 0.4, 0.3], [leaf('left', [LONG]), MAIN, leaf('right', ['A', LONG])])} />
-      <Sample panes={MANY_PANES} start={beside([0.5, 0.5], [MAIN, leaf('foot', MANY)], 'rows')} look="joined" />
+      <Sample panes={LONG_PANES} start={beside([0.3, 0.4, 0.3], [leaf('left', [LONG]), MAIN, leaf('right', ['A', 'Notes'])])} />
+      <Sample panes={MANY_PANES} start={beside([0.5, 0.5], [MAIN, leaf('foot', [LONG, ...MANY])], 'rows')} look="joined" />
       <Sample panes={MANY_PANES} start={beside([0.4, 0.6], [leaf('left', MANY, 'icons'), MAIN])} look="drawers" />
       <Sample panes={LONG_PANES} start={{ version: 1, main: 'main', root: MAIN }} />
     </Edge>

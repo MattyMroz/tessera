@@ -21,6 +21,8 @@ const CURVES: readonly { readonly title: string; readonly name: PillarValue; rea
   { title: 'Elastic', name: '--ts-motion-ease-elastic', text: 'Goes too far and comes back. Only for tiny things.' },
 ]
 
+const SWING = 'Only a place or a size may swing past its target. A color and a fade never do, because past the end there is nothing to show.'
+
 export function Curves() {
   const host = useRef<HTMLUListElement>(null)
 
@@ -55,6 +57,7 @@ export function Curves() {
           </li>
         ))}
       </ul>
+      <Text as="p">{SWING}</Text>
       <Button variant="soft" icon={<Play />} onClick={play}>
         Play all
       </Button>
