@@ -3,6 +3,8 @@
     --_wide: calc(var(--ts-size-height) + var(--ts-space-group));
     --_tall: calc(var(--ts-size-height) + var(--ts-space-card));
     --_round: min(var(--ts-space-group), var(--ts-shape-control));
+    --_lift: calc(var(--ts-state-rest) - var(--ts-state-indicator-track));
+    --_paper: color-mix(in oklab, var(--ts-state-ink) calc((var(--_lift) + var(--_lift)) * 100%), var(--ts-color-chip));
     font-family: var(--ts-type-family-sans);
   }
 
@@ -89,8 +91,12 @@
       min-inline-size: min(var(--ts-type-measure-min), 100%);
     }
 
+    &[data-variant='area'] [data-slot='note'] {
+      text-wrap: balance;
+    }
+
     & > [data-slot='browse'] {
-      background: var(--ts-color-chip);
+      background: var(--_paper);
       box-shadow: var(--ts-depth-raised-shadow);
     }
 
@@ -134,7 +140,7 @@
       margin-inline: auto;
       border-radius: var(--_round);
       corner-shape: var(--ts-shape-control-corner);
-      background: var(--ts-color-chip);
+      background: var(--_paper);
       box-shadow: var(--ts-depth-raised-shadow);
       transition: translate var(--ts-motion-duration-draw-in) var(--ts-motion-ease-draw), rotate var(--ts-motion-duration-draw-in) var(--ts-motion-ease-draw);
     }
@@ -272,7 +278,7 @@
       overflow: hidden;
       border-radius: min(var(--ts-space-inset), var(--ts-shape-control));
       corner-shape: var(--ts-shape-control-corner);
-      background: var(--ts-color-chip);
+      background: var(--_paper);
       box-shadow: var(--ts-depth-raised-shadow);
     }
 
@@ -369,7 +375,7 @@
 
     &[data-layout='grid'] [data-slot='tools'] > [data-slot='again'],
     &[data-layout='grid'] [data-slot='tools'] > [data-slot='remove'] {
-      background: var(--ts-color-chip);
+      background: var(--_paper);
       box-shadow: var(--ts-depth-raised-shadow);
     }
 

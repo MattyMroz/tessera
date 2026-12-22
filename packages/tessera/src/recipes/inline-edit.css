@@ -6,6 +6,7 @@
 
     & > [data-slot='field'][data-recipe='control'][data-variant='inline'] {
       flex: 0 1 auto;
+      min-width: var(--ts-size-height);
       height: auto;
       margin-block: calc(-1 * var(--ts-space-segment) - var(--ts-shape-stroke));
       margin-inline: calc(-1 * var(--ts-size-gap) - var(--ts-shape-stroke));
@@ -24,30 +25,32 @@
 
     & > [data-slot='field']::before {
       background: transparent;
+    }
+
+    & > [data-slot='field']::after {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--ts-shape-stroke));
+      z-index: -1;
+      border-radius: inherit;
+      corner-shape: inherit;
+      background: color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-hover) * 100%), transparent);
       opacity: 0;
+      pointer-events: none;
       transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover);
     }
 
-    &:not(:focus-within, [data-waits]) > [data-slot='field']:not(:has(> [data-slot='input']:is(:disabled, [readonly])))::before {
-      background: color-mix(in oklab, var(--_ink) calc(var(--ts-state-hover) * 100%), transparent);
-    }
-
     @media (hover: hover) {
-      &:not([data-waits]):hover > [data-slot='field']::before {
+      &:not([data-waits]):hover > [data-slot='field']:not(:has(> [data-slot='input']:is(:disabled, [readonly])))::after {
         opacity: 1;
         transition: none;
       }
     }
 
-    &:focus-within > [data-slot='field']::before {
-      background: color-mix(in oklab, var(--_ink) calc(var(--ts-state-rest) * 100%), transparent);
+    &:focus-within > [data-slot='field']:not(:has(> [data-slot='input'][readonly]))::after {
+      background: color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-rest) * 100%), transparent);
       opacity: 1;
       transition: none;
-    }
-
-    &:not(:hover, :focus-within) > [data-slot='field']:has(> [data-slot='input']:is([aria-invalid='true'], :user-invalid))::before {
-      background: transparent;
-      opacity: 1;
     }
 
     & > [data-slot='field'] > [data-slot='input'] {
@@ -103,7 +106,8 @@
       position: absolute;
       inline-size: var(--ts-shape-stroke);
       block-size: var(--ts-shape-stroke);
-      overflow: clip;
+      overflow: hidden;
+      text-overflow: ellipsis;
       white-space: nowrap;
       opacity: 0;
       pointer-events: none;

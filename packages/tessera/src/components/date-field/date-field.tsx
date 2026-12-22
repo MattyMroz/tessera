@@ -411,9 +411,9 @@ function TypedField({ input, form, disabled, off, box, popup, open, onLeave, chi
   )
 }
 
-type ButtonFieldProps = WiredProps & { readonly text: string; readonly placeholder: string; readonly room: string; readonly chosen: number }
+type ButtonFieldProps = WiredProps & { readonly text: string; readonly placeholder: string; readonly rooms: readonly string[]; readonly chosen: number }
 
-function ButtonField({ input, form, disabled, off, text, placeholder, room, chosen }: ButtonFieldProps) {
+function ButtonField({ input, form, disabled, off, text, placeholder, rooms, chosen }: ButtonFieldProps) {
   const { ref, onFocus, onBlur, 'aria-label': label, 'aria-labelledby': labelledBy, 'aria-describedby': describedBy, 'aria-invalid': wrong, ...wired } = input
   const value = useId()
   const button = useRef<HTMLButtonElement>(null)
@@ -445,9 +445,11 @@ function ButtonField({ input, form, disabled, off, text, placeholder, room, chos
           <span ref={into} id={value} data-slot="swap-in" data-blank={text === '' ? '' : undefined}>
             {text === '' ? placeholder : text}
           </span>
-          <span data-slot="room" aria-hidden="true">
-            {room}
-          </span>
+          {rooms.map((room) => (
+            <span key={room} data-slot="room" aria-hidden="true">
+              {room}
+            </span>
+          ))}
         </span>
       </PopoverTrigger>
       <input
@@ -648,7 +650,7 @@ export function DateField({
                 off={off}
                 text={current === '' ? '' : writeValue(current, locale)}
                 placeholder={placeholder}
-                room={widestValues(locale, timed)}
+                rooms={widestValues(locale, timed)}
                 chosen={chosen}
               />
             ) : (
@@ -805,7 +807,7 @@ export function DateRangeField({
                 off={off}
                 text={current ? writeRange(current, locale) : ''}
                 placeholder={placeholder}
-                room={widestSpans(locale)}
+                rooms={widestSpans(locale)}
                 chosen={chosen}
               />
             ) : (

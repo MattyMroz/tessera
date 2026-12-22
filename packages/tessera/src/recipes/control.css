@@ -205,11 +205,11 @@
       inset-inline-start: 0;
     }
 
-    &[aria-haspopup='listbox'] > [data-slot='icon']:last-child > svg {
+    &[aria-haspopup='listbox'] > [data-slot='icon']:last-child {
       transition: rotate var(--ts-motion-duration-scene) var(--ts-motion-ease-standard);
     }
 
-    &[aria-haspopup='listbox'][data-popup-open] > [data-slot='icon']:last-child > svg {
+    &[aria-haspopup='listbox'][data-popup-open] > [data-slot='icon']:last-child {
       rotate: var(--ts-motion-flip);
     }
 

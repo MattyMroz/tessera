@@ -5,6 +5,8 @@ import type { NamedAccent } from './theme'
 
 export const LEAST = { text: 4.5, mark: 3, line: 1.15, faint: 1.06, step: 0.028, plane: 0.02 } as const
 
+export const LEAST_READING = { read: 75, seen: 60 } as const
+
 export const LIMITS = {
   lightPlane: { least: 0.955, most: 1 },
   lightPage: { least: 0.955, most: 0.995 },
@@ -51,6 +53,7 @@ export type ColorPair = {
   readonly on: readonly Ground[]
   readonly before?: string
   readonly mode?: 'dark'
+  readonly read?: true
 }
 
 export type Lowest = number | Readonly<Partial<Record<NamedAccent, number>>>
@@ -98,8 +101,8 @@ const STATUS_PAIRS: readonly ColorPair[] = STATUSES.flatMap((status) => [
 ])
 
 export const COLOR_PAIRS: readonly ColorPair[] = [
-  { name: 'Text', kind: 'text', front: role('label'), on: EVERYWHERE },
-  { name: 'Description', kind: 'text', front: role('secondary-label'), on: EVERYWHERE },
+  { name: 'Text', kind: 'text', front: role('label'), on: EVERYWHERE, read: true },
+  { name: 'Description', kind: 'text', front: role('secondary-label'), on: EVERYWHERE, read: true },
   { name: 'Comment in code', kind: 'text', front: role('hint-label'), on: planes('track') },
   { name: 'Word in code', kind: 'text', front: role('code-word'), on: planes('track') },
   { name: 'Name in code', kind: 'text', front: role('code-name'), on: planes('track') },
@@ -162,6 +165,11 @@ export function comparisonsOf({ front, before, on }: ColorPair): Comparison[] {
 
 export function differenceOf(kind: PairKind, front: Linear, ground: Linear): number {
   return READ_AS_CONTRAST.has(kind) ? contrast(front, ground) : distance(front, ground)
+}
+
+export function leastReadingOf({ kind, read }: ColorPair): number | undefined {
+  if (kind !== 'text') return undefined
+  return read ? LEAST_READING.read : LEAST_READING.seen
 }
 
 export function shownDifference(kind: PairKind, difference: number): number {
@@ -238,7 +246,6 @@ export const COLOR_EXCEPTIONS: Readonly<Record<string, ColorException>> = {
   'Label of a solid button: danger': { because: WHITE_ON_COLOR, light: 3.72, dark: 2.91 },
   'Label of a solid button: info': { because: WHITE_ON_COLOR, light: 3.88, dark: 2.32 },
 
-  'Description of a chosen item': { because: 'A description stays gray in a chosen item, and a dark window under it is light already.', open: true, dark: { contrast: 3.98 } },
   'Hover of a solid accent button': {
     because: FAINT_WHITE,
     open: true,
@@ -252,4 +259,33 @@ export const COLOR_EXCEPTIONS: Readonly<Record<string, ColorException>> = {
     light: { amber: 0.026, yellow: 0.025 },
     dark: { slate: 0.02, zinc: 0.019 },
   },
+}
+
+const DARK_WORD = 'Red and blue are dark colors by nature, and a dark window gives them little to stand out from.'
+
+export const READING_EXCEPTIONS: Readonly<Record<string, ColorException>> = {
+  Description: { because: 'A description is quieter than the text on purpose, and by the same share in both modes.', light: 68, dark: 68 },
+  'Label of a solid accent button': {
+    because: WHITE_ON_COLOR,
+    light: { orange: 55, amber: 51, yellow: 56, lime: 55, green: 44, emerald: 48, teal: 47, cyan: 46, sky: 52 },
+    dark: { orange: 53, amber: 48, yellow: 52, lime: 51, green: 42, emerald: 46, teal: 46, cyan: 45, sky: 50 },
+  },
+  'Accent word on its soft fill': {
+    because: ONE_ACCENT,
+    light: { red: 51, orange: 43, amber: 32, yellow: 27, lime: 28, green: 33, emerald: 37, teal: 37, cyan: 36, sky: 41, blue: 53, indigo: 59, violet: 57, purple: 55, fuchsia: 48, pink: 49, rose: 49 },
+    dark: { red: 31, orange: 40, amber: 52, yellow: 57, lime: 56, green: 51, emerald: 46, teal: 47, cyan: 48, sky: 42, blue: 29, indigo: 23, violet: 24, purple: 27, fuchsia: 33, pink: 33, rose: 32, slate: 21, zinc: 21 },
+  },
+  'Word in color: success': { because: LIVE_STATUS, dark: 50 },
+  'Word in color: warning': { because: LIVE_STATUS, light: 57, dark: 53 },
+  'Word on its soft fill: success': { because: LIVE_STATUS, light: 55, dark: 48 },
+  'Word on its soft fill: warning': { because: LIVE_STATUS, light: 51, dark: 50 },
+  'Label of a solid button: success': { because: WHITE_ON_COLOR, dark: 43 },
+  'Label of a solid button: warning': { because: WHITE_ON_COLOR, dark: 41 },
+  'Label of a solid button: info': { because: WHITE_ON_COLOR, dark: 50 },
+
+  'Description of a chosen item': { because: 'A description stays gray in a chosen item, and a dark window under it is light already.', open: true, dark: { contrast: 57 } },
+  'Word in color: danger': { because: DARK_WORD, open: true, dark: 34 },
+  'Word in color: info': { because: DARK_WORD, open: true, dark: 42 },
+  'Word on its soft fill: danger': { because: DARK_WORD, open: true, light: 56, dark: 32 },
+  'Word on its soft fill: info': { because: DARK_WORD, open: true, dark: 40 },
 }

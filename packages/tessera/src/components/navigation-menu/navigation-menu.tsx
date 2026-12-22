@@ -37,6 +37,7 @@ import { LIST_LEVEL, wayBetween, type PanelWay } from './navigation-menu-values'
 export const NAVIGATION_MENU_PANELS = ['item', 'wide'] as const
 
 const HOST = 'NavigationMenu'
+const ITEMS = "[data-slot='items']"
 const ITEM = "[data-slot='item']"
 const OPENER = `${ITEM}[aria-expanded]`
 const LINK = 'a[href], button'
@@ -314,8 +315,9 @@ export function NavigationMenu({ 'aria-label': label, menuLabel, closeLabel, pan
   }
 
   useLayoutEffect(() => {
-    if (!menu || !lane) return
-    return watchRoom(menu, end ? [lane, end] : [lane], (fits) => setRoom(fits ? 'bar' : 'list'))
+    const items = lane?.querySelector<HTMLElement>(ITEMS)
+    if (!menu || !items) return
+    return watchRoom(menu, end ? [items, end] : [items], (fits) => setRoom(fits ? 'bar' : 'list'))
   }, [menu, lane, end])
 
   useLayoutEffect(() => {

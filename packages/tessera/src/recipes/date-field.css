@@ -154,7 +154,7 @@
 
     & [data-slot='column'] {
       position: absolute;
-      inset: 0;
+      inset: var(--ts-space-inset) 0 0;
     }
 
     & [data-slot='heading'] {
@@ -167,7 +167,7 @@
     }
 
     & [data-slot='presets'] {
-      position: relative;
+      padding-block-start: var(--ts-space-inset);
       isolation: isolate;
     }
 

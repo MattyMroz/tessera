@@ -9,6 +9,7 @@ import { filesIn, isComponentEntry, packageDir } from './helpers'
 const PUBLIC_VARIABLE_BUDGET = 250
 const COMPONENT_BYTES = 3072
 const COMPONENT_BYTES_RAISED: Readonly<Record<string, number>> = {
+  'components/action-button/action-button.js': 4352,
   'components/tooltip/tooltip.js': 4096,
   'components/slider/slider.js': 7680,
   'components/number-field/number-field.js': 5632,

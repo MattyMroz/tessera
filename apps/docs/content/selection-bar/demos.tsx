@@ -145,19 +145,17 @@ export function Head() {
   )
 }
 
-const FILES: readonly ListboxOption[] = [
-  { value: 'cover', label: 'cover.png', trail: '2.4 MB' },
-  { value: 'script', label: 'script.docx', trail: '86 KB' },
-  { value: 'glossary', label: 'glossary.csv', trail: '12 KB' },
-  { value: 'voices', label: 'voices.zip', trail: '148 MB' },
-  { value: 'notes', label: 'notes.md', trail: '4 KB' },
-]
+const FILES: readonly ListboxOption[] = Array.from({ length: 24 }, (_, index) => ({
+  value: String(index + 1),
+  label: `scan-${String(index + 1).padStart(3, '0')}.png`,
+  trail: `${((index * 5) % 9) + 2} MB`,
+}))
 
 function filesOf(count: number) {
   return `${count} selected`
 }
 
-export function Names() {
+export function LongList() {
   const [chosen, setChosen] = useState<string[]>([])
   return (
     <div className="flex w-96 max-w-full flex-col gap-group">

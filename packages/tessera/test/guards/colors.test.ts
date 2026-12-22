@@ -13,7 +13,7 @@ import {
   type Accent,
   type Mode,
 } from '../../scripts/palette'
-import { contrast, distance, gamutHex, linearOf, linearOfOklch, liveliness, oklchOfLinear, type Linear } from '../../src/theme/color-math'
+import { contrast, distance, gamutHex, linearOf, linearOfOklch, liveliness, oklchOfLinear, readingContrast, type Linear } from '../../src/theme/color-math'
 import {
   COLOR_EXCEPTIONS,
   COLOR_PAIRS,
@@ -22,9 +22,12 @@ import {
   isBrown,
   isNeutral,
   LEAST,
+  leastReadingOf,
   PLANES,
+  READING_EXCEPTIONS,
   shownDifference,
   within,
+  type ColorException,
   type ColorPair,
   type Lowest,
 } from '../../src/theme/color-spec'
@@ -36,34 +39,65 @@ const THEMES = MODES.flatMap((mode) =>
 )
 const role = (name: string): string => `var(--ts-color-${name})`
 
-function measure(pair: ColorPair, values: Values): number {
-  return Math.min(...comparisonsOf(pair).map(({ front, ground }) => differenceOf(pair.kind, paintOf(front, values), paintOf(ground, values))))
+type Measure = {
+  readonly pairs: readonly ColorPair[]
+  readonly exceptions: Readonly<Record<string, ColorException>>
+  readonly leastOf: (pair: ColorPair) => number
+  readonly between: (pair: ColorPair, front: Linear, ground: Linear) => number
 }
 
-function lowestBelow(pair: ColorPair, mode: Mode): Lowest | undefined {
+const CONTRAST: Measure = {
+  pairs: COLOR_PAIRS,
+  exceptions: COLOR_EXCEPTIONS,
+  leastOf: ({ kind }) => LEAST[kind],
+  between: ({ kind }, front, ground) => shownDifference(kind, differenceOf(kind, front, ground)),
+}
+const READING: Measure = {
+  pairs: COLOR_PAIRS.filter((pair) => leastReadingOf(pair) !== undefined),
+  exceptions: READING_EXCEPTIONS,
+  leastOf: (pair) => leastReadingOf(pair) ?? 0,
+  between: (_, front, ground) => Math.floor(readingContrast(front, ground)),
+}
+
+function lowestBelow({ leastOf, between }: Measure, pair: ColorPair, mode: Mode): Lowest | undefined {
   const lowest = new Map<Accent, number>()
-  for (const theme of THEMES.filter((candidate) => candidate.mode === mode)) {
-    const value = shownDifference(pair.kind, measure(pair, theme.values))
-    lowest.set(theme.accent, Math.min(value, lowest.get(theme.accent) ?? value))
+  for (const { accent, values } of THEMES.filter((theme) => theme.mode === mode)) {
+    const value = Math.min(...comparisonsOf(pair).map(({ front, ground }) => between(pair, paintOf(front, values), paintOf(ground, values))))
+    lowest.set(accent, Math.min(value, lowest.get(accent) ?? value))
   }
-  const below = [...lowest].filter(([, value]) => value < LEAST[pair.kind])
+  const below = [...lowest].filter(([, value]) => value < leastOf(pair))
   const [first] = below
   if (!first) return undefined
   return below.length === ACCENTS.length && new Set(lowest.values()).size === 1 ? first[1] : Object.fromEntries(below)
 }
 
+function expectOnlyListed(measure: Measure, pair: ColorPair): void {
+  const { light, dark } = measure.exceptions[pair.name] ?? {}
+  const modes = MODES.filter((mode) => pair.mode === undefined || pair.mode === mode)
+  const found = Object.fromEntries(modes.map((mode) => [mode, lowestBelow(measure, pair, mode)]).filter(([, lowest]) => lowest !== undefined))
+  expect(found).toEqual({ ...(light !== undefined && { light }), ...(dark !== undefined && { dark }) })
+}
+
 it('names every pair once and explains every exception', () => {
   const names = COLOR_PAIRS.map(({ name }) => name)
   expect(names.filter((name, index) => names.indexOf(name) !== index)).toEqual([])
-  expect(Object.keys(COLOR_EXCEPTIONS).filter((name) => !names.includes(name))).toEqual([])
-  expect(Object.entries(COLOR_EXCEPTIONS).filter(([, { because }]) => because === '')).toEqual([])
+  for (const { pairs, exceptions } of [CONTRAST, READING]) {
+    expect(Object.keys(exceptions).filter((name) => pairs.every((pair) => pair.name !== name))).toEqual([])
+    expect(Object.entries(exceptions).filter(([, { because }]) => because === '')).toEqual([])
+  }
 })
 
-it.each(COLOR_PAIRS.map((pair) => [pair.name, pair] as const))('%s: clear enough in both modes, four blacks and twenty accents, except for the listed values', (name, pair) => {
-  const { light, dark } = COLOR_EXCEPTIONS[name] ?? {}
-  const modes = MODES.filter((mode) => pair.mode === undefined || pair.mode === mode)
-  const found = Object.fromEntries(modes.map((mode) => [mode, lowestBelow(pair, mode)]).filter(([, lowest]) => lowest !== undefined))
-  expect(found).toEqual({ ...(light !== undefined && { light }), ...(dark !== undefined && { dark }) })
+it.each(CONTRAST.pairs.map((pair) => [pair.name, pair] as const))('%s: clear enough in both modes, four blacks and twenty accents, except for the listed values', (_, pair) => {
+  expectOnlyListed(CONTRAST, pair)
+})
+
+it.each(READING.pairs.map((pair) => [pair.name, pair] as const))('%s: readable by the second measure, except for the listed values', (_, pair) => {
+  expectOnlyListed(READING, pair)
+})
+
+it('reads the published sample values of the second measure', () => {
+  const reading = (text: string, ground: string): number => Number(readingContrast(linearOf(text), linearOf(ground)).toFixed(1))
+  expect([reading('#888888', '#ffffff'), reading('#ffffff', '#888888'), reading('#000000', '#aaaaaa')]).toEqual([63.1, 68.5, 58.1])
 })
 
 const UNPAIRED: Readonly<Record<string, string>> = {

@@ -9,6 +9,13 @@ const GAMUT_SLACK = 1e-5
 const WIDEST_CHROMA = 0.4
 const CHROMA_STEPS = 18
 
+const SCREEN_POWER = 2.4
+const SCREEN_LUMINANCE = [0.2126729, 0.7151522, 0.072175] as const
+const DIM = { below: 0.022, power: 1.414 } as const
+const DARK_ON_LIGHT = { text: 0.57, ground: 0.56 } as const
+const LIGHT_ON_DARK = { text: 0.62, ground: 0.65 } as const
+const READING = { scale: 1.14, offset: 0.027, least: 0.1, points: 100 } as const
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export type Oklch = readonly [lightness: number, chroma: number, hue: number]
@@ -91,6 +98,18 @@ export const luminance = (color: Linear): number => painted(color).reduce((sum, 
 export function contrast(first: Linear, second: Linear): number {
   const [bright, dark] = [luminance(first), luminance(second)].toSorted((a, b) => b - a)
   return ((bright ?? 0) + FLARE) / ((dark ?? 0) + FLARE)
+}
+
+function screenLuminance(color: Linear): number {
+  const seen = painted(color).reduce((sum, channel, index) => sum + encode(channel) ** SCREEN_POWER * (SCREEN_LUMINANCE[index] ?? 0), 0)
+  return seen < DIM.below ? seen + (DIM.below - seen) ** DIM.power : seen
+}
+
+export function readingContrast(text: Linear, ground: Linear): number {
+  const [ink, paper] = [screenLuminance(text), screenLuminance(ground)]
+  const powers = paper > ink ? DARK_ON_LIGHT : LIGHT_ON_DARK
+  const difference = Math.abs(paper ** powers.ground - ink ** powers.text) * READING.scale
+  return difference < READING.least ? 0 : (difference - READING.offset) * READING.points
 }
 
 export function distance(first: Linear, second: Linear): number {

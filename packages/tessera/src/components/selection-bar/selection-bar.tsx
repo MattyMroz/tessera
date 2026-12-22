@@ -7,7 +7,7 @@ import { widestValues } from '../../parts/range'
 import type { Choices } from '../../theme/theme'
 import { Counter } from '../counter/counter'
 import { Toolbar, ToolbarButton, ToolbarSeparator } from '../toolbar/toolbar'
-import { giveFocusBack, moveBar } from './selection-bar-drive'
+import { giveFocusBack, moveBar, originOf, type Origin } from './selection-bar-drive'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -54,7 +54,7 @@ function Count({ count, total, label }: Pick<SelectionBarProps, 'count' | 'total
 export function SelectionBar({ count, total, label, clearLabel, onClear, variant, rest, size, sliding, children, 'aria-label': name }: SelectionBarProps) {
   const root = useRef<HTMLDivElement>(null)
   const panel = useRef<HTMLDivElement>(null)
-  const before = useRef<HTMLElement | null>(null)
+  const origin = useRef<Origin | null>(null)
   const clear = useRef(onClear)
   const open = count > 0
   const settled = useRef(open)
@@ -70,7 +70,7 @@ export function SelectionBar({ count, total, label, clearLabel, onClear, variant
   useLayoutEffect(() => {
     if (!panel.current || settled.current === open) return
     settled.current = open
-    if (!open) giveFocusBack(panel.current, before.current)
+    if (!open) giveFocusBack(panel.current, origin.current)
     moveBar(panel.current, open, () => setPresent(false))
   }, [open, present])
 
@@ -89,7 +89,7 @@ export function SelectionBar({ count, total, label, clearLabel, onClear, variant
   }, [open])
 
   const focus = ({ currentTarget, relatedTarget }: FocusEvent<HTMLDivElement>): void => {
-    if (relatedTarget instanceof HTMLElement && !currentTarget.contains(relatedTarget)) before.current = relatedTarget
+    if (relatedTarget instanceof HTMLElement && !currentTarget.contains(relatedTarget)) origin.current = originOf(relatedTarget)
   }
 
   return (

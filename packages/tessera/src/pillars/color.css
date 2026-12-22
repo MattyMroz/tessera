@@ -51,8 +51,8 @@
     --ts-color-chip: #393939;
     --ts-color-tooltip: #ececec;
     --ts-color-label: #ececec;
-    --ts-color-secondary-label: #bababa;
-    --ts-color-hint-label: #a2a2a2;
+    --ts-color-secondary-label: #c9c9c9;
+    --ts-color-hint-label: #b7b7b7;
     --ts-color-tertiary-label: #7b7b7b;
     --ts-color-quaternary-label: #4b4b4b;
     --ts-color-inverse-label: #181818;
@@ -83,8 +83,8 @@
     --ts-color-chip: #38383c;
     --ts-color-tooltip: #ececf0;
     --ts-color-label: #ebebf2;
-    --ts-color-secondary-label: #babac1;
-    --ts-color-hint-label: #a1a1a8;
+    --ts-color-secondary-label: #c9c9d0;
+    --ts-color-hint-label: #b7b7bd;
     --ts-color-tertiary-label: #7a7a80;
     --ts-color-quaternary-label: #4a4a50;
     --ts-color-inverse-label: #18181b;
@@ -105,8 +105,8 @@
     --ts-color-chip: #36393d;
     --ts-color-tooltip: #e8ecf2;
     --ts-color-label: #e6edf5;
-    --ts-color-secondary-label: #b5bbc3;
-    --ts-color-hint-label: #9da3ab;
+    --ts-color-secondary-label: #c4cad2;
+    --ts-color-hint-label: #b2b8c0;
     --ts-color-tertiary-label: #767b83;
     --ts-color-quaternary-label: #464b52;
     --ts-color-inverse-label: #15181c;
@@ -127,8 +127,8 @@
     --ts-color-chip: #313133;
     --ts-color-tooltip: #ececef;
     --ts-color-label: #ebecf0;
-    --ts-color-secondary-label: #bababe;
-    --ts-color-hint-label: #a1a2a6;
+    --ts-color-secondary-label: #c9c9ce;
+    --ts-color-hint-label: #b7b7bb;
     --ts-color-tertiary-label: #7a7a7f;
     --ts-color-quaternary-label: #4a4a4e;
     --ts-color-inverse-label: #111113;

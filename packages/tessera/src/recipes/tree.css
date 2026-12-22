@@ -45,6 +45,9 @@
       inline-size: 100%;
       block-size: 100%;
       stroke-width: var(--ts-size-icon-stroke);
+    }
+
+    & > [data-slot='item'] > [data-slot='chevron'] {
       transition: rotate var(--ts-motion-duration-scene) var(--ts-motion-ease-standard);
     }
 
@@ -52,7 +55,7 @@
       scale: -1 1;
     }
 
-    & > [data-slot='item'][aria-expanded='true'] > [data-slot='chevron'] > svg {
+    & > [data-slot='item'][aria-expanded='true'] > [data-slot='chevron'] {
       rotate: var(--ts-shape-arrow-turn);
     }
 

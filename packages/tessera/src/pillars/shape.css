@@ -407,22 +407,22 @@
     --ts-shape-control-radius: 0px;
   }
 
-  [data-join='x'] > :not(:nth-child(1 of :not([aria-hidden='true']))) {
+  [data-join='x'] > :not(:nth-child(1 of :not([aria-hidden='true'], [data-slot='status']))) {
     --ts-shape-free-start-start: 0;
     --ts-shape-free-end-start: 0;
   }
 
-  [data-join='x'] > :not(:nth-last-child(1 of :not([aria-hidden='true']))) {
+  [data-join='x'] > :not(:nth-last-child(1 of :not([aria-hidden='true'], [data-slot='status']))) {
     --ts-shape-free-start-end: 0;
     --ts-shape-free-end-end: 0;
   }
 
-  [data-join='y'] > :not(:nth-child(1 of :not([aria-hidden='true']))) {
+  [data-join='y'] > :not(:nth-child(1 of :not([aria-hidden='true'], [data-slot='status']))) {
     --ts-shape-free-start-start: 0;
     --ts-shape-free-start-end: 0;
   }
 
-  [data-join='y'] > :not(:nth-last-child(1 of :not([aria-hidden='true']))) {
+  [data-join='y'] > :not(:nth-last-child(1 of :not([aria-hidden='true'], [data-slot='status']))) {
     --ts-shape-free-end-start: 0;
     --ts-shape-free-end-end: 0;
   }

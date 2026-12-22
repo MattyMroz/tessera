@@ -164,7 +164,7 @@ export function Listbox({
       data-content="controls"
     >
       <Pill variant="hover" pill={hover.pill} />
-      {chosen.length > 0 && <Pill variant={pill} pill={active.pill} />}
+      <Pill variant={pill} pill={active.pill} />
       {chosen.length > 1 && blocksOf(options, new Set(chosen)).map((block) => <ChosenBlock key={block.from} variant={pill} {...block} />)}
       {options.map((entry) =>
         isGroup(entry) ? (

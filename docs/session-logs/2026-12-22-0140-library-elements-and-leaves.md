@@ -1,7 +1,7 @@
 ---
 kind: session
 status: in-progress
-updated: 2026-12-22T02:15:30Z
+updated: 2026-12-22T02:24:00Z
 transcript: C:/Users/MattyMroz/.claude/projects/c--Users-MattyMroz-Desktop-PROJECTS-tessera/830dd584-267c-4e2e-827d-0940b9bed8c1.jsonl
 ---
 
@@ -36,7 +36,7 @@ Skutek: (1) wszystkie elementy podstawowe gotowe do oceny; (2) system liści dzi
 
 ### Wytworzone w sesji
 
-Commity lokalne na `feat/slider`, niewysłane: do `47da931` (poprzednie zapisy), `11ab43d` (liście, Picture, Bento, nowe drabinki), `1ed72e5` (Tabs z „×”, dwie reguły lintera, krawędź zdjęć), `a41d250` (Counter, Stat, Status dot), `9c00ac4` (Description list, Expandable text, Banner, Image compare, linia teczki przy powiększeniu). Od `9c00ac4` niezapisane jest tylko to, co wykonawcy zmienili później.
+Commity lokalne na `feat/slider`, niewysłane: do `47da931` (poprzednie zapisy), `11ab43d` (liście, Picture, Bento, nowe drabinki), `1ed72e5` (Tabs z „×”, dwie reguły lintera, krawędź zdjęć), `a41d250` (Counter, Stat, Status dot), `9c00ac4` (Description list, Expandable text, Banner, Image compare, linia teczki przy powiększeniu), `5a0a57f` (dokument Image compare, źródła z liczbami, `data-press`), `a756e46` (strona główna: `site/showcase/overview.tsx`, Bento z nowymi elementami; usunięte `/docs/sliding`), `bf60088` (dziesiąty filar `pillars/layout.css`). Od `bf60088` niezapisane jest tylko to, co wykonawcy zmienili później.
 
 Po 01:40 doszło, wszystko w commitach:
 
@@ -104,7 +104,7 @@ Wszyscy Opus, piszą w głównym folderze bez gita; raport przychodzi w tej sesj
 - `aa2c6211343578d4c` (liście): http://localhost:4450/leaves pokazane właścicielowi; w toku strona elementu, dokument, kontrole; dostał magnes ze Splittera i `followDrags`.
 - `acbab8e605d773634` (more-a): Link i Choice card gotowe; Action button, One-time code w toku.
 - `a275accb93c0bd03a` (kolor): nowe drabinki (ciemna „jak edytor kodu”, jasna „mleko”) są domyślne; przerabia wersje na stronie koloru na „As it was”; czeka zgoda na plan: licznik w wybranym wierszu bierze kolor napisu (`row.css`, `tree.css`; dziś 3,98:1) → zgodzić się.
-- `a3b599f21f2d29818` (filary): strony shape, depth, size, space, state, type gotowe; plan linii teczki wpuszczony; w toku focus, motion (właściciel na nie czeka), potem dziesiąty filar layout (`pillars/layout.css`, liczby `--ts-size-tile-*` i `--ts-size-ratio` przechodzą do niego) i zebranie wyborów filarów w `/review`.
+- `a3b599f21f2d29818` (filary): strony shape, depth, size, space, state, type gotowe; plan linii teczki wpuszczony; focus i motion też gotowe i pokazane właścicielowi; filar layout w bibliotece (plan wpuszczony), jego strona `/docs/pillars/layout` w toku; potem odstęp liter zależny od wielkości (wersje do wyboru), pola trafienia i zebranie wyborów filarów w `/review`.
 - `a10ca502e9d8b9936` (more-b): Color picker gotowy; Calendar i Date field w toku. Wyjątki gradientów próbnika (`color-picker.css` linie 5, 131, 135, 139) dopisać do strażnika po raporcie.
 - `ae353731fe8aa5e4b` (more-c): Sheet, Preview card gotowe; Command, Tag field, Dropzone w toku.
 - `a07e0ed6ad4767777` (more-d): Item, Meter (z LevelField) gotowe; Stepper, Rating, Navigation menu, Carousel w toku.
@@ -160,4 +160,4 @@ Skończyli i odebrani dziś: `a1ec3511cda0aeee6` (Number field, Toast, Combobox,
 ## Następny krok
 
 1. [REKOMENDACJA] Odbierać raporty wykonawców (zrzuty, plany do wspólnych plików, kontrole, commit skryptem) i w przerwach budować pięć elementów bez wykonawcy: description-list, expandable-text, banner, image-compare, sidebar.
-2. Strona główna z nowymi elementami, potem hooki ze standardu, `AGENTS.md`, testy, recenzja i raport końcowy.
+2. Potem: kontrakt „shows %s beside other elements” (dołożyć brakujące nazwy do strony głównej), hooki ze standardu `agents`, `AGENTS.md`, testy, recenzja i raport końcowy.

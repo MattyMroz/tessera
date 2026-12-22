@@ -32,7 +32,7 @@
     }
 
     & [data-slot='header'] {
-      padding-inline: var(--ts-space-inset);
+      padding: var(--ts-space-inset) var(--ts-space-inset) 0;
     }
 
     & [data-slot='turn'] {

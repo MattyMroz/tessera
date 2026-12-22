@@ -176,7 +176,7 @@ describe('ranges', () => {
   })
 
   it('keeps room for a two-digit day of every month', () => {
-    expect(widestValues('en-US', false).split('\n')).toHaveLength(12)
+    expect(widestValues('en-US', false)).toHaveLength(12)
     expect(widestValues('en-US', false)).toContain('Sep 28, 2024')
     expect(widestValues('pl', true)).toContain('28 paź 2024, 22:48')
     expect(widestSpans('en-US')).toContain('Nov 28, 2024 – Nov 28, 2025')

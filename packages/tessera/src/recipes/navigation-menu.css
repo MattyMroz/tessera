@@ -3,8 +3,8 @@
     container-type: inline-size;
     min-inline-size: 0;
 
-    & > [data-slot='lane'] {
-      position: relative;
+    &:not([data-room]) > [data-slot='lane'] {
+      overflow: clip;
     }
 
     & [data-slot='items'] {

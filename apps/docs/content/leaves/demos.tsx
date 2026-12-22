@@ -125,7 +125,7 @@ const LAYOUT: LeavesLayout = {
     type: 'split',
     id: 'window',
     axis: 'columns',
-    sizes: [0.3, 0.4, 0.3],
+    sizes: [0.32, 0.38, 0.3],
     children: [
       { type: 'leaf', id: 'left', panes: ['layers', 'files'], active: 'layers', bar: 'labels' },
       { type: 'leaf', id: 'centre', panes: ['poster'], active: 'poster', bar: 'hidden' },
@@ -390,9 +390,11 @@ function Player() {
     return () => clearInterval(clock)
   }, [playing])
   return (
-    <div className="flex flex-col items-start gap-card px-card py-group">
-      <Progress label="Long street" value={seconds} max={SONG} format={time} />
+    <div className="flex items-center gap-card px-card py-group">
       <Button variant="soft" icon={playing ? <Pause /> : <Play />} aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPlaying(!playing)} />
+      <div className="min-w-0 flex-1">
+        <Progress label="Long street" value={seconds} max={SONG} format={time} />
+      </div>
     </div>
   )
 }

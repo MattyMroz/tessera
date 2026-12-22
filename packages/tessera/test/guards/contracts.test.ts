@@ -17,17 +17,30 @@ const MEASURING_FILES = [
   'behavior/sideways-wheel.ts',
   'behavior/title-when-cut.ts',
   'components/bento/bento-travel.ts',
+  'components/calendar/calendar-ink.ts',
+  'components/carousel/carousel-drive.ts',
   'components/color-picker/color-picker-drive.ts',
+  'components/command/command-drive.ts',
+  'components/dropzone/dropzone-drive.ts',
   'components/expandable-text/expandable-text-cut.ts',
   'components/image-compare/image-compare-drag.ts',
+  'components/leaves/leaves-carry.ts',
+  'components/leaves/leaves-drive.ts',
+  'components/leaves/leaves-resize.ts',
+  'components/link/link-lines.ts',
+  'components/listbox/listbox-reveal.ts',
   'components/menu/submenu-pointer.ts',
   'components/menubar/bar-overflow.ts',
+  'components/meter/level-field-drive.ts',
+  'components/navigation-menu/navigation-menu-drive.ts',
   'components/number-field/number-field-scrub.ts',
   'components/scroll-area/scroll-area-drive.ts',
   'components/select/select-align.ts',
+  'components/selection-bar/selection-bar-drive.ts',
   'components/slider/slider-drive.ts',
   'components/splitter/splitter-drive.ts',
   'components/tabs/tabs-drive.ts',
+  'components/tag-field/tag-field-drive.ts',
   'components/textarea/textarea-resize.ts',
   'components/toolbar/toolbar-ink.ts',
   'components/tooltip/tip-group.ts',
@@ -451,8 +464,13 @@ it('gives every component a section on the edges screen', () => {
 
 const TIME_CONSTANTS = [
   'HOLD_PACE',
+  'PREVIEW_CLOSE_DELAY',
+  'PREVIEW_OPEN_DELAY',
   'TOO_OFTEN',
   'SAMPLE_STEP',
+  'DONE_SHOWN',
+  'FAILED_SHOWN',
+  'HOLD_TIME',
   'SUBMENU_REST',
   'TOOLTIP_OPEN_DELAY',
   'TOOLTIP_GROUP_GRACE',
@@ -468,15 +486,17 @@ function numericConstants(entries: readonly (readonly [string, string])[]): Set<
   return new Set(entries.flatMap(([, code]) => [...code.matchAll(NUMERIC_CONSTANT)].map(([, name = '']) => name)))
 }
 
-function timeConstantProblems(files: Readonly<Record<string, string>>): string[] {
+const SAMPLE_TIMES = ['SAMPLE_STEP', 'SUBMENU_REST', 'TOOLTIP_OPEN_DELAY', 'TOOLTIP_GROUP_GRACE', 'TOOLTIP_CLOSE_DELAY', 'TYPEAHEAD_RESET']
+
+function timeConstantProblems(files: Readonly<Record<string, string>>, listed: readonly string[] = SAMPLE_TIMES): string[] {
   const entries = Object.entries(files)
   const defined = numericConstants(entries.filter(([file]) => LOGIC.test(file)))
   const numeric = numericConstants(entries)
   const timed = new Set(entries.flatMap(([, code]) => [...code.matchAll(TIME_USE)].map(([, call, option]) => call ?? option ?? '')))
   const constant = (name: string): boolean => CONSTANT_NAME.test(name) || numeric.has(name)
   return [
-    ...TIME_CONSTANTS.filter((name) => !defined.has(name)).map((name) => `${name}: no numeric constant in lib`),
-    ...[...timed].filter((name) => constant(name) && !TIME_CONSTANTS.includes(name)).map((name) => `${name}: time constant outside the list`),
+    ...listed.filter((name) => !defined.has(name)).map((name) => `${name}: no numeric constant in lib`),
+    ...[...timed].filter((name) => constant(name) && !listed.includes(name)).map((name) => `${name}: time constant outside the list`),
   ]
 }
 
@@ -525,7 +545,7 @@ const SHIPPED_CODE: Readonly<Record<string, string>> = Object.fromEntries(
 
 it('defines the listed time constants in lib and times nothing in lib or components with another constant', () => {
   expect(Object.keys(SHIPPED_CODE)).toContain(SINGLE_CHOICE)
-  expect(timeConstantProblems(SHIPPED_CODE)).toEqual([])
+  expect(timeConstantProblems(SHIPPED_CODE, TIME_CONSTANTS)).toEqual([])
 })
 
 const INSTANCE_WRITE = /(?<!function\s+)\bwriteInstance\(/

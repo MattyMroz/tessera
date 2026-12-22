@@ -6,7 +6,6 @@
 
   [data-search-field='button'] {
     --_rim: var(--ts-size-rail);
-    --_plate: calc(var(--ts-size-height) - var(--_rim) - var(--_rim));
     flex: none;
 
     &::before {
@@ -44,16 +43,18 @@
     }
 
     [data-variant='field'] > [data-slot='icon']:last-child > &:not(:last-child) {
+      --_plate: calc(var(--ts-size-height) - var(--_rim) - var(--_rim));
+      align-self: center;
       width: max(var(--_plate), var(--ts-size-box));
       min-width: 0;
+      height: max(var(--_plate), var(--ts-size-box));
       margin-inline-end: var(--ts-space-segment);
+      border-radius: calc(var(--ts-shape-control-radius) - var(--_rim));
     }
 
     &:not(:last-child)::before {
-      box-sizing: border-box;
-      inset-inline: 0;
-      inline-size: var(--_plate);
-      margin-inline: auto;
+      inset: calc(-1 * var(--ts-shape-stroke));
+      border-radius: inherit;
     }
   }
 
@@ -94,13 +95,20 @@
   }
 
   [data-search-field='button'][data-slot='clear'] {
-    :has(> [data-slot='input']) > [data-slot='icon'] > & {
-      transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover), scale var(--ts-motion-duration-press-out) var(--ts-motion-ease-press-out);
+    :has(> [data-slot='input']) > [data-slot='icon'] > &:not([data-pressing]) {
+      transition: scale var(--ts-motion-duration-press-out) var(--ts-motion-ease-press-out), opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover);
     }
 
     :has(> [data-slot='input']:is(:placeholder-shown, :disabled, [readonly])) > [data-slot='icon'] > & {
       visibility: hidden;
       opacity: 0;
+    }
+
+    & > [data-slot='icon'] {
+      transition: scale var(--ts-motion-duration-press-out) var(--ts-motion-ease-press-out);
+    }
+
+    :has(> [data-slot='input']:is(:placeholder-shown, :disabled, [readonly])) > [data-slot='icon'] > & > [data-slot='icon'] {
       scale: var(--ts-motion-appear-scale);
     }
 

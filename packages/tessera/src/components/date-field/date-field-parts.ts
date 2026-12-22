@@ -277,15 +277,15 @@ export function rangeMark(locale: string): string {
   return plainSpaces(RANGE_GLYPH.exec(shared.join(''))?.[0] ?? '')
 }
 
-function inEveryMonth(write: (day: string, month: number) => string): string {
-  return Array.from({ length: MONTHS }, (_, index) => write(dayText({ year: LEAP_YEAR, month: index + 1, day: WIDE_DAY }), index + 1)).join('\n')
+function inEveryMonth(write: (day: string, month: number) => string): readonly string[] {
+  return Array.from({ length: MONTHS }, (_, index) => write(dayText({ year: LEAP_YEAR, month: index + 1, day: WIDE_DAY }), index + 1))
 }
 
-export function widestValues(locale: string, withTimes: boolean): string {
+export function widestValues(locale: string, withTimes: boolean): readonly string[] {
   return inEveryMonth((day) => writeValue(withTimes ? `${day}T${WIDE_TIME}` : day, locale))
 }
 
-export function widestSpans(locale: string): string {
+export function widestSpans(locale: string): readonly string[] {
   return inEveryMonth((day, month) => writeRange([day, dayText({ year: LEAP_YEAR + 1, month, day: WIDE_DAY })], locale))
 }
 

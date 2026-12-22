@@ -26,11 +26,11 @@
   }
 
   @container (inline-size >= 400px) {
-    [data-component='card'] > [data-component='field']:not(:has(textarea)) {
+    [data-component='card'] > [data-component='field']:not(:has(textarea, [data-component='choice-card'])) {
       grid-template-columns: subgrid;
     }
 
-    [data-component='field']:not(:has(textarea)) {
+    [data-component='field']:not(:has(textarea, [data-component='choice-card'])) {
       grid-template-columns: auto auto;
       grid-auto-flow: row dense;
       justify-content: space-between;
@@ -38,24 +38,24 @@
       row-gap: 0;
     }
 
-    [data-component='field']:not(:has(textarea)) > [data-slot='label'] {
+    [data-component='field']:not(:has(textarea, [data-component='choice-card'])) > [data-slot='label'] {
       grid-column: 1;
       grid-row: 1;
     }
 
-    [data-component='field']:not(:has(textarea)) > [data-slot='description'] {
+    [data-component='field']:not(:has(textarea, [data-component='choice-card'])) > [data-slot='description'] {
       grid-column: 1;
     }
 
-    [data-component='field']:not(:has(textarea)) > [data-slot='error'] {
+    [data-component='field']:not(:has(textarea, [data-component='choice-card'])) > [data-slot='error'] {
       grid-column: span 1 / -1;
     }
 
-    [data-component='field']:not(:has(textarea)) > [data-slot='choice'] {
+    [data-component='field']:not(:has(textarea, [data-component='choice-card'])) > [data-slot='choice'] {
       justify-self: end;
     }
 
-    [data-component='field']:not(:has(textarea)):has(> [data-slot='choice']) {
+    [data-component='field']:not(:has(textarea, [data-component='choice-card'])):has(> [data-slot='choice']) {
       align-items: center;
     }
 

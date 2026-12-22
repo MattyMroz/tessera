@@ -35,6 +35,12 @@
     align-self: center;
   }
 
+  [data-component='date-field'] [data-slot='swap'] > [data-slot='swap-in'],
+  [data-component='date-field'] [data-slot='swap'] > [data-slot='room'] {
+    grid-row: 1;
+    grid-column: 1;
+  }
+
   [data-component='date-field'] [data-slot='between'] {
     flex: none;
   }
