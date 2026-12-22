@@ -699,9 +699,9 @@ const DISPLAY: readonly OverflowCase[] = [
             nextLabel="On"
             placeLabel={(at, count) => `${at} of ${count} ${text}`}
           >
-            <Card>{text}</Card>
-            <Card>{text}</Card>
-            <Card>{text}</Card>
+            <Text as="div">{text}</Text>
+            <Text as="div">{text}</Text>
+            <Text as="div">{text}</Text>
           </Carousel>
         ))}
       </>

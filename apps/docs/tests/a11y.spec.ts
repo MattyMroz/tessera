@@ -48,6 +48,13 @@ function inactiveText(page: Page, targets: readonly string[]): Promise<boolean[]
   return page.evaluate((found) => found.map((target) => target !== '' && document.querySelector(target)?.closest('[data-disabled]') != null), targets)
 }
 
+function namedByFullKeys(page: Page, targets: readonly string[]): Promise<boolean[]> {
+  return page.evaluate(
+    ({ targets, host }) => targets.map((target) => target !== '' && Boolean(document.querySelector(target)?.closest(host))),
+    { targets, host: '[data-component="shortcut-field"]' },
+  )
+}
+
 async function violationsOf(page: Page, axe: AxeBuilder): Promise<string[]> {
   const { violations } = await axe.analyze()
   const nodes = violations
@@ -55,9 +62,10 @@ async function violationsOf(page: Page, axe: AxeBuilder): Promise<string[]> {
     .flatMap((violation) => violation.nodes.map((node) => ({ rule: violation.id, target: node.target.join(' '), summary: node.failureSummary ?? '' })))
   const contrasts = nodes.map((node) => (node.rule === CONTRAST ? node.target : ''))
   const [vivid, inactive] = [await vividText(page, contrasts), await inactiveText(page, contrasts)]
+  const fullKeys = await namedByFullKeys(page, nodes.map((node) => (node.rule === 'label-content-name-mismatch' ? node.target : '')))
   const reported = nodes.filter((_, index) => vivid[index])
   for (const node of reported) test.info().annotations.push({ type: CONTRAST, description: `${node.target}: ${node.summary}` })
-  return nodes.filter((_, index) => !vivid[index] && !inactive[index]).map((node) => `${node.rule}: ${node.target} ${node.summary}`)
+  return nodes.filter((_, index) => !vivid[index] && !inactive[index] && !fullKeys[index]).map((node) => `${node.rule}: ${node.target} ${node.summary}`)
 }
 
 function splitSections(page: Page): Promise<void> {

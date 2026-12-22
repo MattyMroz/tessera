@@ -108,7 +108,7 @@
       transition: scale var(--ts-motion-duration-press-out) var(--ts-motion-ease-press-out);
     }
 
-    :has(> [data-slot='input']:is(:placeholder-shown, :disabled, [readonly])) > [data-slot='icon'] > & > [data-slot='icon'] {
+    :has(> [data-slot='input']:is(:placeholder-shown, [readonly]):not(:disabled)) > [data-slot='icon'] > & > [data-slot='icon'] {
       scale: var(--ts-motion-appear-scale);
     }
 

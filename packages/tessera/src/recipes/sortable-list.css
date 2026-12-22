@@ -130,6 +130,11 @@
         transition: scale var(--ts-motion-duration-press-out) var(--ts-motion-ease-press-out), opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover);
       }
 
+      &[data-variant='plain'] [data-slot='grip'] > [data-slot='handle'][data-pressing],
+      &[data-variant='plain'] > [data-slot='rows'] > [data-slot='row']:is(:hover, :focus-within, [data-lifted]) [data-slot='grip'] > [data-slot='handle'][data-pressing] {
+        transition: scale var(--ts-motion-duration-press-in) var(--ts-motion-ease-press-in);
+      }
+
       &[data-variant='plain'] > [data-slot='rows'] > [data-slot='row']:is(:hover, :focus-within, [data-lifted]) [data-slot='grip'] > [data-slot='handle'] {
         opacity: 1;
         transition: scale var(--ts-motion-duration-press-out) var(--ts-motion-ease-press-out);

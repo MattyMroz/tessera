@@ -3,6 +3,7 @@
 import { Card, CardHeader } from '@mattymroz/tessera/card'
 import { Carousel } from '@mattymroz/tessera/carousel'
 import { Text } from '@mattymroz/tessera/text'
+import FileText from 'lucide-react/icons/file-text'
 import { useId, type ComponentProps } from 'react'
 import { Edge, LONG } from '../edge'
 
@@ -46,7 +47,7 @@ export function CarouselEdge() {
           </div>
         ))}
       </Slides>
-      <Slides name="Thumbs" variant="single" thumbs={MANY.map((text) => <Text key={text}>{text}</Text>)}>
+      <Slides name="Thumbs" variant="single" thumbs={MANY.map((text) => <FileText key={text} aria-hidden="true" />)}>
         {MANY.map(tile)}
       </Slides>
       <Slides name="One slide" title={<Text variant="label">One slide</Text>}>

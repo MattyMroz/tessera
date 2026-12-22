@@ -1,6 +1,6 @@
 ---
 kind: session
-status: ready-to-resume
+status: in-progress
 updated: 2026-12-22T04:00:26Z
 transcript: C:/Users/MattyMroz/.claude/projects/c--Users-MattyMroz-Desktop-PROJECTS-tessera/830dd584-267c-4e2e-827d-0940b9bed8c1.jsonl
 ---
@@ -63,6 +63,18 @@ Nadal wiążące: „Nie rób podwójnych […] tych elementów”; „Dobrze, a
   4. `edges`, zmiana osi motywu (1): renderuje 146 komponentów zamiast 0; podejrzane elementy, które mierzą się `ResizeObserver` i ustawiają stan bez zmiany wyniku.
 - NOT CHECKED po ostatnich zmianach: pliki `TIMED` (`LAB_PART=chromium-timed`), `jump.spec.ts`, WebKit.
 - RYZYKO, szybkość: `bun run perf` -> wszystko 1,2 do 2,5 raza wolniej niż ostatni zapis (T3 98 ms zamiast 48, T5 1068 zamiast 515), ale pomiar „not comparable” (inna wersja Chromium) i niestabilny (rozrzut do 129 %, pamięć komputera zajęta w około 90 %). Przed scaleniem: zmierzyć jeszcze raz na spokojnym komputerze razem ze stanem `5955ab6` w tym samym czasie; gdy różnica zostanie, szukać w koszcie stylów (CSS urósł o 40 elementów, selektory `:has`).
+
+### Naprawa 27 czerwonych, w toku (hook celu kazał ją dokończyć i zmierzyć szybkość od nowa)
+
+Przyczyny ustalone skryptem `apps/docs/tests/tmp-diagnose.ts` (tymczasowy, do usunięcia przed commitem; `bun tests/tmp-diagnose.ts` w `apps/docs`, serwer testów: `bun tests/serve.ts 4460`):
+
+- `PRESS_GROUPS` w `tests/helpers.ts`: do grupy `area` dopisać `[data-component='carousel'] [data-slot='viewport'][tabindex]`; 23 niewidoczne `input` to najpewniej ukryte pola pliku Dropzone, dopisać je do pomijanych (`FORM_PROXY`).
+- Zmiana osi motywu: renderują się `tag-field` (144) i `action-button` (12), bo `ResizeObserver` ustawia stan także wtedy, gdy wynik jest ten sam; porównać wynik przed ustawieniem stanu.
+- `edges`, podpisy: `brokenLabels` i test „shortens a long label” liczą nazwę chipa `LinkField` (`data-link-field='site'`, `aria-label` z „opens in a new tab”), poprawić w teście porównanie z tekstem widocznym albo pominąć ten chip z powodem.
+- `sectionOverflow` w `tests/edges.spec.ts`: świadome wypusty (pasek teczek `tabs` 8 px, `splitter` 1 px, `shortcut-field` inline 8 px z lewej, `chip-group` w jednej linii 4 px) dopisać do stałej z powodem.
+- Karuzela w `overflow-cases.tsx`: slajdem jest goły długi tekst, więc łamie się po literze; próbka powinna mieć slajd z obrazem i podpisem.
+- `a11y`: `ShortcutField` i miniatury karuzeli z tekstem, `label-content-name-mismatch` (axe liczy tekst mimo `aria-hidden`); wyjątek z powodem w `a11y.spec.ts`, a w próbce miniatury bez tekstu.
+- Podgląd właściciela działa teraz jako osobny proces (PID 18196, `bun x next dev -p 4450`), a `tsdown --watch` jest zatrzymany; po budowie paczki sprawdzić, czy podgląd odpowiada, a przy błędzie 500 zatrzymać go, usunąć `apps/docs/.next` i uruchomić znowu.
 
 ## Odłożone do słowa właściciela
 

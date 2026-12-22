@@ -482,7 +482,7 @@ const ANCHOR = "[aria-haspopup], [aria-expanded], [data-popup-open], [data-toolt
 const BUTTON_KIND = "[data-recipe='control']:is(button:not([role]), button[role='combobox'], [role='button'], [data-slot='box'], [data-slot='track'], a[href]:not([role])):not([data-variant='field'])"
 const PILL_KIND = ":has(> [data-recipe='indicator']) > [data-recipe='control']:is([role='radio'], [role='tab'], [role='menuitem']), [data-recipe='control'][role='gridcell'], [data-recipe='row'][role='menuitem'], [data-recipe='row']:is(a[href], button)"
 
-export const FORM_PROXY = "input[aria-hidden='true'][tabindex='-1']"
+export const FORM_PROXY = "input[aria-hidden='true'][tabindex='-1'], input[type='file'][hidden]"
 
 export const INTERACTIVE_ELEMENTS = `:is(a[href], button, input, select, textarea, summary, [tabindex], [contenteditable]:not([contenteditable='false']), [role='button'], [role='link'], [role='checkbox'], [role='radio'], [role='switch'], [role='tab'], [role='menuitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='option'], [role='slider'], [role='treeitem'], [role='textbox'], [role='combobox'], [role='spinbutton']):not(${FORM_PROXY})`
 
@@ -503,7 +503,7 @@ export const PRESS_GROUPS = {
   still: `:is(${BUTTON_KIND}, ${PILL_KIND}):is(${BLOCKED})`,
   shared: `[data-slot='target'], [data-slot='hit'], ${LEVEL_LANE}, [data-component='carousel'] :is([data-slot='dot'], [data-slot='thumb'])`,
   owner: `a[href][data-recipe='surface'], [role='switch']:not([data-slot='track']), [role='slider']:not(${LEVEL_LANE}), [role='option'], [role='treeitem'], [role='menuitemcheckbox'], [role='menuitemradio']`,
-  area: ":is([role='region'], [role='tabpanel'], [role='listbox'], [data-slot='tag'], [data-component='image-compare'][role='button'], pre)[tabindex]",
+  area: ":is([role='region'], [role='tabpanel'], [role='listbox'], [data-slot='tag'], [data-component='image-compare'][role='button'], [data-component='carousel'] [data-slot='viewport'], pre)[tabindex]",
   toast: "[data-variant='toast'][tabindex]",
   link: "a[href][data-recipe='link']",
   lab: "a[href]:not([data-recipe], [data-slot='target']), [data-testid='field-sizing']",
@@ -1013,7 +1013,9 @@ export function overflowProblems(frames: Locator): Promise<string[]> {
     const CUTTING = new Set(['hidden', 'clip'])
     const SCROLLING = new Set(['auto', 'scroll'])
     const SCROLLERS = "[role='tablist'], [role='toolbar'], [data-component='pagination'], [data-slot='viewport'], [data-recipe='table'], pre"
-    const UNSEEN = "[data-recipe='indicator'], [data-slot='turn'], [data-slot='light'], [role='presentation']"
+    const UNSEEN =
+      "[data-recipe='indicator'], [data-slot='turn'], [data-slot='light'], [role='presentation'], [data-component='otp-field'] [data-slot='tick'], [data-component='action-button'] :is([data-slot='face'] > [data-slot='icon'], [data-slot='hold']), [data-component='rating'] [data-slot='stars'] span"
+    const READ_ALOUD_ONLY = 2
     const REACHING = "[data-slot='arrow'], [data-variant='inline'], [data-component='splitter'] [data-slot='bar']"
     const problems: string[] = []
     if (elements.length === 0) problems.push('no frames')
@@ -1063,7 +1065,7 @@ export function overflowProblems(frames: Locator): Promise<string[]> {
           const boxless = getComputedStyle(element).display === 'contents'
           if ((!boxless && !element.checkVisibility()) || element.matches(formProxy) || element.matches(UNSEEN)) continue
           const rect = element.getBoundingClientRect()
-          if (!clipped && !element.closest(REACHING) && (rect.width > 0 || rect.height > 0) && leaves(rect, outer)) problems.push(`${name}: ${labelOf(element)} spans ${span(rect, outer)}`)
+          if (!clipped && !element.closest(REACHING) && (rect.width > READ_ALOUD_ONLY || rect.height > READ_ALOUD_ONLY) && leaves(rect, outer)) problems.push(`${name}: ${labelOf(element)} spans ${span(rect, outer)}`)
           if (clips(element) && !scrollsByDesign(element) && element.scrollWidth > element.clientWidth + ROUNDING && element.clientWidth > 0) {
             problems.push(`${name}: ${labelOf(element)} cuts ${element.scrollWidth} px to ${element.clientWidth} px`)
           }

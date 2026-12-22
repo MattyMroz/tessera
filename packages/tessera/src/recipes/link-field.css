@@ -48,6 +48,10 @@
       pointer-events: none;
     }
 
+    & [data-slot='icon'] > [data-link-field='site'] {
+      min-block-size: min(var(--ts-size-box), var(--ts-size-height));
+    }
+
     & [data-slot='icon']:has(> [data-link-field='copy']):not(:has(> [data-link-field='remove'])) {
       margin-inline-end: calc(var(--_rim) - var(--ts-space-segment));
     }

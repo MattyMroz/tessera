@@ -11,7 +11,9 @@
     }
 
     & > [data-slot='pair'] > [data-slot='label'] {
+      max-inline-size: calc(var(--ts-type-measure-min) + var(--ts-type-measure-min));
       color: var(--ts-color-secondary-label);
+      overflow-wrap: anywhere;
     }
 
     & > [data-slot='pair'] > [data-slot='value'] {

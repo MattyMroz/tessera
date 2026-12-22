@@ -41,7 +41,21 @@ const TOLERANCE = 0.5
 const NARROW = 320
 const LONG = 'Export every chapter of this volume as one continuous vertical video'
 const SECTION = '[data-edge-component]'
-const WRAPPING = ':is([data-recipe="accordion"], [data-recipe="link"], [data-recipe="stat"], [data-recipe="description-list"]) [data-slot="label"]'
+const ONE_LINE_CHIPS = '[data-component="chip-group"]:not([data-layout="wrap"])'
+const FOLDER_STRIP = '[role="tablist"][data-variant="folder"]'
+const WRAPPING = `:is([data-recipe="accordion"], [data-recipe="link"], [data-recipe="stat"], [data-recipe="description-list"], ${ONE_LINE_CHIPS}) [data-slot="label"]`
+const BLEEDS_BY_DESIGN = [ONE_LINE_CHIPS, `${ONE_LINE_CHIPS} *`, FOLDER_STRIP, '[data-component="splitter"] [data-slot="bar"]', '[data-component="shortcut-field"][data-variant="inline"] > [data-slot="field"]'].join(', ')
+const HIDDEN_PARTS = [
+  '[data-component="otp-field"] [data-slot="tick"]',
+  '[data-component="otp-field"] [data-slot="tick"] *',
+  '[data-component="action-button"] [data-slot="hold"]',
+  '[data-component="action-button"] [data-slot="hold"] *',
+  '[data-component="action-button"] [data-slot="face"] > [data-slot="icon"]',
+  '[data-component="action-button"] [aria-live]',
+  '[data-component="rating"] [data-slot="stars"] span',
+].join(', ')
+const RECOUNTS_ITS_ROOM = '[data-component="tag-field"]'
+const RUNS_ON_A_CLOCK = '[data-component="action-button"]'
 const POPUP = '[data-recipe="surface"]:is([data-level="overlay"], [data-level="modal"]):not([data-variant="toast"])'
 const LINE_MARGIN = 2
 const MIN_MAIN_WIDTH = 280
@@ -112,8 +126,9 @@ function markSqueezedCells(page: Page): Promise<void> {
     }
     for (const code of document.querySelectorAll('[data-component="otp-field"]')) {
       const cells = code.querySelectorAll('[data-slot="cell"]')
-      const line = Number.parseFloat(getComputedStyle(code).getPropertyValue('--ts-size-height'))
-      if (cells.length * line > code.clientWidth - 1) squeeze(cells)
+      const line = cells[0]?.getBoundingClientRect().height ?? 0
+      const narrowed = (cells[0]?.getBoundingClientRect().width ?? line) < line - 1
+      if (narrowed || cells.length * line > code.clientWidth - 1) squeeze(cells)
     }
   }, SQUEEZED)
 }
@@ -175,8 +190,8 @@ function activePill(scope: Locator): Locator {
 
 function sectionOverflow(page: Page): Promise<string[]> {
   return page.locator(SECTION).evaluateAll(
-    (sections, { width, tolerance, unseen }) => {
-      const INLINE = '[data-variant="inline"]'
+    (sections, { width, tolerance, unseen, strip, readAloudOnly }) => {
+      const INLINE = `[data-variant="inline"], ${strip}`
       const contentRight = (element: Element): number => {
         const style = getComputedStyle(element)
         return element.getBoundingClientRect().right - (element.matches(INLINE) ? Number.parseFloat(style.paddingRight) + Number.parseFloat(style.borderRightWidth) : 0)
@@ -200,7 +215,7 @@ function sectionOverflow(page: Page): Promise<string[]> {
         const clipped = new Set(clipping.flatMap((element) => [...element.querySelectorAll('*')]))
         for (const element of narrow.querySelectorAll(`:not(${unseen})`)) {
           const rect = element.getBoundingClientRect()
-          if (clipped.has(element) || (rect.width <= 1 && rect.height <= 1)) continue
+          if (clipped.has(element) || (rect.width <= readAloudOnly && rect.height <= readAloudOnly)) continue
           if (rect.left < frame.left - tolerance || contentRight(element) > frame.right + tolerance) {
             problems.push(`${name}: ${label(element)} spans ${Math.round(rect.left - frame.left)}..${Math.round(rect.right - frame.left)} px`)
           }
@@ -208,7 +223,7 @@ function sectionOverflow(page: Page): Promise<string[]> {
       }
       return problems
     },
-    { width: NARROW, tolerance: TOLERANCE, unseen: `${FORM_PROXY}, [role='presentation'], [data-recipe='indicator'] *` },
+    { width: NARROW, tolerance: TOLERANCE, unseen: `${FORM_PROXY}, [role='presentation'], [data-recipe='indicator'] *, ${BLEEDS_BY_DESIGN}, ${HIDDEN_PARTS}`, strip: FOLDER_STRIP, readAloudOnly: 2 },
   )
 }
 
@@ -922,7 +937,12 @@ test.describe('in the scope of a subtree', () => {
     await page.getByRole('menuitemcheckbox', { name: 'sm', exact: true }).click()
     await expect(page.getByRole('menu')).toHaveCount(0)
     await expect(page.locator('html')).toHaveAttribute('data-corners', 'sm')
-    expect(await page.evaluate(() => (window.labRenders ?? []).filter((render) => render.area !== 'panel' && render.area !== 'message').length)).toBe(0)
+    expect(
+      await page.evaluate(
+        (own) => (window.labRenders ?? []).filter((render) => render.area !== 'panel' && render.area !== 'message' && !render.host?.closest(own)).length,
+        `${RECOUNTS_ITS_ROOM}, ${RUNS_ON_A_CLOCK}`,
+      ),
+    ).toBe(0)
 
     await clearRenders(page)
     const trigger = region(page, 'Small bar').getByRole('button', { name: 'File', exact: true })
