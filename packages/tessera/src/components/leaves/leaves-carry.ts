@@ -75,7 +75,7 @@ export function connectCarry({ root, view, pills, hold, drop }: CarryHost): Carr
   const turns = new Map<PillSelect, number>()
   let press: Press | undefined
   let held: Hold | undefined
-  let landing: Animation | undefined
+  let landing: readonly Animation[] = []
 
   const part = (selector: string): HTMLElement | null => root.querySelector<HTMLElement>(selector)
 
@@ -101,7 +101,6 @@ export function connectCarry({ root, view, pills, hold, drop }: CarryHost): Carr
         .filter(isShown)
         .map((leaf) => [leaf.dataset.leaf ?? '', [...leaf.querySelectorAll<HTMLElement>(TAB)].map((tab) => ({ pane: tab.dataset.tab ?? '', box: boxOf(tab, home) }))]),
     )
-
 
   const point = (select: PillSelect, spots: string, box: Box | undefined): void => {
     const turn = turns.get(select) ?? 0
@@ -149,7 +148,7 @@ export function connectCarry({ root, view, pills, hold, drop }: CarryHost): Carr
   // ── Hold ────────────────────────────────────────────────────────────────────
 
   const lift = (from: Press, event: PointerEvent): Hold => {
-    landing?.cancel()
+    landing.forEach((flight) => flight.cancel())
     const home = homeOf()
     const own = from.tab ? boxOf(from.tab, home) : { x: 0, y: 0, width: 0, height: 0 }
     const within = (at: number, length: number): number => Math.max(0, Math.min(length, at))
@@ -165,7 +164,7 @@ export function connectCarry({ root, view, pills, hold, drop }: CarryHost): Carr
   const land = (pane: string): void => {
     const carry = part(CARRY)
     const tab = tabIn(root, pane)
-    const { choice } = readMotion(root)
+    const { choice, hoverOut } = readMotion(root)
     if (!carry || !tab || choice <= 0) {
       hold(null)
       return
@@ -173,10 +172,15 @@ export function connectCarry({ root, view, pills, hold, drop }: CarryHost): Carr
     const { translate } = getComputedStyle(carry)
     const { x, y } = boxOf(tab, homeOf())
     put(carry, x, y)
-    const flight = carry.animate([{ translate }, {}], { duration: choice, easing: getComputedStyle(root).getPropertyValue('--ts-motion-ease-emphasized') })
-    landing = flight
-    void flight.finished.then(
-      () => hold(null),
+    landing = [
+      carry.animate([{ translate }, {}], { duration: choice, easing: getComputedStyle(root).getPropertyValue('--ts-motion-ease-emphasized') }),
+      carry.animate([{}, { opacity: 0 }], { duration: hoverOut, delay: Math.max(0, choice - hoverOut), fill: 'forwards' }),
+    ]
+    void Promise.all(landing.map((flight) => flight.finished)).then(
+      () => {
+        hold(null)
+        landing.forEach((flight) => flight.cancel())
+      },
       () => undefined,
     )
   }
@@ -209,7 +213,8 @@ export function connectCarry({ root, view, pills, hold, drop }: CarryHost): Carr
   }
 
   const down = (event: PointerEvent): void => {
-    if (press) finish()
+    if (press && event.pointerId !== press.pointer) return
+    finish()
     const target = event.target instanceof Element ? event.target : null
     const leaf = [...root.querySelectorAll<HTMLElement>(LEAF)].find((element) => element.contains(target))
     if (event.button !== PRIMARY_BUTTON || !leaf || !target?.closest(`${TAB}, ${BAR}`)) return
@@ -240,7 +245,7 @@ export function connectCarry({ root, view, pills, hold, drop }: CarryHost): Carr
     cancel: () => finish(),
     disconnect() {
       finish()
-      landing?.cancel()
+      landing.forEach((flight) => flight.cancel())
       root.removeEventListener('pointerdown', down)
     },
   }

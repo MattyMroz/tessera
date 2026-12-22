@@ -1,2 +1,153 @@
 @layer components {
+  [data-recipe='otp-field'] {
+    --_line: calc(var(--ts-shape-stroke) + var(--ts-shape-stroke));
+    --_dash: calc(var(--ts-size-rail) + var(--ts-size-rail));
+    max-inline-size: 100%;
+
+    & > [data-slot='part'] {
+      min-inline-size: 0;
+    }
+
+    &[data-variant='field'] > [data-slot='part'] {
+      --_step: var(--ts-state-rest);
+      --_edge: transparent;
+      position: relative;
+      isolation: isolate;
+      border-radius: var(--ts-shape-control-radius);
+      corner-shape: var(--ts-shape-control-corner);
+    }
+
+    &[data-variant='field'] > [data-slot='part']::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      box-sizing: border-box;
+      border: var(--ts-shape-stroke) solid var(--_edge);
+      border-radius: inherit;
+      corner-shape: inherit;
+      background: color-mix(in oklab, var(--ts-state-ink) calc(var(--_step) * 100%), transparent);
+      pointer-events: none;
+    }
+
+    @media (hover: hover) {
+      &[data-variant='field'] > [data-slot='part']:hover:not(:has([data-slot='input']:is(:disabled, [readonly]))) {
+        --_step: var(--ts-state-hover);
+      }
+    }
+
+    &[data-variant='field'] > [data-slot='part']:has([data-slot='input']:is([aria-invalid='true'], :user-invalid)) {
+      --_edge: var(--ts-state-invalid-color);
+    }
+
+    &[data-variant='field'] > [data-slot='part']:has([data-slot='input']:focus-visible) {
+      outline: var(--ts-shape-stroke) solid var(--ts-focus-field-color);
+      outline-offset: calc(-1 * var(--ts-shape-stroke));
+      box-shadow: 0 0 0 var(--ts-focus-halo) var(--ts-focus-halo-color);
+    }
+
+    &[data-variant='field'] > [data-slot='part']:has([data-slot='input']:disabled) {
+      opacity: var(--ts-state-disabled);
+    }
+
+    & > [data-slot='dash'],
+    & [data-slot='cell']::after {
+      inline-size: var(--_dash);
+      block-size: var(--_line);
+      border-radius: var(--ts-shape-stroke);
+      background: var(--ts-color-tertiary-label);
+    }
+
+    & [data-slot='cell'] {
+      position: relative;
+      isolation: isolate;
+      box-sizing: border-box;
+      inline-size: var(--ts-size-height);
+      block-size: var(--ts-size-height);
+      min-inline-size: 0;
+      padding: 0;
+      color: var(--ts-color-label);
+      font-size: var(--ts-size-icon);
+      line-height: 1;
+      font-weight: var(--ts-type-weight-medium);
+      font-variant-numeric: tabular-nums;
+      cursor: text;
+    }
+
+    & [data-slot='cell']::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      margin: auto;
+      pointer-events: none;
+      transition: opacity var(--ts-motion-duration-press-in) var(--ts-motion-ease-out);
+    }
+
+    & [data-slot='cell'][data-filled]::after {
+      opacity: 0;
+    }
+
+    & [data-slot='cell']:has(> [data-slot='input']:focus)::after {
+      background: var(--ts-color-label);
+    }
+
+    & [data-slot='input'] {
+      position: absolute;
+      inset: calc(-1 * var(--ts-shape-stroke));
+      box-sizing: border-box;
+      inline-size: calc(100% + var(--ts-shape-stroke) + var(--ts-shape-stroke));
+      block-size: calc(100% + var(--ts-shape-stroke) + var(--ts-shape-stroke));
+      margin: 0;
+      padding: 0;
+      border: 0;
+      outline: none;
+      background: transparent;
+      color: transparent;
+      caret-color: transparent;
+      text-align: center;
+      cursor: inherit;
+    }
+
+    & [data-slot='input']::selection {
+      background: transparent;
+      color: transparent;
+    }
+
+    & [data-slot='digit'] {
+      pointer-events: none;
+      opacity: 0;
+      scale: var(--ts-motion-appear-scale);
+      text-box: trim-both cap alphabetic;
+    }
+
+    & [data-slot='cell'][data-filled] > [data-slot='digit'] {
+      opacity: 1;
+      scale: none;
+      transition: opacity var(--ts-motion-duration-follow) var(--ts-motion-ease-out), scale var(--ts-motion-duration-choice) var(--ts-motion-ease-elastic);
+    }
+
+    & [data-slot='digit'] > [data-slot='dot'] {
+      display: block;
+      inline-size: var(--_dash);
+      block-size: var(--_dash);
+      border-radius: 100%;
+      background: currentColor;
+    }
+
+    & [data-slot='tick'] {
+      inline-size: var(--ts-size-icon);
+      block-size: var(--ts-size-icon);
+      overflow: clip;
+      pointer-events: none;
+      translate: -100% 0;
+    }
+
+    & [data-slot='tick'] > svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+      stroke-width: var(--ts-size-icon-stroke);
+      translate: 100% 0;
+    }
+  }
 }

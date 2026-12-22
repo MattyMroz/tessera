@@ -93,6 +93,11 @@
 
       &:is([aria-haspopup], [aria-expanded], [data-popup-open], [data-tooltip-trigger]) {
         & > [data-slot='icon'],
+        & > [data-slot='label'] {
+          transform-origin: var(--ts-i-press-center) center;
+        }
+
+        & > [data-slot='icon'],
         & > [data-slot='label'],
         &::before {
           scale: var(--ts-motion-press-rest);

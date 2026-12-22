@@ -65,25 +65,29 @@ export type ChoiceCardProps = {
 
 type Group = { readonly multiple: boolean; readonly variant: ChoiceCardVariant; readonly name?: string | undefined }
 
-type MarkProps = Pick<ChoiceCardProps, 'value' | 'disabled'> & { readonly 'aria-labelledby': string; readonly 'aria-describedby': string | undefined }
+type MarkProps = {
+  readonly value: string
+  readonly disabled: boolean
+  readonly 'aria-labelledby': string
+  readonly 'aria-describedby': string | undefined
+}
 
 const GroupContext = createContext<Group | null>(null)
 
 // ── Cards ─────────────────────────────────────────────────────────────────────
 
-function CardMark({ disabled, ...props }: MarkProps) {
+function CardMark(props: MarkProps) {
   const { multiple, variant, name } = useHost(GroupContext, 'ChoiceCardGroup', 'ChoiceCard')
-  const shared = { ...props, disabled: disabled ?? false }
-  if (variant === 'slide') return <BaseRadio.Root {...shared} data-slot="target" data-focus="inset" />
+  if (variant === 'slide') return <BaseRadio.Root {...props} data-slot="target" data-focus="inset" />
   if (multiple) {
     return (
-      <BaseCheckbox.Root {...shared} ref={watchPresses} name={name} data-recipe="control" data-slot="box" data-focus="outer">
+      <BaseCheckbox.Root {...props} ref={watchPresses} name={name} data-recipe="control" data-slot="box" data-focus="outer">
         <Mark kind="check" />
       </BaseCheckbox.Root>
     )
   }
   return (
-    <BaseRadio.Root {...shared} ref={watchPresses} data-recipe="control" data-slot="box" data-focus="outer">
+    <BaseRadio.Root {...props} ref={watchPresses} data-recipe="control" data-slot="box" data-focus="outer">
       <Mark kind="dot" />
     </BaseRadio.Root>
   )
@@ -114,7 +118,7 @@ export function ChoiceCard({ value, title, description, trail, media, disabled }
           <span data-slot="picture">{media}</span>
         </span>
       )}
-      <CardMark value={value} disabled={disabled} aria-labelledby={titleId} aria-describedby={details === '' ? undefined : details} />
+      <CardMark value={value} disabled={disabled ?? false} aria-labelledby={titleId} aria-describedby={details === '' ? undefined : details} />
       <span data-slot="head">
         <span id={titleId} data-slot="title" data-recipe="text" data-variant="label">
           {title}

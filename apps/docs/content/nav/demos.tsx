@@ -23,6 +23,7 @@ const TEAM = [
   { href: '#settings', title: 'Settings', icon: <Settings2 />, count: undefined },
 ]
 const PAGES = ['Projects', 'Drafts', 'Archive', 'Members']
+const SITE = ['Guide', 'Examples', 'Prices', 'News']
 const SETTINGS = [
   { title: 'Appearance', text: 'Light or dark, the accent and the size of text.' },
   { title: 'Shortcuts', text: 'The keys of every command. Click one to change it.' },
@@ -105,6 +106,19 @@ export function Raised() {
         ))}
       </Nav>
     </div>
+  )
+}
+
+export function SiteHeader() {
+  const [page, setPage] = useState('Guide')
+  return (
+    <Nav aria-label="Site" orientation="horizontal">
+      {SITE.map((title) => (
+        <NavItem key={title} href={`#${title}`} current={page === title} onClick={() => setPage(title)}>
+          {title}
+        </NavItem>
+      ))}
+    </Nav>
   )
 }
 

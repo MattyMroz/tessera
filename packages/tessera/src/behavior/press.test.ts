@@ -29,19 +29,33 @@ class FakeDocument extends Listening {
   }
 }
 
+class FakePart {
+  readonly written = new Map<string, string>()
+  readonly style = { setProperty: (name: string, value: string) => this.written.set(name, value) }
+
+  constructor(readonly offsetLeft: number) {}
+}
+
 class FakeElement {
   readonly attributes = new Map<string, string>()
+  readonly clientWidth = 100
 
   constructor(
     readonly ownerDocument: FakeDocument,
-    readonly kind: { pressable?: boolean; blocked?: boolean; link?: boolean } = { pressable: true },
+    readonly kind: { pressable?: boolean; blocked?: boolean; link?: boolean; opener?: boolean } = { pressable: true },
+    readonly parts: readonly FakePart[] = [],
   ) {}
+
+  querySelectorAll(): readonly FakePart[] {
+    return this.parts
+  }
 
   closest(): FakeElement | null {
     return this.kind.pressable ? this : null
   }
 
   matches(selector: string): boolean {
+    if (selector.includes('aria-haspopup')) return Boolean(this.kind.opener)
     return selector === 'a[href]' ? Boolean(this.kind.link) : Boolean(this.kind.blocked)
   }
 
@@ -134,6 +148,19 @@ describe('trackPresses', () => {
     tracked.page.dispatchEvent(event('pointerdown', { target: button, at: 1000 }))
     tracked.view.dispatchEvent(event('pointerup', { at: 1150 }))
     expect(button.pressed).toBe(false)
+  })
+
+  it('squeezes the icon and the label of a button that opens something to the middle of the button', () => {
+    const tracked = setup()
+    stop = tracked.stop
+    const icon = new FakePart(16)
+    const label = new FakePart(37)
+    const opener = new FakeElement(tracked.page, { pressable: true, opener: true }, [icon, label])
+    const plain = new FakeElement(tracked.page, { pressable: true }, [new FakePart(16)])
+    tracked.page.dispatchEvent(event('pointerdown', { target: opener }))
+    tracked.page.dispatchEvent(event('pointerdown', { target: plain, pointerId: 2 }))
+    expect([icon, label].map((part) => part.written.get('--ts-i-press-center'))).toEqual(['34px', '13px'])
+    expect(plain.parts.map((part) => part.written.size)).toEqual([0])
   })
 
   it('ignores any button but the primary one, a target outside a pressable control and a blocked control', () => {

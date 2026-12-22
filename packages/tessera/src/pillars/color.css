@@ -7,20 +7,20 @@
 @layer theme {
   :root,
   [data-mode="light"] {
-    --ts-color-background: #fdfdfe;
-    --ts-color-secondary-background: #f9f9fb;
+    --ts-color-background: #fafafb;
+    --ts-color-secondary-background: #f6f6f8;
     --ts-color-tertiary-background: #ffffff;
     --ts-color-raised-background: #ffffff;
     --ts-color-inverse-background: #141417;
     --ts-color-chip: #ffffff;
     --ts-color-tooltip: #141417;
     --ts-color-label: #141417;
-    --ts-color-secondary-label: #64646d;
-    --ts-color-hint-label: #64646d;
+    --ts-color-secondary-label: #60606a;
+    --ts-color-hint-label: #60606a;
     --ts-color-tertiary-label: #a0a0a9;
     --ts-color-quaternary-label: #c9c9d0;
-    --ts-color-inverse-label: #fdfdfe;
-    --ts-color-tooltip-label: #fdfdfe;
+    --ts-color-inverse-label: #fafafb;
+    --ts-color-tooltip-label: #fafafb;
     --ts-color-inverse-hover: #2c2c31;
     --ts-color-inverse-press: #3d3d42;
     --ts-color-thumb: #ffffff;
@@ -43,26 +43,26 @@
   }
 
   [data-mode="dark"] {
-    --ts-color-background: #080808;
-    --ts-color-secondary-background: #0d0d0d;
-    --ts-color-tertiary-background: #121212;
-    --ts-color-raised-background: #1c1c1c;
+    --ts-color-background: #181818;
+    --ts-color-secondary-background: #202020;
+    --ts-color-tertiary-background: #242424;
+    --ts-color-raised-background: #282828;
     --ts-color-inverse-background: #ececec;
     --ts-color-chip: #393939;
     --ts-color-tooltip: #ececec;
     --ts-color-label: #ececec;
-    --ts-color-secondary-label: #b9b9b9;
+    --ts-color-secondary-label: #bababa;
     --ts-color-hint-label: #a2a2a2;
     --ts-color-tertiary-label: #7b7b7b;
     --ts-color-quaternary-label: #4b4b4b;
-    --ts-color-inverse-label: #080808;
-    --ts-color-tooltip-label: #080808;
+    --ts-color-inverse-label: #181818;
+    --ts-color-tooltip-label: #181818;
     --ts-color-inverse-hover: #dddddd;
     --ts-color-inverse-press: #cccccc;
     --ts-color-thumb: #ffffff;
-    --ts-color-separator: rgb(139 139 139 / 0.24);
-    --ts-color-opaque-separator: #2d2d2d;
-    --ts-color-control-border: rgb(139 139 139 / 0.74);
+    --ts-color-separator: rgb(139 139 139 / 0.2);
+    --ts-color-opaque-separator: #363636;
+    --ts-color-control-border: rgb(139 139 139 / 0.82);
     --ts-color-success: oklch(72% 0.155 151);
     --ts-color-warning: oklch(76% 0.145 60);
     --ts-color-danger: oklch(65% 0.185 24);
@@ -75,69 +75,69 @@
   }
 
   [data-mode="dark"][data-neutral="k1"] {
-    --ts-color-background: #08080a;
-    --ts-color-secondary-background: #0d0d10;
-    --ts-color-tertiary-background: #121215;
-    --ts-color-raised-background: #1c1c1f;
+    --ts-color-background: #18181b;
+    --ts-color-secondary-background: #202023;
+    --ts-color-tertiary-background: #242427;
+    --ts-color-raised-background: #28282b;
     --ts-color-inverse-background: #ececf0;
     --ts-color-chip: #38383c;
     --ts-color-tooltip: #ececf0;
     --ts-color-label: #ebebf2;
-    --ts-color-secondary-label: #b8b8bf;
+    --ts-color-secondary-label: #babac1;
     --ts-color-hint-label: #a1a1a8;
     --ts-color-tertiary-label: #7a7a80;
     --ts-color-quaternary-label: #4a4a50;
-    --ts-color-inverse-label: #08080a;
-    --ts-color-tooltip-label: #08080a;
+    --ts-color-inverse-label: #18181b;
+    --ts-color-tooltip-label: #18181b;
     --ts-color-inverse-hover: #dddde1;
     --ts-color-inverse-press: #cbccd0;
-    --ts-color-separator: rgb(138 138 145 / 0.24);
-    --ts-color-opaque-separator: #2c2c30;
-    --ts-color-control-border: rgb(138 138 145 / 0.74);
+    --ts-color-separator: rgb(138 138 145 / 0.2);
+    --ts-color-opaque-separator: #363639;
+    --ts-color-control-border: rgb(138 138 145 / 0.82);
   }
 
   [data-mode="dark"][data-neutral="k3"] {
-    --ts-color-background: #06080b;
-    --ts-color-secondary-background: #0b0d11;
-    --ts-color-tertiary-background: #101316;
-    --ts-color-raised-background: #1a1d20;
+    --ts-color-background: #15181c;
+    --ts-color-secondary-background: #1d2024;
+    --ts-color-tertiary-background: #212428;
+    --ts-color-raised-background: #25282c;
     --ts-color-inverse-background: #e8ecf2;
     --ts-color-chip: #36393d;
     --ts-color-tooltip: #e8ecf2;
     --ts-color-label: #e6edf5;
-    --ts-color-secondary-label: #b4bac2;
+    --ts-color-secondary-label: #b5bbc3;
     --ts-color-hint-label: #9da3ab;
     --ts-color-tertiary-label: #767b83;
     --ts-color-quaternary-label: #464b52;
-    --ts-color-inverse-label: #06080b;
-    --ts-color-tooltip-label: #06080b;
+    --ts-color-inverse-label: #15181c;
+    --ts-color-tooltip-label: #15181c;
     --ts-color-inverse-hover: #d9dee3;
     --ts-color-inverse-press: #c8ccd2;
-    --ts-color-separator: rgb(134 140 148 / 0.24);
-    --ts-color-opaque-separator: #2a2d31;
-    --ts-color-control-border: rgb(134 140 148 / 0.74);
+    --ts-color-separator: rgb(134 140 148 / 0.2);
+    --ts-color-opaque-separator: #33363b;
+    --ts-color-control-border: rgb(134 140 148 / 0.82);
   }
 
   [data-mode="dark"][data-neutral="k4"] {
-    --ts-color-background: #040405;
-    --ts-color-secondary-background: #070709;
-    --ts-color-tertiary-background: #0c0c0e;
-    --ts-color-raised-background: #151517;
+    --ts-color-background: #111113;
+    --ts-color-secondary-background: #19191b;
+    --ts-color-tertiary-background: #1d1d1f;
+    --ts-color-raised-background: #212123;
     --ts-color-inverse-background: #ececef;
     --ts-color-chip: #313133;
     --ts-color-tooltip: #ececef;
     --ts-color-label: #ebecf0;
-    --ts-color-secondary-label: #b9b9bd;
+    --ts-color-secondary-label: #bababe;
     --ts-color-hint-label: #a1a2a6;
     --ts-color-tertiary-label: #7a7a7f;
     --ts-color-quaternary-label: #4a4a4e;
-    --ts-color-inverse-label: #040405;
-    --ts-color-tooltip-label: #040405;
+    --ts-color-inverse-label: #111113;
+    --ts-color-tooltip-label: #111113;
     --ts-color-inverse-hover: #dddde0;
     --ts-color-inverse-press: #cccccf;
-    --ts-color-separator: rgb(139 139 143 / 0.24);
-    --ts-color-opaque-separator: #252527;
-    --ts-color-control-border: rgb(139 139 143 / 0.74);
+    --ts-color-separator: rgb(139 139 143 / 0.2);
+    --ts-color-opaque-separator: #2e2e30;
+    --ts-color-control-border: rgb(139 139 143 / 0.82);
   }
 
   :root,

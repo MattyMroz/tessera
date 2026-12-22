@@ -20,6 +20,8 @@ type Issue = {
   readonly changeStyle: (part: Partial<PageStyle>, text: string) => void
   readonly steps: readonly Step[]
   readonly goBack: (step: string) => void
+  readonly noted: boolean
+  readonly setNoted: (noted: boolean) => void
 }
 
 // ── Pages ─────────────────────────────────────────────────────────────────────
@@ -52,6 +54,7 @@ const IssueContext = createContext<Issue | null>(null)
 export function IssueProvider({ children }: { readonly children: ReactNode }) {
   const [number, showPage] = useState(FIRST_PAGE)
   const [steps, setSteps] = useState<readonly Step[]>([START])
+  const [noted, setNoted] = useState(true)
   const { style } = steps.at(-1) ?? START
 
   const changeStyle = (part: Partial<PageStyle>, text: string): void =>
@@ -63,7 +66,7 @@ export function IssueProvider({ children }: { readonly children: ReactNode }) {
 
   const goBack = (step: string): void => setSteps((before) => before.slice(0, before.findIndex(({ id }) => id === step) + 1))
 
-  return <IssueContext value={{ page: PAGES[number - 1] ?? COVER, number, showPage, style, changeStyle, steps, goBack }}>{children}</IssueContext>
+  return <IssueContext value={{ page: PAGES[number - 1] ?? COVER, number, showPage, style, changeStyle, steps, goBack, noted, setNoted }}>{children}</IssueContext>
 }
 
 export function useIssue(): Issue {

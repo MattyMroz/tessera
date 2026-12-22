@@ -76,33 +76,41 @@ function Choice({ name, note, children }: { readonly name: string; readonly note
   )
 }
 
-export function ThemeChoices({ full }: { readonly full?: boolean }) {
-  const { choices, setChoice, reset } = useTheme(mangashift)
-  const pick = (axis: Axis, value: string) => {
-    if (isChoice(axis, value)) setChoice(axis, value)
-  }
-  const pickColor = (color: string) => {
-    if (isAccentColor(color)) setChoice('accent', color)
-  }
-  const idle = (axis: Axis) => axis === 'sliding' && choices.motion === 'off'
+export function AccentChoice() {
+  const { choices, setChoice } = useTheme(mangashift)
   const own = HEX.test(choices.accent) ? choices.accent : undefined
+  const pick = (accent: string) => {
+    if (isChoice('accent', accent) || isAccentColor(accent)) setChoice('accent', accent)
+  }
 
   useEffect(() => {
     if (own !== undefined) remembered.color = own
   }, [own])
 
   return (
+    <Choice name="Accent" note={accentName(choices.accent)}>
+      <div className="max-w-70">
+        <SwatchGroup aria-label="Accent" value={choices.accent} onValueChange={pick}>
+          {Object.entries(ACCENT_COLORS).map(([accent, color]) => (
+            <Swatch key={accent} value={accent} color={color} aria-label={accent} />
+          ))}
+        </SwatchGroup>
+      </div>
+      <OwnColor color={own ?? remembered.color} chosen={own !== undefined} onChoose={pick} />
+    </Choice>
+  )
+}
+
+export function ThemeChoices({ full }: { readonly full?: boolean }) {
+  const { choices, setChoice, reset } = useTheme(mangashift)
+  const pick = (axis: Axis, value: string) => {
+    if (isChoice(axis, value)) setChoice(axis, value)
+  }
+  const idle = (axis: Axis) => axis === 'sliding' && choices.motion === 'off'
+
+  return (
     <div {...STILL} className="flex w-full min-w-0 max-w-84 flex-col gap-card">
-      <Choice name="Accent" note={accentName(choices.accent)}>
-        <div className="max-w-70">
-          <SwatchGroup aria-label="Accent" value={choices.accent} onValueChange={(value) => pick('accent', value)}>
-            {Object.entries(ACCENT_COLORS).map(([accent, color]) => (
-              <Swatch key={accent} value={accent} color={color} aria-label={accent} />
-            ))}
-          </SwatchGroup>
-        </div>
-        <OwnColor color={own ?? remembered.color} chosen={own !== undefined} onChoose={pickColor} />
-      </Choice>
+      <AccentChoice />
       {SCALES.map(({ axis, name }) => (
         <Slider
           key={axis}

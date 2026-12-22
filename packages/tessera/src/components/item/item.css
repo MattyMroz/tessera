@@ -50,18 +50,15 @@
   [data-component='item'] [data-slot='actions'] {
     display: flex;
     align-items: center;
-    gap: var(--ts-space-inset);
+    gap: var(--ts-space-group);
   }
 
   [data-component='item'] [data-slot='badge'] {
     flex: none;
   }
 
-  [data-component='item'] [data-slot='end'] {
-    gap: var(--ts-space-group);
-  }
-
   [data-component='item'] [data-slot='actions'] {
     flex-wrap: wrap;
+    gap: var(--ts-space-inset);
   }
 }

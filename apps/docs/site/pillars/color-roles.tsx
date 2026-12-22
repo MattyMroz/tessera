@@ -6,7 +6,8 @@ import { Separator } from '@mattymroz/tessera/separator'
 import { Text } from '@mattymroz/tessera/text'
 import { oklchOfLinear } from '@mattymroz/tessera/theme/color-math'
 import { COLOR_PAIRS, LEAST } from '@mattymroz/tessera/theme/color-spec'
-import { ROLE_GROUPS, type RoleFact, type RoleLook } from './color-facts'
+import { ROLE_GROUPS, type RoleFact } from './color-facts'
+import { Ground, HAIRLINE, Look } from './color-look'
 import { differencesIn, paintsIn, shownRatio, useBothModes, type Differences } from './color-measure'
 import { ColorScope, type Mode } from './color-scope'
 import { Painted } from './paint'
@@ -36,24 +37,14 @@ function readRoles(host: HTMLElement): RoleReadings {
 
 // ── Swatches ──────────────────────────────────────────────────────────────────
 
-function Look({ look, name }: { readonly look: RoleLook; readonly name: string }) {
-  const variable = `--ts-color-${name}` as const
-  if (look === 'plane') return <Painted className="block size-full" paint={{ background: variable }} />
-  if (look === 'line') return <Painted className="block h-px w-6" paint={{ background: variable }} />
-  if (look === 'fill') return <Painted className="block size-5" paint={{ background: variable, borderRadius: '--ts-space-card', boxShadow: '--ts-depth-raised-shadow' }} />
+function TwoModes({ fact: { look, name, on } }: { readonly fact: RoleFact }) {
   return (
-    <Painted data-recipe={look === 'code' ? 'code' : 'text'} data-variant={look === 'code' ? undefined : 'title'} paint={{ color: variable }}>
-      Aa
-    </Painted>
-  )
-}
-
-function TwoModes({ look, name }: { readonly look: RoleLook; readonly name: string }) {
-  return (
-    <Painted aria-hidden="true" className="grid h-11 w-22 grid-cols-2 overflow-clip" paint={{ borderRadius: '--ts-space-group', boxShadow: '--ts-depth-raised-shadow' }}>
+    <Painted aria-hidden="true" className="grid h-11 w-22 grid-cols-2 overflow-clip" values={HAIRLINE} paint={{ borderRadius: '--ts-space-group', boxShadow: '--_hairline' }}>
       {MODES.map(({ mode }) => (
-        <ColorScope key={mode} mode={mode} data-recipe="surface" data-variant="page" className="grid place-items-center">
-          <Look look={look} name={name} />
+        <ColorScope key={mode} mode={mode} data-recipe="surface" data-variant="page" className="grid">
+          <Ground on={on}>
+            <Look look={look} name={name} />
+          </Ground>
         </ColorScope>
       ))}
     </Painted>
@@ -66,12 +57,19 @@ function Measured({ fact, readings }: { readonly fact: RoleFact; readonly readin
   const difference = readings?.differences.get(fact.pair ?? '')
   const lightness = readings?.lightness.get(fact.name)
   const pair = PAIRS.find(({ name }) => name === fact.pair)
-  if (!pair || !difference) return <span className="tabular-nums">{lightness === undefined ? '' : `${(lightness * 100).toFixed(1)}%`}</span>
+  if (!pair) {
+    return (
+      <span className="flex flex-col">
+        <span>{lightness === undefined ? '…' : `${(lightness * 100).toFixed(1)}%`}</span>
+        <Text variant="description">lightness</Text>
+      </span>
+    )
+  }
   const least = LEAST[pair.kind]
   return (
     <span className="flex flex-col">
-      <span>{shownRatio(difference.value)}</span>
-      <Text variant="description">{difference.value < least ? `on ${difference.on}, under ${least}` : `on ${difference.on}`}</Text>
+      <span>{difference === undefined ? '…' : shownRatio(difference.value)}</span>
+      <Text variant="description">{difference === undefined ? 'on …' : difference.value < least ? `on ${difference.on}, under ${least}` : `on ${difference.on}`}</Text>
     </span>
   )
 }
@@ -81,7 +79,7 @@ function RoleRow({ fact, readings }: { readonly fact: RoleFact; readonly reading
     <li className="flex flex-col gap-3">
       <Separator />
       <div className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-4 gap-y-2 @2xl:grid-cols-[5.5rem_minmax(0,8fr)_minmax(0,3fr)_minmax(0,3fr)_minmax(0,9fr)]">
-        <TwoModes look={fact.look} name={fact.name} />
+        <TwoModes fact={fact} />
         <div className="flex min-w-0 flex-col items-start gap-1">
           <Code>{fact.name}</Code>
           <Text as="p">{fact.job}</Text>

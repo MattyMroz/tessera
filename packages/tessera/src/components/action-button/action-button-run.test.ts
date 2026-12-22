@@ -1,10 +1,16 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { createActionRun, DONE_SHOWN, FAILED_SHOWN, type ActionState } from './action-button-run'
+import { createActionRun, DONE_SHOWN, FAILED_SHOWN, placeOf, type ActionState } from './action-button-run'
 
 type Work = { readonly promise: Promise<void>; readonly resolve: () => void; readonly reject: (error: unknown) => void }
 
 function work(): Work {
-  return Promise.withResolvers<void>()
+  let resolve: Work['resolve'] = () => undefined
+  let reject: Work['reject'] = () => undefined
+  const promise = new Promise<void>((succeed, fail) => {
+    resolve = succeed
+    reject = fail
+  })
+  return { promise, resolve, reject }
 }
 
 function recorder() {
@@ -18,6 +24,15 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers()
+})
+
+it.each([
+  ['idle', 'working', 'past'],
+  ['working', 'working', 'now'],
+  ['done', 'working', 'next'],
+  ['failed', 'idle', 'next'],
+] as const)('puts the %s face, while %s is shown, in the %s place', (face, shown, place) => {
+  expect(placeOf(face, shown)).toBe(place)
 })
 
 it('leads the states of a promise from work to done and back to rest', async () => {

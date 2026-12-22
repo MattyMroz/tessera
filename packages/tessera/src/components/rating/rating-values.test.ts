@@ -1,10 +1,5 @@
 import { expect, it } from 'vitest'
-import { changedStars, shareOf, stepOf, valuesOf } from './rating-values'
-
-it('steps by a star, or by half a star on request', () => {
-  expect(stepOf(false)).toBe(1)
-  expect(stepOf(true)).toBe(0.5)
-})
+import { shareOf, valueOfKey, valuesOf } from './rating-values'
 
 it('gives a star one value, or two with halves', () => {
   expect(valuesOf(3, false)).toEqual([3])
@@ -22,11 +17,16 @@ it.each([
 })
 
 it.each([
-  [0, 3, [1, 2, 3]],
-  [3, 5, [4, 5]],
-  [5, 2, [3, 4, 5]],
-  [2.5, 3, [3]],
-  [3, 3, []],
-])('changes from %s to %s the stars %j', (from, to, stars) => {
-  expect(changedStars(from, to)).toEqual(stars)
+  ['Home', false, 1],
+  ['Home', true, 0.5],
+  ['End', true, 5],
+  ['3', false, 3],
+  ['5', true, 5],
+  ['6', false, undefined],
+  ['0', false, undefined],
+  [' ', false, undefined],
+  ['a', false, undefined],
+  ['Tab', false, undefined],
+] as const)('reads the key "%s" with halves %s as the rating %s of five', (key, halves, value) => {
+  expect(valueOfKey(key, 5, halves)).toBe(value)
 })

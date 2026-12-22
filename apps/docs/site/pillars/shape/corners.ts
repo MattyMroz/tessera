@@ -84,6 +84,26 @@ export function closedCurve(center: Point, radius: number, power: number): strin
   return `M${points.join('L')}Z`
 }
 
+export function outlineOf({ x, y, width, height, radius, power }: Omit<Corner, 'zoom'>): string {
+  const places = [
+    { x: x + width - radius, y: y + height - radius },
+    { x: x + radius, y: y + height - radius },
+    { x: x + radius, y: y + radius },
+    { x: x + width - radius, y: y + radius },
+  ]
+  const steps = POINTS / places.length
+  const points = places.flatMap((center, quarter) =>
+    Array.from({ length: steps + 1 }, (_, index) => {
+      const angle = ((quarter + index / steps) * Math.PI) / 2
+      const [cos, sin] = [Math.cos(angle), Math.sin(angle)]
+      const across = center.x + Math.sign(cos) * Math.abs(cos) ** (2 / power) * radius
+      const down = center.y + Math.sign(sin) * Math.abs(sin) ** (2 / power) * radius
+      return `${across.toFixed(2)} ${down.toFixed(2)}`
+    }),
+  )
+  return `M${points.join('L')}Z`
+}
+
 export function shown(pixels: number): string {
   return String(Number(pixels.toFixed(1)))
 }

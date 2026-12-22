@@ -112,17 +112,18 @@ export function Reading() {
 export function InForm() {
   const [plan, setPlan] = useState('')
   const [asked, setAsked] = useState(false)
+  const missing = asked && plan === ''
   return (
     <div className="w-80 max-w-full">
       <Card container>
-        <Field invalid={asked && plan === ''}>
+        <Field invalid={missing}>
           <FieldLabel>Plan</FieldLabel>
           <ChoiceCardGroup variant="row" value={plan} onValueChange={setPlan}>
             <ChoiceCard value="solo" title="Solo" description="One person, five projects" trail="$0" />
             <ChoiceCard value="team" title="Team" description="Up to ten people" trail="$24" />
             <ChoiceCard value="studio" title="Studio" description="Opens in spring" trail="$60" disabled />
           </ChoiceCardGroup>
-          <FieldError match>Choose a plan to go on.</FieldError>
+          <FieldError match={missing}>Choose a plan to go on.</FieldError>
         </Field>
         <CardActions>
           <Button variant="solid" onClick={() => setAsked(true)}>

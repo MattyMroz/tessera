@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   addDays,
   addMonths,
-  bandOf,
   dayAfter,
   daysInMonth,
   isOutside,
@@ -113,26 +112,6 @@ describe('months', () => {
     expect(weekNumber(row('2027-01', MONDAY, 1), MONDAY)).toBe(1)
     expect(weekNumber(row('2027-01', SUNDAY, 0), SUNDAY)).toBe(1)
     expect(weekNumber(row('2027-01', SUNDAY, 1), SUNDAY)).toBe(2)
-  })
-})
-
-describe('bands', () => {
-  const span = spanOf('2026-12-10', '2026-12-22')
-
-  it.each([
-    [0, null],
-    [1, { start: 3, length: 4 }],
-    [2, { start: 0, length: 7 }],
-    [3, { start: 0, length: 2 }],
-    [4, null],
-  ])('covers the days of row %i that belong to the span', (index, expected) => {
-    expect(bandOf(row('2026-12', MONDAY, index), '2026-12', span)).toEqual(expected)
-  })
-
-  it('stops at the edge of the month', () => {
-    const long = spanOf('2026-12-28', '2027-01-05')
-    expect(bandOf(row('2026-12', MONDAY, 4), '2026-12', long)).toEqual({ start: 0, length: 4 })
-    expect(bandOf(row('2027-01', MONDAY, 0), '2027-01', long)).toEqual({ start: 4, length: 3 })
   })
 })
 

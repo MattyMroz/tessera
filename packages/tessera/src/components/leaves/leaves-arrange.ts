@@ -20,6 +20,8 @@ export type SplitPlace = { readonly sizes: readonly number[]; readonly least: re
 
 export type Edge = { readonly split: string; readonly index: number; readonly axis: LeavesAxis }
 
+export type NamedEdge = Edge & { readonly before: string }
+
 export type EdgePlace = Edge & { readonly box: Box }
 
 export type Arrangement = {
@@ -132,10 +134,10 @@ export function arrange(layout: LeavesLayout, least: LeastSize, frame: Frame): A
   return { leaves, splits, edges }
 }
 
-export function edgesOf(node: LayoutNode, folded: ReadonlySet<string>): readonly Edge[] {
+export function edgesOf(node: LayoutNode, folded: ReadonlySet<string>): readonly NamedEdge[] {
   if (node.type === 'leaf') return []
-  const open = node.children.map((child) => leavesOf(child).some(({ id }) => !folded.has(id)))
-  const own = node.children.flatMap((_, index) => (open[index] && open[index + 1] ? [{ split: node.id, index, axis: node.axis }] : []))
+  const open = node.children.map((child) => leavesOf(child).find(({ id }) => !folded.has(id)))
+  const own = open.flatMap((leaf, index) => (leaf && open[index + 1] ? [{ split: node.id, index, axis: node.axis, before: leaf.active }] : []))
   return [...own, ...node.children.flatMap((child) => edgesOf(child, folded))]
 }
 

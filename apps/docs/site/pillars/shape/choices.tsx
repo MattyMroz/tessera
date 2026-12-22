@@ -5,6 +5,7 @@ import { Input } from '@mattymroz/tessera/input'
 import type { Choices } from '@mattymroz/tessera/theme/theme'
 import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
 import { Versions, type Version } from '../versions'
+import { IconChoice } from './icon-end'
 import { NestingChoice } from './nesting'
 import { CORNER_TITLES, CURVE_TITLES } from './titles'
 
@@ -76,6 +77,7 @@ export function ShapeChoices() {
       <Versions name="pillar-shape" question="How round?" versions={CORNERS} />
       <NestingChoice />
       <Versions name="pillar-shape-curve" question="Which curve?" versions={CURVES} />
+      <IconChoice />
     </div>
   )
 }

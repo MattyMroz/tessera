@@ -1,5 +1,17 @@
 import type { ReactNode } from 'react'
 
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const START = 4
+const WORD = 3
+const INSIDE = 2
+const ELSEWHERE = 1
+const MISS = 0
+const MARKS = /\p{M}/gu
+const BREAKS = /[^\p{L}\p{N}]+/u
+const MOST_ROWS = 8
+const PEEK = 0.5
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export type CommandOption = {
@@ -18,19 +30,14 @@ export type CommandGroup = { readonly label?: string; readonly options: readonly
 
 export type CommandPage = {
   readonly title: string
-  readonly placeholder?: string
+  readonly back: string
+  readonly placeholder: string
   readonly groups: readonly CommandGroup[]
 }
 
-// ── Scores ────────────────────────────────────────────────────────────────────
+export type CommandRecent = { readonly label: string; readonly ids: readonly string[] }
 
-const START = 4
-const WORD = 3
-const INSIDE = 2
-const ELSEWHERE = 1
-const MISS = 0
-const MARKS = /\p{M}/gu
-const BREAKS = /[^\p{L}\p{N}]+/u
+// ── Scores ────────────────────────────────────────────────────────────────────
 
 export function folded(text: string): string {
   return text.toLocaleLowerCase().normalize('NFD').replace(MARKS, '').replaceAll('ł', 'l')
@@ -59,11 +66,9 @@ function scoreOf({ label, words }: CommandOption, group: string, terms: readonly
 export function searchGroups(groups: readonly CommandGroup[], query: string): readonly CommandGroup[] {
   const terms = wordsOf(query)
   if (terms.length === 0) return groups
-  const homes = new Map(groups.flatMap((group) => group.options.map(({ id }) => [id, group] as const)))
   return groups
     .map((group) => {
       const found = group.options
-        .filter(({ id }) => homes.get(id) === group)
         .map((option) => ({ option, score: scoreOf(option, group.label ?? '', terms) }))
         .filter(({ score }) => score > MISS)
         .toSorted((a, b) => b.score - a.score)
@@ -74,6 +79,29 @@ export function searchGroups(groups: readonly CommandGroup[], query: string): re
     .map(({ group }) => group)
 }
 
-export function rowsIn(groups: readonly CommandGroup[]): number {
-  return groups.reduce((rows, { label, options }) => rows + options.length + (label === undefined ? 0 : 1), 0)
+export function recentFirst(groups: readonly CommandGroup[], recent: CommandRecent | undefined): readonly CommandGroup[] {
+  const known = new Map(groups.flatMap(({ options }) => options.map((option) => [option.id, option] as const)))
+  const options = (recent?.ids ?? []).flatMap((id) => known.get(id) ?? [])
+  if (!recent || options.length === 0) return groups
+  const shown = new Set(options)
+  const rest = groups.map((group) => ({ ...group, options: group.options.filter((option) => !shown.has(option)) }))
+  return [{ label: recent.label, options }, ...rest.filter((group) => group.options.length > 0)]
+}
+
+export function pagesAt(groups: readonly CommandGroup[], path: readonly string[]): readonly CommandPage[] {
+  const [id, ...rest] = path
+  const page = groups.flatMap(({ options }) => options).find((option) => option.id === id)?.page
+  return page ? [page, ...pagesAt(page.groups, rest)] : []
+}
+
+// ── Rows ──────────────────────────────────────────────────────────────────────
+
+export function optionsIn(groups: readonly CommandGroup[]): number {
+  return groups.reduce((sum, { options }) => sum + options.length, 0)
+}
+
+export function rowsShown(groups: readonly CommandGroup[], wanted: number | undefined): number {
+  if (wanted !== undefined) return wanted + PEEK
+  const rows = optionsIn(groups) + groups.filter(({ label }) => label !== undefined).length
+  return rows === 0 || rows > MOST_ROWS ? MOST_ROWS + PEEK : rows
 }

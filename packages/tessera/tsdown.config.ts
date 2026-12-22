@@ -73,6 +73,6 @@ export default defineConfig(({ cwd = process.cwd(), watch }) => {
     deps: { neverBundle: [/^node:/], onlyBundle: [] },
     checks: { moduleLevelDirective: false },
     hooks: { 'build:done': () => writeChangedStyles(cwd) },
-    plugins: [babel({ plugins: [[reactCompiler, { target: '19', panicThreshold: 'all_errors' }]] })],
+    plugins: [babel({ plugins: [[reactCompiler, { target: '19', panicThreshold: watch ? 'none' : 'all_errors' }]] })],
   }
 })

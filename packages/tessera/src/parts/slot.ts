@@ -4,6 +4,8 @@ import { createContext, use, useLayoutEffect, useRef, type Context, type RefCall
 
 export type SlotOrder = readonly (string | null)[]
 
+const FREE_SLOT = 'media'
+
 export const SlotHost = createContext<string | null>(null)
 
 function misplacedPart(part: string, host: string, place: string): Error {
@@ -28,6 +30,7 @@ export function misplacedSlot(host: string, order: SlotOrder, slots: readonly (s
   let reached = 0
   let previous: string | null = null
   for (const found of slots) {
+    if (found === FREE_SLOT) continue
     const slot = found !== null && order.includes(found) ? found : null
     const rank = order.indexOf(slot)
     if (rank < reached) {

@@ -185,7 +185,7 @@ function Pad({ kind, label, host, disabled }: PartProps & { readonly kind: PadKi
       data-focus="outer"
       style={{ '--ts-i-color': paintOf(kind, shade) } satisfies InstanceValues as CSSProperties}
     >
-      <span data-slot="paint" />
+      {kind === 'area' ? <canvas data-slot="paint" /> : <span data-slot="paint" />}
       <span data-slot="lane">
         <span data-slot="thumb" style={{ '--ts-i-start': spot.x, '--ts-i-value': spot.y } satisfies InstanceValues as CSSProperties}>
           <span data-slot="ring" />
@@ -213,13 +213,15 @@ function Formats({ host, disabled }: PartProps) {
     commit()
   }
   return (
-    <ToggleGroup size="sm" aria-label={labels.format} value={format} onValueChange={choose}>
-      {rules.formats.map((name) => (
-        <ToggleGroupItem key={name} value={name} disabled={disabled}>
-          {name.toUpperCase()}
-        </ToggleGroupItem>
-      ))}
-    </ToggleGroup>
+    <div data-slot="formats">
+      <ToggleGroup size="sm" aria-label={labels.format} value={format} onValueChange={choose}>
+        {rules.formats.map((name) => (
+          <ToggleGroupItem key={name} value={name} disabled={disabled}>
+            {name.toUpperCase()}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
+    </div>
   )
 }
 

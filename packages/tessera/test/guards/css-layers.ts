@@ -58,7 +58,7 @@ const RECIPE_KEYWORDS = new Set([
   'clip', 'scroll', 'ellipsis', 'left', 'right', 'top', 'bottom', 'middle', 'isolate', 'solid', 'pointer', 'default', 'text',
   'pre', 'break-word', 'anywhere', 'border-box', 'content-box', 'cover', 'contain', 'both', 'uppercase', 'linear',
   'infinite', 'thin', 'balance', 'pretty', 'tabular-nums', 'trim-both', 'trim-start', 'trim-end', 'cap', 'alphabetic', 'content',
-  'inline-size', 'in', 'oklab', 'pan-y', 'ew-resize', 'ns-resize', 'col-resize', 'row-resize', 'underline', 'reverse', 'clone',
+  'inline-size', 'in', 'oklab', 'pan-x', 'pan-y', 'grab', 'grabbing', 'ew-resize', 'ns-resize', 'col-resize', 'row-resize', 'underline', 'reverse', 'clone',
 ])
 
 const MASK_KEYWORDS = new Set(['to', 'closest-side', 'no-repeat', 'exclude'])
@@ -167,10 +167,7 @@ const VENDOR_VARIABLES: Readonly<Record<string, string>> = {
   '--anchor-width': 'a popup with data-width="trigger" is at least as wide as its trigger',
   '--drawer-swipe-progress': 'Base UI measures how far a drawer is pulled, so the scrim fades with the hand',
   '--drawer-swipe-strength': 'Base UI measures how fast a drawer is let go, so a quick pull closes it sooner',
-  '--drawer-swipe-movement-x': 'Base UI measures the pull of a drawer from the side, so the panel stays under the finger',
-  '--drawer-swipe-movement-y': 'Base UI measures the pull of a drawer from the bottom, so the panel stays under the finger',
-  '--drawer-snap-point-offset': 'Base UI places a drawer that rests half open',
-  '--drawer-keyboard-inset': 'Base UI measures the keyboard of a phone, so the panel stands above it',
+
   '--toast-index': 'Base UI counts the toasts in front of a toast, so the pile steps back one by one',
   '--toast-height': 'Base UI measures a toast, so an open pile gives each one its own height',
   '--toast-frontmost-height': 'Base UI measures the front toast, so the ones behind it are as tall',

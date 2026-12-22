@@ -1,5 +1,5 @@
 import type { ValueTableProps } from '../value-table'
-import { corner, curve, image, inside, length, plain, turn } from '../value-samples'
+import { corner, curve, image, inside, joint, length, mask, turn } from '../value-samples'
 
 const CARD = { 'data-surface': '', 'data-inset': 'card' } as const
 const CUT = { 'data-cut': 'start' } as const
@@ -44,10 +44,10 @@ export const SHAPE_VALUES: Omit<ValueTableProps, 'pillar'> = {
       values: {
         '--ts-shape-joint': { draw: corner, text: 'The small corner where two neighbours meet.', used: 'button-group' },
         '--ts-shape-joint-ease': { draw: length, text: 'What the side of a joined control gives back, because its end is less round.', used: 'button-group' },
-        '--ts-shape-free-start-start': { draw: plain, text: 'One when the top left corner is free, zero when it meets a neighbour.', used: 'button-group' },
-        '--ts-shape-free-start-end': { draw: plain, text: 'The same for the top right corner.', used: 'button-group' },
-        '--ts-shape-free-end-start': { draw: plain, text: 'The same for the bottom left corner.', used: 'button-group' },
-        '--ts-shape-free-end-end': { draw: plain, text: 'The same for the bottom right corner.', used: 'button-group' },
+        '--ts-shape-free-start-start': { draw: joint('borderTopLeftRadius'), text: 'One when the top left corner is free, zero when it meets a neighbour.', used: 'button-group' },
+        '--ts-shape-free-start-end': { draw: joint('borderTopRightRadius'), text: 'The same for the top right corner.', used: 'button-group' },
+        '--ts-shape-free-end-start': { draw: joint('borderBottomLeftRadius'), text: 'The same for the bottom left corner.', used: 'button-group' },
+        '--ts-shape-free-end-end': { draw: joint('borderBottomRightRadius'), text: 'The same for the bottom right corner.', used: 'button-group' },
       },
     },
     {
@@ -66,7 +66,7 @@ export const SHAPE_VALUES: Omit<ValueTableProps, 'pillar'> = {
         '--ts-shape-cut': { draw: inside(CUT, corner), text: 'The circle of the cut: half of the sign and the gap.', used: 'choice-card' },
         '--ts-shape-cut-ear': { draw: inside(CUT, corner), text: 'The two small circles that lead from the edge into the cut.', used: 'choice-card' },
         '--ts-shape-cut-inset': { draw: inside(CUT, length), text: 'Where the sign stands, from the top and from the side.', used: 'choice-card' },
-        '--ts-shape-cut-mask': { draw: inside(CUT, plain), text: 'The ready mask of the plate.', used: 'choice-card' },
+        '--ts-shape-cut-mask': { draw: inside(CUT, mask), text: 'The ready mask of the plate.', used: 'choice-card' },
       },
     },
     {

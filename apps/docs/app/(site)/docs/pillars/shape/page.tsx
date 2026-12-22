@@ -6,6 +6,7 @@ import { ShapeChoices } from '../../../../../site/pillars/shape/choices'
 import { CircleOrSquircle } from '../../../../../site/pillars/shape/curves'
 import { CutCorner } from '../../../../../site/pillars/shape/cut-corner'
 import { FolderTab } from '../../../../../site/pillars/shape/folder-tab'
+import { IconEnd } from '../../../../../site/pillars/shape/icon-end'
 import { Joining } from '../../../../../site/pillars/shape/joining'
 import { RealNests } from '../../../../../site/pillars/shape/nests'
 import { OneCentre } from '../../../../../site/pillars/shape/one-centre'
@@ -21,6 +22,7 @@ export const metadata: Metadata = { title: 'Shape' }
 const LESSONS = [
   { id: 'room', title: 'Room for the curve', text: 'The distance to the content grows by a quarter of the corner.', content: <RoomForCurve /> },
   { id: 'capsule', title: 'Capsule and track', text: 'A capsule is half of its height. What wraps it adds the gap.', content: <Capsule /> },
+  { id: 'icon', title: 'Icon in a round end', text: 'An icon stands closer to the edge than a text.', content: <IconEnd /> },
   { id: 'joining', title: 'Joining', text: 'Neighbours find out by themselves which corners are free.', content: <Joining /> },
   { id: 'cut', title: 'Cut corner', text: 'Three circles carve room for a sign.', content: <CutCorner /> },
   { id: 'folder', title: 'Folder tab', text: 'A foot is a square with a circle taken out.', content: <FolderTab /> },

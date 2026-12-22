@@ -39,6 +39,17 @@ function Columns() {
           ))}
         </NavGroup>
       </Nav>
+      <Nav orientation="horizontal" aria-label={`A row ${id}`}>
+        {LETTERS.map((letter) => (
+          <NavItem key={letter} href="#row" current={letter === 'B'}>
+            {letter}
+          </NavItem>
+        ))}
+        <NavItem href="#row">{LONG}</NavItem>
+        <NavItem href="#row" trail={12}>
+          Cover
+        </NavItem>
+      </Nav>
       <div data-recipe="surface" data-level="sunken" data-surface="" data-inset="group" className="max-w-full">
         <Nav variant="raised" aria-label={`Raised ${id}`}>
           <NavItem href="#raised" current>

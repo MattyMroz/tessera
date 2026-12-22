@@ -30,8 +30,8 @@ export type VersionsProps = {
 function VersionCard({ name, version, height, level }: { readonly name: string; readonly version: Version; readonly height: StageHeight; readonly level: 3 | 4 }) {
   const { id, title, good, bad, pick, sample } = version
   return (
-    <li className="flex min-w-0 flex-col gap-group">
-      <div className="grid flex-1">
+    <li className="row-span-3 grid min-w-0 grid-cols-1 grid-rows-subgrid gap-y-group">
+      <div className="grid grid-cols-1">
         <Stage height={height}>{sample}</Stage>
       </div>
       <div className="flex min-h-7 flex-wrap items-center gap-group">

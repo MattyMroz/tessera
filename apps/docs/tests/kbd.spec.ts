@@ -108,7 +108,7 @@ for (const mode of ['light', 'dark'] as const) {
   test.describe(`in the ${mode} mode`, () => {
     test.use({ colorScheme: mode })
 
-    test('fills the keycap in a tooltip with its own background, readable with its plus and whole at the end of the text', async ({ page }) => {
+    test('fills the keycap in a tooltip with its own background, readable with its plus and whole at the end of the text, before the soft edge', async ({ page }) => {
       await visit(page, PAGE)
       await expect(page.locator('html')).toHaveAttribute('data-mode', mode)
       await section(page).getByRole('button', { name: 'Save', exact: true }).hover()
@@ -122,7 +122,7 @@ for (const mode of ['light', 'dark'] as const) {
         return {
           background: getComputedStyle(element, '::before').backgroundColor,
           inks: [element, sign].map((part) => (part ? getComputedStyle(part).color : '')),
-          room: (clip?.getBoundingClientRect().right ?? 0) - element.getBoundingClientRect().right,
+          room: clip ? clip.getBoundingClientRect().right - Number.parseFloat(getComputedStyle(clip).paddingRight) - element.getBoundingClientRect().right : Number.NaN,
         }
       })
       const [background, chip, ...inks] = await Promise.all([look.background, 'var(--ts-color-chip)', ...look.inks].map((color) => srgbOf(page, color)))

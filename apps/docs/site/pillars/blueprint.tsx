@@ -37,6 +37,10 @@ export function Outline({ d, hue }: { readonly d: string; readonly hue?: Hue }) 
   return <path d={d} stroke={HUES[hue ?? 'ink']} strokeWidth={hue === undefined ? 2.5 : 1.5} strokeLinejoin="round" />
 }
 
+export function Area({ d, hue }: { readonly d: string; readonly hue: Hue }) {
+  return <path d={d} fill={HUES[hue]} fillOpacity={0.35} />
+}
+
 export function Line({ from, to, hue }: { readonly from: Place; readonly to: Place; readonly hue: Hue }) {
   return <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke={HUES[hue]} strokeWidth={1.5} strokeLinecap="round" />
 }

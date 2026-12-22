@@ -8,6 +8,24 @@ declare global {
 }
 
 const LAB_PAGES = ['/lab', '/lab/foundation', '/lab/components', '/lab/overlays', '/lab/edges'] as const
+const FOUND_ON: Readonly<Record<PressGroup, (typeof LAB_PAGES)[number]>> = {
+  scale: '/lab/components',
+  anchor: '/lab/overlays',
+  flat: '/lab/components',
+  pill: '/lab',
+  field: '/lab/components',
+  handle: '/lab/edges',
+  still: '/lab/foundation',
+  owner: '/lab/foundation',
+  area: '/lab/edges',
+  toast: '/lab/edges',
+  link: '/lab/edges',
+  lab: '/lab',
+}
+const TIMED_ON = {
+  '/lab/components': ['plate exit', 'plate entry', 'plate flat', 'pill exit', 'pill entry', 'pill choice', 'spinner'],
+  '/lab/foundation': ['row'],
+} as const
 const PAGE = '/lab/components'
 const EDGES = '/lab/edges'
 const HELD = 300
@@ -43,24 +61,6 @@ function pressHold(target: Locator): Promise<number> {
     return value.endsWith('ms') ? Number.parseFloat(value) : Number.parseFloat(value) * 1000
   })
 }
-
-for (const path of LAB_PAGES) {
-  test(`gives every interactive element of ${path} exactly one press group and the press of its group`, async ({ page }) => {
-    await visit(page, path)
-    const report = await pressReport(page)
-    expect(report.problems).toEqual([])
-    expect(report.counts.anchor ?? 0).toBeGreaterThan(0)
-  })
-}
-
-test('finds every press group on the lab pages, the ones that wait for the owner (O7) included', async ({ page }) => {
-  const counts: Record<string, number> = {}
-  for (const path of LAB_PAGES) {
-    await visit(page, path)
-    for (const [group, count] of Object.entries((await pressReport(page)).counts)) counts[group] = (counts[group] ?? 0) + count
-  }
-  expect(Object.keys(counts).sort()).toEqual((Object.keys(PRESS_GROUPS) as PressGroup[]).sort())
-})
 
 test.describe('the press mechanism', () => {
   test.beforeEach(async ({ page }) => {
@@ -186,7 +186,7 @@ type VerticalGroup = {
 const VERTICAL_GROUPS: readonly VerticalGroup[] = [
   { name: 'nav', path: EDGES, group: (page) => region(page, 'Nav').getByTestId('full').getByRole('navigation', { name: /^Many pages/ }), item: 'a[data-recipe="row"]' },
   { name: 'tree', path: EDGES, group: (page) => region(page, 'Tree').getByTestId('full').getByRole('tree', { name: 'Extra small', exact: true }), item: '[role="treeitem"]', choice: true },
-  { name: 'vertical toolbar', path: EDGES, group: (page) => region(page, 'Toolbar').getByTestId('full').getByRole('toolbar', { name: 'Down the side, raised', exact: true }), item: '[data-slot="tool"]' },
+  { name: 'toolbar', path: EDGES, group: (page) => region(page, 'Toolbar').getByTestId('full').getByRole('toolbar', { name: 'Down the side, raised', exact: true }), item: '[data-slot="tool"]' },
   {
     name: 'combobox',
     path: EDGES,
@@ -239,28 +239,27 @@ function popupTimings(page: Page, selector: string): Promise<{ property: string;
 
 for (const mode of MOTION_MODES) {
   test.describe(`the time and the curve of every element with ${mode.name}`, () => {
-    test('equal the engine output of the category of each element on the lab pages', async ({ page }) => {
-      await visit(page, '/lab/components')
-      await mode.prepare(page)
-      const found = await timingReport(page)
-      expect(Object.values(found.engine)).toEqual([...mode.times])
-      expect(Object.keys(found.engine)).toEqual([...ENGINE_TIMES])
-      expect(found.problems).toEqual([])
-      for (const category of ['plate exit', 'plate entry', 'plate flat', 'pill exit', 'pill entry', 'pill choice', 'spinner']) {
-        expect(found.counts[category] ?? 0, category).toBeGreaterThan(0)
-      }
-      await visit(page, '/lab/foundation')
-      await mode.prepare(page)
-      const foundation = await timingReport(page)
-      expect(foundation.problems).toEqual([])
-      expect(foundation.counts.row ?? 0).toBeGreaterThan(0)
-      for (const path of LAB_PAGES) {
+    for (const [path, categories] of Object.entries(TIMED_ON)) {
+      test(`equal the engine output of the category of each element of ${path}`, async ({ page }) => {
         await visit(page, path)
         await mode.prepare(page)
-        const report = await pressReport(page)
-        expect(report.problems, path).toEqual([])
-      }
-    })
+        const { engine, problems, counts } = await timingReport(page)
+        expect(Object.values(engine)).toEqual([...mode.times])
+        expect(Object.keys(engine)).toEqual([...ENGINE_TIMES])
+        expect(problems).toEqual([])
+        expect(Object.keys(counts)).toEqual(expect.arrayContaining([...categories]))
+      })
+    }
+
+    for (const path of LAB_PAGES) {
+      test(`equal the press of the one press group of every interactive element of ${path}`, async ({ page }) => {
+        await visit(page, path)
+        await mode.prepare(page)
+        const { problems, counts } = await pressReport(page)
+        expect(problems).toEqual([])
+        expect(Object.keys(counts)).toEqual(expect.arrayContaining(Object.entries(FOUND_ON).flatMap(([group, home]) => (home === path ? [group] : []))))
+      })
+    }
 
     test('equal the scene time for a dialog and its backdrop, none for a menu and a popover and the hover exit time for a tooltip', async ({ page }) => {
       await visit(page, OVERLAYS)
@@ -301,21 +300,21 @@ for (const mode of MOTION_MODES) {
       expect(tooltip.map((seen) => [seen.property, seen.duration])).toEqual([['opacity', mode.times[0]]])
     })
 
-    test('fly the pill of every vertical group for the climbing time of a hover and of a choice', async ({ page }) => {
-      const climb = mode.times[8]
-      const followClimb = mode.times[11]
-      await page.addInitScript(recordAnimations)
-      for (const { name, path, open, group, item, choice } of VERTICAL_GROUPS) {
+    for (const { name, path, open, group, item, choice } of VERTICAL_GROUPS) {
+      test(`fly the pill of a vertical ${name} for the climbing time of a hover${choice ? ' and of a choice' : ''}`, async ({ page }) => {
+        const climb = mode.times[8]
+        const followClimb = mode.times[11]
+        await page.addInitScript(recordAnimations)
         await visit(page, path)
         await mode.prepare(page)
         if (open) await open(page)
         const items = group(page).locator(item)
         await items.nth(0).hover()
         await page.waitForTimeout(SETTLE)
-        expect(await pillFlights(page, () => items.nth(1).hover()), `${name} hover`).toEqual(followClimb === 0 ? {} : { hover: [followClimb] })
-        if (choice) expect((await pillFlights(page, () => items.nth(1).click())).active ?? [], `${name} choice`).toEqual(climb === 0 ? [] : [climb])
-      }
-    })
+        expect(await pillFlights(page, () => items.nth(1).hover())).toEqual(followClimb === 0 ? {} : { hover: [followClimb] })
+        if (choice) expect((await pillFlights(page, () => items.nth(1).click())).active ?? []).toEqual(climb === 0 ? [] : [climb])
+      })
+    }
 
     test('fly the hover pill for the trailing time of a hover, the chosen pill for the trailing time of a choice and the capsule of a bar for the climbing time of a choice, with the hover exit time for its text', async ({ page }) => {
       await page.addInitScript(recordAnimations)

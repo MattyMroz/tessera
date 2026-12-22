@@ -10,11 +10,13 @@
       inline-size: fit-content;
     }
 
-    & > [data-slot='swatches'] {
+    & > [data-slot='swatches'],
+    & > [data-slot='formats'] {
       contain: inline-size;
     }
 
     & > [data-slot='field'] > [data-slot='input'] {
+      inline-size: 100%;
       margin-inline-start: calc(var(--ts-space-segment) - var(--ts-size-gap));
       font-family: var(--ts-type-family-mono);
     }
@@ -78,9 +80,6 @@
     }
 
     & > [data-slot='area'] {
-      inline-size: calc(var(--ts-size-label-min) + var(--ts-size-label-min) + var(--ts-size-label-min) + var(--ts-size-label-min));
-      min-inline-size: 100%;
-      max-inline-size: 100%;
       block-size: calc(var(--ts-size-label-min) + var(--ts-size-label-min) + var(--ts-size-height));
       border-radius: min(var(--ts-shape-control), var(--_inset));
       corner-shape: var(--ts-shape-control-corner);
@@ -112,9 +111,20 @@
       background: var(--_checker);
     }
 
-    & [data-slot='paint'] {
+    & > [data-slot='tracks'] > [data-slot='track'] > [data-slot='paint'] {
       position: absolute;
       inset: 0;
+    }
+
+    & > [data-slot='area'] > canvas[data-slot='paint'] {
+      --_switch: calc(var(--ts-type-measure-min) + var(--ts-type-measure-min) + var(--ts-type-measure-min) + var(--ts-size-height));
+      position: relative;
+      display: block;
+      inline-size: max(var(--ts-size-label-min) + var(--ts-size-label-min) + var(--ts-size-label-min) + var(--ts-size-label-min), var(--_switch));
+      min-inline-size: 100%;
+      max-inline-size: 100%;
+      block-size: 100%;
+      font-size: var(--ts-type-small-size);
     }
 
     & > [data-slot='area'] > [data-slot='paint'] {
@@ -132,6 +142,7 @@
     & [data-slot='lane'] {
       position: absolute;
       inset: var(--_inset);
+      container-type: inline-size;
     }
 
     [dir='rtl'] & [data-slot='paint'],
@@ -141,8 +152,9 @@
 
     & [data-slot='thumb'] {
       position: absolute;
-      inset: 0;
-      translate: calc(var(--ts-i-start) * 100%) calc(var(--ts-i-value) * 100%);
+      inset-block: 0;
+      left: 0;
+      translate: calc(var(--ts-i-start) * 100cqi) calc(var(--ts-i-value) * 100%);
     }
 
     & [data-moving] [data-slot='thumb'] {

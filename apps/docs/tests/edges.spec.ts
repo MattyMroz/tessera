@@ -11,7 +11,6 @@ import {
   edgeContext,
   FORM_PROXY,
   hover,
-  hydrated,
   installCommitProbe,
   INTERACTIVE_CONTROL,
   letterBreaks,
@@ -23,6 +22,7 @@ import {
   recordAnimations,
   recorded,
   row,
+  settle,
   stateStep,
   visit,
   windowProblems,
@@ -38,7 +38,7 @@ const TOLERANCE = 0.5
 const NARROW = 320
 const LONG = 'Export every chapter of this volume as one continuous vertical video'
 const SECTION = '[data-edge-component]'
-const WRAPPING = '[data-recipe="accordion"] [data-slot="label"]'
+const WRAPPING = ':is([data-recipe="accordion"], [data-recipe="link"]) [data-slot="label"]'
 const POPUP = '[data-recipe="surface"]:is([data-level="overlay"], [data-level="modal"]):not([data-variant="toast"])'
 const LINE_MARGIN = 2
 const MIN_MAIN_WIDTH = 280
@@ -116,9 +116,23 @@ function sideGutters(menu: Locator): Promise<{ start: number; end: number }> {
   })
 }
 
-async function open(page: Page): Promise<void> {
-  await visit(page, EDGES)
+async function open(page: Page, path: string = EDGES): Promise<void> {
+  await visit(page, path)
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
+}
+
+function brokenLabels(page: Page): Promise<string[]> {
+  return page.evaluate(
+    (wrapping) =>
+      [...document.querySelectorAll('[data-recipe="control"] > [data-slot="label"], [data-recipe="row"] > [data-slot="label"]')].filter((label) => !label.matches(wrapping)).flatMap((label) => {
+        const range = document.createRange()
+        range.selectNodeContents(label)
+        const rects = [...range.getClientRects()].filter((rect) => rect.width > 0)
+        const spread = Math.max(...rects.map((rect) => rect.top)) - Math.min(...rects.map((rect) => rect.top))
+        return spread >= label.getBoundingClientRect().height / 2 ? [`"${label.textContent?.slice(0, 30)}" on 2 lines or more`] : []
+      }),
+    WRAPPING,
+  )
 }
 
 function region(page: Page, name: string): Locator {
@@ -216,7 +230,7 @@ function leftEdge(rect: Box, width: number): Box {
 test.describe('at 1280 px', () => {
   test.use(edgeContext({ media: 'light' }))
 
-  test('shortens a long label with an ellipsis inside a 320 px container, but for the heading of an accordion, which wraps', async ({ page }) => {
+  test('shortens a long label with an ellipsis inside a 320 px container, but for the heading of an accordion and a link in a text, which wrap', async ({ page }) => {
     await open(page)
     const { labels, problems } = await page.locator(`${SECTION} [data-testid="narrow"]`).evaluateAll(
       (containers, { long, tolerance, wrapping }) => {
@@ -278,49 +292,15 @@ for (const width of EDGE_WIDTHS) {
   test.describe(`at a ${width} px window`, () => {
     test.use(edgeContext({ width }))
 
-    test('scrolls every page of the lab only vertically', async ({ page }) => {
-      const wider: string[] = []
-      for (const path of LAB_PAGES) {
-        await page.goto(path)
-        await page.evaluate(() => document.fonts.ready.then(() => undefined))
-        await hydrated(page)
+    for (const path of LAB_PAGES) {
+      test(`scrolls ${path} only vertically, keeps the label of every control and row on one line, but for the heading of an accordion, and breaks no text into lines of a letter or two`, async ({ page }) => {
+        await open(page, path)
         const { scroll, client } = await pageScroll(page)
-        if (scroll > client) wider.push(`${path}: ${scroll} px in ${client} px`)
-      }
-      expect(wider).toEqual([])
-    })
-
-    test('keeps the label of every control and row of every lab page on one line, but for the heading of an accordion, which wraps', async ({ page }) => {
-      const broken: string[] = []
-      for (const path of LAB_PAGES) {
-        await page.goto(path)
-        await page.evaluate(() => document.fonts.ready.then(() => undefined))
-        await hydrated(page)
-        const lines = await page.evaluate((wrapping) =>
-          [...document.querySelectorAll('[data-recipe="control"] > [data-slot="label"], [data-recipe="row"] > [data-slot="label"]')].filter((label) => !label.matches(wrapping)).flatMap((label) => {
-            const range = document.createRange()
-            range.selectNodeContents(label)
-            const rects = [...range.getClientRects()].filter((rect) => rect.width > 0)
-            const spread = Math.max(...rects.map((rect) => rect.top)) - Math.min(...rects.map((rect) => rect.top))
-            return spread >= label.getBoundingClientRect().height / 2 ? [`"${label.textContent?.slice(0, 30)}" on 2 lines or more`] : []
-          }),
-          WRAPPING,
-        )
-        broken.push(...lines.map((line) => `${path}: ${line}`))
-      }
-      expect(broken).toEqual([])
-    })
-
-    test('breaks no text of any lab page into lines of a letter or two', async ({ page }) => {
-      const broken: string[] = []
-      for (const path of LAB_PAGES) {
-        await page.goto(path)
-        await page.evaluate(() => document.fonts.ready.then(() => undefined))
-        await hydrated(page)
-        broken.push(...(await letterBreaks(page.locator('body'))).map((problem) => `${path}: ${problem}`))
-      }
-      expect(broken).toEqual([])
-    })
+        expect.soft(scroll).toBeLessThanOrEqual(client)
+        expect.soft(await brokenLabels(page)).toEqual([])
+        expect.soft(await letterBreaks(page.locator('body'))).toEqual([])
+      })
+    }
   })
 }
 
@@ -360,6 +340,7 @@ test.describe('at a 320 px window', () => {
       else await opener.click()
       const popup = page.locator(POPUP).filter({ visible: true }).last()
       await expect(popup).toBeVisible()
+      await settle(page)
       const { x, width } = await box(popup)
       const window = await page.evaluate(() => document.documentElement.clientWidth)
       if (x < -TOLERANCE || x + width > window + TOLERANCE) problems.push(`${name}: popup spans ${Math.round(x)}..${Math.round(x + width)} px`)
@@ -831,7 +812,7 @@ test.describe('in the scope of a subtree', () => {
     await expectSmallMenu(menus.nth(1), 'submenu of default open')
   })
 
-  test('gives the one tooltip of a bar the size of each trigger it moves to', async ({ page }) => {
+  test('gives the one tooltip of a bar one size less than each trigger it moves to, never below the smallest', async ({ page }) => {
     await open(page)
     const scope = region(page, 'Scope')
     const tooltip = page.locator(TOOLTIP)
@@ -846,7 +827,7 @@ test.describe('in the scope of a subtree', () => {
     await scope.getByRole('button', { name: 'Large', exact: true }).hover()
     await expect(tooltip).toHaveText('Large tip')
     expect(await tooltip.evaluate((element, previous) => element === previous, first)).toBe(true)
-    expect(await tooltip.evaluate((element) => [element.getAttribute('data-size'), element.getAttribute('data-corners')])).toEqual(['xl', 'none'])
+    expect(await tooltip.evaluate((element) => [element.getAttribute('data-size'), element.getAttribute('data-corners')])).toEqual(['lg', 'none'])
   })
 
   test('slides no pill in a group or a menu of a subtree with the motion off', async ({ page }) => {

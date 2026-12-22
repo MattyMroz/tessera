@@ -13,7 +13,19 @@ function tile(property: keyof Paint, css: string, rest: Paint = {}): Draw {
 
 // ── Samples ───────────────────────────────────────────────────────────────────
 
-export const length: Draw = (name) => <Painted {...read(name, 'width')} className="block h-2" paint={{ width: name, background: '--ts-color-label' }} />
+export const length: Draw = (name) => <Painted {...read(name, 'width')} className="block h-2 shrink-0" paint={{ width: name, background: '--ts-color-label' }} />
+
+export const capLength: Draw = (name) => (
+  <Painted {...read(name, 'width')} className="block h-2" paint={{ width: name, fontSize: '--ts-size-text', fontFamily: '--ts-type-family-sans', background: '--ts-color-label' }} />
+)
+
+export const stroke: Draw = (name) => (
+  <Painted {...read(name, name)} className="block size-8" paint={{ strokeWidth: name }}>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeLinecap="round" strokeLinejoin="round">
+      <path d="m5 12 5 5L20 7" />
+    </svg>
+  </Painted>
+)
 
 export const offset: Draw = (name) => <Painted {...read(name, 'margin-left')} className="block" paint={{ marginLeft: name }} />
 
@@ -27,7 +39,7 @@ export const curve: Draw = (name) => (
 
 export const color: Draw = tile('background', 'background-color')
 
-export const image: Draw = tile('background', 'background-image')
+export const image: Draw = tile('background', 'background-image', { color: '--ts-color-quaternary-label' })
 
 export const shadow: Draw = tile('boxShadow', 'box-shadow', { background: '--ts-depth-raised-bg' })
 
@@ -49,10 +61,10 @@ export const time: Draw = (name) => <Painted {...read(name, 'transition-duration
 
 export const ease: Draw = (name) => <Painted {...read(name, 'transition-timing-function')} className="block" paint={{ transitionTimingFunction: name }} />
 
-export const letters = (property: 'fontSize' | 'lineHeight' | 'fontFamily' | 'fontWeight' | 'letterSpacing', css: string): Draw =>
+export const letters = (property: 'fontSize' | 'lineHeight' | 'fontFamily' | 'fontWeight' | 'letterSpacing', css?: string): Draw =>
   function Letters(name) {
     return (
-      <Painted {...read(name, css)} className="block" paint={{ [property]: name }}>
+      <Painted {...read(name, css ?? name)} className="block" paint={{ [property]: name }}>
         Aa
       </Painted>
     )

@@ -1,9 +1,12 @@
+import { writeInstance } from '../parts/instance'
 import { readMotion } from '../sliding/motion'
 
 export const PRESSING = 'data-pressing'
 
 const PRESSABLE = "[data-recipe='control']:is(button, a[href], [role='button'], [tabindex]):not([role='radio']:not([data-slot='box']), [role='tab'], [role='menuitem'])"
 const UNPRESSABLE = ":disabled, [data-disabled], [aria-disabled='true'], [aria-busy='true'], [data-variant='field']"
+const STILL_ANCHOR = '[aria-haspopup], [aria-expanded], [data-popup-open], [data-tooltip-trigger]'
+const PRESSED_PARTS = ":scope > :is([data-slot='icon'], [data-slot='label'])"
 const CHOICE = "[data-slot='choice']"
 const LINK = 'a[href]'
 const PRIMARY_BUTTON = 0
@@ -33,6 +36,12 @@ function pressableAt(event: Event): Element | undefined {
   return found && !found.matches(UNPRESSABLE) ? found : undefined
 }
 
+function squeezePartsToMiddle(anchor: Element): void {
+  const middle = anchor.clientWidth / 2
+  const parts = [...anchor.querySelectorAll<HTMLElement>(PRESSED_PARTS)].map((part) => ({ part, center: middle - part.offsetLeft }))
+  for (const { part, center } of parts) writeInstance(part, { '--ts-i-press-center': `${center}px` })
+}
+
 function pressAreaOf(element: Element): Element {
   return element.closest(CHOICE) ?? element
 }
@@ -53,6 +62,7 @@ export function trackPresses(document: Document): () => void {
     clearTimeout(lifts.get(element))
     lifts.delete(element)
     pressedAt.set(element, at)
+    if (element.matches(STILL_ANCHOR)) squeezePartsToMiddle(element)
     element.setAttribute(PRESSING, '')
   }
   const release = (element: Element, at: number): void => {

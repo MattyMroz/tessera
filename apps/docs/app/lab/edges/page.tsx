@@ -59,6 +59,28 @@ import { ToastEdge } from './sections/toast'
 import { ToggleEdge } from './sections/toggle'
 import { ToggleGroupEdge } from './sections/toggle-group'
 import { ToolbarEdge } from './sections/toolbar'
+import { BannerEdge } from './sections/banner'
+import { BentoEdge } from './sections/bento'
+import { ChipGroupEdge } from './sections/chip-group'
+import { CounterEdge } from './sections/counter'
+import { CycleButtonEdge } from './sections/cycle-button'
+import { DescriptionListEdge } from './sections/description-list'
+import { DurationFieldEdge } from './sections/duration-field'
+import { ExpandableTextEdge } from './sections/expandable-text'
+import { ImageCompareEdge } from './sections/image-compare'
+import { InlineEditEdge } from './sections/inline-edit'
+import { LinkFieldEdge } from './sections/link-field'
+import { ListboxEdge } from './sections/listbox'
+import { PasswordFieldEdge } from './sections/password-field'
+import { SearchFieldEdge } from './sections/search-field'
+import { SelectionBarEdge } from './sections/selection-bar'
+
+import { ShortcutFieldEdge } from './sections/shortcut-field'
+import { SidebarEdge } from './sections/sidebar'
+import { SortableListEdge } from './sections/sortable-list'
+import { PictureEdge } from './sections/picture'
+import { StatEdge } from './sections/stat'
+import { StatusDotEdge } from './sections/status-dot'
 import { ActionButtonEdge } from './sections/action-button'
 import { CalendarEdge } from './sections/calendar'
 import { CarouselEdge } from './sections/carousel'
@@ -228,6 +250,28 @@ export default function Page() {
       <RatingEdge />
       <NavigationMenuEdge />
       <CarouselEdge />
+      <ListboxEdge />
+      <SearchFieldEdge />
+      <PasswordFieldEdge />
+      <DurationFieldEdge />
+      <LinkFieldEdge />
+      <InlineEditEdge />
+      <ShortcutFieldEdge />
+      <ChipGroupEdge />
+      <CycleButtonEdge />
+      <SelectionBarEdge />
+      <SidebarEdge />
+
+      <SortableListEdge />
+      <StatusDotEdge />
+      <PictureEdge />
+      <StatEdge />
+      <CounterEdge />
+      <DescriptionListEdge />
+      <ExpandableTextEdge />
+      <ImageCompareEdge />
+      <BannerEdge />
+      <BentoEdge />
 
       <Foundation title="Composition">
         <CompositionSample />

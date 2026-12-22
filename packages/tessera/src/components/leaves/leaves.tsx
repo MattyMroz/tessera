@@ -8,7 +8,7 @@ import ArrowUp from 'lucide-react/icons/arrow-up'
 import Ellipsis from 'lucide-react/icons/ellipsis'
 import PanelTop from 'lucide-react/icons/panel-top'
 import X from 'lucide-react/icons/x'
-import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react'
+import { memo, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react'
 import { composeRefs } from '../../parts/compose-refs'
 import type { Unstyled } from '../../parts/unstyled'
 import { usePill } from '../../sliding/pill'
@@ -45,7 +45,8 @@ export type LeavesPane = {
 export type LeavesPanes = Readonly<Record<string, LeavesPane>>
 
 export type LeavesPlace =
-  | { readonly kind: 'into' | 'swap'; readonly near: string }
+  | { readonly kind: 'into'; readonly near: string }
+  | { readonly kind: 'swap'; readonly near: string }
   | { readonly kind: 'beside'; readonly near: string; readonly side: LeavesSide }
   | { readonly kind: 'edge'; readonly side: LeavesSide }
 
@@ -61,6 +62,7 @@ export type LeavesLabels = {
   readonly close: string
   readonly asTab: string
   readonly asSwap: string
+  readonly dirty: (title: string) => string
   readonly moved: (title: string, place: LeavesPlace) => string
   readonly closed: (title: string) => string
 }
@@ -74,7 +76,7 @@ export type LeavesProps = Unstyled<ComponentProps<'div'>, 'children'> & {
 }
 
 type Desk = {
-  readonly layout: LeavesLayout
+  readonly main: string
   readonly panes: LeavesPanes
   readonly labels: LeavesLabels
   readonly control: LeavesControl
@@ -100,19 +102,24 @@ function paneOf(panes: LeavesPanes, id: string): LeavesPane {
   return pane
 }
 
-function placeOf({ layout, panes }: Desk, target: DropTarget): LeavesPlace {
+function nameOf({ title, dirty }: LeavesPane, labels: LeavesLabels): string {
+  return dirty ? labels.dirty(title) : title
+}
+
+function placeOf({ panes, control }: Desk, target: DropTarget): LeavesPlace {
   if (target.kind === 'edge') return target
-  const near = leavesOf(layout.root).find(({ id }) => id === target.leaf)
+  const near = leavesOf(control.layout().root).find(({ id }) => id === target.leaf)
   const title = near ? paneOf(panes, near.active).title : ''
   return target.kind === 'beside' ? { kind: target.kind, near: title, side: target.side } : { kind: target.kind, near: title }
 }
 
 function movePane(desk: Desk, pane: string, target: DropTarget): void {
-  const { layout, panes, labels, control } = desk
-  control.change(dropPane(layout, pane, target), labels.moved(paneOf(panes, pane).title, placeOf(desk, target)), pane)
+  const { panes, labels, control } = desk
+  control.change(dropPane(control.layout(), pane, target), labels.moved(paneOf(panes, pane).title, placeOf(desk, target)), pane)
 }
 
-function shutPane({ layout, panes, labels, control }: Desk, pane: string): void {
+function shutPane({ panes, labels, control }: Desk, pane: string): void {
+  const layout = control.layout()
   const next = closePane(layout, pane)
   const near = leavesOf(next.root).find(({ id }) => id === leafOf(layout, pane)?.id)
   control.change(next, labels.closed(paneOf(panes, pane).title), near?.active ?? layout.main)
@@ -121,8 +128,9 @@ function shutPane({ layout, panes, labels, control }: Desk, pane: string): void 
 // ── Menus ─────────────────────────────────────────────────────────────────────
 
 function PaneMoves({ desk, pane }: { readonly desk: Desk; readonly pane: string }) {
-  const { layout, panes, labels } = desk
-  const others = leavesOf(layout.root).filter((leaf) => !leaf.panes.includes(pane) && !leaf.panes.includes(layout.main))
+  const { main, panes, labels, control } = desk
+  const layout = useSyncExternalStore(control.subscribe, control.layout, control.layout)
+  const others = leavesOf(layout.root).filter((leaf) => !leaf.panes.includes(pane) && !leaf.panes.includes(main))
   const list = (targetOf: (leaf: LeafNode) => DropTarget) =>
     others.map((leaf) => {
       const { title, icon } = paneOf(panes, leaf.active)
@@ -169,19 +177,28 @@ function PaneMoves({ desk, pane }: { readonly desk: Desk; readonly pane: string 
 
 // ── Leaves ────────────────────────────────────────────────────────────────────
 
+function PaneIcon({ pane: { icon, dirty } }: { readonly pane: LeavesPane }) {
+  return (
+    <>
+      {icon}
+      {dirty && <span data-slot="unsaved" />}
+    </>
+  )
+}
+
 function LeafBar({ desk, leaf }: { readonly desk: Desk; readonly leaf: LeafNode }) {
-  const { layout, panes, labels, control, uid } = desk
+  const { panes, labels, control, uid } = desk
   const { active } = leaf
   return (
     <div data-slot="bar">
       <div data-slot="tabs">
-        <Tabs variant="track" defaultValue={active} value={active} onValueChange={(next) => control.change(openPane(layout, next))}>
+        <Tabs variant="track" defaultValue={active} value={active} onValueChange={(next) => control.change(openPane(control.layout(), next))}>
           <TabsList aria-label={labels.tabs}>
             {leaf.panes.map((id) => {
-              const { title, icon } = paneOf(panes, id)
+              const pane = paneOf(panes, id)
               return (
-                <Tab key={id} value={id} icon={icon} aria-label={title} aria-controls={`${uid}${id}`} data-slot="tab" data-tab={id}>
-                  {title}
+                <Tab key={id} value={id} icon={<PaneIcon pane={pane} />} aria-label={nameOf(pane, labels)} aria-controls={`${uid}${id}`} data-slot="tab" data-tab={id}>
+                  {pane.title}
                 </Tab>
               )
             })}
@@ -191,7 +208,7 @@ function LeafBar({ desk, leaf }: { readonly desk: Desk; readonly leaf: LeafNode 
       <span data-slot="grip" aria-hidden="true" />
       <Menu>
         <MenuTrigger icon={<Ellipsis />} aria-label={labels.menu} />
-        <MenuContent finalFocus={() => control.targetOf(active) ?? false}>
+        <MenuContent finalFocus={control.finalFocus}>
           <PaneMoves desk={desk} pane={active} />
         </MenuContent>
       </Menu>
@@ -200,20 +217,21 @@ function LeafBar({ desk, leaf }: { readonly desk: Desk; readonly leaf: LeafNode 
 }
 
 function Rail({ desk, leaf, folded, floating }: LeafProps & { readonly folded: LeavesAxis }) {
-  const { layout, panes, labels, control } = desk
+  const { panes, labels, control } = desk
   const press = (id: string): void => {
-    control.change(openPane(layout, id))
+    control.change(openPane(control.layout(), id))
     control.float(floating && leaf.active === id ? null : leaf.id)
   }
   return (
     <div data-slot="rail" data-leaf={leaf.id} data-active={leaf.active} data-axis={folded} data-recipe="surface" data-level="raised" data-surface="" data-content="controls" role="group" aria-label={labels.tabs}>
       <TooltipBar orientation={folded === 'columns' ? 'vertical' : 'horizontal'}>
         {leaf.panes.map((id) => {
-          const { title, icon } = paneOf(panes, id)
+          const pane = paneOf(panes, id)
+          const name = nameOf(pane, labels)
           const chosen = leaf.active === id
           return (
-            <Tooltip key={id} content={title}>
-              <Button icon={icon} aria-label={title} aria-expanded={floating && chosen} data-slot="tab" data-tab={id} data-active={chosen ? '' : undefined} onClick={() => press(id)} />
+            <Tooltip key={id} content={name}>
+              <Button icon={<PaneIcon pane={pane} />} aria-label={name} aria-expanded={floating && chosen} data-slot="tab" data-tab={id} data-active={chosen ? '' : undefined} onClick={() => press(id)} />
             </Tooltip>
           )
         })}
@@ -222,14 +240,14 @@ function Rail({ desk, leaf, folded, floating }: LeafProps & { readonly folded: L
   )
 }
 
-function Leaf({ desk, leaf, folded, floating }: LeafProps) {
+const Leaf = memo(function Leaf({ desk, leaf, folded, floating }: LeafProps) {
   return (
     <>
       <div
         data-slot="leaf"
         data-leaf={leaf.id}
         data-active={leaf.active}
-        data-main={leaf.panes.includes(desk.layout.main) ? '' : undefined}
+        data-main={leaf.panes.includes(desk.main) ? '' : undefined}
         data-shown={folded === undefined || floating ? '' : undefined}
         data-floating={floating ? '' : undefined}
         data-bar={leaf.bar}
@@ -243,7 +261,7 @@ function Leaf({ desk, leaf, folded, floating }: LeafProps) {
       {folded && <Rail desk={desk} leaf={leaf} folded={folded} floating={floating} />}
     </>
   )
-}
+})
 
 function Carry({ control, panes }: { readonly control: LeavesControl; readonly panes: LeavesPanes }) {
   const id = useSyncExternalStore(control.subscribe, control.carried, control.carried)
@@ -252,7 +270,9 @@ function Carry({ control, panes }: { readonly control: LeavesControl; readonly p
     <div data-slot="carry" data-shown={pane ? '' : undefined} aria-hidden="true">
       {pane && (
         <span data-slot="chip" data-recipe="control" data-variant="raised">
-          <span data-slot="icon">{pane.icon}</span>
+          <span data-slot="icon">
+            <PaneIcon pane={pane} />
+          </span>
           <span data-slot="label">{pane.title}</span>
         </span>
       )}
@@ -263,13 +283,14 @@ function Carry({ control, panes }: { readonly control: LeavesControl; readonly p
 export function Leaves({ layout, onLayoutChange, panes, look, labels, onKeyDown, ref, ...props }: LeavesProps) {
   const root = useRef<HTMLDivElement>(null)
   const [control] = useState(createLeaves)
+  const { holdEdge } = control
   const [subject, setSubject] = useState<string | null>(null)
   const uid = useId()
   const { folded, floating } = useSyncExternalStore(control.subscribe, control.folds, control.folds)
   const ghost = usePill({ axis: 'x', items: SPOT, follow: true })
   const mark = usePill({ axis: 'x', items: SPOT, follow: true })
   const { container: ways, pill: way, select: selectWay } = usePill({ axis: 'x', items: WAY, follow: true })
-  const desk: Desk = { layout, panes, labels, control, uid }
+  const desk: Desk = { main: layout.main, panes, labels, control, uid }
   const leaves = leavesOf(layout.root)
 
   useLayoutEffect(() => (root.current ? control.connect(root.current) : undefined), [control])
@@ -309,7 +330,7 @@ export function Leaves({ layout, onLayoutChange, panes, look, labels, onKeyDown,
             <Leaf key={leaf.id} desk={desk} leaf={leaf} folded={folded.get(leaf.id)} floating={floating === leaf.id} />
           ))}
         </ContextMenuArea>
-        <ContextMenuContent>{subject !== null && leafOf(layout, subject) && <PaneMoves desk={desk} pane={subject} />}</ContextMenuContent>
+        <ContextMenuContent finalFocus={control.finalFocus}>{subject !== null && leafOf(layout, subject) && <PaneMoves desk={desk} pane={subject} />}</ContextMenuContent>
       </ContextMenu>
       {Object.entries(panes).map(([id, { title, children }]) => {
         const leaf = leafOf(layout, id)
@@ -334,13 +355,15 @@ export function Leaves({ layout, onLayoutChange, panes, look, labels, onKeyDown,
           </div>
         )
       })}
-      {edgesOf(layout.root, new Set(folded.keys())).map(({ split, index, axis }) => (
+      {edgesOf(layout.root, new Set(folded.keys())).map(({ split, index, axis, before }) => (
         <div
           key={`${split} ${index}`}
+          ref={holdEdge}
           role="separator"
           tabIndex={0}
           aria-orientation={axis === 'columns' ? 'vertical' : 'horizontal'}
-          aria-label={labels.tabs}
+          aria-label={paneOf(panes, before).title}
+          aria-controls={`${uid}${before}`}
           data-slot="handle"
           data-split={split}
           data-index={index}

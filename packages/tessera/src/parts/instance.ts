@@ -6,6 +6,7 @@ export const INSTANCE_KEYS = {
   '--ts-i-inline-size': '<length>',
   '--ts-i-block-size': '<length>',
   '--ts-i-spare': '<length>',
+  '--ts-i-press-center': '<length>',
   '--ts-i-tip-x': '<length>',
   '--ts-i-tip-y': '<length>',
   '--ts-i-tip-width': '<length>',

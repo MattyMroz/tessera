@@ -61,14 +61,24 @@ export function pillarValues(attributes: Attributes, inline: Attributes = {}, pa
 
 const TRANSPARENT: Color = { at: [0, 0, 0], alpha: 0 }
 
-function mixed(first: Color, second: Color, share: number): Color {
+type Triple = readonly [number, number, number]
+
+type Space = { readonly channels: (color: Oklch) => Triple; readonly color: (channels: Triple) => Oklch }
+
+const each = ([one, two, three]: Triple, change: (channel: number) => number): Triple => [change(one), change(two), change(three)]
+
+const SPACES: Readonly<Record<string, Space>> = {
+  oklab: { channels: labOfOklch, color: ([lightness, a, b]) => [lightness, Math.hypot(a, b), (Math.atan2(b, a) * 180) / Math.PI] },
+  srgb: { channels: (color) => each(linearOfOklch(color), encode), color: (channels) => oklchOfLinear(each(channels, decode)) },
+}
+
+function mixed(space: Space, first: Color, second: Color, share: number): Color {
   const [weight, rest] = [first.alpha * share, second.alpha * (1 - share)]
   const alpha = weight + rest
   if (alpha === 0) return TRANSPARENT
-  const [one, two] = [labOfOklch(first.at), labOfOklch(second.at)]
+  const [one, two] = [space.channels(first.at), space.channels(second.at)]
   const channel = (index: 0 | 1 | 2): number => (one[index] * weight + two[index] * rest) / alpha
-  const [a, b] = [channel(1), channel(2)]
-  return { at: [channel(0), Math.hypot(a, b), (Math.atan2(b, a) * 180) / Math.PI], alpha }
+  return { at: space.color([channel(0), channel(1), channel(2)]), alpha }
 }
 
 class ColorReader {
@@ -123,13 +133,16 @@ class ColorReader {
   }
 
   #mix(): Color {
-    for (const word of ['in', 'oklab', ',']) this.#expect(word)
+    this.#expect('in')
+    const space = SPACES[this.#next()]
+    if (!space) throw new Error(`Unknown space of a mix in ${this.#text}`)
+    this.#expect(',')
     const first = this.#color()
     const share = this.#factor({})
     this.#expect(',')
     const second = this.#color()
     this.#expect(')')
-    return mixed(first, second, share)
+    return mixed(space, first, second, share)
   }
 
   #sum(channels: Channels): number {

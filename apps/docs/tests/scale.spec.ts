@@ -86,7 +86,7 @@ async function scale(page: Page): Promise<Record<string, number>> {
   const menuBox = await style(menu)
   const row = await style(menu.getByRole('menuitem').first())
   await closed(page, menu)
-  const tip = await opened(page, section(page, 'tooltip').getByRole('button', { name: 'Save', exact: true }).first(), page.locator('[data-variant="tooltip"]'), 'hover')
+  const tip = await opened(page, section(page, 'tooltip-bubble').getByRole('button', { name: 'Save', exact: true }), page.locator('[data-variant="tooltip"]'), 'hover')
   const tooltip = await style(tip)
   await closed(page, tip)
   return {
@@ -142,7 +142,22 @@ async function wrappers(page: Page): Promise<Readonly<Record<string, number>>> {
 test.describe('size scale', () => {
   test.use({ viewport: { width: 1280, height: 900 } })
 
-  test('grows every value that follows the size strictly from xs to xl: controls, their wrappers, the tooltip and a key and a badge without a size', async ({ page }) => {
+  test('sizes a capsule like a control one size smaller than its trigger, and at xs like the trigger itself', async ({ page }) => {
+    await visit(page, PAGE)
+    const heights: number[] = []
+    const capsules: number[] = []
+    for (const size of SIZES) {
+      await axes(page, { size })
+      heights.push((await style(softButton(page))).height)
+      const tip = await opened(page, section(page, 'tooltip').getByRole('button', { name: 'Save', exact: true }), page.locator('[data-variant="tooltip"]'), 'hover')
+      capsules.push((await style(tip)).height)
+      await closed(page, tip)
+    }
+    const expected = SIZES.map((_, index) => heights[Math.max(0, index - 1)] ?? 0)
+    expect(capsules.filter((height, index) => Math.abs(height - (expected[index] ?? 0)) > TOLERANCE), `${capsules.join(' / ')} against ${expected.join(' / ')}`).toEqual([])
+  })
+
+  test('grows every value that follows the size strictly from xs to xl: controls, their wrappers, the bubble of a tooltip and a key and a badge without a size', async ({ page }) => {
     await visit(page, PAGE)
     const columns = new Map<string, number[]>()
     for (const size of SIZES) {

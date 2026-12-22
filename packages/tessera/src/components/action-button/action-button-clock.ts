@@ -21,6 +21,6 @@ export function watchClock(onTick: (seconds: number) => void): () => void {
     onTick(Math.round(passed() / SECOND))
     wait()
   }
-  wait()
+  tick()
   return () => clearTimeout(timer)
 }

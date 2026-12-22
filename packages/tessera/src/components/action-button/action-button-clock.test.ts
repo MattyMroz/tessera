@@ -19,12 +19,13 @@ it.each([
   expect(clockText(seconds)).toBe(text)
 })
 
-it('ticks once a second and stops when it is no longer watched', () => {
+it('starts at zero, ticks once a second and stops when it is no longer watched', () => {
   const ticks: number[] = []
   const stop = watchClock((seconds) => ticks.push(seconds))
+  expect(ticks).toEqual([0])
   vi.advanceTimersByTime(3000)
-  expect(ticks).toEqual([1, 2, 3])
+  expect(ticks).toEqual([0, 1, 2, 3])
   stop()
   vi.advanceTimersByTime(3000)
-  expect(ticks).toEqual([1, 2, 3])
+  expect(ticks).toEqual([0, 1, 2, 3])
 })

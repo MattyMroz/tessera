@@ -37,9 +37,11 @@ export function Preview() {
   const [fill, setFill] = useState('#3b82f6')
   return (
     <>
-      <Card>
-        <ColorPicker variant="panel" aria-label="Fill" labels={LABELS} value={fill} onValueChange={setFill} swatches={PALETTE} alpha />
-      </Card>
+      <div className="grid min-w-0">
+        <Card>
+          <ColorPicker variant="panel" aria-label="Fill" labels={LABELS} value={fill} onValueChange={setFill} swatches={PALETTE} alpha />
+        </Card>
+      </div>
       <div className="w-60">
         <Card>
           <CardHeader level={3} title="Bubble" />

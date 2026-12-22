@@ -13,7 +13,7 @@ for (const mode of ['light', 'dark'] as const) {
       await page.goto('/lab/components')
       await hydrated(page)
       await expect(page.locator('html')).toHaveAttribute('data-mode', mode)
-      await page.getByRole('button', { name: 'Print', exact: true }).hover()
+      await page.getByRole('region', { name: 'Tooltip', exact: true }).getByRole('button', { name: 'Print', exact: true }).hover()
       const tooltip = page.locator('[data-variant="tooltip"]')
       await expect(tooltip).toHaveText('Print Ctrl+P')
       const background = await srgbOf(page, await tooltip.evaluate((element) => getComputedStyle(element).backgroundColor))

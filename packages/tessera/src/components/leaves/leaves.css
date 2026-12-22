@@ -10,9 +10,12 @@
   }
 
   [data-component='leaves'] > [data-component='context-menu'] > [data-slot='leaf'] > [data-slot='bar'] > [data-slot='grip'] {
-    display: grid;
+    display: flex;
     flex: 1 1 0;
-    place-items: center;
+    flex-wrap: wrap;
+    align-items: center;
+    align-content: start;
+    justify-content: center;
   }
 
   [data-component='leaves'] > [data-slot='pane'],

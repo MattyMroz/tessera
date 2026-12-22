@@ -1,3 +1,4 @@
+import { followDrags, type DragEnd } from '../../behavior/drag'
 import { writeInstance } from '../../parts/instance'
 import { bandStretch, fractionOf, isStepped, keyStop, stopsOf, TAP_SLOP, trailingStop, valueOfStop, type Range } from '../../parts/range'
 import { sampleTimes, springTo, type Edge, type Spring } from '../../sliding/edges'
@@ -62,7 +63,6 @@ type Limits = readonly [from: number, to: number]
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const PRIMARY_BUTTON = 0
 const LANE = 100
 const STILL = 0.05
 const DISABLED = "[aria-disabled='true']"
@@ -84,41 +84,25 @@ export function swapText(label: HTMLElement, leaving: boolean): void {
 
 export function scrubValue(host: HTMLElement, options: ScrubOptions): () => void {
   const field = host.querySelector<HTMLInputElement>("[data-slot='input']")
-  let grip: { readonly x: number; readonly from: number; readonly way: number; readonly width: number } | null = null
-  let moved = false
-
-  const move = (event: PointerEvent): void => {
-    if (!grip) return
-    const way = event.clientX - grip.x
-    if (!moved && Math.abs(way) <= TAP_SLOP) return
-    moved = true
-    options.onScrub(unit(grip.from + (grip.way * way) / grip.width))
-  }
-  const up = (): void => {
-    if (!grip) return
-    grip = null
-    if (moved) options.onCommit()
-    else field?.focus()
-  }
-  const down = (event: PointerEvent): void => {
+  return followDrags(host, (event) => {
     const width = options.width()
-    if (event.button !== PRIMARY_BUTTON || !field || field.disabled || width === 0 || host.ownerDocument.activeElement === field) return
+    if (!field || field.disabled || width === 0 || host.ownerDocument.activeElement === field) return undefined
     event.preventDefault()
-    moved = false
-    grip = { x: event.clientX, from: options.fraction(), way: host.matches(RTL) ? -1 : 1, width }
-    host.setPointerCapture(event.pointerId)
-  }
-
-  host.addEventListener('pointerdown', down)
-  host.addEventListener('pointermove', move)
-  host.addEventListener('pointerup', up)
-  host.addEventListener('pointercancel', up)
-  return () => {
-    host.removeEventListener('pointerdown', down)
-    host.removeEventListener('pointermove', move)
-    host.removeEventListener('pointerup', up)
-    host.removeEventListener('pointercancel', up)
-  }
+    const from = options.fraction()
+    const way = host.matches(RTL) ? -1 : 1
+    let moved = false
+    return {
+      move({ clientX }) {
+        const distance = clientX - event.clientX
+        moved ||= Math.abs(distance) > TAP_SLOP
+        if (moved) options.onScrub(unit(from + (way * distance) / width))
+      },
+      end(how) {
+        if (moved) options.onCommit()
+        else if (how === 'released') field.focus()
+      },
+    }
+  })
 }
 
 // ── Parts ─────────────────────────────────────────────────────────────────────
@@ -174,7 +158,6 @@ export function driveSlider(root: HTMLElement, options: SliderOptions): SliderDr
     course?.animations.forEach((animation) => animation.cancel())
     course = undefined
   }
-
 
   const write = (fractions: readonly number[]): void => {
     shown = [...fractions]
@@ -288,15 +271,12 @@ export function driveSlider(root: HTMLElement, options: SliderOptions): SliderDr
     drag(event.clientX, event.timeStamp, held)
   }
 
-  const up = (): void => {
+  const end = (how: DragEnd): void => {
     const grip = held
     if (!grip) return
     held = undefined
-    root.removeEventListener('pointermove', move)
-    root.removeEventListener('pointerup', up)
-    root.removeEventListener('pointercancel', up)
     const range = options.range()
-    if (grip.tapped) {
+    if (grip.tapped && how === 'released') {
       const stops = stopsOf(range)
       const [from, to] = limits(grip.index)
       const stop = Math.round(Math.min(to, Math.max(from, (grip.sign * (grip.downX - grip.origin)) / grip.width)) * stops)
@@ -312,8 +292,8 @@ export function driveSlider(root: HTMLElement, options: SliderOptions): SliderDr
     if (options.values().some((value, index) => value !== grip.before[index])) options.onCommit(options.values())
   }
 
-  const down = (event: PointerEvent): void => {
-    if (event.button !== PRIMARY_BUTTON || root.matches(DISABLED)) return
+  const stop = followDrags(root, (event) => {
+    if (root.matches(DISABLED)) return undefined
     const track = lane.getBoundingClientRect()
     const boxes = grips.map((grip) => grip.getBoundingClientRect())
     const centres = boxes.map((box) => box.left + box.width / 2)
@@ -346,15 +326,12 @@ export function driveSlider(root: HTMLElement, options: SliderOptions): SliderDr
       tapped: onGrip,
       stop: onGrip ? Math.round((shown[index] ?? 0) * stopsOf(range)) : null,
     }
-    root.setPointerCapture(event.pointerId)
-    root.addEventListener('pointermove', move)
-    root.addEventListener('pointerup', up)
-    root.addEventListener('pointercancel', up)
     root.setAttribute('data-dragging', '')
     grips[index]?.setAttribute('data-held', '')
     if (!single) grips[index]?.focus({ preventScroll: true })
     if (!onGrip) drag(event.clientX, event.timeStamp, held)
-  }
+    return { move, end }
+  })
 
   const key = (event: KeyboardEvent): void => {
     if (held || event.altKey || event.ctrlKey || event.metaKey || root.matches(DISABLED)) return
@@ -375,8 +352,6 @@ export function driveSlider(root: HTMLElement, options: SliderOptions): SliderDr
     options.onCommit(options.values())
   }
 
-
-  root.addEventListener('pointerdown', down)
   root.addEventListener('keydown', key)
 
   return {
@@ -397,9 +372,8 @@ export function driveSlider(root: HTMLElement, options: SliderOptions): SliderDr
     },
     width: () => lane.getBoundingClientRect().width,
     disconnect() {
-      up()
+      stop()
       halt()
-      root.removeEventListener('pointerdown', down)
       root.removeEventListener('keydown', key)
     },
   }

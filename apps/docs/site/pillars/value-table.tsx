@@ -41,22 +41,22 @@ function UsedBy({ element }: { readonly element: string }) {
 
 function Row({ name, note }: { readonly name: PillarValue; readonly note: ValueNote }) {
   return (
-    <li className="flex flex-col gap-card-small">
+    <li className="flex flex-col gap-3">
       <Separator />
-      <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-card gap-y-group @2xl:grid-cols-[4.5rem_minmax(0,6fr)_minmax(0,7fr)_7rem]">
+      <div className="grid grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-2 @2xl:grid-cols-[4.5rem_minmax(0,6fr)_minmax(0,7fr)_7rem]">
         <span aria-hidden="true" className="flex h-12 items-center justify-center overflow-clip">
           {note.draw(name)}
         </span>
-        <div className="flex min-w-0 flex-col items-start gap-inset">
+        <div className="flex min-w-0 flex-col items-start gap-1">
           <CopyName name={name} />
-          <span data-shown={name} className="line-clamp-2 min-h-5 px-group" />
+          <span data-shown={name} className="line-clamp-2 min-h-5 px-2" />
         </div>
         <div className="col-start-2 @2xl:col-start-auto">
           <Text as="p" variant="description">
             {note.text}
           </Text>
         </div>
-        <div className="col-start-2 -mx-group @2xl:col-start-auto @2xl:mx-0">
+        <div className="col-start-2 -mx-2 @2xl:col-start-auto @2xl:mx-0">
           <UsedBy element={note.used} />
         </div>
       </div>
@@ -73,9 +73,9 @@ export function ValueTable({ pillar, groups, at }: ValueTableProps) {
   return (
     <ValueReader {...(at ? { at } : {})}>
       {groups.map(({ title, values }) => (
-        <section key={title} className="flex flex-col gap-card-small">
+        <section key={title} className="flex flex-col gap-3">
           <Heading level={3}>{title}</Heading>
-          <ul className="flex flex-col gap-card-small">
+          <ul className="flex flex-col gap-3">
             {Object.entries(values)
               .filter(([name]) => outputs.includes(name))
               .map(([name, note]) => (
@@ -85,9 +85,9 @@ export function ValueTable({ pillar, groups, at }: ValueTableProps) {
         </section>
       ))}
       {unknown.length > 0 && (
-        <section className="flex flex-col gap-card-small">
+        <section className="flex flex-col gap-3">
           <Heading level={3}>New in the pillar, not described here yet</Heading>
-          <div className="flex flex-wrap gap-group">
+          <div className="flex flex-wrap gap-2">
             {unknown.map((name) => (
               <CopyName key={name} name={name} />
             ))}

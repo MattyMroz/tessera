@@ -212,6 +212,14 @@ describe('closing and opening a pane', () => {
     expect(sizesOf(openPane(closePane(four, 'layers'), 'layers').root, 'row')).toEqual([0.1, 0.2, 0.5, 0.2])
   })
 
+  it('brings a whole closed column back in the order it was opened again', () => {
+    const closed = ['notes', 'properties', 'pages'].reduce(closePane, dropPane(editor, 'pages', { kind: 'beside', leaf: 'right', side: 'bottom' }))
+    const back = ['pages', 'properties', 'notes'].reduce(openPane, closed)
+    expect(outline(closed.root)).toEqual({ columns: ['layers', 'canvas'] })
+    expect(outline(back.root)).toEqual({ columns: ['layers', 'canvas', { rows: ['properties+notes', 'pages'] }] })
+    expect(back.closed).toBeUndefined()
+  })
+
   it('opens a pane without a place at the right edge', () => {
     const next = openPane(columns, 'files')
     expect(outline(next.root)).toEqual({ columns: ['layers', 'canvas', 'properties', 'files'] })
@@ -325,10 +333,10 @@ describe('repairing a saved layout', () => {
   })
 
   it('keeps only the places of closed panes that make sense', () => {
-    const good = { target: { kind: 'edge', side: 'left' }, share: 0.2 }
+    const good = { leaf: 'left', target: { kind: 'edge', side: 'left' }, share: 0.2 }
     const saved = {
       ...columns,
-      closed: { files: good, layers: good, gone: good, notes: { target: { kind: 'edge', side: 'up' }, share: 0.2 }, pages: { target: { kind: 'into', leaf: 'left', index: -1 }, share: 1 } },
+      closed: { files: good, layers: good, gone: good, notes: { ...good, target: { kind: 'edge', side: 'up' } }, pages: { ...good, target: { kind: 'into', leaf: 'left', index: -1 } } },
     }
     expect(repaired(saved).closed).toEqual({ files: good })
   })

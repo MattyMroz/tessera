@@ -1,15 +1,21 @@
 import { expect, it } from 'vitest'
-import { shownStep, stateOf } from './stepper-values'
+import { isLong, shownStep, stateOf } from './stepper-values'
+
+it('calls a process of more than six steps long', () => {
+  expect([1, 6, 7, 12].map(isLong)).toEqual([false, false, true, true])
+})
 
 it.each([
-  [0, 2, false, 'done'],
-  [2, 2, false, 'current'],
-  [3, 2, false, 'upcoming'],
-  [2, 2, true, 'error'],
-  [0, 2, true, 'error'],
-  [4, 5, false, 'done'],
-] as const)('gives the step %s of a process at %s with failed %s the state %s', (index, current, failed, state) => {
-  expect(stateOf(index, current, failed)).toBe(state)
+  [0, 2, 2, false, 'done'],
+  [2, 2, 2, false, 'current'],
+  [3, 2, 2, false, 'upcoming'],
+  [2, 2, 2, true, 'error'],
+  [0, 2, 2, true, 'error'],
+  [4, 5, 5, false, 'done'],
+  [2, 1, 3, false, 'done'],
+  [3, 1, 3, false, 'upcoming'],
+] as const)('gives the step %s of a process open at %s and reached to %s with failed %s the state %s', (index, current, reached, failed, state) => {
+  expect(stateOf(index, current, reached, failed)).toBe(state)
 })
 
 it.each([

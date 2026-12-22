@@ -1,4 +1,5 @@
 import { Accordion, AccordionItem } from '@mattymroz/tessera/accordion'
+import { ActionButton } from '@mattymroz/tessera/action-button'
 import { Alert } from '@mattymroz/tessera/alert'
 import { AlertDialog, AlertDialogTrigger } from '@mattymroz/tessera/alert-dialog'
 import { Avatar } from '@mattymroz/tessera/avatar'
@@ -6,25 +7,31 @@ import { Badge } from '@mattymroz/tessera/badge'
 import { Breadcrumb, BreadcrumbItem } from '@mattymroz/tessera/breadcrumb'
 import { Button } from '@mattymroz/tessera/button'
 import { ButtonGroup } from '@mattymroz/tessera/button-group'
+import { Calendar } from '@mattymroz/tessera/calendar'
 import { Card, CardActions, CardHeader } from '@mattymroz/tessera/card'
 import { Checkbox } from '@mattymroz/tessera/checkbox'
+import { ChoiceCard, ChoiceCardGroup } from '@mattymroz/tessera/choice-card'
 import { CodeBlock } from '@mattymroz/tessera/code'
 import { ColorPicker } from '@mattymroz/tessera/color-picker'
 import { Combobox, ComboboxContent, ComboboxInput } from '@mattymroz/tessera/combobox'
+import { Command } from '@mattymroz/tessera/command'
 import { ContextMenu, ContextMenuArea, ContextMenuContent } from '@mattymroz/tessera/context-menu'
 import { Dialog, DialogPopup, DialogTitle, DialogTrigger } from '@mattymroz/tessera/dialog'
 import { EmptyState } from '@mattymroz/tessera/empty-state'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@mattymroz/tessera/field'
 import { Heading } from '@mattymroz/tessera/heading'
 import { Input } from '@mattymroz/tessera/input'
+import { Item, ItemList } from '@mattymroz/tessera/item'
 import { Kbd } from '@mattymroz/tessera/kbd'
 import { Link as TextLink } from '@mattymroz/tessera/link'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@mattymroz/tessera/menu'
 import { Menubar, MenubarMenu } from '@mattymroz/tessera/menubar'
+import { LevelField, Meter } from '@mattymroz/tessera/meter'
 import { Nav, NavItem } from '@mattymroz/tessera/nav'
 import { NumberField } from '@mattymroz/tessera/number-field'
 import { Pagination } from '@mattymroz/tessera/pagination'
 import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from '@mattymroz/tessera/popover'
+import { PreviewCard, PreviewCardHeader } from '@mattymroz/tessera/preview-card'
 import { Progress } from '@mattymroz/tessera/progress'
 import { ProgressRing } from '@mattymroz/tessera/progress-ring'
 import { Radio, RadioGroup } from '@mattymroz/tessera/radio'
@@ -36,6 +43,7 @@ import { Skeleton, SkeletonText } from '@mattymroz/tessera/skeleton'
 import { Slider } from '@mattymroz/tessera/slider'
 import { Spinner } from '@mattymroz/tessera/spinner'
 import { Splitter, SplitterHandle, SplitterPanel } from '@mattymroz/tessera/splitter'
+import { Stepper, Timeline, TimelineItem } from '@mattymroz/tessera/stepper'
 import { Swatch, SwatchGroup } from '@mattymroz/tessera/swatch'
 import { Switch } from '@mattymroz/tessera/switch'
 import { Table, TableBody, TableCell, TableRow } from '@mattymroz/tessera/table'
@@ -51,6 +59,7 @@ import CircleAlert from 'lucide-react/icons/circle-alert'
 import Link from 'lucide-react/icons/link'
 import Plus from 'lucide-react/icons/plus'
 import type { ReactNode } from 'react'
+import { LeavesOverflow } from './sections/leaves'
 import { ToastSample } from './toast-sample'
 
 export type OverflowCase = readonly [name: string, render: (text: string) => ReactNode]
@@ -91,6 +100,19 @@ const ACTIONS: readonly OverflowCase[] = [
       <TextLink href="#long" variant="draw" external="opens in a new tab">
         {text}
       </TextLink>
+    ),
+  ],
+  [
+    'action-button',
+    (text) => (
+      <>
+        <ActionButton variant="soft" state="working" clock stopLabel="Stop" workingLabel={text} doneLabel="Saved" failedLabel="Try again">
+          Save
+        </ActionButton>
+        <ActionButton variant="soft" tone="danger" hold icon={<Plus />} workingLabel="Deleting" doneLabel="Deleted" failedLabel="Try again">
+          {text}
+        </ActionButton>
+      </>
     ),
   ],
 ]
@@ -134,6 +156,19 @@ const INPUTS: readonly OverflowCase[] = [
   ],
   ['checkbox', (text) => <Checkbox defaultChecked>{text}</Checkbox>],
   [
+    'choice-card',
+    (text) => (
+      <>
+        <ChoiceCardGroup multiple aria-label={`Extras ${text.slice(0, 6)}`} defaultValue={['long']}>
+          <ChoiceCard value="long" title={text} description={text} trail={text} />
+        </ChoiceCardGroup>
+        <ChoiceCardGroup aria-label={`Delivery ${text.slice(0, 6)}`} variant="row">
+          <ChoiceCard value="long" title={text} description={text} trail="$9" />
+        </ChoiceCardGroup>
+      </>
+    ),
+  ],
+  [
     'radio',
     (text) => (
       <RadioGroup aria-label="Long choice" defaultValue="first">
@@ -171,6 +206,7 @@ const INPUTS: readonly OverflowCase[] = [
       />
     ),
   ],
+  ['calendar', (text) => <Calendar locale="en-US" labels={{ previous: text, next: text, choose: text }} weekLabel={text} defaultValue="2026-12-24" today="2026-12-22" />],
 ]
 
 const NAVIGATION: readonly OverflowCase[] = [
@@ -196,6 +232,27 @@ const NAVIGATION: readonly OverflowCase[] = [
         <TabPanel value="first">{text}</TabPanel>
         <TabPanel value="second">{text}</TabPanel>
       </Tabs>
+    ),
+  ],
+  [
+    'stepper',
+    (text) => (
+      <>
+        {(['horizontal', 'vertical'] as const).map((orientation) => (
+          <Stepper
+            key={orientation}
+            orientation={orientation}
+            aria-label={`Steps ${orientation} ${text.slice(0, 6)}`}
+            steps={[{ label: text, description: text }, { label: text }]}
+            value={0}
+            stateLabels={{ done: 'Done', current: 'Open', error: 'Failed', upcoming: 'Later' }}
+            countLabel={(at, count) => `${at} of ${count}`}
+          />
+        ))}
+        <Timeline aria-label={`History ${text.slice(0, 6)}`}>
+          <TimelineItem title={text} description={text} time={text} />
+        </Timeline>
+      </>
     ),
   ],
   [
@@ -255,6 +312,18 @@ const NAVIGATION: readonly OverflowCase[] = [
     ),
   ],
   ['tree', (text) => <Tree aria-label={`Files ${text.slice(0, 6)}`} nodes={[{ id: 'long', label: text, trail: 128, children: [{ id: 'inner', label: text }] }]} defaultExpanded={['long']} />],
+  [
+    'command',
+    (text) => (
+      <Command
+        aria-label={`Commands ${text.slice(0, 6)}`}
+        placeholder={text}
+        empty={text}
+        groups={[{ label: text, options: [{ id: 'long', label: text, hint: text, icon: <Plus />, keys: ['Ctrl', 'K'] }] }]}
+        hints={text}
+      />
+    ),
+  ],
 ]
 
 const OVERLAYS: readonly OverflowCase[] = [
@@ -289,6 +358,14 @@ const OVERLAYS: readonly OverflowCase[] = [
           <PopoverTitle>{text}</PopoverTitle>
         </PopoverPopup>
       </Popover>
+    ),
+  ],
+  [
+    'preview-card',
+    (text) => (
+      <PreviewCard content={<PreviewCardHeader title={text} description={text} />}>
+        <Button variant="outline">{text}</Button>
+      </PreviewCard>
     ),
   ],
   [
@@ -366,6 +443,15 @@ const DISPLAY: readonly OverflowCase[] = [
   ],
   ['code', (text) => <CodeBlock title={text}>{text}</CodeBlock>],
   ['separator', (text) => <Separator>{text}</Separator>],
+  [
+    'item',
+    (text) => (
+      <ItemList>
+        <Item href="#long" current icon={<Link />} title={text} description={text} badge={<Badge>{text.slice(0, 6)}</Badge>} trail={text} actions={<Button variant="soft">{text}</Button>} />
+        <Item icon={<Link />} title={text} />
+      </ItemList>
+    ),
+  ],
 ]
 
 const FEEDBACK: readonly OverflowCase[] = [
@@ -378,6 +464,16 @@ const FEEDBACK: readonly OverflowCase[] = [
     ),
   ],
   ['progress', (text) => <Progress label={text} value={40} max={100} format={(value) => `${value} ${text.slice(0, 12)}`} />],
+  [
+    'meter',
+    (text) => (
+      <>
+        <Meter label={text} max={100} parts={[{ label: text, value: 40 }]} format={(value) => `${value} ${text}`} levels={[{ from: 0, label: text }]} />
+        <Meter layout="inside" label={text} value={40} max={100} format={(value) => `${value} ${text}`} levels={[{ from: 0, label: text }]} />
+        <LevelField aria-label={text} bars={8} defaultValue={9} stepLabels={[text, text]} format={() => text} />
+      </>
+    ),
+  ],
   ['progress-ring', (text) => <ProgressRing aria-label={text} value={40} max={100} />],
   ['spinner', (text) => <Spinner aria-label={text} />],
   [
@@ -412,6 +508,7 @@ const LAYOUT: readonly OverflowCase[] = [
       </ScrollArea>
     ),
   ],
+  ['leaves', (text) => <LeavesOverflow text={text} />],
   [
     'splitter',
     (text) => (

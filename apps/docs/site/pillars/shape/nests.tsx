@@ -127,8 +127,8 @@ function Nest({ title, width, read, sample, rings }: (typeof NESTS)[number] & { 
   return (
     <li className="flex min-w-0 flex-col gap-group">
       <Stage height="large">
-        <div ref={host} className="@container relative w-full">
-          <div className="isolate flex justify-center" style={{ transform: `scale(clamp(1, tan(atan2(100cqi, ${width}px)), ${MOST_ZOOM}))` }}>
+        <div ref={host} className="@container relative flex w-full justify-center">
+          <div className="isolate max-w-full" style={{ transform: `scale(clamp(1, tan(atan2(100cqi, ${width}px)), ${MOST_ZOOM}))` }}>
             {sample}
           </div>
           {rings && (

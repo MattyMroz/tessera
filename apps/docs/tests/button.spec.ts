@@ -6,6 +6,7 @@ import { box, colorOf, pressReport, raisedShadow, settle, srgbOf, TONE_ROLES, vi
 const PAGE = '/lab/components'
 const EDGES = '/lab/edges'
 const PRESSED_SCALE = '0.97'
+const SQUEEZE_ROUNDING = 0.05
 const STILL_FRAMES = 60
 const STILL_EVERY = 8
 const PRESS_HOLD = 250
@@ -181,6 +182,48 @@ test('presses the whole control of every button and only the parts and the plate
     expect(report.problems, path).toEqual([])
   }
 })
+
+type Squeeze = { readonly frame: readonly number[]; readonly edges: readonly number[]; readonly scale: number }
+
+function squeezeOf(trigger: Locator): Promise<Squeeze> {
+  return trigger.evaluate((element) => {
+    const { x, y, width, height } = element.getBoundingClientRect()
+    const middle = x + width / 2
+    const parts = [...element.querySelectorAll(":scope > [data-slot='icon'], :scope > [data-slot='label']")]
+    return {
+      frame: [x, y, width, height],
+      edges: parts.map((part) => part.getBoundingClientRect()).flatMap((part) => [part.left - middle, part.right - middle]),
+      scale: Number.parseFloat(getComputedStyle(element).getPropertyValue('--ts-motion-press-scale')),
+    }
+  })
+}
+
+for (const way of ['the mouse', 'Space'] as const) {
+  test(`squeezes the icon and the label of an anchor held with ${way} towards the middle of the button, which stands still`, async ({ page }) => {
+    const trigger = page.getByRole('complementary', { name: 'Theme' }).getByRole('button', { name: /^accent / })
+    await trigger.scrollIntoViewIfNeeded()
+    await settle(page)
+    const rest = await squeezeOf(trigger)
+    expect(rest.edges).toHaveLength(4)
+    expect(rest.scale).toBeLessThan(1)
+    if (way === 'Space') {
+      await trigger.focus()
+      await page.keyboard.down('Space')
+    } else {
+      const target = await box(trigger)
+      await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2)
+      await page.mouse.down()
+    }
+    await expect(trigger).toHaveAttribute('data-pressing', '')
+    for (const slot of ['icon', 'label']) await expect(trigger.locator(`:scope > [data-slot="${slot}"]`)).toHaveCSS('scale', PRESSED_SCALE)
+    const held = await squeezeOf(trigger)
+    expect(held.frame).toEqual(rest.frame)
+    held.edges.forEach((edge, index) => expect(Math.abs(edge - (rest.edges[index] ?? 0) * rest.scale), `edge ${index}`).toBeLessThanOrEqual(SQUEEZE_ROUNDING))
+    if (way === 'Space') await page.keyboard.up('Space')
+    else await page.mouse.up()
+    await expect(trigger).not.toHaveAttribute('data-pressing')
+  })
+}
 
 type StillFrame = { readonly trigger: string; readonly popup: string; readonly animations: number }
 type StillRun = { readonly frames: readonly StillFrame[]; readonly down: number }

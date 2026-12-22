@@ -1,10 +1,15 @@
 // ── Types ─────────────────────────────────────────────────────────────────────
 
+export type TagOption = { readonly value: string; readonly label: string }
+
 export type TagChange = { readonly tags: readonly string[]; readonly repeated: string | undefined }
+
+export type TagDraft = { readonly added: readonly string[]; readonly rest: string }
 
 // ── Tags ──────────────────────────────────────────────────────────────────────
 
 const BREAKS = /[,;\t\r\n]+/
+const JOINT = ', '
 
 export function splitTags(text: string): string[] {
   return text
@@ -26,4 +31,27 @@ export function withTags(current: readonly string[], added: readonly string[]): 
     else repeated = known
   }
   return { tags, repeated }
+}
+
+// ── Drafts ────────────────────────────────────────────────────────────────────
+
+export function readTyped(text: string): TagDraft | undefined {
+  if (!BREAKS.test(text)) return undefined
+  const last = text.split(BREAKS).at(-1) ?? ''
+  return { added: splitTags(text.slice(0, text.length - last.length)), rest: last.trimStart() }
+}
+
+export function readPasted(text: string, draft: string): TagDraft | undefined {
+  return BREAKS.test(text) ? { added: splitTags(text), rest: draft } : undefined
+}
+
+export function fromOptions({ added, rest }: TagDraft, options: readonly TagOption[]): TagDraft {
+  const known: string[] = []
+  const unknown: string[] = []
+  for (const text of added) {
+    const option = options.find(({ value, label }) => isSameTag(label, text) || isSameTag(value, text))
+    if (option) known.push(option.value)
+    else unknown.push(text)
+  }
+  return { added: known, rest: [...unknown, rest].filter((part) => part !== '').join(JOINT) }
 }

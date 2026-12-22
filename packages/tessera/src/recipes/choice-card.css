@@ -160,6 +160,7 @@
     & > [data-slot='target'] {
       position: absolute;
       inset: 0;
+      z-index: -1;
       border-radius: inherit;
       corner-shape: inherit;
       outline: none;

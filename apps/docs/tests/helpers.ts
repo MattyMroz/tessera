@@ -155,6 +155,13 @@ export async function visit(page: Page, path: string): Promise<void> {
   await hydrated(page)
 }
 
+export async function visitSite(page: Page, path: string): Promise<void> {
+  await page.addInitScript(`window.pillBox = ${paintedBox.toString()}`)
+  await page.goto(path)
+  await page.locator(`header ${INDICATOR}[data-visible="true"]`).first().waitFor({ state: 'attached' })
+  await page.evaluate(() => document.fonts.ready.then(() => undefined))
+}
+
 export async function mountStress(page: Page): Promise<void> {
   await visit(page, STRESS)
   await page.getByRole('button', { name: 'Mount scene', exact: true }).click()
@@ -1068,7 +1075,7 @@ export function letterBreaks(scopes: Locator): Promise<string[]> {
       for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const text = node.textContent?.trim() ?? ''
         const parent = node.parentElement
-        if (text.length < MIN_CHARACTERS_PER_LINE + 1 || !parent?.checkVisibility()) continue
+        if (text.length < MIN_CHARACTERS_PER_LINE + 1 || !parent?.checkVisibility() || parent.getBoundingClientRect().width === 0) continue
         const range = document.createRange()
         range.selectNodeContents(node)
         const lines = new Set([...range.getClientRects()].filter((rect) => rect.width > 0).map((rect) => Math.round(rect.top))).size

@@ -1,2 +1,18 @@
 @layer components {
+  [data-component='tag-field'] {
+    display: grid;
+    grid-template-columns: 100%;
+  }
+
+  [data-component='tag-field'] > [data-slot='stack'] {
+    display: grid;
+    grid-template-columns: 100%;
+    gap: var(--ts-space-group);
+  }
+
+  [data-component='tag-field'] [data-slot='tags'] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--ts-space-inset);
+  }
 }

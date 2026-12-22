@@ -1,0 +1,22 @@
+@layer components {
+  [data-recipe='bento'] {
+    position: relative;
+    container-type: inline-size;
+    grid-template-columns: var(--ts-size-tile-columns);
+    grid-auto-rows: var(--ts-size-tile-row);
+
+    & > [data-slot='tile'] {
+      min-inline-size: 0;
+    }
+
+    @container (inline-size >= 400px) {
+      & > [data-slot='tile'][data-wide] {
+        grid-column: var(--ts-size-tile-double);
+      }
+
+      & > [data-slot='tile'][data-tall] {
+        grid-row: var(--ts-size-tile-double);
+      }
+    }
+  }
+}

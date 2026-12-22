@@ -9,21 +9,22 @@ import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@mattym
 import { Switch } from '@mattymroz/tessera/switch'
 import ArrowRight from 'lucide-react/icons/arrow-right'
 import Bell from 'lucide-react/icons/bell'
+import Cloud from 'lucide-react/icons/cloud'
 import Ellipsis from 'lucide-react/icons/ellipsis'
 import HardDrive from 'lucide-react/icons/hard-drive'
-import Languages from 'lucide-react/icons/languages'
 import MoonStar from 'lucide-react/icons/moon-star'
+import Server from 'lucide-react/icons/server'
 import ShieldCheck from 'lucide-react/icons/shield-check'
 import { useState, type ReactNode } from 'react'
 
-const STILL_HERE = '#top'
+const HERE = '#chapters'
 
 function Cover({ horizon }: { readonly horizon: number }) {
   return (
     <svg viewBox="0 0 36 36" className="size-full" aria-hidden="true">
       <path fill="currentColor" opacity="0.14" d="M0 0h36v36H0z" />
-      <circle fill="currentColor" opacity="0.3" cx={horizon} cy="13" r="6" />
-      <path fill="currentColor" opacity="0.5" d={`M0 ${horizon}l12-6 10 7 14-9v18H0z`} />
+      <circle fill="currentColor" opacity="0.3" cx={horizon} cy="12" r="5" />
+      <path fill="currentColor" opacity="0.5" d={`M0 ${horizon}l12-5 10 6 14-8V36H0z`} />
     </svg>
   )
 }
@@ -48,7 +49,7 @@ export function Preview() {
           {CHAPTERS.map(({ name, about, horizon, badge, trail }) => (
             <Item
               key={name}
-              href={STILL_HERE}
+              href={HERE}
               media={<Cover horizon={horizon} />}
               title={name}
               description={about}
@@ -85,7 +86,7 @@ function People({ variant }: { readonly variant: 'plain' | 'tiles' }) {
       {PEOPLE.map(({ name, role, left, initials }) => (
         <Item
           key={name}
-          href={STILL_HERE}
+          href={HERE}
           media={
             <Avatar size="xl" alt="">
               {initials}
@@ -128,18 +129,19 @@ export function Settings() {
   )
 }
 
-const STORES = [
-  { id: 'drive', icon: <HardDrive />, title: 'This computer', description: '214 GB free' },
-  { id: 'server', icon: <Languages />, title: 'Studio server', description: 'Shared with 6 people' },
+const PLACES = [
+  { id: 'computer', icon: <HardDrive />, title: 'This computer', description: '214 GB free' },
+  { id: 'server', icon: <Server />, title: 'Studio server', description: 'Shared with 6 people' },
+  { id: 'cloud', icon: <Cloud />, title: 'Cloud', description: 'Opens on every device you sign in on' },
 ] as const
 
 export function Chosen() {
-  const [place, setPlace] = useState<string>('drive')
+  const [open, setOpen] = useState<string>('computer')
   return (
     <Narrow>
-      <ItemList aria-label="Where to save">
-        {STORES.map(({ id, ...store }) => (
-          <Item key={id} {...store} current={place === id} onClick={() => setPlace(id)} />
+      <ItemList aria-label="Places">
+        {PLACES.map(({ id, ...place }) => (
+          <Item key={id} {...place} current={open === id} onClick={() => setOpen(id)} />
         ))}
       </ItemList>
     </Narrow>
@@ -149,7 +151,7 @@ export function Chosen() {
 export function Alone() {
   return (
     <Narrow>
-      <Item href={STILL_HERE} media={<Cover horizon={23} />} title="Next: Low tide" description="Chapter 13, 19 pages" actions={<Button variant="solid" icon={<ArrowRight />} aria-label="Read" />} />
+      <Item href={HERE} media={<Cover horizon={23} />} title="Next: Low tide" description="Chapter 13, 19 pages" actions={<Button variant="solid" icon={<ArrowRight />} aria-label="Read" />} />
     </Narrow>
   )
 }

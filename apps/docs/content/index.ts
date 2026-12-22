@@ -133,6 +133,49 @@ import * as navigationMenuDemos from './navigation-menu/demos'
 import { doc as navigationMenu } from './navigation-menu/doc'
 import * as ratingDemos from './rating/demos'
 import { doc as rating } from './rating/doc'
+import * as bannerDemos from './banner/demos'
+import { doc as banner } from './banner/doc'
+import * as bentoDemos from './bento/demos'
+import { doc as bento } from './bento/doc'
+import * as chipGroupDemos from './chip-group/demos'
+import { doc as chipGroup } from './chip-group/doc'
+import * as counterDemos from './counter/demos'
+import { doc as counter } from './counter/doc'
+import * as cycleButtonDemos from './cycle-button/demos'
+import { doc as cycleButton } from './cycle-button/doc'
+import * as descriptionListDemos from './description-list/demos'
+import { doc as descriptionList } from './description-list/doc'
+import * as durationFieldDemos from './duration-field/demos'
+import { doc as durationField } from './duration-field/doc'
+import * as expandableTextDemos from './expandable-text/demos'
+import { doc as expandableText } from './expandable-text/doc'
+import * as imageCompareDemos from './image-compare/demos'
+import { doc as imageCompare } from './image-compare/doc'
+import * as inlineEditDemos from './inline-edit/demos'
+import { doc as inlineEdit } from './inline-edit/doc'
+import * as linkFieldDemos from './link-field/demos'
+import { doc as linkField } from './link-field/doc'
+import * as listboxDemos from './listbox/demos'
+import { doc as listbox } from './listbox/doc'
+import * as passwordFieldDemos from './password-field/demos'
+import { doc as passwordField } from './password-field/doc'
+import * as searchFieldDemos from './search-field/demos'
+import { doc as searchField } from './search-field/doc'
+import * as selectionBarDemos from './selection-bar/demos'
+import { doc as selectionBar } from './selection-bar/doc'
+
+import * as shortcutFieldDemos from './shortcut-field/demos'
+import { doc as shortcutField } from './shortcut-field/doc'
+import * as sidebarDemos from './sidebar/demos'
+import { doc as sidebar } from './sidebar/doc'
+import * as sortableListDemos from './sortable-list/demos'
+import { doc as sortableList } from './sortable-list/doc'
+import * as pictureDemos from './picture/demos'
+import { doc as picture } from './picture/doc'
+import * as statDemos from './stat/demos'
+import { doc as stat } from './stat/doc'
+import * as statusDotDemos from './status-dot/demos'
+import { doc as statusDot } from './status-dot/doc'
 
 const ALL_PAGES: readonly Page[] = [
 
@@ -202,6 +245,28 @@ const ALL_PAGES: readonly Page[] = [
   { doc: rating, demos: ratingDemos },
   { doc: navigationMenu, demos: navigationMenuDemos },
   { doc: carousel, demos: carouselDemos },
+  { doc: listbox, demos: listboxDemos },
+  { doc: searchField, demos: searchFieldDemos },
+  { doc: passwordField, demos: passwordFieldDemos },
+  { doc: durationField, demos: durationFieldDemos },
+  { doc: linkField, demos: linkFieldDemos },
+  { doc: inlineEdit, demos: inlineEditDemos },
+  { doc: shortcutField, demos: shortcutFieldDemos },
+  { doc: chipGroup, demos: chipGroupDemos },
+  { doc: cycleButton, demos: cycleButtonDemos },
+  { doc: selectionBar, demos: selectionBarDemos },
+  { doc: sidebar, demos: sidebarDemos },
+
+  { doc: sortableList, demos: sortableListDemos },
+  { doc: statusDot, demos: statusDotDemos },
+  { doc: picture, demos: pictureDemos },
+  { doc: stat, demos: statDemos },
+  { doc: counter, demos: counterDemos },
+  { doc: descriptionList, demos: descriptionListDemos },
+  { doc: expandableText, demos: expandableTextDemos },
+  { doc: imageCompare, demos: imageCompareDemos },
+  { doc: banner, demos: bannerDemos },
+  { doc: bento, demos: bentoDemos },
 ]
 
 export const PAGES: readonly Page[] = ALL_PAGES.filter(({ doc }) => doc.summary !== '')
@@ -216,7 +281,7 @@ const GUIDES: SidebarGroup = {
     { href: '/docs/mcp', title: 'AI and MCP' },
     { href: '/docs/inspiration', title: 'Inspiration' },
     { href: '/docs/logo', title: 'Logo' },
-    { href: '/docs/dark', title: 'Dark mode' },
+
     { href: '/docs/changelog', title: 'Changelog' },
   ],
 }

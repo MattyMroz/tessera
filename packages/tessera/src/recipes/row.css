@@ -152,7 +152,8 @@
       color: var(--ts-color-label);
     }
 
-    &[data-variant='nav'][aria-current='page'] {
+    &[data-variant='nav'][aria-current='page'],
+    [data-orientation='horizontal'] &[data-variant='nav'] {
       font-weight: var(--ts-type-weight-medium);
     }
 

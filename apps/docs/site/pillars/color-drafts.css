@@ -1,0 +1,19 @@
+@media (forced-colors: none) {
+  [data-recipe='indicator'][data-variant='raised'] {
+    --_fill: var(--_draft-pill, var(--ts-depth-raised-bg));
+  }
+
+  [data-recipe='indicator'][data-variant='fill'] {
+    --_fill: var(--_draft-fill, var(--ts-depth-raised-bg));
+  }
+
+  [data-recipe='indicator'][data-variant='raised'] ~ [data-recipe='control']:is([aria-checked='true'], [aria-selected='true'], [aria-current]) {
+    --_label: var(--_draft-pill-label, var(--ts-color-label));
+  }
+}
+
+[data-recipe='control'][data-variant='solid']:not([data-tone]) {
+  --_tint: var(--_draft-button, var(--ts-color-tint));
+  --_on-tint: var(--_draft-button-label, var(--ts-color-on-tint));
+  --_glow: var(--_draft-button-glow, var(--ts-depth-glow));
+}

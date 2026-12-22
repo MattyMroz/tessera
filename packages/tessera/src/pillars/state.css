@@ -7,6 +7,7 @@
     --ts-state-press: 0.12;
     --ts-state-indicator: 0.1;
     --ts-state-indicator-track: 0.04;
+    --ts-state-selected-pill: var(--ts-depth-raised-bg);
     --_ts-state-contrast-active: 0.1;
     --ts-state-invalid-color: var(--ts-color-danger);
   }
@@ -17,7 +18,7 @@
     --ts-state-hover: 0.12;
     --ts-state-press: 0.16;
     --ts-state-indicator: 0.12;
-    --ts-state-indicator-track: 0.025;
+    --ts-state-selected-pill: color-mix(in srgb, var(--ts-state-ink) calc(var(--_ts-state-contrast-active) * 100%), var(--ts-color-background));
     --_ts-state-contrast-active: 0.16;
   }
 

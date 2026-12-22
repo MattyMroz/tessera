@@ -8,9 +8,10 @@ import ArrowLeft from 'lucide-react/icons/arrow-left'
 import ChevronDown from 'lucide-react/icons/chevron-down'
 import RotateCcw from 'lucide-react/icons/rotate-ccw'
 import { LinkButton } from '../link-button'
-import { IssueProvider } from './issue'
+import { IssueProvider, useIssue } from './issue'
+import { LABELS } from './labels'
 import { LAYOUT_NAMES, LAYOUTS } from './layouts'
-import { LABELS, PANES } from './panes'
+import { PANES, PANES_WITH_A_CHANGE } from './panes'
 import { keep, useSaved } from './saved'
 
 const LOOK_NAMES = { islands: 'Islands', joined: 'Joined', drawers: 'Drawers' } as const
@@ -20,11 +21,7 @@ function TopBar() {
   const open = panesOf(layout)
   const chosen = LAYOUT_NAMES.find(({ value }) => LAYOUTS[value] === layout)
   return (
-    <header
-      data-recipe="surface"
-      {...(look === 'joined' ? ({ 'data-variant': 'header' } as const) : ({ 'data-level': 'raised', 'data-surface': '', 'data-content': 'controls' } as const))}
-      className={look === 'joined' ? 'flex flex-wrap items-center gap-group' : 'm-1.5 mb-0 flex flex-wrap items-center gap-group'}
-    >
+    <header data-recipe="surface" data-variant="header" className="flex flex-wrap items-center gap-group p-1.5">
       <LinkButton href="/components/leaves" icon={<ArrowLeft />}>
         Leaves
       </LinkButton>
@@ -61,14 +58,19 @@ function TopBar() {
   )
 }
 
-export function Workspace() {
+function Desk() {
   const { layout, look } = useSaved()
+  const { noted } = useIssue()
+  return <Leaves layout={layout} onLayoutChange={(next) => keep({ layout: next })} panes={noted ? PANES : PANES_WITH_A_CHANGE} look={look} labels={LABELS} />
+}
+
+export function Workspace() {
   return (
     <IssueProvider>
-      <div data-recipe="surface" data-level="sunken" className="flex h-dvh flex-col">
+      <div className="flex h-dvh flex-col">
         <TopBar />
         <main className="min-h-0 flex-1">
-          <Leaves layout={layout} onLayoutChange={(next) => keep({ layout: next })} panes={PANES} look={look} labels={LABELS} />
+          <Desk />
         </main>
       </div>
     </IssueProvider>

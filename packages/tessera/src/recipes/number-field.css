@@ -108,13 +108,12 @@
 
     &[data-variant='inline'] {
       max-inline-size: calc(100% + var(--ts-size-gap) + var(--ts-shape-stroke));
-      margin-block: calc(-1 * var(--ts-size-gap));
+      margin-block: var(--ts-size-inline-bleed);
       margin-inline-end: calc(-1 * (var(--ts-size-gap) + var(--ts-shape-stroke)));
     }
 
     &[data-variant='inline'] > [data-slot='field'] {
       max-inline-size: 100%;
-      min-block-size: var(--ts-size-box);
       margin: 0;
     }
 
@@ -138,8 +137,7 @@
     }
 
     &[data-variant='stepper'] > [data-slot='field'] {
-      --_side-start: 0;
-      --_side-end: 0;
+      padding-inline: 0;
     }
 
     &:is([data-variant='stepper'], [data-variant='counter']) > [data-slot='field'] > [data-slot='input'] {
@@ -162,7 +160,7 @@
     }
 
     &[data-variant='arrows'] > [data-slot='field'] {
-      --_side-end: 0;
+      padding-inline-end: 0;
     }
 
     &[data-variant='arrows'] > [data-slot='field'] > [data-slot='arrows'] {

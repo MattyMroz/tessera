@@ -1,6 +1,6 @@
 'use client'
 
-import { linearOfBytes, type Linear } from '@mattymroz/tessera/theme/color-math'
+import { distance, linearOfBytes, type Linear } from '@mattymroz/tessera/theme/color-math'
 import { comparisonsOf, differenceOf, type ColorPair } from '@mattymroz/tessera/theme/color-spec'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ColorScope, type Mode } from './color-scope'
@@ -68,12 +68,64 @@ export function differencesIn(host: HTMLElement, pairs: readonly ColorPair[]): D
   return lowest
 }
 
+// ── Share ─────────────────────────────────────────────────────────────────────
+
+type Box = { readonly left: number; readonly top: number; readonly right: number; readonly bottom: number }
+
+const SAME_COLOR = 0.06
+
+function common(one: Box, other: Box): Box {
+  return { left: Math.max(one.left, other.left), top: Math.max(one.top, other.top), right: Math.min(one.right, other.right), bottom: Math.min(one.bottom, other.bottom) }
+}
+
+function areaOf({ left, top, right, bottom }: Box): number {
+  return Math.max(0, right - left) * Math.max(0, bottom - top)
+}
+
+function strengthIn(host: HTMLElement): (color: string) => number {
+  const brush = brushOf(host.ownerDocument)
+  const [accent = [0, 0, 0]] = paintsIn(host, [['var(--ts-color-tint)']])
+  const known = new Map<string, number>()
+  return (color) => {
+    const before = known.get(color)
+    if (before !== undefined) return before
+    brush.clearRect(...PIXEL)
+    brush.fillStyle = color
+    brush.fillRect(...PIXEL)
+    const { data } = brush.getImageData(...PIXEL)
+    const strength = distance(linearOfBytes(data), accent) < SAME_COLOR ? (data[3] ?? 0) / 255 : 0
+    known.set(color, strength)
+    return strength
+  }
+}
+
+export function accentShare(host: HTMLElement): number {
+  const strengthOf = strengthIn(host)
+  const inked = (element: Element, seen: number, frame: Box): number => {
+    const style = getComputedStyle(element)
+    const own = seen * Number(style.opacity)
+    if (own === 0 || style.display === 'none' || style.visibility === 'hidden') return 0
+    const box = common(element.getBoundingClientRect(), frame)
+    const plate = Math.max(strengthOf(style.backgroundColor), strengthOf(getComputedStyle(element, '::before').backgroundColor))
+    const inside = style.overflowX === 'visible' ? frame : box
+    return Array.from(element.children).reduce((sum, child) => sum + inked(child, own, inside), areaOf(box) * plate * own)
+  }
+  const frame = host.getBoundingClientRect()
+  return inked(host, 1, frame) / areaOf(frame)
+}
+
+// ── Words ─────────────────────────────────────────────────────────────────────
+
 export function shownRatio(contrast: number): string {
   return contrast >= 10 ? `${Math.floor(contrast)}:1` : `${(Math.floor(contrast * 10) / 10).toFixed(1)}:1`
 }
 
-export function shownPoints(distance: number): string {
-  return (Math.floor(distance * 1000) / 10).toFixed(1)
+export function shownPoints(step: number): string {
+  return (Math.floor(step * 1000) / 10).toFixed(1)
+}
+
+export function shownShare(share: number): string {
+  return `${(share * 100).toFixed(1)}%`
 }
 
 // ── Readings ──────────────────────────────────────────────────────────────────

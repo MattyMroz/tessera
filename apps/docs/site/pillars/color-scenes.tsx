@@ -12,10 +12,12 @@ import { Switch } from '@mattymroz/tessera/switch'
 import { Text } from '@mattymroz/tessera/text'
 import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
 import { PercentSlider } from '../percent-slider'
+import { Scope } from './paint'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const VIEWS = ['Page', 'Strip', 'Spread'] as const
+const FITS = ['Width', 'Height', 'Original'] as const
 
 const STATES = [
   { tone: 'success', title: 'Done' },
@@ -83,6 +85,72 @@ function Places({ name }: { readonly name: string }) {
   )
 }
 
+export function ChoiceScene({ name }: { readonly name: string }) {
+  return (
+    <div className="p-3">
+      <Card>
+        <CardHeader level={4} title="Reading" />
+        <div className="flex flex-col gap-card">
+          <Views name={name} />
+          <ToggleGroup aria-label={`Fit, ${name}`} defaultValue="Width">
+            {FITS.map((fit) => (
+              <ToggleGroupItem key={fit} value={fit}>
+                {fit}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+          <PercentSlider label="Brightness" value={60} />
+        </div>
+        <CardActions>
+          <Button variant="soft">Cancel</Button>
+          <Button variant="solid">Save</Button>
+        </CardActions>
+      </Card>
+    </div>
+  )
+}
+
+export type Dose = 'calm' | 'loud' | 'flooded'
+
+const FLOODED = {
+  paint: { background: '--ts-color-tint', borderRadius: '--ts-space-group' },
+  values: { '--ts-color-label': 'var(--ts-color-on-tint)', '--ts-color-secondary-label': 'var(--ts-color-on-tint)' },
+} as const
+
+export function LibraryScene({ name, dose = 'calm' }: { readonly name: string; readonly dose?: Dose }) {
+  const plane = dose === 'flooded' ? FLOODED : {}
+  const second = dose === 'calm' ? 'soft' : 'solid'
+  return (
+    <div className="@container">
+      <div className="flex flex-col gap-2 p-2">
+        <Scope {...plane} className="flex items-center justify-between gap-2 px-3 py-2">
+          <Text variant="label">Library</Text>
+          <Button variant={second} hug>
+            Filter
+          </Button>
+        </Scope>
+        <div className="grid grid-cols-1 items-start gap-2 @md:grid-cols-[9rem_minmax(0,1fr)]">
+          <Scope {...plane} className="min-w-0 p-1">
+            <Places name={name} />
+          </Scope>
+          <Card>
+            <CardHeader level={4} title="Chapter 12" description="38 pages" action={<Badge tone="accent">New</Badge>} />
+            <div className="flex flex-col gap-card">
+              <Switch defaultChecked>Turn pages by itself</Switch>
+              <Checkbox defaultChecked>Keep a copy</Checkbox>
+              <Progress label="Cleaning pages" value={64} max={100} format={percent} />
+            </div>
+            <CardActions>
+              <Button variant={second}>Cancel</Button>
+              <Button variant="solid">Export</Button>
+            </CardActions>
+          </Card>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function NewProject({ name }: { readonly name: string }) {
   return (
     <div data-recipe="surface" data-level="modal" data-surface="" data-inset="dialog" className="flex flex-col gap-card">
@@ -99,25 +167,19 @@ function NewProject({ name }: { readonly name: string }) {
 
 export function WorkScene({ name }: { readonly name: string }) {
   return (
-    <div className="@container p-group">
-      <div className="grid gap-group @xs:grid-cols-[8rem_minmax(0,1fr)]">
-        <div className="py-group">
-          <Places name={name} />
-        </div>
-        <div data-recipe="surface" data-variant="stage" className="block">
+    <div className="flex flex-col gap-2 p-2">
+      <Places name={name} />
+      <Scope className="flex flex-col gap-3 p-3" paint={{ background: '--ts-color-secondary-background', borderRadius: '--ts-space-group' }}>
+        <Card>
+          <CardHeader level={4} title="Reading" />
           <div className="flex flex-col gap-card">
-            <Card>
-              <CardHeader level={4} title="Reading" />
-              <div className="flex flex-col gap-card">
-                <Views name={name} />
-                <PercentSlider label="Brightness" value={60} />
-                <Checkbox>Send it to the phone</Checkbox>
-              </div>
-            </Card>
-            <NewProject name={name} />
+            <Views name={name} />
+            <PercentSlider label="Brightness" value={60} />
+            <Checkbox>Send it to the phone</Checkbox>
           </div>
-        </div>
-      </div>
+        </Card>
+        <NewProject name={name} />
+      </Scope>
     </div>
   )
 }

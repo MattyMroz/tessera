@@ -1,6 +1,17 @@
 'use client'
 
-import { createContext, use, useId, useLayoutEffect, useRef, type ComponentProps, type MouseEvent, type MouseEventHandler, type ReactNode } from 'react'
+import {
+  createContext,
+  use,
+  useId,
+  useLayoutEffect,
+  useState,
+  type ComponentProps,
+  type MouseEvent,
+  type MouseEventHandler,
+  type ReactNode,
+  type RefCallback,
+} from 'react'
 import { titleWhenCut } from '../../behavior/title-when-cut'
 import { composeRefs } from '../../parts/compose-refs'
 import { TITLE_LINE_SIZE } from '../../parts/popup-slots'
@@ -39,29 +50,29 @@ export type ItemProps = Target & {
   readonly size?: Choices['size']
 }
 
-type Place = 'plain' | 'tile' | 'alone'
+type List = { readonly place: 'plain' | 'tile'; readonly hold: RefCallback<HTMLElement> | undefined }
 
 const ROW = "[data-slot='row'][data-target]"
-const CURRENT = `${ROW}[data-current]`
+const TILES: List = { place: 'tile', hold: undefined }
 
-const ListContext = createContext<Exclude<Place, 'alone'> | null>(null)
+const ListContext = createContext<List | null>(null)
 
 // ── Lists ─────────────────────────────────────────────────────────────────────
 
 function SlidingList({ sliding, size, children, ref, ...props }: Omit<ItemListProps, 'variant'>) {
-  const root = useRef<HTMLDivElement>(null)
+  const [current, hold] = useState<HTMLElement | null>(null)
+  const [list] = useState<List>(() => ({ place: 'plain', hold }))
   const active = usePill({ axis: 'y', items: ROW })
   const hover = usePill({ axis: 'y', items: ROW, hover: true })
 
   useLayoutEffect(() => {
-    const current = root.current?.querySelector<HTMLElement>(CURRENT) ?? null
     active.select(current, null)
     hover.select(null, current)
-  })
+  }, [active, hover, current])
 
   return (
     <div
-      ref={composeRefs(root, active.container, hover.container)}
+      ref={composeRefs(active.container, hover.container)}
       data-component="item"
       data-recipe="item"
       data-slot="list"
@@ -70,9 +81,9 @@ function SlidingList({ sliding, size, children, ref, ...props }: Omit<ItemListPr
       data-sliding={sliding}
     >
       <Pill variant="hover" pill={hover.pill} />
-      <Pill variant="active" pill={active.pill} />
+      {current && <Pill variant="active" pill={active.pill} />}
       <ul {...props} ref={ref} data-slot="rows">
-        <ListContext value="plain">{children}</ListContext>
+        <ListContext value={list}>{children}</ListContext>
       </ul>
     </div>
   )
@@ -84,7 +95,7 @@ export function ItemList({ variant, sliding, ...props }: ItemListProps) {
   return (
     <div data-component="item" data-recipe="item" data-slot="list" data-variant="tiles" data-size={size}>
       <ul {...list} ref={ref} data-slot="rows" data-join="y">
-        <ListContext value="tile">{children}</ListContext>
+        <ListContext value={TILES}>{children}</ListContext>
       </ul>
     </div>
   )
@@ -134,16 +145,17 @@ function Title({ href, link, onClick, current, disabled, described, children }: 
 
 export function Item({ title, description, icon, media, badge, trail, actions, size, ...target }: ItemProps) {
   const id = useId()
-  const place: Place = use(ListContext) ?? 'alone'
+  const list = use(ListContext)
   const clickable = target.href !== undefined || target.onClick !== undefined
-  const Row = place === 'alone' ? 'div' : 'li'
+  const Row = list === null ? 'div' : 'li'
   const described = clickable && description != null ? id : undefined
   return (
     <Row
+      ref={target.current ? list?.hold : undefined}
       data-component="item"
       data-recipe="item"
       data-slot="row"
-      data-variant={place}
+      data-variant={list?.place ?? 'alone'}
       data-target={clickable ? '' : undefined}
       data-current={target.current ? '' : undefined}
       data-disabled={target.disabled ? '' : undefined}

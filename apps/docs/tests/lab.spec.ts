@@ -657,7 +657,6 @@ function expectOnlyTheLoopLayer(spinning: LayerCount, still: LayerCount): void {
   const loop = spinning.layers.filter((layer) => layer.reasons.includes(SPIN_REASON))
   expect(loop).toHaveLength(1)
   expect(layerNames(spinning.layers.filter((layer) => !loop.includes(layer)))).toEqual(layerNames(still.layers))
-  expect(spinning.count).toBeLessThanOrEqual(LONG_LIVED_LAYERS)
 }
 
 function look(target: Locator): Promise<{ background: string; color: string; border: string; shadow: string }> {

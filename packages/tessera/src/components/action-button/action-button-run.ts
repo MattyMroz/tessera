@@ -9,12 +9,21 @@ export const ACTION_STATES = ['idle', 'working', 'done', 'failed'] as const
 
 export type ActionState = (typeof ACTION_STATES)[number]
 
+export type FacePlace = 'past' | 'now' | 'next'
+
 export type Action = (signal: AbortSignal) => unknown
 
 export type ActionRun = {
   start(action: Action, fail: (error: unknown) => void): void
   stop(): void
   leave(): void
+}
+
+// ── Faces ─────────────────────────────────────────────────────────────────────
+
+export function placeOf(face: ActionState, shown: ActionState): FacePlace {
+  if (face === shown) return 'now'
+  return ACTION_STATES.indexOf(face) < ACTION_STATES.indexOf(shown) ? 'past' : 'next'
 }
 
 // ── Runs ──────────────────────────────────────────────────────────────────────

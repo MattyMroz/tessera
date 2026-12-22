@@ -1,2 +1,32 @@
 @layer components {
+  [data-component='otp-field'] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ts-space-group);
+  }
+
+  [data-component='otp-field'] > [data-slot='part'] {
+    display: flex;
+    gap: var(--ts-space-inset);
+  }
+
+  [data-component='otp-field'][data-variant='field'] > [data-slot='part'] {
+    gap: 0;
+  }
+
+  [data-component='otp-field'] > [data-slot='dash'] {
+    flex: none;
+  }
+
+  [data-component='otp-field'] [data-slot='cell'] {
+    display: grid;
+    place-content: center;
+    place-items: center;
+  }
+
+  [data-component='otp-field'] [data-slot='digit'],
+  [data-component='otp-field'] [data-slot='tick'] {
+    grid-column: 1;
+    grid-row: 1;
+  }
 }

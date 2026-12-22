@@ -1,3 +1,4 @@
+import { followDrags, type Drag, type DragEnd } from '../../behavior/drag'
 import { writeInstance } from '../../parts/instance'
 import { bandStretch, TAP_SLOP } from '../../parts/range'
 import { sampleTimes, springTo, type Edge, type Spring } from '../../sliding/edges'
@@ -34,7 +35,6 @@ type EyeDropperWindow = { readonly EyeDropper: new () => { open(): Promise<{ rea
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const PRIMARY_BUTTON = 0
 const PERCENT = 100
 const NEAR = 1e-6
 const LANE = "[data-slot='lane']"
@@ -98,7 +98,7 @@ export function connectPad(root: HTMLElement, { kind, store, names, onInput, onC
     const y = springTo(from.y, to.y, duration, damping)
     const frames = sampleTimes(duration).map((offset) => {
       const time = offset * duration
-      return { offset, translate: `${unit(x(time).at) * PERCENT}% ${unit(y(time).at) * PERCENT}%` }
+      return { offset, translate: `${unit(x(time).at) * PERCENT}cqi ${unit(y(time).at) * PERCENT}%` }
     })
     flight = { x, y, duration, animation: thumb.animate(frames, { duration, easing: 'linear' }) }
   }
@@ -161,14 +161,11 @@ export function connectPad(root: HTMLElement, { kind, store, names, onInput, onC
     if (!held.tapped) drag(pointer, event.timeStamp, held)
   }
 
-  const up = (): void => {
+  const end = (how: DragEnd): void => {
     const grip = held
     if (!grip) return
-    root.removeEventListener('pointermove', move)
-    root.removeEventListener('pointerup', up)
-    root.removeEventListener('pointercancel', up)
     held = undefined
-    if (grip.tapped) take(inside(spotUnder(grip.down, { ...grip, grip: { x: 0, y: 0 } })))
+    if (grip.tapped && how === 'released') take(inside(spotUnder(grip.down, { ...grip, grip: { x: 0, y: 0 } })))
     const { choice } = readMotion(root)
     const style = root.hasAttribute('data-over') && choice > 0 ? getComputedStyle(root) : undefined
     const scale = style?.scale
@@ -178,8 +175,8 @@ export function connectPad(root: HTMLElement, { kind, store, names, onInput, onC
     if (store.get().text !== grip.before) onCommit()
   }
 
-  const down = (event: PointerEvent): void => {
-    if (event.button !== PRIMARY_BUTTON || held || root.matches(DISABLED)) return
+  const start = (event: PointerEvent): Drag | undefined => {
+    if (root.matches(DISABLED)) return undefined
     const dot = ring.getBoundingClientRect()
     const away = { x: event.clientX - dot.left - dot.width / 2, y: flat ? 0 : event.clientY - dot.top - dot.height / 2 }
     const grabbed = Math.hypot(away.x, away.y) <= dot.width / 2
@@ -199,12 +196,9 @@ export function connectPad(root: HTMLElement, { kind, store, names, onInput, onC
       seeking: !grabbed,
       tapped: grabbed,
     }
-    root.setPointerCapture(event.pointerId)
-    root.addEventListener('pointermove', move)
-    root.addEventListener('pointerup', up)
-    root.addEventListener('pointercancel', up)
     root.setAttribute('data-dragging', '')
     if (!grabbed) drag(held.down, event.timeStamp, held)
+    return { move, end }
   }
 
   const key = (event: KeyboardEvent): void => {
@@ -218,15 +212,14 @@ export function connectPad(root: HTMLElement, { kind, store, names, onInput, onC
   }
 
   paint()
-  root.addEventListener('pointerdown', down)
+  const release = followDrags(root, start)
   root.addEventListener('keydown', key)
   const leave = store.subscribe(show)
 
   return () => {
-    up()
+    release()
     halt()
     leave()
-    root.removeEventListener('pointerdown', down)
     root.removeEventListener('keydown', key)
   }
 }

@@ -40,7 +40,7 @@ export type DropTarget =
   | { readonly kind: 'beside'; readonly leaf: string; readonly side: LeavesSide }
   | { readonly kind: 'edge'; readonly side: LeavesSide }
 
-export type PaneHome = { readonly target: DropTarget; readonly share: number; readonly from?: string }
+export type PaneHome = { readonly leaf: string; readonly target: DropTarget; readonly share: number; readonly from?: string }
 
 export type LeavesLayout = {
   readonly version: 1
@@ -247,7 +247,8 @@ function placed(layout: LeavesLayout, pane: string, source: LeafNode | undefined
   const usual = Math.min(span < 1 ? Math.min(span, MOST_SHARE) : USUAL_SHARE, mainSpan * HALF)
   const near = target.kind === 'beside' ? target.leaf : root.id
   const from = home ? home.from : target.kind === 'beside' ? near : main.id
-  const leaf: LeafNode = { type: 'leaf', id: freeId(root, 'leaf'), panes: [pane], active: pane, bar: source?.bar ?? 'labels', ...(from === undefined ? {} : { from }) }
+  const id = home && !holds(root, home.leaf) ? home.leaf : freeId(root, 'leaf')
+  const leaf: LeafNode = { type: 'leaf', id, panes: [pane], active: pane, bar: source?.bar ?? 'labels', ...(from === undefined ? {} : { from }) }
   const givers = [from, main.id]
   const wrapped = (share: number): LayoutNode =>
     changed(root, near, (node) => inserted({ type: 'split', id: freeId(root, 'split'), axis, children: [node], sizes: [1] }, first ? 0 : 1, leaf, share, givers))
@@ -286,14 +287,14 @@ export function dropPane(layout: LeavesLayout, pane: string, target: DropTarget)
 // ── Panes ─────────────────────────────────────────────────────────────────────
 
 function homeOf({ root }: LeavesLayout, { id, panes, from }: LeafNode, pane: string): PaneHome | undefined {
-  if (panes.length > 1) return { target: { kind: 'into', leaf: id, index: panes.indexOf(pane) }, share: 1 }
+  if (panes.length > 1) return { leaf: id, target: { kind: 'into', leaf: id, index: panes.indexOf(pane) }, share: 1 }
   const place = placeOf(root, id)
   if (!place) return undefined
   const { split, at } = place
   const side = sideOf(split.axis, at === 0)
   const outer = split === root && (at === 0 || at === split.children.length - 1)
   const near = split.children[at === 0 ? 1 : at - 1]?.id ?? root.id
-  return { target: outer ? { kind: 'edge', side } : { kind: 'beside', leaf: near, side }, share: split.sizes[at] ?? HALF, ...(from === undefined ? {} : { from }) }
+  return { leaf: id, target: outer ? { kind: 'edge', side } : { kind: 'beside', leaf: near, side }, share: split.sizes[at] ?? HALF, ...(from === undefined ? {} : { from }) }
 }
 
 export function closePane(layout: LeavesLayout, pane: string): LeavesLayout {
@@ -348,7 +349,7 @@ function isHome(value: unknown): value is PaneHome {
   const index = field(target, 'index')
   const from = field(value, 'from')
   const sided = SIDES.some((side) => side === field(target, 'side'))
-  if (!isShare(field(value, 'share')) || (from !== undefined && typeof from !== 'string')) return false
+  if (!isShare(field(value, 'share')) || typeof field(value, 'leaf') !== 'string' || (from !== undefined && typeof from !== 'string')) return false
   if (kind === 'edge') return sided
   if (typeof field(target, 'leaf') !== 'string') return false
   return kind === 'into' ? typeof index === 'number' && Number.isInteger(index) && index >= 0 : kind === 'beside' && sided

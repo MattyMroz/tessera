@@ -33,10 +33,19 @@ export function usePageMode(): Mode {
 
 // ── Scope ─────────────────────────────────────────────────────────────────────
 
+const NO_TRIAL: PillarOverrides = {
+  '--_draft-pill': 'initial',
+  '--_draft-pill-label': 'initial',
+  '--_draft-fill': 'initial',
+  '--_draft-button': 'initial',
+  '--_draft-button-label': 'initial',
+  '--_draft-button-glow': 'initial',
+}
+
 export function ColorScope({ mode, accent, values, ...div }: ColorScopeProps) {
   const { choices } = useTheme(mangashift)
   const chosen = accent ?? choices.accent
   const named = THEME_CONFIG.axes.accent.some((name) => name === chosen)
-  const style = { colorScheme: mode, ...(!named && { [THEME_CONFIG.accentInput]: chosen }), ...values }
+  const style = { colorScheme: mode, ...NO_TRIAL, ...(!named && { [THEME_CONFIG.accentInput]: chosen }), ...values }
   return <div {...div} data-mode={mode} data-accent={named ? chosen : THEME_CONFIG.customAccent} data-neutral={choices.neutral} style={style as CSSProperties} />
 }

@@ -1,6 +1,6 @@
 'use client'
 
-import { Button } from '@mattymroz/tessera/button'
+import { Nav, NavItem } from '@mattymroz/tessera/nav'
 import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
 import { mangashift } from '@mattymroz/tessera/theme/mangashift'
 import { useTheme } from '@mattymroz/tessera/theme/use-theme'
@@ -44,13 +44,15 @@ export function Header({ groups }: { readonly groups: readonly SidebarGroup[] })
             Tessera
           </span>
         </Link>
-        <nav aria-label="Main" className="hidden items-center pl-6 sm:flex">
-          {LINKS.map(({ href, label }) => (
-            <Button key={href} href={href} link={Link} hug variant={path.startsWith(href) ? 'soft' : 'ghost'} aria-current={path.startsWith(href) ? 'page' : undefined}>
-              {label}
-            </Button>
-          ))}
-        </nav>
+        <div className="hidden pl-4 sm:block">
+          <Nav aria-label="Main" orientation="horizontal">
+            {LINKS.map(({ href, label }) => (
+              <NavItem key={href} href={href} link={Link} current={path.startsWith(href)}>
+                {label}
+              </NavItem>
+            ))}
+          </Nav>
+        </div>
         <div className="ml-auto sm:hidden">
           <Appearance compact />
         </div>

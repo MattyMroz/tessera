@@ -6,13 +6,13 @@ A few views in one place, one shown at a time, with a pill or a line that slides
 
 `Tabs`:
 
-| Prop            | Type                            | Default    | Notes                                                                                       |
-| --------------- | ------------------------------- | ---------- | ------------------------------------------------------------------------------------------- |
-| `variant`       | `'folder' \| 'track' \| 'line'` | `'folder'` | a tab joined to its sheet, a raised pill in a sunken track, or a line under the chosen name |
-| `defaultValue`  | `string`                        | required   | the tab shown first                                                                         |
-| `value`         | `string`                        | —          | controlled tab                                                                              |
-| `onValueChange` | `(value: string) => void`       | —          | called with the new tab                                                                     |
-| `children`      | `ReactNode`                     | —          | one `TabsList` and a `TabPanel` for each tab                                                |
+| Prop            | Type                                             | Default    | Notes                                                                                                              |
+| --------------- | ------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------ |
+| `variant`       | `'folder' \| 'folder-bare' \| 'track' \| 'line'` | `'folder'` | a tab joined to its sheet with or without a line, a raised pill in a sunken track, or a line under the chosen name |
+| `defaultValue`  | `string`                                         | required   | the tab shown first                                                                                                |
+| `value`         | `string`                                         | —          | controlled tab                                                                                                     |
+| `onValueChange` | `(value: string) => void`                        | —          | called with the new tab                                                                                            |
+| `children`      | `ReactNode`                                      | —          | one `TabsList` and a `TabPanel` for each tab                                                                       |
 
 `TabsList`:
 

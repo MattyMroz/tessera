@@ -3,7 +3,7 @@ import type { NamedAccent } from './theme'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-export const LEAST = { text: 4.5, mark: 3, line: 1.15, step: 0.028, plane: 0.02 } as const
+export const LEAST = { text: 4.5, mark: 3, line: 1.15, faint: 1.06, step: 0.028, plane: 0.02 } as const
 
 export const LIMITS = {
   lightPlane: { least: 0.955, most: 1 },
@@ -34,6 +34,7 @@ export const PLANES = {
 
 const INK = 'var(--ts-state-ink)'
 const CHOSEN = wash('var(--ts-state-selected-fill-color)', 'selected-fill')
+const PILL = 'var(--ts-state-selected-pill)'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -74,7 +75,7 @@ const planes = (...names: readonly Plane[]): Ground[] => names.map((name) => ({ 
 const under = (layer: string, grounds: readonly Ground[]): Ground[] => grounds.map(({ name, layers }) => ({ name, layers: [layer, ...layers] }))
 
 const EVERYWHERE = planes('page', 'stage', 'island', 'card', 'track', 'window')
-const BUTTONS_STAND_ON = planes('page', 'island', 'card', 'window')
+const BUTTONS_STAND_ON = planes('page', 'stage', 'island', 'card', 'window')
 
 function solid(name: string, fill: string, label: string): Ground[] {
   const rest = { name, layers: [role(fill)] }
@@ -108,6 +109,7 @@ export const COLOR_PAIRS: readonly ColorPair[] = [
   { name: 'Label of a solid neutral button', kind: 'text', front: role('inverse-label'), on: solid('label', 'label', 'inverse-label') },
   { name: 'Label of a pressed button', kind: 'text', front: role('label'), on: under(wash(INK, 'press'), BUTTONS_STAND_ON) },
   { name: 'Label of a chosen row', kind: 'text', front: role('label'), on: under(CHOSEN, BUTTONS_STAND_ON) },
+  { name: 'Counter in a chosen row', kind: 'text', front: role('secondary-label'), on: under(CHOSEN, BUTTONS_STAND_ON) },
   { name: 'Shortcut in a row under the pointer', kind: 'text', front: role('secondary-label'), on: under(wash(INK, 'indicator'), planes('window')) },
   { name: 'Label of a solid accent button', kind: 'text', front: role('on-tint'), on: solid('tint', 'tint', 'on-tint') },
   { name: 'Accent word on its soft fill', kind: 'text', front: role('tint'), on: soft('tint') },
@@ -120,7 +122,7 @@ export const COLOR_PAIRS: readonly ColorPair[] = [
   { name: 'Knob of a switch that is off', kind: 'mark', front: role('thumb'), on: under(wash(INK, 'press'), BUTTONS_STAND_ON) },
 
   { name: 'Separator', kind: 'line', front: role('separator'), on: EVERYWHERE },
-  { name: 'Edge of a sheet', kind: 'line', front: role('opaque-separator'), on: planes('page', 'stage', 'island') },
+  { name: 'Edge of a sheet', kind: 'line', front: role('opaque-separator'), on: planes('page', 'stage', 'island', 'card') },
   { name: 'Grip, arrow between links', kind: 'line', front: role('tertiary-label'), on: EVERYWHERE },
   { name: 'Scrollbar, line of a tree', kind: 'line', front: role('quaternary-label'), on: EVERYWHERE },
   { name: 'Track of a progress bar', kind: 'line', front: wash(INK, 'press'), on: BUTTONS_STAND_ON },
@@ -137,8 +139,10 @@ export const COLOR_PAIRS: readonly ColorPair[] = [
   { name: 'Soft button', kind: 'plane', front: wash(INK, 'rest'), on: BUTTONS_STAND_ON },
   { name: 'Soft accent button', kind: 'plane', front: wash(role('tint'), 'tint-rest'), on: BUTTONS_STAND_ON },
   { name: 'Track', kind: 'plane', front: PLANES.track, on: BUTTONS_STAND_ON },
-  { name: 'Chosen pill in a track', kind: 'plane', front: PLANES.card, on: planes('track') },
-  { name: 'Hover in a track or beside a chosen row', kind: 'plane', front: wash(INK, 'indicator-track'), on: planes('page', 'island', 'card', 'track', 'window') },
+  { name: 'Chosen pill in a track', kind: 'step', front: PILL, on: planes('track') },
+  { name: 'Chosen pill beside its card', kind: 'step', front: PILL, on: BUTTONS_STAND_ON, mode: 'dark' },
+  { name: 'Hover in a track', kind: 'faint', front: wash(INK, 'indicator-track'), on: planes('track') },
+  { name: 'Hover beside a chosen row', kind: 'faint', front: wash(INK, 'indicator-track'), on: BUTTONS_STAND_ON },
   { name: 'Island', kind: 'plane', front: PLANES.island, on: planes('page'), mode: 'dark' },
   { name: 'Card', kind: 'plane', front: PLANES.card, on: planes('page', 'island'), mode: 'dark' },
   { name: 'Window', kind: 'plane', front: PLANES.window, on: planes('page', 'island', 'card'), mode: 'dark' },
@@ -148,7 +152,7 @@ export const COLOR_PAIRS: readonly ColorPair[] = [
 
 // ── Measures ──────────────────────────────────────────────────────────────────
 
-const READ_AS_CONTRAST: ReadonlySet<PairKind> = new Set(['text', 'mark', 'line'])
+const READ_AS_CONTRAST: ReadonlySet<PairKind> = new Set(['text', 'mark', 'line', 'faint'])
 
 export type Comparison = { readonly on: string; readonly front: readonly string[]; readonly ground: readonly string[] }
 
@@ -185,8 +189,6 @@ const WHITE_ON_COLOR = 'White looks better on color than black. Black steps in o
 const ONE_ACCENT = 'An accent is one color in both modes, never darkened for a white page or lightened for a black one.'
 const LIVE_STATUS = 'A status keeps its life. A word or an icon beside the color always says the same.'
 const FAINT_WHITE = 'Hover lays a little white over the color, and on a light color a little white changes little. The press also shrinks the button.'
-const GRAY_ON_GRAY = 'Slate and zinc are gray, and so is a dark window.'
-const LIGHT_WINDOW = 'A dark window is lighter than the page this was drawn for.'
 
 export const COLOR_EXCEPTIONS: Readonly<Record<string, ColorException>> = {
   'Label of a solid accent button': {
@@ -210,36 +212,33 @@ export const COLOR_EXCEPTIONS: Readonly<Record<string, ColorException>> = {
   },
   'Accent word on its soft fill': {
     because: ONE_ACCENT,
-    light: { red: 3.35, orange: 2.61, amber: 1.98, yellow: 1.78, lime: 1.82, green: 2.03, emerald: 2.24, teal: 2.21, cyan: 2.16, sky: 2.46, blue: 3.37, indigo: 4.06, violet: 3.91, purple: 3.65, fuchsia: 3.12, pink: 3.16, rose: 3.28, slate: 4.25, zinc: 4.31 },
-    dark: { red: 3.06, orange: 3.85, emerald: 4.42, teal: 4.48, sky: 4.05, blue: 2.99, indigo: 2.5, violet: 2.6, purple: 2.78, fuchsia: 3.27, pink: 3.22, rose: 3.13, slate: 2.38, zinc: 2.35 },
+    light: { red: 3.16, orange: 2.46, amber: 1.87, yellow: 1.69, lime: 1.72, green: 1.92, emerald: 2.12, teal: 2.09, cyan: 2.04, sky: 2.32, blue: 3.18, indigo: 3.84, violet: 3.69, purple: 3.45, fuchsia: 2.94, pink: 2.99, rose: 3.1, slate: 4.01, zinc: 4.07 },
+    dark: { red: 3.17, orange: 4.01, sky: 4.23, blue: 3.12, indigo: 2.6, violet: 2.71, purple: 2.9, fuchsia: 3.4, pink: 3.34, rose: 3.25, slate: 2.48, zinc: 2.45 },
   },
   'Accent fill: button, checked box, bar': {
     because: ONE_ACCENT,
-    light: { orange: 2.84, amber: 2.11, yellow: 1.88, lime: 1.92, green: 2.18, emerald: 2.42, teal: 2.38, cyan: 2.32, sky: 2.66 },
-    dark: { indigo: 2.67, violet: 2.78, purple: 2.97, slate: 2.57, zinc: 2.53 },
+    light: { orange: 2.67, amber: 1.98, yellow: 1.77, lime: 1.81, green: 2.05, emerald: 2.28, teal: 2.24, cyan: 2.19, sky: 2.51 },
+    dark: { indigo: 2.79, violet: 2.9, slate: 2.68, zinc: 2.65 },
   },
   'Keyboard ring': {
     because: ONE_ACCENT,
-    light: { orange: 2.84, amber: 2.11, yellow: 1.88, lime: 1.92, green: 2.18, emerald: 2.42, teal: 2.38, cyan: 2.32, sky: 2.66 },
-    dark: { indigo: 2.67, violet: 2.78, purple: 2.97, slate: 2.57, zinc: 2.53 },
+    light: { orange: 2.67, amber: 1.98, yellow: 1.77, lime: 1.81, green: 2.05, emerald: 2.28, teal: 2.24, cyan: 2.19, sky: 2.51 },
+    dark: { indigo: 2.79, violet: 2.9, slate: 2.68, zinc: 2.65 },
   },
-  'Word in color: success': { because: LIVE_STATUS, light: 3.94 },
-  'Word in color: warning': { because: LIVE_STATUS, light: 3.52 },
-  'Word in color: danger': { because: LIVE_STATUS, light: 4.27, dark: 3.47 },
-  'Word in color: info': { because: LIVE_STATUS, dark: 4.41 },
-  'Word on its soft fill: success': { because: LIVE_STATUS, light: 3.58 },
-  'Word on its soft fill: warning': { because: LIVE_STATUS, light: 3.21 },
-  'Word on its soft fill: danger': { because: LIVE_STATUS, light: 3.83, dark: 3.21 },
-  'Word on its soft fill: info': { because: LIVE_STATUS, light: 4.22, dark: 3.91 },
+  'Word in color: success': { because: LIVE_STATUS, light: 3.71 },
+  'Word in color: warning': { because: LIVE_STATUS, light: 3.32 },
+  'Word in color: danger': { because: LIVE_STATUS, light: 4.02, dark: 3.62 },
+  'Word in color: info': { because: LIVE_STATUS, light: 4.41 },
+  'Word on its soft fill: success': { because: LIVE_STATUS, light: 3.38 },
+  'Word on its soft fill: warning': { because: LIVE_STATUS, light: 3.03 },
+  'Word on its soft fill: danger': { because: LIVE_STATUS, light: 3.61, dark: 3.33 },
+  'Word on its soft fill: info': { because: LIVE_STATUS, light: 3.99, dark: 4.08 },
   'Label of a solid button: success': { because: WHITE_ON_COLOR, light: 3.34, dark: 2.03 },
   'Label of a solid button: warning': { because: WHITE_ON_COLOR, light: 3.07, dark: 1.95 },
   'Label of a solid button: danger': { because: WHITE_ON_COLOR, light: 3.72, dark: 2.91 },
   'Label of a solid button: info': { because: WHITE_ON_COLOR, light: 3.88, dark: 2.32 },
 
-  'Shortcut in a row under the pointer': { because: LIGHT_WINDOW, open: true, dark: 4.29 },
-  'Edge of an empty checkbox': { because: LIGHT_WINDOW, open: true, dark: 2.64 },
-  'Hover in a track or beside a chosen row': { because: LIGHT_WINDOW, open: true, dark: 0.019 },
-  Track: { because: 'A track and an island are both the page with a little white, 6 and 7 percent.', open: true, dark: 0.008 },
+  'Counter in a chosen row': { because: 'A counter keeps the gray of a description, also in a chosen row of a dark window.', open: true, dark: { contrast: 3.98 } },
   'Hover of a solid accent button': {
     because: FAINT_WHITE,
     open: true,
@@ -248,10 +247,9 @@ export const COLOR_EXCEPTIONS: Readonly<Record<string, ColorException>> = {
   },
   'Press of a solid accent button': { because: FAINT_WHITE, open: true, light: { green: 0.026, teal: 0.026, cyan: 0.025 } },
   'Hover of a soft accent button': {
-    because: GRAY_ON_GRAY,
+    because: 'A little more of a color changes little when the ground is close to it: yellow on white, slate and zinc on a dark window.',
     open: true,
-    light: { amber: 0.027, yellow: 0.026 },
-    dark: { slate: 0.019, zinc: 0.018 },
+    light: { amber: 0.026, yellow: 0.025 },
+    dark: { slate: 0.02, zinc: 0.019 },
   },
-  'Soft accent button': { because: GRAY_ON_GRAY, open: true, dark: { slate: 0.019, zinc: 0.019 } },
 }

@@ -34,7 +34,7 @@
       overflow: visible;
       transform-origin: center top;
       translate: var(--_x) var(--_y);
-      scale: calc(1 - var(--toast-index) + var(--toast-index) * var(--ts-motion-press-scale));
+      scale: calc(1 - var(--toast-index) * var(--ts-depth-pile-step));
       user-select: none;
       cursor: default;
       transition: translate var(--ts-motion-duration-fill) var(--ts-motion-ease-emphasized), scale var(--ts-motion-duration-fill) var(--ts-motion-ease-emphasized), transform var(--ts-motion-duration-fill) var(--ts-motion-ease-emphasized), opacity var(--ts-motion-duration-scene) var(--ts-motion-ease-out);

@@ -15,6 +15,8 @@ const repo = resolve(packageRoot, '../..')
 const MEASURING_FILES = [
   'behavior/press.ts',
   'behavior/title-when-cut.ts',
+  'components/bento/bento-travel.ts',
+  'components/color-picker/color-picker-drive.ts',
   'components/menu/submenu-pointer.ts',
   'components/menubar/bar-overflow.ts',
   'components/number-field/number-field-scrub.ts',
@@ -393,6 +395,7 @@ it('finds every instance key missing from the size engine registry, registered w
     '--ts-i-inline-size: inherits missing',
     '--ts-i-block-size: missing',
     '--ts-i-spare: missing',
+    '--ts-i-press-center: missing',
     '--ts-i-tip-x: missing',
     '--ts-i-tip-y: missing',
     '--ts-i-tip-width: missing',
@@ -440,6 +443,7 @@ it('gives every component a section on the edges screen', () => {
 })
 
 const TIME_CONSTANTS = [
+  'HOLD_PACE',
   'SAMPLE_STEP',
   'SUBMENU_REST',
   'TOOLTIP_OPEN_DELAY',

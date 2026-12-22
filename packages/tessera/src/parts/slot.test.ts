@@ -19,6 +19,10 @@ function inside(host: string, ...children: ReactElement[]): ReactElement {
   return createElement(SlotHost, { value: host }, ...children)
 }
 
+it('lets a picture stand anywhere among the slots of a host', () => {
+  expect(misplacedSlot('Card', ['header', null, 'actions'], ['media', 'header', 'media', null, 'media', 'actions', 'media'])).toBeUndefined()
+})
+
 it('accepts the slots of a host in their order, with any content between, and slots it does not know as content', () => {
   expect(misplacedSlot('DialogPopup', ORDER, ['title', 'description', null, null, 'actions', 'close'])).toBeUndefined()
   expect(misplacedSlot('DialogPopup', ORDER, ['title', 'icon', 'actions'])).toBeUndefined()

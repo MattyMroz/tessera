@@ -1,5 +1,6 @@
 @layer components {
   [data-recipe='item'][data-slot='list'] {
+    --_under: var(--_bg);
     min-inline-size: 0;
 
     & > [data-slot='rows'] {
@@ -83,6 +84,7 @@
 
     &[data-variant='tile'] {
       --_rest: var(--ts-state-rest);
+      --_bg: color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-rest) * 100%), var(--_under));
     }
 
     &:is([data-variant='tile'], [data-variant='alone'])[data-current] {
@@ -242,7 +244,10 @@
       outline-offset: calc(-1 * var(--ts-shape-stroke));
     }
 
-    [data-recipe='item'][data-slot='row'][data-current] {
+    [data-recipe='item'][data-slot='row'][data-current],
+    [data-recipe='item'][data-slot='row'][data-current] > [data-slot='icon'],
+    [data-recipe='item'][data-slot='row'][data-current] [data-slot='description'],
+    [data-recipe='item'][data-slot='row'][data-current] [data-slot='trail'] {
       color: HighlightText;
       forced-color-adjust: none;
     }

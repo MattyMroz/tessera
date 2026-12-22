@@ -14,8 +14,11 @@ export const NAV_VARIANTS = ['active', 'raised'] as const
 
 export type NavVariant = (typeof NAV_VARIANTS)[number]
 
+export type NavOrientation = 'vertical' | 'horizontal'
+
 export type NavProps = Unstyled<ComponentProps<'nav'>, 'children' | 'aria-label'> & {
   readonly 'aria-label': string
+  readonly orientation?: NavOrientation
   readonly variant?: NavVariant
   readonly size?: Choices['size']
   readonly sliding?: Choices['sliding']
@@ -38,10 +41,11 @@ const CURRENT = `${ITEM}[aria-current='page']`
 
 // ── Parts ─────────────────────────────────────────────────────────────────────
 
-export function Nav({ variant, size, sliding, children, ref, ...props }: NavProps) {
+export function Nav({ orientation, variant, size, sliding, children, ref, ...props }: NavProps) {
   const root = useRef<HTMLElement>(null)
-  const active = usePill({ axis: 'y', items: ITEM })
-  const hover = usePill({ axis: 'y', items: ITEM, hover: true, focus: true })
+  const axis = orientation === 'horizontal' ? 'x' : 'y'
+  const active = usePill({ axis, items: ITEM })
+  const hover = usePill({ axis, items: ITEM, hover: true, focus: true })
 
   useLayoutEffect(() => {
     const current = root.current?.querySelector<HTMLElement>(CURRENT) ?? null
@@ -50,7 +54,7 @@ export function Nav({ variant, size, sliding, children, ref, ...props }: NavProp
   })
 
   return (
-    <nav {...props} ref={composeRefs(ref, root, active.container, hover.container)} data-component="nav" data-size={size} data-sliding={sliding}>
+    <nav {...props} ref={composeRefs(ref, root, active.container, hover.container)} data-component="nav" data-orientation={orientation ?? 'vertical'} data-size={size} data-sliding={sliding}>
       <Pill variant="hover" pill={hover.pill} />
       <Pill variant={variant ?? 'active'} pill={active.pill} />
       {children}

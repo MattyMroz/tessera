@@ -6,7 +6,14 @@
     gap: var(--ts-space-segment);
   }
 
-  [data-component='nav']:has(> [data-slot='group']) {
+  [data-component='nav'][data-orientation='horizontal'],
+  [data-component='nav'][data-orientation='horizontal'] > [data-slot='group'] {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: var(--ts-space-inset);
+  }
+
+  [data-component='nav'][data-orientation]:has(> [data-slot='group']) {
     gap: var(--ts-space-group);
   }
 }

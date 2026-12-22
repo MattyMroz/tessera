@@ -1,0 +1,11 @@
+@layer components {
+  [data-component='listbox'] [data-slot='rows'] {
+    display: grid;
+    grid-template-columns: 100%;
+    gap: var(--ts-space-segment);
+  }
+
+  [data-component='listbox'] [data-slot='group'] {
+    display: contents;
+  }
+}

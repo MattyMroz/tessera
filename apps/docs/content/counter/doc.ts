@@ -1,0 +1,15 @@
+import type { ComponentDoc } from '../../site/doc'
+
+export const doc: ComponentDoc = {
+  name: 'counter',
+  title: 'Counter',
+  group: 'Display',
+  summary: '',
+  use: [],
+  avoid: [],
+  variants: [],
+  examples: [],
+  parts: [],
+  keys: [],
+  pillars: [],
+}

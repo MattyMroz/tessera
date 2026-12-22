@@ -24,8 +24,6 @@ export type Bounds = { readonly min?: string | undefined; readonly max?: string 
 
 export type Span = readonly [from: string, to: string]
 
-export type Band = { readonly start: number; readonly length: number }
-
 export type WeekdayName = { readonly short: string; readonly long: string }
 
 export type DayStroke = { readonly key: string; readonly shiftKey: boolean }
@@ -131,12 +129,6 @@ export function weekNumber(week: readonly string[], weekStart: number): number {
   const pivot = week[weekStart === MONDAY ? FIRST_WEEK_OF_ISO - 1 : WEEK - 1] ?? KNOWN_SUNDAY
   const first = dayText({ year: parts(pivot).year, month: 1, day: 1 })
   return Math.floor((timeOf(parts(pivot)) - timeOf(parts(first))) / MILLISECONDS_PER_DAY / WEEK) + 1
-}
-
-export function bandOf(week: readonly string[], month: string, [from, to]: Span): Band | null {
-  const inside = week.flatMap((day, index) => (monthOf(day) === month && day >= from && day <= to ? [index] : []))
-  const [start] = inside
-  return start === undefined ? null : { start, length: inside.length }
 }
 
 export function dayAfter(day: string, { key, shiftKey }: DayStroke, weekStart: number, rtl: boolean): string | null {

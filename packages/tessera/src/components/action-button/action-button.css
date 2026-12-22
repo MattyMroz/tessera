@@ -1,2 +1,40 @@
 @layer components {
+  [data-component='action-button'] [data-slot='faces'] {
+    display: grid;
+    justify-items: center;
+    align-items: center;
+  }
+
+  [data-component='action-button'][data-lead] [data-slot='faces'] {
+    justify-items: start;
+  }
+
+  [data-component='action-button'] [data-slot='face'] {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--ts-size-gap);
+  }
+
+  [data-component='action-button'] [data-slot='face'] > [data-slot='icon'] {
+    display: grid;
+    flex: none;
+  }
+
+  [data-component='action-button'] [data-slot='face'] > [data-slot='icon'] > [data-slot='turn'],
+  [data-component='action-button'] [data-slot='face'] > [data-slot='icon'] > [data-slot='stop'] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  [data-component='action-button'] [data-slot='face'] > [data-slot='clock'] {
+    flex: none;
+  }
+
+  [data-component='action-button'] [data-slot='over'] {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
 }

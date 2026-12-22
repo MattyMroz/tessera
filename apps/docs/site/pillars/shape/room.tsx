@@ -2,12 +2,12 @@
 
 import { Slider } from '@mattymroz/tessera/slider'
 import { Switch } from '@mattymroz/tessera/switch'
-import { Text } from '@mattymroz/tessera/text'
 import { useRef, useState } from 'react'
 import { Bench } from '../bench'
-import { Blueprint, Dot, Label, Ring, Ruler } from '../blueprint'
+import { Area, Blueprint, Dot, Formula, Label, Ring, Ruler, Term } from '../blueprint'
 import { Scope } from '../paint'
 import { DrawingBoard } from '../stage'
+import { SwapText } from '../swap-text'
 import { useReading } from '../use-reading'
 import { centerOf, closedCurve, cornerOf, shown, type Corner } from './corners'
 
@@ -16,7 +16,12 @@ import { centerOf, closedCurve, cornerOf, shown, type Corner } from './corners'
 const ZOOM = 5
 const CORNER = { min: 8, max: 32, start: 28 }
 const ASIDE = 16
+const CUT_SHARE = 1 - Math.PI / 4
 const WITHOUT = { '--ts-shape-inset': 'calc(var(--ts-space-inset) + var(--ts-shape-stroke))' }
+const TEXTS = {
+  with: 'The rounder the corner, the further the text stands, so the curve never comes closer than the gap.',
+  without: 'The side still looks fine, but the curve eats the corner and the first letter runs into it.',
+}
 
 // ── Reading ───────────────────────────────────────────────────────────────────
 
@@ -42,8 +47,10 @@ function Distances({ room }: { readonly room: Room }) {
   const away = Math.hypot(text.x - center.x, text.y - center.y)
   const rim = { x: center.x + ((text.x - center.x) / away) * surface.radius, y: center.y + ((text.y - center.y) / away) * surface.radius }
   const middle = text.y + text.height / 2
+  const { x, y, radius } = surface
   return (
     <Blueprint>
+      <Area d={`M${x} ${y}h${radius}A${radius} ${radius} 0 0 0 ${x} ${y + radius}Z`} hue="gap" />
       <Ring d={closedCurve(center, surface.radius, surface.power)} hue="outer" />
       <Dot at={center} hue="outer" />
       <Ruler from={{ x: surface.x, y: middle }} to={{ x: text.x, y: middle }} hue="gap" />
@@ -94,17 +101,19 @@ export function RoomForCurve() {
         Add a quarter of the corner
       </Switch>
       <Slider label="Corner" min={CORNER.min} max={CORNER.max} value={corner} onValueChange={setCorner} format={(value) => `${value} px`} />
-      <div className="grid">
-        {[true, false].map((state) => (
-          <div key={String(state)} className={`col-start-1 row-start-1 flex flex-col gap-group ${state === quarter ? '' : 'invisible'}`}>
-            <Text as="p">
-              {state
-                ? 'The rounder the corner, the further the text stands, so the curve never comes closer than the gap.'
-                : 'The side still looks fine, but the curve eats the corner and the first letter runs into it.'}
-            </Text>
-          </div>
-        ))}
+      <div className="flex flex-col gap-group">
+        <Formula name="What the curve takes, spread along its height">
+          <Term hue="outer">{corner}</Term>
+          {' × (1 − π / 4) = '}
+          <Term hue="gap">{shown(corner * CUT_SHARE)}</Term>
+        </Formula>
+        <Formula name="What the pillar gives back">
+          <Term hue="outer">{corner}</Term>
+          {' / 4 = '}
+          <Term hue="gap">{shown(corner / 4)}</Term>
+        </Formula>
       </div>
+      <SwapText texts={TEXTS} shown={quarter ? 'with' : 'without'} />
     </Bench>
   )
 }

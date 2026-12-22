@@ -1,3 +1,5 @@
+export const CODE_LENGTH = 6
+
 export function groupCells(length: number, groups: readonly number[] | undefined): readonly (readonly number[])[] {
   const cells = Array.from({ length }, (_, index) => index)
   const parts: (readonly number[])[] = []

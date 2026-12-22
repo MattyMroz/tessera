@@ -90,7 +90,7 @@ function Panel({ title, children }: { readonly title: string; readonly children:
 
 function Page() {
   return (
-    <div data-recipe="surface" data-level="sunken" data-surface="" data-inset="card" className="flex h-full flex-col gap-card">
+    <div data-recipe="surface" data-level="sunken" data-variant="stage" data-surface="" data-inset="card" className="flex h-full flex-col gap-card">
       <Canvas />
       <ContextMenu>
         <ContextMenuArea>

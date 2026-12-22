@@ -126,10 +126,16 @@ function tooltipFrames(page: Page): Promise<TooltipFrame[]> {
   return page.evaluate(() => window.tooltipFrames ?? [])
 }
 
+async function landed(page: Page): Promise<void> {
+  await page.waitForTimeout(SETTLE)
+  await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('[data-variant="tooltip"]')].flatMap((popup) => popup.getAnimations({ subtree: true })).length)).toBe(0)
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
+}
+
 async function watch(page: Page, action: () => Promise<unknown>): Promise<TooltipFrame[]> {
   await recordTooltips(page)
   await action()
-  await page.waitForTimeout(SETTLE)
+  await landed(page)
   return tooltipFrames(page)
 }
 

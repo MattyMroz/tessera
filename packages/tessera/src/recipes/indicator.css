@@ -76,7 +76,7 @@
   }
 
   [data-recipe='indicator'][data-variant='fill'] {
-    --_fill: var(--ts-depth-raised-bg);
+    --_fill: var(--ts-state-selected-pill);
     filter: var(--ts-depth-raised-drop);
 
     & [data-slot='cap'] {
@@ -225,7 +225,7 @@
     }
 
     &[data-variant='raised'] {
-      --_fill: var(--ts-depth-raised-bg);
+      --_fill: var(--ts-state-selected-pill);
       --_fill-opacity: 1;
 
       & > [data-slot='body'] {

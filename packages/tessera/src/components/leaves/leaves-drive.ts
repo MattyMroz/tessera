@@ -1,10 +1,11 @@
+import { followDrags } from '../../behavior/drag'
 import { writeInstance } from '../../parts/instance'
 import type { Box } from '../../sliding/edges'
 import { THEME_CONFIG } from '../../theme/theme'
 import { arrange, floatingBox, type Arrangement, type Frame, type LeastSize } from './leaves-arrange'
 import { connectCarry, type CarryControl, type CarryPills } from './leaves-carry'
 import { cycleLeaves, enterLeaf, HANDLE, isShown, LEAF, PANE, regionsIn, stepRegions, TAB, targetOf } from './leaves-focus'
-import { leafOf, type DropTarget, type LeavesAxis, type LeavesLayout } from './leaves-layout'
+import { leafOf, total, type DropTarget, type LeavesAxis, type LeavesLayout } from './leaves-layout'
 import { connectResize, type ResizeControl } from './leaves-resize'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -12,7 +13,7 @@ import { connectResize, type ResizeControl } from './leaves-resize'
 const NEWS = ":scope > [data-slot='news']"
 const LIST = ":scope > [data-slot='bar'] [data-slot='list']"
 const RAIL = 'rail'
-const TIGHT = 'data-tight'
+const NAMES = 'data-names'
 const LOOSE = 'data-loose'
 const NOWHERE: Arrangement = { leaves: new Map(), splits: new Map(), edges: [] }
 const NO_FRAME: Frame = { width: 0, height: 0, gap: 0, inset: 0, bar: 0 }
@@ -32,6 +33,7 @@ export type LeavesFolds = { readonly folded: ReadonlyMap<string, LeavesAxis>; re
 
 export type LeavesControl = {
   subscribe(listener: () => void): () => void
+  layout(): LeavesLayout
   folds(): LeavesFolds
   carried(): string | null
   connect(root: HTMLElement): () => void
@@ -39,15 +41,33 @@ export type LeavesControl = {
   float(leaf: string | null): void
   change(layout: LeavesLayout, news?: string, focus?: string): void
   press(event: KeyboardEvent): void
-  targetOf(pane: string): HTMLElement | undefined
+  finalFocus(): HTMLElement | true
+  holdEdge(handle: HTMLElement | null): (() => void) | undefined
 }
 
-type Drive = { settle(): void; carry: CarryControl; disconnect(): void }
+type Drive = { settle(): void; carry: CarryControl; resize: ResizeControl; disconnect(): void }
 
-type TabsRoom = { readonly text: string; readonly width: number }
+type TabsRoom = { readonly text: string; readonly whole: number; readonly gap: number; readonly widths: ReadonlyMap<string, number> }
+
+type TabsOfLeaf = { readonly leaf: HTMLElement; readonly list: HTMLElement }
+
+// ── Elements ──────────────────────────────────────────────────────────────────
 
 function pixels(value: string): number {
   return Number.parseFloat(value) || 0
+}
+
+function roomOf(list: HTMLElement): TabsRoom {
+  const widths = new Map([...list.querySelectorAll<HTMLElement>(TAB)].map((tab) => [tab.dataset.tab ?? '', tab.offsetWidth]))
+  const whole = list.scrollWidth
+  return { text: list.textContent, whole, gap: widths.size > 1 ? (whole - total([...widths.values()])) / (widths.size - 1) : 0, widths }
+}
+
+function revealChosen(list: HTMLElement): void {
+  list.scrollLeft = 0
+  const chosen = list.querySelector('[aria-selected="true"]')?.getBoundingClientRect()
+  const { left, right } = list.getBoundingClientRect()
+  if (chosen) list.scrollLeft += Math.max(0, chosen.right - right) + Math.min(0, chosen.left - left)
 }
 
 // ── Control ───────────────────────────────────────────────────────────────────
@@ -59,6 +79,7 @@ export function createLeaves(): LeavesControl {
   let scene: LeavesScene | undefined
   let folds = UNFOLDED
   let carried: string | null = null
+  let moved: string | undefined
   let frame = NO_FRAME
   let rim = 0
   let places = NOWHERE
@@ -81,25 +102,31 @@ export function createLeaves(): LeavesControl {
 
   // ── Bars ────────────────────────────────────────────────────────────────────
 
-  const measureTabs = (root: HTMLElement): void => {
-    const changed = [...root.querySelectorAll<HTMLElement>(LEAF)].flatMap((leaf) => {
+  const measureTabs = (root: HTMLElement): readonly TabsOfLeaf[] => {
+    const changed = [...root.querySelectorAll<HTMLElement>(LEAF)].flatMap((leaf): TabsOfLeaf[] => {
       const list = leaf.querySelector<HTMLElement>(LIST)
-      return list && wanted.get(leaf)?.text !== list.textContent ? [{ leaf, list }] : []
+      return list && isShown(leaf) && wanted.get(leaf)?.text !== list.textContent ? [{ leaf, list }] : []
     })
     for (const { leaf } of changed) {
-      leaf.removeAttribute(TIGHT)
+      leaf.removeAttribute(NAMES)
       leaf.setAttribute(LOOSE, '')
     }
-    for (const { leaf, list } of changed) wanted.set(leaf, { text: list.textContent, width: list.scrollWidth })
+    for (const { leaf, list } of changed) wanted.set(leaf, roomOf(list))
     for (const { leaf } of changed) leaf.removeAttribute(LOOSE)
+    return changed
   }
 
-  const tighten = (leaf: HTMLElement, width: number): void => {
-    const tight = (wanted.get(leaf)?.width ?? 0) > width - frame.bar - rim - rim
-    if (tight === leaf.hasAttribute(TIGHT)) return
-    leaf.toggleAttribute(TIGHT, tight)
+  const fitNames = (leaf: HTMLElement, width: number, active: string): void => {
+    const room = wanted.get(leaf)
+    if (!room || room.widths.size < 2) return
+    const free = width - frame.bar - rim - rim
+    const icons = (room.widths.size - 1) * (frame.bar - rim - rim + room.gap)
+    const names = room.whole <= free ? null : (room.widths.get(active) ?? 0) + icons <= free ? 'chosen' : 'none'
+    if (names === leaf.getAttribute(NAMES)) return
+    if (names) leaf.setAttribute(NAMES, names)
+    else leaf.removeAttribute(NAMES)
     for (const tab of leaf.querySelectorAll<HTMLElement>(TAB)) {
-      if (tight) tab.title = tab.getAttribute('aria-label') ?? ''
+      if (names) tab.title = tab.getAttribute('aria-label') ?? ''
       else tab.removeAttribute('title')
     }
   }
@@ -119,7 +146,7 @@ export function createLeaves(): LeavesControl {
       const box = rail ? places.leaves.get(id)?.box : boxOf(layout, id)
       if (!box) continue
       write(element, box)
-      if (!rail) tighten(element, box.width)
+      if (!rail) fitNames(element, box.width, element.dataset.active ?? '')
     }
     for (const element of root.querySelectorAll<HTMLElement>(PANE)) {
       const leaf = leafOf(layout, element.dataset.pane ?? '')
@@ -153,8 +180,9 @@ export function createLeaves(): LeavesControl {
       bar: pixels(style.scrollPaddingTop),
     }
     rim = pixels(style.rowGap)
-    measureTabs(root)
+    const changed = measureTabs(root)
     place(root, sceneNow().layout)
+    for (const { list } of changed) revealChosen(list)
     refold()
   }
 
@@ -165,6 +193,7 @@ export function createLeaves(): LeavesControl {
     if (next === now.layout) return
     const status = host?.querySelector(NEWS)
     if (status && news !== undefined) status.textContent = news
+    moved = focus
     now.change(next)
     queueMicrotask(() => {
       drive?.settle()
@@ -236,6 +265,7 @@ export function createLeaves(): LeavesControl {
         resize.describe()
       },
       carry,
+      resize,
       disconnect() {
         carry.disconnect()
         resize.disconnect()
@@ -258,17 +288,25 @@ export function createLeaves(): LeavesControl {
       listeners.add(listener)
       return () => listeners.delete(listener)
     },
+    layout: () => sceneNow().layout,
     folds: () => folds,
     carried: () => carried,
     connect,
     show(next) {
-      if (scene && scene.layout !== next.layout) drive?.carry.cancel()
+      const changed = scene?.layout !== next.layout
+      if (scene && changed) drive?.carry.cancel()
       scene = next
       drive?.settle()
+      if (changed) notify()
     },
     float,
     change,
     press,
-    targetOf: (pane) => host && targetOf(host, pane),
+    finalFocus() {
+      const target = host && moved !== undefined ? targetOf(host, moved) : undefined
+      moved = undefined
+      return target ?? true
+    },
+    holdEdge: (handle) => (handle ? followDrags(handle, (event) => drive?.resize.grab(handle, event)) : undefined),
   }
 }

@@ -1,2 +1,31 @@
 @layer components {
+  [data-component='command'] {
+    display: flex;
+    flex-direction: column;
+  }
+
+  [data-component='command'] > [data-slot='search'] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--ts-size-gap);
+  }
+
+  [data-component='command'] > [data-slot='search'] > [data-slot='input'] {
+    flex: 1 1 0;
+  }
+
+  [data-component='command'] > [data-slot='tile'] {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+  }
+
+  [data-component='command'] > [data-slot='tile'] > [data-slot='view'] {
+    flex: 0 1 auto;
+  }
+
+  [data-component='command'] > [data-slot='foot'] {
+    flex-shrink: 0;
+  }
 }

@@ -100,9 +100,15 @@ export function Track() {
   return (
     <Tabs variant="track" defaultValue="pages">
       <TabsList aria-label="Project on a track">
-        <Tab value="pages">Pages</Tab>
-        <Tab value="files">Files</Tab>
-        <Tab value="log">Log</Tab>
+        <Tab value="pages" icon={<BookOpen />}>
+          Pages
+        </Tab>
+        <Tab value="files" icon={<Folder />}>
+          Files
+        </Tab>
+        <Tab value="log" icon={<History />}>
+          Log
+        </Tab>
       </TabsList>
     </Tabs>
   )
@@ -115,24 +121,6 @@ export function Line() {
         <Tab value="pages">Pages</Tab>
         <Tab value="files">Files</Tab>
         <Tab value="log">Log</Tab>
-      </TabsList>
-    </Tabs>
-  )
-}
-
-export function Icons() {
-  return (
-    <Tabs variant="track" defaultValue="pages">
-      <TabsList aria-label="Project with icons">
-        <Tab value="pages" icon={<BookOpen />}>
-          Pages
-        </Tab>
-        <Tab value="files" icon={<Folder />}>
-          Files
-        </Tab>
-        <Tab value="log" icon={<History />}>
-          Log
-        </Tab>
       </TabsList>
     </Tabs>
   )

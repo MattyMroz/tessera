@@ -9,7 +9,7 @@ const STAGE = { 'data-recipe': 'surface', 'data-level': 'sunken', 'data-variant'
 
 export function Stage({ height, children }: { readonly height?: StageHeight; readonly children: ReactNode }) {
   return (
-    <div {...STAGE} className={HEIGHTS[height ?? 'medium']}>
+    <div {...STAGE} className={`overflow-hidden ${HEIGHTS[height ?? 'medium']}`}>
       {children}
     </div>
   )

@@ -8,7 +8,7 @@ Dziennik przebudowy Tessery w bibliotekę elementów ze stroną dokumentacji. �
 - **W pionie pigułka jedzie sztywno i wolniej.** Właściciel: „góra-dół powinien być normalny taki, wiesz, żeby się nie rozszerzył”, a po obejrzeniu Menu i Tree: „ten sliding strasznie szybko chodzi […] czy on trochę nie powinien być taki, wiesz, slidingowy”. Pion ma własny czas: 320 ms wybór, 280 ms hover (było 200 i 120). Poziom bez zmian, bo Toggle group „tak powinno to wyglądać”. Odrzucone: wolniej wszędzie.
 - **Cztery rodzaje:** `stretch`, `glide`, `bounce`, `off`, dla całej strony, fragmentu albo elementu (`data-sliding`, prop `sliding`). Właściciel: „ma różne włączniki, wyłączniki”.
 - **Pigułka to okienko z dłuższym wypełnieniem.** Okienko trzyma jedną krawędź, wypełnienie drugą, oba tylko się przesuwają. Odrzucone: trzy kawałki obok siebie (przy skali ekranu 1,25 i 1,5 zaokrąglały się osobno i wyglądały jak dwa kółka, uwaga właściciela o Switchu), `clip-path` (maluje w każdej klatce), skala środka (zostawia szew).
-- **Hover jest słabszy tam, gdzie obok stoi pigułka wyboru.** Dwa równe wypełnienia zlewały się w kształt z dwoma garbami (uwaga o Nav). Hover ma 4 % w jasnym i 2,5 % w ciemnym trybie, wiersze stoją 2 px od siebie.
+- **Hover jest słabszy tam, gdzie obok stoi pigułka wyboru.** Dwa równe wypełnienia zlewały się w kształt z dwoma garbami (uwaga o Nav). Hover ma 4 % w obu trybach, w torze i obok wybranego wiersza. W ciemnym było 2,5 % i na czarnej stronie nie było go widać (kontrast 1,04:1, w jasnym 1,09:1); na nowej drabince 4 % daje 1,10:1. Wiersze stoją 2 px od siebie.
 
 ## Elementy po uwagach właściciela
 
@@ -29,6 +29,11 @@ Dziennik przebudowy Tessery w bibliotekę elementów ze stroną dokumentacji. �
 
 ## Kolory
 
+- **Ciemny tryb jaśniejszy, drabinka jak w edytorze kodu.** Właściciel 2026-12-22, dwa razy: „jest taki za ciemny”. Strona #181818, obszar pracy i wyspa #202020, karta #282828, okno #303030, tor #0e0e0e: każdy stopień jest o 9 do 12 % jaśniejszy dla oka, więc nic nie świeci i nic nie znika. Było: strona #080808, wyspa #131313, karta #282828, okno #333333 i tor #121212, którego nie było widać na wyspie. Odrzucone: głębsza czerń (uwaga właściciela), węgiel #121212 (za mała zmiana), grafit #1c1c1c (bliżej szarości niż czerni). Dawne wartości stoją na `/docs/pillars/color` jako „As it was”.
+- **Jasny tryb „mleko”.** Strona #fafafb, obszar pracy #f6f6f8, karty i wyspy czysto białe, więc karta wychodzi do przodu bez samego cienia. Było #fdfdfe i #f9f9fb, prawie ta sama biel co karta. Właściciel: „poprawny biały, który nie daje po oczach, ale nie jest zżółkły”.
+- **Wybrane ma w ciemnym trybie jeden ton.** Pigułka w torze ma kolor wybranego wiersza na stronie (#3d3d3d, `--ts-state-selected-pill`). Wcześniej miała dokładnie kolor karty i trzymał ją tylko cień. Biała pigułka czeka w wyborze na stronie koloru, bo jest mocna jak główny przycisk.
+- **Opisy w jasnym trybie** mają #60606a zamiast #64646d, bo licznik na wybranym wierszu miał kontrast 4,44:1 zamiast 4,5:1.
+- **Kolory pilnuje specyfikacja par** (`src/theme/color-spec.ts`, 68 par, 160 motywów, `test/guards/colors.test.ts`). Bardzo słabe wypełnienia mierzy kontrast, nie OKLab, bo przy czerni OKLab zawyża kroki i przepuścił hover, którego nikt nie widział.
 - **Statusy spokojniejsze,** osobny zestaw dla jasnego i ciemnego trybu. Właściciel: czerwony „wypala oczy”, Badge „radioaktywne”.
 - **Napis na kolorowym wypełnieniu biały,** ciemny tylko na amber, yellow i lime (próg kontrastu 2,2 w `scripts/palette.ts`). Wcześniejszy wybór właściciela: „białe lepiej wygląda”. Koszt: na zielonym kontrast wynosi 2,2:1, na pomarańczowym 2,9:1.
 - **Kod:** cztery kolory o jednej jasności i jednym nasyceniu, różni je tylko odcień, więc żadne słowo nie krzyczy.
@@ -59,4 +64,4 @@ Dziennik przebudowy Tessery w bibliotekę elementów ze stroną dokumentacji. �
 - Tooltip (A–D), Toolbar (A–D), Button group (A–D), teczka z linią albo bez, na stronach tych elementów.
 - Logo: trzy nowe (E–G) na `/docs/logo`, bo cztery pierwsze były „takie sobie”. Polecane i założone na stronie E: trzy kafelki, a fuga między nimi rysuje T.
 - Breadcrumb: zwykłe linki czy przyciski; Toggle: jak mocno ma być widać włączenie.
-- Ciemny tryb: jak jasny. Właściciel 2026-12-22: „taki za ciemny, ale to jeszcze dopracujemy”, więc polecana wcześniej głębsza czerń odpada, a dochodzą wersje jaśniejsze.
+- Kolory, na `/docs/pillars/color`: jak biały jasny tryb, jak czarny ciemny, wybrana pigułka w ciemnym (szara albo biała) i gdzie wolno użyć akcentu. Polecane wersje bieli, czerni i pigułki są już w bibliotece, dawne stoją obok jako „As it was”.

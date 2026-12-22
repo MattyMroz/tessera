@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { cellsOf, levelAt, shareOf, spansOf, type MeterLevel } from './meter-values'
+import { cellsOf, levelAfterKey, levelAt, shadeOf, shareOf, sharesOf, type MeterLevel } from './meter-values'
 
 const LEVELS: readonly MeterLevel[] = [
   { from: 0, label: 'Healthy' },
@@ -38,18 +38,16 @@ it('gives no level under the first one and none without levels', () => {
   expect(levelAt(1, [])).toBeUndefined()
 })
 
-it('lays the parts one after another on the scale', () => {
-  const spans = spansOf([6, 3, 1], 0, 20)
-  expect(spans.map(({ start }) => start)).toEqual([0, 0.3, 0.45])
-  spans.forEach(({ size }, index) => expect(size).toBeCloseTo([0.3, 0.15, 0.05][index] ?? 0))
+it('gives the first four parts a shade each and the next ones the last shade', () => {
+  expect([0, 1, 2, 3, 4, 9].map(shadeOf)).toEqual([1, 2, 3, 4, 4, 4])
 })
 
-it('stops the parts at the end of the scale', () => {
-  expect(spansOf([15, 10, 5], 0, 20)).toEqual([
-    { start: 0, size: 0.75 },
-    { start: 0.75, size: 0.25 },
-    { start: 1, size: 0 },
-  ])
+it('gives every part its share of the capacity', () => {
+  sharesOf([6, 3, 1], 20).forEach((share, index) => expect(share).toBeCloseTo([0.3, 0.15, 0.05][index] ?? 0))
+})
+
+it('stops the parts at the capacity', () => {
+  expect(sharesOf([15, 10, 5], 20)).toEqual([0.75, 0.25, 0])
 })
 
 it.each([
@@ -61,4 +59,23 @@ it.each([
   [9, [1, 1, 0.25]],
 ])('divides the level %s into the bars %j', (value, cells) => {
   expect(cellsOf(value, 4)).toEqual(cells)
+})
+
+it.each([
+  ['ArrowRight', false, 7],
+  ['ArrowRight', true, 5],
+  ['ArrowUp', false, 7],
+  ['ArrowDown', false, 5],
+  ['PageUp', false, 10],
+  ['PageDown', false, 2],
+  ['Home', false, 0],
+  ['End', false, 32],
+])('moves the level 6 with %s in a right-to-left page %s to %s', (key, rtl, level) => {
+  expect(levelAfterKey(key, 6, 4, 32, rtl)).toBe(level)
+})
+
+it('keeps the level inside the scale and leaves other keys alone', () => {
+  expect(levelAfterKey('PageUp', 30, 4, 32, false)).toBe(32)
+  expect(levelAfterKey('PageDown', 1, 4, 32, false)).toBe(0)
+  expect(levelAfterKey('a', 6, 4, 32, false)).toBeUndefined()
 })

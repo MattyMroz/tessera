@@ -1,2 +1,40 @@
 @layer components {
+  [data-component='rating'] {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ts-space-inset) var(--ts-space-group);
+  }
+
+  [data-component='rating'] > [data-slot='stars'] {
+    display: flex;
+    flex: none;
+  }
+
+  [data-component='rating'] [data-slot='star'] {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
+    grid-template-rows: 100%;
+  }
+
+  [data-component='rating'] [data-slot='glyph'] {
+    display: grid;
+    grid-row: 1;
+    grid-column: 1 / -1;
+    place-self: center;
+  }
+
+  [data-component='rating'] [data-slot='hit'] {
+    grid-row: 1;
+  }
+
+  [data-component='rating'] > [data-slot='words'] {
+    display: grid;
+  }
+
+  [data-component='rating'] [data-slot='word'] {
+    grid-row: 1;
+    grid-column: 1;
+  }
 }

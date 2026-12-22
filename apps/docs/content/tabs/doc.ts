@@ -16,8 +16,8 @@ export const doc: ComponentDoc = {
       id: 'A',
       demo: 'FolderLine',
       title: 'Folder with a line',
-      good: ['One unbroken line goes around the tab and its view, so it is clear what belongs to what.', 'Reads the same on a page and on a card, in both modes.'],
-      bad: ['One more line on a page that already has cards and fields with lines.'],
+      good: ['One unbroken line goes around the tab and its view, so it is clear what belongs to what.'],
+      bad: ['One more line on a page that already has cards and fields with lines.', 'On a dark card the line is still too faint.'],
       pick: true,
     },
     {
@@ -32,7 +32,7 @@ export const doc: ComponentDoc = {
       demo: 'Track',
       title: 'Track',
       good: ['The raised pill shows the chosen view at once.', 'Looks and moves like Toggle group and Slider.'],
-      bad: ['Heavy above content that already stands on a card.'],
+      bad: ['Heavy above content that already stands on a card.', 'With icons, four tabs no longer fit a phone.'],
     },
     {
       id: 'D',
@@ -40,13 +40,6 @@ export const doc: ComponentDoc = {
       title: 'Line',
       good: ['Light, so it can head a page or a card.', 'The line under the tabs ties them to the content.'],
       bad: ['The chosen view is marked only by a thin line and darker text.'],
-    },
-    {
-      id: 'E',
-      demo: 'Icons',
-      title: 'Track with icons',
-      good: ['A view is found by its icon before its name is read.'],
-      bad: ['Wider, so four tabs no longer fit a phone.', 'Few views have an obvious icon.'],
     },
   ],
   examples: [
@@ -100,9 +93,9 @@ export const doc: ComponentDoc = {
     ['Tab', 'Goes on to the content of the view.'],
   ],
   pillars: [
-    'Size: a tab has the height of a button of the same size.',
-    'Shape: the track is concentric with the pill at every corner setting.',
+    'Shape: one radius for the top corners, the feet and the sheet of a folder, always a plain circle.',
+    'Shape: the plate under the pointer keeps the same gap from the line and the chosen tab, so its corners are concentric.',
     'Sliding: the front edge of the pill arrives in 200 ms and the back edge in 420 ms, so it stretches on the way.',
-    'Depth: a raised pill in a sunken track, the same pair as in Toggle group.',
+    'Depth: the chosen tab and its sheet are one raised surface. On a track the pill is raised and the track is sunken.',
   ],
 }

@@ -1,5 +1,6 @@
 'use client'
 
+import { Button } from '@mattymroz/tessera/button'
 import { Field, FieldLabel } from '@mattymroz/tessera/field'
 import { NumberField } from '@mattymroz/tessera/number-field'
 import { ScrollArea } from '@mattymroz/tessera/scroll-area'
@@ -67,11 +68,21 @@ const pixels = (value: number): string => `${value} px`
 
 // ── Frame ─────────────────────────────────────────────────────────────────────
 
-function Scroll({ label, children }: { readonly label: string; readonly children: ReactNode }) {
+function List({ label, children }: { readonly label: string; readonly children: ReactNode }) {
   return (
     <div className="flex h-full flex-col">
       <ScrollArea aria-label={label}>
-        <div className="p-group">{children}</div>
+        <div className="p-inset">{children}</div>
+      </ScrollArea>
+    </div>
+  )
+}
+
+function Form({ label, children }: { readonly label: string; readonly children: ReactNode }) {
+  return (
+    <div className="flex h-full flex-col">
+      <ScrollArea aria-label={label}>
+        <div className="flex flex-col gap-card px-card pt-group pb-card">{children}</div>
       </ScrollArea>
     </div>
   )
@@ -92,7 +103,7 @@ export function PagesPane() {
   })
 
   return (
-    <Scroll label="Pages">
+    <List label="Pages">
       <div
         ref={(node) => {
           list.current = node
@@ -123,73 +134,75 @@ export function PagesPane() {
           </button>
         ))}
       </div>
-    </Scroll>
+    </List>
   )
 }
 
 export function LayersPane() {
   return (
-    <Scroll label="Layers">
+    <List label="Layers">
       <Tree aria-label="Layers" nodes={LAYERS} defaultExpanded={['head', 'body']} defaultSelected="text" />
-    </Scroll>
+    </List>
   )
 }
 
 export function PropertiesPane() {
   const { style, changeStyle } = useIssue()
   return (
-    <Scroll label="Properties">
-      <div className="flex flex-col gap-card">
-        <Field>
-          <FieldLabel>Columns</FieldLabel>
-          <ToggleGroup aria-label="Columns" value={style.columns} onValueChange={(columns) => changeStyle({ columns }, 'Change the columns')}>
-            {['1', '2', '3'].map((count) => (
-              <ToggleGroupItem key={count} value={count}>
-                {count}
-              </ToggleGroupItem>
-            ))}
-          </ToggleGroup>
-        </Field>
-        <Slider label="Margin" min={0} max={64} step={4} value={style.margin} format={pixels} onValueChange={(margin) => changeStyle({ margin }, 'Change the margin')} />
-        <Slider label="Picture" min={20} max={100} step={5} value={style.picture} format={percent} onValueChange={(picture) => changeStyle({ picture }, 'Change the picture')} />
-        <div className="grid grid-cols-1 gap-group @min-[240px]:grid-cols-2">
-          <NumberField aria-label="Width" start="W" unit="mm" min={80} max={420} defaultValue={210} />
-          <NumberField aria-label="Height" start="H" unit="mm" min={80} max={594} defaultValue={280} />
-        </div>
-        <Switch checked={style.numbers} onCheckedChange={(numbers) => changeStyle({ numbers }, numbers ? 'Show the page number' : 'Hide the page number')}>
-          Page number
-        </Switch>
+    <Form label="Properties">
+      <Field>
+        <FieldLabel>Columns</FieldLabel>
+        <ToggleGroup aria-label="Columns" value={style.columns} onValueChange={(columns) => changeStyle({ columns }, 'Change the columns')}>
+          {['1', '2', '3'].map((count) => (
+            <ToggleGroupItem key={count} value={count}>
+              {count}
+            </ToggleGroupItem>
+          ))}
+        </ToggleGroup>
+      </Field>
+      <Slider label="Margin" min={0} max={64} step={4} value={style.margin} format={pixels} onValueChange={(margin) => changeStyle({ margin }, 'Change the margin')} />
+      <Slider label="Picture" min={20} max={100} step={5} value={style.picture} format={percent} onValueChange={(picture) => changeStyle({ picture }, 'Change the picture')} />
+      <div className="grid grid-cols-1 gap-group @min-[240px]:grid-cols-2">
+        <NumberField aria-label="Width" start="W" unit="mm" min={80} max={420} defaultValue={210} />
+        <NumberField aria-label="Height" start="H" unit="mm" min={80} max={594} defaultValue={280} />
       </div>
-    </Scroll>
+      <Switch checked={style.numbers} onCheckedChange={(numbers) => changeStyle({ numbers }, numbers ? 'Show the page number' : 'Hide the page number')}>
+        Page number
+      </Switch>
+    </Form>
   )
 }
 
 export function HistoryPane() {
   const { steps, goBack } = useIssue()
   return (
-    <Scroll label="History">
+    <List label="History">
       <Tree aria-label="History" lines="none" chevron={false} nodes={steps.map(({ id, text }) => ({ id, label: text }))} selected={steps.at(-1)?.id ?? null} onSelectedChange={goBack} />
-    </Scroll>
+    </List>
   )
 }
 
 export function NotesPane() {
+  const { noted, setNoted } = useIssue()
   return (
-    <Scroll label="Notes">
-      <div className="flex flex-col gap-group">
-        <Textarea aria-label="Notes" defaultValue={'Ask Marta about the shutters.\nThe second photo is too dark.'} placeholder="Write a note" />
-        <Text as="p" variant="description">
-          Type here, then take the panel somewhere else. The text stays.
-        </Text>
+    <Form label="Notes">
+      <Textarea aria-label="Notes" defaultValue={'Ask Marta about the shutters.\nThe second photo is too dark.'} placeholder="Write a note" onChange={() => setNoted(false)} />
+      <div>
+        <Button variant="soft" disabled={noted} onClick={() => setNoted(true)}>
+          Save
+        </Button>
       </div>
-    </Scroll>
+      <Text as="p" variant="description">
+        Type here, then take the panel somewhere else. The text stays.
+      </Text>
+    </Form>
   )
 }
 
 export function FilesPane() {
   return (
-    <Scroll label="Files">
+    <List label="Files">
       <Tree aria-label="Files" nodes={FILES} defaultExpanded={['photos']} />
-    </Scroll>
+    </List>
   )
 }

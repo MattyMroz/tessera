@@ -69,20 +69,20 @@ export const LEAST_WHITE_CONTRAST = 2.2
 export const SCRIM_INK = '#000000'
 
 export const LIGHT_NEUTRAL = {
-  background: '#fdfdfe',
-  'secondary-background': '#f9f9fb',
+  background: '#fafafb',
+  'secondary-background': '#f6f6f8',
   'tertiary-background': '#ffffff',
   'raised-background': '#ffffff',
   'inverse-background': '#141417',
   chip: '#ffffff',
   tooltip: '#141417',
   label: '#141417',
-  'secondary-label': '#64646d',
-  'hint-label': '#64646d',
+  'secondary-label': '#60606a',
+  'hint-label': '#60606a',
   'tertiary-label': '#a0a0a9',
   'quaternary-label': '#c9c9d0',
-  'inverse-label': '#fdfdfe',
-  'tooltip-label': '#fdfdfe',
+  'inverse-label': '#fafafb',
+  'tooltip-label': '#fafafb',
   'inverse-hover': '#2c2c31',
   'inverse-press': '#3d3d42',
   thumb: '#ffffff',
@@ -91,17 +91,17 @@ export const LIGHT_NEUTRAL = {
 } as const
 
 export const DARK_LADDER = {
-  background: 0.134,
-  'secondary-background': 0.16,
-  'tertiary-background': 0.184,
-  'raised-background': 0.228,
-  'opaque-separator': 0.296,
+  background: 0.209,
+  'secondary-background': 0.243,
+  'tertiary-background': 0.26,
+  'raised-background': 0.277,
+  'opaque-separator': 0.333,
   chip: 0.343,
   'quaternary-label': 0.412,
   'tertiary-label': 0.582,
   ink: 0.637,
   'hint-label': 0.712,
-  'secondary-label': 0.786,
+  'secondary-label': 0.79,
   'inverse-press': 0.845,
   'inverse-hover': 0.8975,
   label: 0.943,
@@ -124,5 +124,5 @@ export const BLACKS = {
 
 export const ALPHA = {
   light: { separator: 0.26, 'control-border': 0.82, glow: 0.22, scrim: 0.18 },
-  dark: { separator: 0.24, 'control-border': 0.74, glow: 0.45, scrim: 0.4 },
+  dark: { separator: 0.2, 'control-border': 0.82, glow: 0.45, scrim: 0.4 },
 } as const satisfies Record<Mode, Record<'separator' | 'control-border' | 'glow' | 'scrim', number>>

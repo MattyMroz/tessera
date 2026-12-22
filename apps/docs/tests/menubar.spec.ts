@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { clearRecorded, recordAnimations, recorded, settle, visit } from './helpers'
+import { clearRecorded, pillGap, recordAnimations, recorded, settle, visit, watchPill } from './helpers'
 
 const FRAME_MS = 16
 const FADE_FRAMES = 20
@@ -140,12 +140,16 @@ test('shows the accent pill on the trigger of a menu opened from a closed bar at
   await page.keyboard.press('Escape')
   await expect(page.getByRole('menu')).toHaveCount(0)
   const help = trigger(page, 'Accent A', 'Help')
-  await help.click()
   const pill = frame(page, 'Accent A').locator('[data-recipe="indicator"][data-variant="active"]')
-  const first = await pill.evaluate((element) => ({ moving: element.getAnimations({ subtree: true }).length, left: window.pillBox(element).x }))
+  await expect(pill).toHaveCSS('opacity', '0')
+  const stop = await watchPill(pill)
+  await help.click()
+  await expect(pill).toHaveCSS('opacity', '1')
+  await expect.poll(() => pillGap(pill, help)).toBeLessThanOrEqual(CENTRE_TOLERANCE)
   const target = await help.evaluate((element) => element.getBoundingClientRect().left)
-  expect(first.moving).toBe(0)
-  expect(Math.abs(first.left - target)).toBeLessThanOrEqual(CENTRE_TOLERANCE)
+  const shown = (await stop()).filter((seen) => seen.opacity > 0)
+  expect(shown.length).toBeGreaterThan(0)
+  expect(shown.filter((seen) => Math.abs(seen.x - target) > CENTRE_TOLERANCE)).toEqual([])
 })
 
 test('shows no grey pill in any frame while the pointer sweeps an accent bar with an open menu', async ({ page }) => {

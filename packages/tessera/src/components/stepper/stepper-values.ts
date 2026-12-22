@@ -2,10 +2,16 @@ export const STEP_STATES = ['done', 'current', 'error', 'upcoming'] as const
 
 export type StepState = (typeof STEP_STATES)[number]
 
-export function stateOf(index: number, current: number, failed: boolean): StepState {
+const FIT_A_PHONE = 6
+
+export function isLong(count: number): boolean {
+  return count > FIT_A_PHONE
+}
+
+export function stateOf(index: number, current: number, reached: number, failed: boolean): StepState {
   if (failed) return 'error'
   if (index === current) return 'current'
-  return index < current ? 'done' : 'upcoming'
+  return index < reached ? 'done' : 'upcoming'
 }
 
 export function shownStep(current: number, count: number): number {
