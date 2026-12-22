@@ -489,6 +489,7 @@ export const PRESS_GROUPS = {
   owner: "a[href][data-recipe='surface'], [role='switch']:not([data-slot='track']), [role='slider'], [role='option'], [role='treeitem'], [role='menuitemcheckbox'], [role='menuitemradio']",
   area: ":is([role='region'], [role='tabpanel'], pre)[tabindex]",
   toast: "[data-variant='toast'][tabindex]",
+  link: "a[href][data-recipe='link']",
   lab: "a[href]:not([data-recipe]), [data-testid='field-sizing']",
 } as const
 

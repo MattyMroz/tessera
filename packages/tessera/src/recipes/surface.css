@@ -208,8 +208,18 @@
     &[data-surface='line'][data-variant='folder'] {
       --_shadow: none;
       z-index: 1;
-      margin-block-end: calc(-1 * var(--ts-shape-stroke));
-      padding-block: var(--ts-size-wrap) calc(var(--ts-size-wrap) + var(--ts-shape-stroke));
+      overflow-y: hidden;
+      margin-block-end: calc(-1 * var(--ts-shape-stroke) - var(--ts-shape-stroke));
+      padding-block: var(--ts-size-wrap) calc(var(--ts-size-wrap) + var(--ts-shape-stroke) + var(--ts-shape-stroke));
+    }
+
+    &[data-variant='folder'][data-bare] {
+      --_air: var(--ts-space-group);
+      max-inline-size: calc(100% + var(--_air) + var(--_air));
+      margin-block-start: calc(-1 * var(--_air));
+      margin-inline: calc(-1 * var(--_air));
+      padding-block-start: calc(var(--_air) + var(--ts-size-wrap));
+      padding-inline: var(--_air);
     }
 
     &[data-variant='sheet'] {
@@ -218,6 +228,11 @@
       border-color: var(--ts-color-opaque-separator);
       border-radius: var(--ts-shape-folder);
       corner-shape: var(--ts-shape-round-corner);
+    }
+
+    &[data-variant='sheet'][data-bare] {
+      --_shadow: var(--ts-depth-raised-shadow);
+      border-color: transparent;
     }
 
     :has(> [data-variant='folder'] > :nth-child(3)[aria-selected='true']) > &[data-variant='sheet'] {

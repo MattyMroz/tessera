@@ -23,7 +23,7 @@ export function Controls() {
         <PercentSlider label="Volume" value={60} />
         <SliderRange label="Price" min={0} max={500} step={10} defaultValue={[120, 340]} format={dollars} ends={['$0', '$500']} gripLabels={['Lowest price', 'Highest price']} />
         <Switch defaultChecked>Show local time</Switch>
-        <Checkbox defaultChecked>Remember my choice</Checkbox>
+        <Checkbox defaultChecked>Play a sound for new pages</Checkbox>
       </div>
     </Card>
   )

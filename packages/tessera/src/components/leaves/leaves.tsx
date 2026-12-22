@@ -109,11 +109,13 @@ function placeOf({ layout, panes }: Desk, target: DropTarget): LeavesPlace {
 
 function movePane(desk: Desk, pane: string, target: DropTarget): void {
   const { layout, panes, labels, control } = desk
-  control.change(dropPane(layout, pane, target), labels.moved(paneOf(panes, pane).title, placeOf(desk, target)))
+  control.change(dropPane(layout, pane, target), labels.moved(paneOf(panes, pane).title, placeOf(desk, target)), pane)
 }
 
 function shutPane({ layout, panes, labels, control }: Desk, pane: string): void {
-  control.change(closePane(layout, pane), labels.closed(paneOf(panes, pane).title))
+  const next = closePane(layout, pane)
+  const near = leavesOf(next.root).find(({ id }) => id === leafOf(layout, pane)?.id)
+  control.change(next, labels.closed(paneOf(panes, pane).title), near?.active ?? layout.main)
 }
 
 // ── Menus ─────────────────────────────────────────────────────────────────────
@@ -186,9 +188,10 @@ function LeafBar({ desk, leaf }: { readonly desk: Desk; readonly leaf: LeafNode 
           </TabsList>
         </Tabs>
       </div>
+      <span data-slot="grip" aria-hidden="true" />
       <Menu>
         <MenuTrigger icon={<Ellipsis />} aria-label={labels.menu} />
-        <MenuContent finalFocus={() => control.tabOf(active) ?? true}>
+        <MenuContent finalFocus={() => control.targetOf(active) ?? false}>
           <PaneMoves desk={desk} pane={active} />
         </MenuContent>
       </Menu>
@@ -210,7 +213,7 @@ function Rail({ desk, leaf, folded, floating }: LeafProps & { readonly folded: L
           const chosen = leaf.active === id
           return (
             <Tooltip key={id} content={title}>
-              <Button icon={icon} aria-label={title} aria-expanded={floating && chosen} data-tab={id} data-active={chosen ? '' : undefined} onClick={() => press(id)} />
+              <Button icon={icon} aria-label={title} aria-expanded={floating && chosen} data-slot="tab" data-tab={id} data-active={chosen ? '' : undefined} onClick={() => press(id)} />
             </Tooltip>
           )
         })}
@@ -229,6 +232,7 @@ function Leaf({ desk, leaf, folded, floating }: LeafProps) {
         data-main={leaf.panes.includes(desk.layout.main) ? '' : undefined}
         data-shown={folded === undefined || floating ? '' : undefined}
         data-floating={floating ? '' : undefined}
+        data-bar={leaf.bar}
         data-recipe="surface"
         data-level="raised"
         data-surface=""

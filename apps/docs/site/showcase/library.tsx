@@ -42,7 +42,7 @@ export function Library() {
             ))}
           </NavGroup>
         </Nav>
-        <Button variant="solid" icon={<Sparkles />}>
+        <Button variant="soft" icon={<Sparkles />}>
           New research
         </Button>
       </div>

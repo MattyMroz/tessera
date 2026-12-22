@@ -317,7 +317,7 @@ for (const mode of MOTION_MODES) {
       }
     })
 
-    test('fly the hover pill for the trailing time of a hover, the chosen pill for the trailing time of a choice and the tooltip of a bar like the hover pill, with the follow time for its text', async ({ page }) => {
+    test('fly the hover pill for the trailing time of a hover, the chosen pill for the trailing time of a choice and the capsule of a bar for the climbing time of a choice, with the hover exit time for its text', async ({ page }) => {
       await page.addInitScript(recordAnimations)
       await visit(page, '/lab/components')
       await mode.prepare(page)
@@ -330,7 +330,7 @@ for (const mode of MOTION_MODES) {
       await range.getByRole('radio', { name: 'Month' }).click()
       await page.waitForTimeout(SETTLE)
       const pills = (await recorded(page)).filter((animation) => animation.recipe === 'indicator' && animation.duration !== null)
-      const [, follow = 0, , , , , , trail = 0, , , followTrail = 0] = mode.times
+      const [hoverOut = 0, follow = 0, , , pressIn = 0, , , trail = 0, climb = 0, , followTrail = 0] = mode.times
       if (follow === 0) {
         expect(pills).toEqual([])
       } else {
@@ -353,33 +353,29 @@ for (const mode of MOTION_MODES) {
       const tooltips = (await recorded(page)).filter((animation) => animation.tooltip)
       const flown = new Set(tooltips.flatMap((animation) => animation.properties))
       if (follow === 0) {
-        expect(tooltips).toEqual([])
+        expect(flown).toEqual(new Set(hoverOut === 0 ? [] : ['opacity']))
       } else {
-        expect(flown).toEqual(new Set(['translate', 'width', 'opacity', 'filter', 'scale']))
+        expect(flown).toEqual(new Set(['translate', 'width', 'opacity']))
         const flights = tooltips.filter((animation) => animation.duration !== null)
         expect(new Set(flights.flatMap((animation) => animation.properties))).toEqual(new Set(['translate', 'width']))
-        expect(new Map(flights.map(({ duration, easing }) => [duration, easing]))).toEqual(new Map([[followTrail, 'linear']]))
+        expect(new Map(flights.map(({ duration, easing }) => [duration, easing]))).toEqual(new Map([[climb, 'linear']]))
         const timings = await page.locator('[data-variant="tooltip"]').evaluate((popup) => {
           const probe = document.createElement('div')
           document.body.append(probe)
-          probe.style.transitionTimingFunction = getComputedStyle(popup).getPropertyValue('--ts-motion-ease-hover').trim()
+          probe.style.transitionTimingFunction = getComputedStyle(popup).getPropertyValue('--ts-motion-ease-out').trim()
           const ease = getComputedStyle(probe).transitionTimingFunction
           probe.remove()
           const split = (list: string): string[] => list.split(/,(?![^(]*\))/).map((item) => item.trim())
-          const style = getComputedStyle(popup)
-          const label = getComputedStyle(popup.querySelector('[data-slot="label"]') as Element)
-          const rows = (target: CSSStyleDeclaration): [string, number, string][] => {
-            const [names, durations, curves] = [split(target.transitionProperty), split(target.transitionDuration), split(target.transitionTimingFunction)]
-            return names.map((name, index): [string, number, string] => [name, Number.parseFloat(durations[index] ?? '') * (durations[index]?.endsWith('ms') ? 1 : 1000), curves[index] ?? ''])
+          const milliseconds = (value: string | undefined): number => Number.parseFloat(value ?? '') * (value?.endsWith('ms') ? 1 : 1000)
+          const rows = (target: Element): [string, number, number, string][] => {
+            const style = getComputedStyle(target)
+            const [names, durations, delays, curves] = [split(style.transitionProperty), split(style.transitionDuration), split(style.transitionDelay), split(style.transitionTimingFunction)]
+            return names.map((name, index): [string, number, number, string] => [name, milliseconds(durations[index]), milliseconds(delays[index]), curves[index] ?? ''])
           }
-          return { ease, popup: rows(style), label: rows(label) }
+          return { ease, popup: rows(popup), label: rows(popup.querySelector('[data-slot="label"]') as Element) }
         })
-        const fade = timings.popup.find(([name]) => name === 'opacity')
-        const moves = timings.popup.filter(([name]) => name !== 'opacity')
-        expect([fade?.[0], fade?.[1]]).toEqual(['opacity', mode.times[0]])
-        for (const [name, duration, curve] of [...moves, ...timings.label]) expect([name, duration, curve], name).toEqual([name, follow, timings.ease])
-        expect(moves.map(([name]) => name).sort()).toEqual(['scale', 'translate', 'width'])
-        expect(timings.label.map(([name]) => name).sort()).toEqual(['filter', 'opacity', 'scale'])
+        expect(timings.popup.find(([name]) => name === 'opacity')).toEqual(['opacity', hoverOut, 0, timings.ease])
+        expect(timings.label).toEqual([['opacity', hoverOut, pressIn, timings.ease]])
       }
     })
   })

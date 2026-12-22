@@ -10,7 +10,7 @@ export function MobileMenu({ groups }: { readonly groups: readonly SidebarGroup[
     <Popover key={usePathname()}>
       <PopoverTrigger variant="ghost" aria-label="Pages" icon={<MenuIcon />} />
       <PopoverPopup aria-label="Pages">
-        <div className="w-72 max-w-full">
+        <div className="flex w-72 max-w-full">
           <Sidebar groups={groups} />
         </div>
       </PopoverPopup>

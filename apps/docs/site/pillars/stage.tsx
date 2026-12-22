@@ -9,7 +9,7 @@ const STAGE = { 'data-recipe': 'surface', 'data-level': 'sunken', 'data-variant'
 
 export function Stage({ height, children }: { readonly height?: StageHeight; readonly children: ReactNode }) {
   return (
-    <div {...STAGE} className={`h-full ${HEIGHTS[height ?? 'medium']}`}>
+    <div {...STAGE} className={HEIGHTS[height ?? 'medium']}>
       {children}
     </div>
   )

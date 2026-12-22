@@ -5,17 +5,16 @@ import type { PillSelect } from '../../sliding/pill'
 import type { Point } from '../../sliding/targets'
 import type { Arrangement, Frame, LeastSize } from './leaves-arrange'
 import { previewOf, zoneAt, type Zone } from './leaves-drop'
+import { isShown, LEAF, TAB, tabIn } from './leaves-focus'
 import { leafOf, type DropTarget, type LeavesLayout } from './leaves-layout'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-export const LEAF = ":scope > [data-component='context-menu'] > [data-leaf]"
-
 const LIFT_SLOP = 6
 const MARK = 2
+const MARK_INSET = 4
 const PRIMARY_BUTTON = 0
 const NO_BUTTONS = 0
-const TAB = '[data-tab]'
 const BAR = "[data-slot='bar']"
 const CARRY = ":scope > [data-slot='carry']"
 const GHOST_SPOTS = ":scope > [data-slot='ghosts'] > [data-slot='spot']:not([data-mark])"
@@ -62,8 +61,11 @@ function markBetween(tabs: readonly Box[], index: number, stacked: boolean, mirr
     if (stacked) return end ? tab.y + tab.height : tab.y
     return end !== mirrored ? tab.x + tab.width : tab.x
   }
-  const middle = before && after ? (along(before, true) + along(after, false)) / 2 : along(near, before !== undefined)
-  return stacked ? { ...near, y: middle - MARK / 2, height: MARK } : { ...near, x: middle - MARK / 2, width: MARK }
+  const beyond = (mirrored && !stacked) === (before !== undefined) ? -MARK / 2 : MARK / 2
+  const middle = before && after ? (along(before, true) + along(after, false)) / 2 : along(near, before !== undefined) + beyond
+  const { x, y, width, height } = near
+  if (stacked) return { x: x + MARK_INSET, y: middle - MARK / 2, width: width - MARK_INSET - MARK_INSET, height: MARK }
+  return { x: middle - MARK / 2, y: y + MARK_INSET, width: MARK, height: height - MARK_INSET - MARK_INSET }
 }
 
 // ── Driver ────────────────────────────────────────────────────────────────────
@@ -87,17 +89,19 @@ export function connectCarry({ root, view, pills, hold, drop }: CarryHost): Carr
     return { x: left - home.x, y: top - home.y, width, height }
   }
 
+  const whole = (value: number): number => Math.round(value * window.devicePixelRatio) / window.devicePixelRatio
+
+  const put = (element: HTMLElement | null, x: number, y: number): void => {
+    if (element) writeInstance(element, { '--ts-i-x': `${x}px`, '--ts-i-y': `${y}px` })
+  }
+
   const tabsIn = (home: Point): ReadonlyMap<string, readonly TabBox[]> =>
     new Map(
       [...root.querySelectorAll<HTMLElement>(LEAF)]
-        .filter((leaf) => leaf.checkVisibility({ visibilityProperty: true }))
+        .filter(isShown)
         .map((leaf) => [leaf.dataset.leaf ?? '', [...leaf.querySelectorAll<HTMLElement>(TAB)].map((tab) => ({ pane: tab.dataset.tab ?? '', box: boxOf(tab, home) }))]),
     )
 
-  const tabOf = (pane: string): HTMLElement | undefined =>
-    [...root.querySelectorAll<HTMLElement>(LEAF)]
-      .flatMap((leaf) => [...leaf.querySelectorAll<HTMLElement>(TAB)])
-      .find((tab) => tab.dataset.tab === pane && tab.checkVisibility({ visibilityProperty: true }))
 
   const point = (select: PillSelect, spots: string, box: Box | undefined): void => {
     const turn = turns.get(select) ?? 0
@@ -124,20 +128,17 @@ export function connectCarry({ root, view, pills, hold, drop }: CarryHost): Carr
     point(mark, MARK_SPOTS, target?.kind === 'into' ? markBetween(others, target.index, stacked, root.matches(RTL)) : undefined)
     for (const element of root.querySelectorAll<HTMLElement>(LEAF)) element.toggleAttribute(TRADED, target?.kind === 'swap' && element.dataset.leaf === own)
     const offer = part(OFFER)
-    if (!offer) return
-    offer.toggleAttribute(SHOWN, zone?.middle !== undefined)
-    if (!zone?.middle) return
-    const { x, y, width, height } = zone.middle
-    writeInstance(offer, { '--ts-i-x': `${x + width / 2}px`, '--ts-i-y': `${y + height / 2}px` })
-    way(offer.querySelectorAll<HTMLElement>(WAY)[target?.kind === 'swap' ? 1 : 0] ?? null, null)
+    offer?.toggleAttribute(SHOWN, zone?.middle !== undefined)
+    if (zone?.middle) way(offer?.querySelectorAll<HTMLElement>(WAY)[target?.kind === 'swap' ? 1 : 0] ?? null, null)
   }
 
   const follow = (grip: Hold, { clientX, clientY }: PointerEvent): void => {
     const at = { x: clientX - grip.home.x, y: clientY - grip.home.y }
-    const carry = part(CARRY)
-    if (carry) writeInstance(carry, { '--ts-i-x': `${at.x - grip.grab.x}px`, '--ts-i-y': `${at.y - grip.grab.y}px` })
     const tabs = (leaf: string): readonly Box[] => (grip.tabs.get(leaf) ?? []).filter(({ pane }) => pane !== grip.pane).map(({ box }) => box)
     const zone = zoneAt(at, { ...grip.view, pane: grip.pane, tabs, mirrored: root.matches(RTL) })
+    const top = whole(at.y - grip.grab.y)
+    put(part(CARRY), whole(at.x - grip.grab.x), top)
+    if (zone?.middle) put(part(OFFER), whole(zone.middle.x + zone.middle.width / 2), top)
     const shown = JSON.stringify(zone ?? null)
     if (shown === grip.shown) return
     grip.zone = zone
@@ -161,18 +162,17 @@ export function connectCarry({ root, view, pills, hold, drop }: CarryHost): Carr
     return grip
   }
 
-  const land = (pane: string, moved: boolean): void => {
+  const land = (pane: string): void => {
     const carry = part(CARRY)
-    const tab = tabOf(pane)
+    const tab = tabIn(root, pane)
     const { choice } = readMotion(root)
-    if (moved) tab?.focus({ preventScroll: true })
     if (!carry || !tab || choice <= 0) {
       hold(null)
       return
     }
     const { translate } = getComputedStyle(carry)
     const { x, y } = boxOf(tab, homeOf())
-    writeInstance(carry, { '--ts-i-x': `${x}px`, '--ts-i-y': `${y}px` })
+    put(carry, x, y)
     const flight = carry.animate([{ translate }, {}], { duration: choice, easing: getComputedStyle(root).getPropertyValue('--ts-motion-ease-emphasized') })
     landing = flight
     void flight.finished.then(
@@ -192,7 +192,7 @@ export function connectCarry({ root, view, pills, hold, drop }: CarryHost): Carr
     root.removeAttribute(CARRYING)
     grip.tab?.removeAttribute(CARRIED)
     if (target) drop(grip.pane, target)
-    queueMicrotask(() => land(grip.pane, target !== undefined))
+    queueMicrotask(() => land(grip.pane))
   }
 
   // ── Pointer ─────────────────────────────────────────────────────────────────
@@ -218,7 +218,7 @@ export function connectCarry({ root, view, pills, hold, drop }: CarryHost): Carr
     if (pane === undefined || (!tab && target.closest(CONTROL))) return
     const listening = new AbortController()
     const everywhere = { capture: true, signal: listening.signal }
-    press = { pointer: event.pointerId, pane, tab: tab ?? tabOf(pane) ?? null, at: { x: event.clientX, y: event.clientY }, listening }
+    press = { pointer: event.pointerId, pane, tab: tab ?? tabIn(root, pane) ?? null, at: { x: event.clientX, y: event.clientY }, listening }
     page.addEventListener('pointermove', move, everywhere)
     page.addEventListener('pointerup', (up) => up.pointerId === press?.pointer && finish(held?.zone?.target), everywhere)
     page.addEventListener('pointercancel', (lost) => lost.pointerId === press?.pointer && finish(), everywhere)

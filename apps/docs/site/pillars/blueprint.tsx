@@ -23,7 +23,7 @@ const DASH = '4 4'
 
 export function Blueprint({ children }: { readonly children: ReactNode }) {
   return (
-    <svg aria-hidden="true" fill="none" className="pointer-events-none absolute inset-0 size-full">
+    <svg aria-hidden="true" fill="none" className="pointer-events-none absolute inset-0 size-full overflow-visible">
       {children}
     </svg>
   )
@@ -33,16 +33,16 @@ export function Ring({ d, hue }: { readonly d: string; readonly hue: Hue }) {
   return <path d={d} stroke={HUES[hue]} strokeWidth={1.5} strokeDasharray={DASH} strokeLinecap="round" />
 }
 
-export function Outline({ d }: { readonly d: string }) {
-  return <path d={d} stroke={HUES.ink} strokeWidth={2.5} strokeLinejoin="round" />
+export function Outline({ d, hue }: { readonly d: string; readonly hue?: Hue }) {
+  return <path d={d} stroke={HUES[hue ?? 'ink']} strokeWidth={hue === undefined ? 2.5 : 1.5} strokeLinejoin="round" />
 }
 
 export function Line({ from, to, hue }: { readonly from: Place; readonly to: Place; readonly hue: Hue }) {
   return <line x1={from.x} y1={from.y} x2={to.x} y2={to.y} stroke={HUES[hue]} strokeWidth={1.5} strokeLinecap="round" />
 }
 
-export function Square({ x, y, size, hue }: { readonly x: number; readonly y: number; readonly size: number; readonly hue: Hue }) {
-  return <rect x={x} y={y} width={size} height={size} fill={HUES[hue]} fillOpacity={0.15} stroke={HUES[hue]} strokeWidth={1.5} />
+export function Square({ x, y, size, hue, filled }: { readonly x: number; readonly y: number; readonly size: number; readonly hue: Hue; readonly filled: boolean }) {
+  return <rect x={x} y={y} width={size} height={size} fill={HUES[hue]} fillOpacity={filled ? 1 : 0} stroke={HUES[hue]} strokeWidth={1.5} />
 }
 
 export function Dot({ at, hue }: { readonly at: Place; readonly hue: Hue }) {

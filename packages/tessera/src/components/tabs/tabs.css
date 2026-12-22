@@ -6,7 +6,7 @@
     gap: var(--ts-space-group);
   }
 
-  [data-component='tabs'][data-layout='folder'] {
+  [data-component='tabs'][data-layout^='folder'] {
     gap: 0;
   }
 
@@ -16,7 +16,7 @@
   }
 
   [data-component='tabs'] > [data-slot='panel'],
-  [data-component='tabs'][data-layout='folder'] > [data-slot='list'] {
+  [data-component='tabs'][data-layout^='folder'] > [data-slot='list'] {
     align-self: stretch;
   }
 }

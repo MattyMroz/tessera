@@ -2,6 +2,7 @@ import { writeInstance } from '../../parts/instance'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
+const LINK = "[data-recipe='link']"
 const TEXT = "[data-slot='label']"
 const DRAWN = 'data-drawn'
 
@@ -32,7 +33,7 @@ function linesFor(count: number, host: HTMLElement): HTMLElement[] {
 // ── Drawing ───────────────────────────────────────────────────────────────────
 
 export function drawLines(host: HTMLElement | null): (() => void) | undefined {
-  const link = host?.parentElement
+  const link = host?.closest<HTMLElement>(LINK)
   const text = link?.querySelector(TEXT)
   if (!host || !link || !text) return undefined
   const view = host.ownerDocument.defaultView

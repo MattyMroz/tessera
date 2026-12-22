@@ -23,7 +23,7 @@ const STEPS = [
   { title: 'Circle', text: 'Draw a circle with the same r. Its centre is the far top corner of the square.' },
   { title: 'Subtract', text: 'Take the circle out of the square. What stays is the foot.' },
   { title: 'Flip', text: 'Flip it for the other side.' },
-  { title: 'Line', text: 'The line runs along the same circles, so it never breaks. The tab, its feet and the sheet all have one r.' },
+  { title: 'Line', text: 'The line follows the same circles, so it never breaks. The tab, its feet and the sheet share one r.' },
 ] as const
 
 const [CIRCLED, SUBTRACTED, FLIPPED, LINED] = [1, 2, 3, 4]
@@ -33,7 +33,7 @@ const SHEET: Paint = {
   borderStyle: 'solid',
   borderColor: '--ts-color-opaque-separator',
   borderRadius: '--ts-shape-folder',
-  background: '--ts-depth-raised-bg',
+  background: '--_plate',
 }
 
 const TAB: Paint = {
@@ -44,13 +44,14 @@ const TAB: Paint = {
   borderColor: '--ts-color-opaque-separator',
   borderTopLeftRadius: '--ts-shape-folder',
   borderTopRightRadius: '--ts-shape-folder',
-  background: '--ts-depth-raised-bg',
+  background: '--_plate',
 }
 
-const FEET = {
-  start: { place: 'right-[calc(100%-1px)]', background: '--ts-shape-foot-start' },
-  end: { place: 'left-[calc(100%-1px)]', background: '--ts-shape-foot-end' },
-} as const
+const FOOT: Paint = { width: '--ts-shape-foot', height: '--ts-shape-folder', color: '--_foot' }
+const FEET: Readonly<Record<'start' | 'end', Paint>> = {
+  start: { ...FOOT, right: '--_beside', background: '--ts-shape-foot-start' },
+  end: { ...FOOT, left: '--_beside', background: '--ts-shape-foot-end' },
+}
 
 // ── Reading ───────────────────────────────────────────────────────────────────
 
@@ -79,13 +80,13 @@ function convexCorners({ x, y, width, height, radius }: Corner, count: 2 | 4) {
 
 function Circles({ reading: { tab, sheet, line }, step }: { readonly reading: Folder; readonly step: number }) {
   const r = tab.radius
-  const floor = sheet.y + line
-  const right = { x: tab.x + tab.width - line + r, y: floor - r }
-  const left = { x: tab.x + line - r, y: floor - r }
+  const floor = tab.y + tab.height - r
+  const right = { x: tab.x + tab.width - line + r, y: floor }
+  const left = { x: tab.x + line - r, y: floor }
   const feet = step >= FLIPPED ? [right, left] : [right]
   return (
     <Blueprint>
-      {step < FLIPPED && <Square x={right.x - r} y={right.y} size={r} hue="gap" />}
+      {step < FLIPPED && <Square x={right.x - r} y={right.y} size={r} hue="gap" filled={step < SUBTRACTED} />}
       {step >= CIRCLED &&
         feet.map((center) => (
           <g key={center.x}>
@@ -102,8 +103,7 @@ function Circles({ reading: { tab, sheet, line }, step }: { readonly reading: Fo
 }
 
 function Foot({ side }: { readonly side: keyof typeof FEET }) {
-  const { place, background } = FEET[side]
-  return <Painted className={`absolute bottom-0 ${place}`} paint={{ width: '--ts-shape-foot', height: '--ts-shape-folder', background, color: '--ts-depth-raised-bg' }} />
+  return <Painted className="absolute bottom-0" values={{ '--_beside': 'calc(100% - var(--ts-shape-stroke))' }} paint={FEET[side]} />
 }
 
 function Plates({ step }: { readonly step: number }) {
@@ -112,6 +112,7 @@ function Plates({ step }: { readonly step: number }) {
       <Scope data-layer="tab" className="relative z-1 -mb-px box-border h-7 w-8" paint={TAB}>
         {step >= SUBTRACTED && <Foot side="end" />}
         {step >= FLIPPED && <Foot side="start" />}
+        <Painted className="absolute inset-x-0 -bottom-[0.2px] block h-0.5" paint={{ background: '--_plate' }} />
       </Scope>
       <Scope data-layer="sheet" className="box-border h-6 w-21" paint={SHEET} />
       <Painted hidden data-probe="plate" paint={{ width: '--ts-shape-folder-inner' }} />
@@ -127,20 +128,24 @@ export function FolderTab() {
   const [step, setStep] = useState(SUBTRACTED)
   const [radius, setRadius] = useState(RADIUS.start)
   const reading = useReading(board, readFolder)
-  const values = { '--ts-shape-folder': `${radius}px`, ...(step < LINED ? { '--ts-color-opaque-separator': 'var(--ts-depth-raised-bg)' } : {}) }
+  const lined = step === LINED
+  const colors = { '--_plate': 'var(--ts-color-opaque-separator)', '--_foot': `var(${lined ? '--ts-color-opaque-separator' : '--ts-color-code-string'})` }
+  const line = lined ? { '--ts-color-opaque-separator': 'var(--ts-color-tertiary-label)' } : { '--ts-color-opaque-separator': 'var(--_foot)', '--ts-shape-stroke': '0px' }
 
   return (
     <Bench
       drawing={
         <DrawingBoard ref={board}>
-          <Scope zoom={ZOOM} data-corners="full" values={values} className="flex justify-center pt-3">
-            <Plates step={step} />
+          <Scope values={colors} className="isolate">
+            <Scope zoom={ZOOM} data-corners="full" values={{ ...line, '--ts-shape-folder': `${radius}px` }} className="flex justify-center pt-3">
+              <Plates step={step} />
+            </Scope>
           </Scope>
           {reading && <Circles reading={reading} step={step} />}
         </DrawingBoard>
       }
     >
-      <Steps label="Steps of the foot" steps={STEPS} step={step} onStepChange={setStep} />
+      <Steps steps={STEPS} step={step} onStepChange={setStep} />
       <Slider label="Corner r" min={RADIUS.min} max={RADIUS.max} value={radius} onValueChange={setRadius} format={(value) => `${value} px`} />
       {reading && (
         <Formula name="Hover plate inside a tab: r minus the gap">

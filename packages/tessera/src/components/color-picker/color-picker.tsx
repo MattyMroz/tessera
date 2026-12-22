@@ -78,7 +78,9 @@ type FieldProps = Pick<
 
 type NamedLook<V extends ColorPickerVariant> = { readonly variant: V; readonly 'aria-label': string } & Pick<FieldProps, 'name' | 'disabled'>
 
-type Look = ({ readonly variant?: 'field' } & FieldProps) | NamedLook<'button'> | NamedLook<'panel'>
+type Opening = { readonly onOpenChange?: (open: boolean) => void }
+
+type Look = ({ readonly variant?: 'field' } & FieldProps & Opening) | (NamedLook<'button'> & { readonly selected?: boolean } & Opening) | NamedLook<'panel'>
 
 export type ColorPickerProps = Look & {
   readonly value?: string
@@ -101,7 +103,7 @@ type Host = {
   readonly text: string
   readonly change: (next: Picked) => void
   readonly commit: () => void
-  readonly choose: (text: string) => boolean
+  readonly take: (next: Picked | null) => void
 }
 
 type PartProps = { readonly host: Host; readonly disabled: boolean }
@@ -109,6 +111,7 @@ type PartProps = { readonly host: Host; readonly disabled: boolean }
 type InputProps = Unstyled<ComponentProps<'input'>, 'size' | 'value' | 'defaultValue' | 'onChange'>
 
 const PASTE = 'insertFromPaste'
+const AREA = "[data-slot='area']"
 
 // ── Color ─────────────────────────────────────────────────────────────────────
 
@@ -179,9 +182,10 @@ function Pad({ kind, label, host, disabled }: PartProps & { readonly kind: PadKi
       aria-disabled={disabled || undefined}
       data-slot={kind === 'area' ? kind : 'track'}
       data-track={kind === 'area' ? undefined : kind}
-      data-focus={kind === 'area' ? 'outer' : 'inset'}
+      data-focus="outer"
       style={{ '--ts-i-color': paintOf(kind, shade) } satisfies InstanceValues as CSSProperties}
     >
+      <span data-slot="paint" />
       <span data-slot="lane">
         <span data-slot="thumb" style={{ '--ts-i-start': spot.x, '--ts-i-value': spot.y } satisfies InstanceValues as CSSProperties}>
           <span data-slot="ring" />
@@ -189,6 +193,12 @@ function Pad({ kind, label, host, disabled }: PartProps & { readonly kind: PadKi
       </span>
     </div>
   )
+}
+
+function sameNotation(text: string, { store, rules }: Host): Picked | null {
+  const { shade, format } = store.get()
+  const next = pick(text, rules, shade)
+  return next && repaint(next.shade, format)
 }
 
 function Formats({ host, disabled }: PartProps) {
@@ -214,16 +224,18 @@ function Formats({ host, disabled }: PartProps) {
 }
 
 function Swatches({ host, disabled, swatches }: PartProps & { readonly swatches: readonly ColorSwatch[] }) {
-  const { store, labels, choose } = host
+  const { store, labels, take } = host
   const colors = indexColors(swatches.map(({ value }) => value))
   const read = (): string => swatchLike(store.get(), colors)
   const chosen = useSyncExternalStore(store.subscribe, read, read)
   return (
-    <SwatchGroup aria-label={labels.swatches} value={chosen} onValueChange={choose}>
-      {swatches.map(({ value, label }) => (
-        <Swatch key={value} value={value} color={value} aria-label={label} disabled={disabled} />
-      ))}
-    </SwatchGroup>
+    <div data-slot="swatches">
+      <SwatchGroup aria-label={labels.swatches} value={chosen} onValueChange={(color) => take(sameNotation(color, host))}>
+        {swatches.map(({ value, label }) => (
+          <Swatch key={value} value={value} color={value} aria-label={label} disabled={disabled} />
+        ))}
+      </SwatchGroup>
+    </div>
   )
 }
 
@@ -238,11 +250,11 @@ function isMissing(): boolean {
 }
 
 function ScreenButton({ host, disabled }: PartProps) {
-  const { labels, choose } = host
+  const { labels, take } = host
   const offered = useSyncExternalStore(never, canPickFromScreen, isMissing)
   const pickColor = async (): Promise<void> => {
     const color = await pickFromScreen()
-    if (color !== null) choose(color)
+    if (color !== null) take(sameNotation(color, host))
   }
   if (!offered) return null
   return (
@@ -255,11 +267,12 @@ function ScreenButton({ host, disabled }: PartProps) {
 type ValueFieldProps = PartProps & {
   readonly field?: Ref<HTMLDivElement>
   readonly input: InputProps
+  readonly clearable: boolean
   readonly lead: (draft: Picked | null) => ReactNode
 }
 
-function ValueField({ host, disabled, field, input, lead }: ValueFieldProps) {
-  const { store, rules, text, choose } = host
+function ValueField({ host, disabled, field, input, clearable, lead }: ValueFieldProps) {
+  const { store, rules, text, take } = host
   const { ref, onFocus, onBlur, onKeyDown, ...attributes } = input
   const [draft, setDraft] = useState<string | null>(null)
   const box = useRef<HTMLInputElement>(null)
@@ -273,7 +286,7 @@ function ValueField({ host, disabled, field, input, lead }: ValueFieldProps) {
   )
 
   const settle = (typed: string | null): void => {
-    if (typed !== null) choose(typed)
+    if (typed !== null && (clearable || typed.trim() !== '')) take(pick(typed, rules, store.get().shade))
     setDraft(null)
   }
   const type = (event: ChangeEvent<HTMLInputElement>): void => {
@@ -318,7 +331,7 @@ function ValueField({ host, disabled, field, input, lead }: ValueFieldProps) {
         onKeyDown={press}
         data-slot="input"
       />
-      <ScreenButton host={host} disabled={disabled} />
+      {attributes.readOnly !== true && <ScreenButton host={host} disabled={disabled} />}
     </div>
   )
 }
@@ -348,6 +361,7 @@ function OwnField({ host, disabled }: PartProps) {
       host={host}
       disabled={disabled}
       input={{ 'aria-label': host.labels.value }}
+      clearable={false}
       lead={(draft) => (
         <span data-recipe="control" data-variant="ghost">
           <span data-slot="icon">
@@ -363,10 +377,20 @@ type PopupProps = { readonly label: string; readonly anchor?: RefObject<Element 
 
 function PickerPopup({ label, anchor, children }: PopupProps) {
   const { copyTo } = useHost(ScopeContext, 'ColorPicker', 'PickerPopup')
+  const popup = useRef<HTMLDivElement>(null)
   return (
     <BasePopover.Portal>
       <BasePopover.Positioner {...(anchor ? { anchor, align: 'start' } : {})}>
-        <BasePopover.Popup ref={copyTo} aria-label={label} data-recipe="surface" data-level="overlay" data-variant="popover" data-surface="" data-inset="card-small">
+        <BasePopover.Popup
+          ref={composeRefs(popup, copyTo)}
+          initialFocus={() => popup.current?.querySelector<HTMLElement>(AREA) ?? true}
+          aria-label={label}
+          data-recipe="surface"
+          data-level="overlay"
+          data-variant="popover"
+          data-surface=""
+          data-inset="card-small"
+        >
           <div data-component="color-picker" data-recipe="color-picker" data-variant="panel">
             {children}
           </div>
@@ -402,15 +426,12 @@ export function ColorPicker({ value, defaultValue, onValueChange, onValueCommit,
     setOwn(shown)
     onValueCommit?.(shown)
   }
-  const choose = (typed: string): boolean => {
-    const next = pick(typed, rules, store.get().shade)
-    if (!next) return false
-    if (next.text === store.get().text) return true
+  const take = (next: Picked | null): void => {
+    if (!next || next.text === store.get().text) return
     change(next)
     commit()
-    return true
   }
-  const host: Host = { store, rules, labels, text, change, commit, choose }
+  const host: Host = { store, rules, labels, text, change, commit, take }
   const root = { ref, 'data-component': 'color-picker', 'data-recipe': 'color-picker', 'data-size': size, 'data-sliding': sliding } as const
 
   if (look.variant === 'panel') {
@@ -425,11 +446,11 @@ export function ColorPicker({ value, defaultValue, onValueChange, onValueCommit,
   }
 
   if (look.variant === 'button') {
-    const { name, disabled, 'aria-label': label } = look
+    const { name, disabled, selected, onOpenChange, 'aria-label': label } = look
     return (
       <div {...root} data-variant="button">
-        <Popover>
-          <PopoverTrigger aria-label={text === '' ? label : `${label}, ${text}`} icon={<Chip host={host} />} disabled={disabled} />
+        <Popover {...(onOpenChange ? { onOpenChange: (open: boolean) => onOpenChange(open) } : {})}>
+          <PopoverTrigger aria-label={text === '' ? label : `${label}, ${text}`} aria-pressed={selected} icon={<Chip host={host} />} disabled={disabled} />
           <PickerPopup label={labels.open}>
             <OwnField host={host} disabled={false} />
             <Pads host={host} disabled={false} swatches={colors} />
@@ -440,10 +461,10 @@ export function ColorPicker({ value, defaultValue, onValueChange, onValueCommit,
     )
   }
 
-  const { variant, ...control } = look
+  const { variant, onOpenChange, ...control } = look
   return (
     <div {...root} data-variant={variant ?? 'field'}>
-      <Popover>
+      <Popover {...(onOpenChange ? { onOpenChange: (open: boolean) => onOpenChange(open) } : {})}>
         <BaseField.Control
           {...control}
           value={text}
@@ -453,6 +474,7 @@ export function ColorPicker({ value, defaultValue, onValueChange, onValueCommit,
               disabled={disabled}
               field={field}
               input={input}
+              clearable
               lead={(draft) => (
                 <PopoverTrigger data-slot="button" aria-label={labels.open} icon={<Chip host={host} draft={draft} />} disabled={disabled || control.readOnly} />
               )}

@@ -1,4 +1,4 @@
-import { TOOLTIP_APPEARS, type TooltipAppear } from '@mattymroz/tessera/tooltip'
+import type { TooltipAppear, TooltipVariant } from '@mattymroz/tessera/tooltip'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { box, choose, clearRecorded, failures, hydrated, recordAnimations, recorded, startTrace, TOOLTIP_EXCEPTIONS } from './helpers'
 
@@ -12,7 +12,7 @@ declare global {
   }
 }
 
-type ShownLabel = { readonly text: string; readonly leaving: boolean; readonly opacity: number; readonly filter: string; readonly spill: number }
+type ShownLabel = { readonly text: string; readonly leaving: boolean; readonly opacity: number; readonly filter: string; readonly scale: string; readonly spill: number }
 type Point = { readonly x: number; readonly y: number }
 type ShownTip = {
   readonly text: string
@@ -50,9 +50,19 @@ const APPEAR_SHIFT = 4
 const APPEAR_SCALE = 0.9
 const TIP_STILL = 1
 const SCALES = [1, 1.25, 1.5] as const
-const BAR_MOVES = ['translate', 'width', 'opacity', 'filter', 'scale']
-const LONE_MOVES = ['opacity', 'scale']
-const APPEAR_MOVES: Readonly<Record<TooltipAppear, readonly string[]>> = { grow: LONE_MOVES, slide: ['opacity', 'translate'], fade: ['opacity'], none: [] }
+const FADE_OUT = 150
+const TOGETHER = 0.05
+const LOOKS: readonly TooltipVariant[] = ['capsule', 'bubble']
+const REGIONS: Readonly<Record<TooltipVariant, string>> = { capsule: 'Tooltip', bubble: 'Tooltip bubble' }
+const BAR_MOVES: Readonly<Record<TooltipVariant, readonly string[]>> = { capsule: ['translate', 'width', 'opacity'], bubble: ['translate', 'width', 'opacity', 'filter', 'scale'] }
+const LONE_MOVES: Readonly<Record<TooltipVariant, readonly string[]>> = { capsule: ['opacity', 'translate'], bubble: ['opacity', 'scale'] }
+const APPEAR_MOVES: Readonly<Record<TooltipAppear, readonly string[]>> = { grow: ['opacity', 'scale'], slide: ['opacity', 'translate'], fade: ['opacity'], none: [] }
+const ENTRANCES: readonly (readonly [TooltipVariant, TooltipAppear])[] = [
+  ['capsule', 'slide'],
+  ['bubble', 'grow'],
+  ['bubble', 'slide'],
+  ['capsule', 'none'],
+]
 const GAP_HOLD = 400
 const EDGE_ROOM = 2
 const BRIGHT = 0.8
@@ -85,7 +95,7 @@ async function recordTooltips(page: Page): Promise<void> {
       const labels = [...popup.querySelectorAll<HTMLElement>('[data-slot="label"]')].map((label) => {
         const seen = getComputedStyle(label)
         const spill = label.getBoundingClientRect().width - (label.parentElement?.getBoundingClientRect().width ?? 0)
-        return { text: label.textContent ?? '', leaving: label.hasAttribute('data-leaving'), opacity: Number(seen.opacity), filter: seen.filter, spill }
+        return { text: label.textContent ?? '', leaving: label.hasAttribute('data-leaving'), opacity: Number(seen.opacity), filter: seen.filter, scale: seen.scale, spill }
       })
       const arrow = popup.querySelector('[data-slot="arrow"]')?.getBoundingClientRect()
       return {
@@ -193,8 +203,8 @@ async function shownAgainAfterClosing(page: Page): Promise<number> {
   return frames.slice(closed).filter((frame) => frame.tips.length > 0).length
 }
 
-function tipTrigger(page: Page, name: string): Locator {
-  return page.getByRole('region', { name: 'Tooltip', exact: true }).getByRole('button', { name, exact: true })
+function tipTrigger(page: Page, name: string, look: TooltipVariant = 'capsule'): Locator {
+  return page.getByRole('region', { name: REGIONS[look], exact: true }).getByRole('button', { name, exact: true })
 }
 
 function popupOf(page: Page, text: string): Locator {
@@ -242,11 +252,11 @@ function course(frames: readonly TooltipFrame[], start: number, read: (tip: Show
   }
 }
 
-async function crossBar(page: Page, from: string, to: string) {
-  const popup = await openTip(page, tipTrigger(page, from), from)
+async function crossBar(page: Page, from: string, to: string, look: TooltipVariant = 'capsule') {
+  const popup = await openTip(page, tipTrigger(page, from, look), from)
   const handle = await popup.elementHandle()
   const start = await box(popup)
-  const target = tipTrigger(page, to)
+  const target = tipTrigger(page, to, look)
   const frames = await watch(page, async () => {
     await clearRecorded(page)
     const { x, y } = centre(await box(target))
@@ -256,9 +266,11 @@ async function crossBar(page: Page, from: string, to: string) {
 }
 
 const GAPS = [
-  { path: PAGE, from: 'Pan', to: 'Draw bubble', bar: true },
-  { path: PAGE, from: 'Undo', to: 'Redo', bar: false },
-  { path: OVERLAYS, from: 'Pan', to: 'Draw bubble', bar: true },
+  ...LOOKS.flatMap((look) => [
+    { place: REGIONS[look], path: PAGE, look, from: 'Pan', to: 'Draw bubble', bar: true },
+    { place: REGIONS[look], path: PAGE, look, from: 'Undo', to: 'Redo', bar: false },
+  ]),
+  { place: 'Island', path: OVERLAYS, look: 'capsule', from: 'Pan', to: 'Draw bubble', bar: true },
 ] as const
 
 test.beforeEach(async ({ page }) => {
@@ -271,14 +283,14 @@ for (const scale of SCALES) {
   test.describe(`at a device scale of ${scale}`, () => {
     test.use({ deviceScaleFactor: scale })
 
-    for (const { path, from, to, bar } of GAPS) {
-      test(`keeps a tooltip shown in every frame while the pointer crosses the gap from ${from} to ${to} on ${path}`, async ({ page }) => {
+    for (const { place, path, look, from, to, bar } of GAPS) {
+      test(`keeps a ${look} shown in every frame while the pointer crosses the gap from ${from} to ${to} in ${place}`, async ({ page }) => {
         if (path !== PAGE) {
           await page.goto(path)
           await hydrated(page)
         }
-        const source = page.getByRole('button', { name: from, exact: true }).first()
-        const target = page.getByRole('button', { name: to, exact: true }).first()
+        const [source, target] = [from, to].map((name) => page.getByRole('region', { name: place, exact: true }).getByRole('button', { name, exact: true }))
+        if (!source || !target) throw new Error('no triggers')
         await source.hover()
         const popup = page.locator('[data-variant="tooltip"]')
         await expect(popup).toHaveText(from)
@@ -304,10 +316,10 @@ for (const scale of SCALES) {
         expect(frames.at(-1)?.tips.map((tip) => tip.text)).toEqual([to])
         if (bar) {
           const moved = flown(await flights(page))
-          for (const property of moved) expect(BAR_MOVES, property).toContain(property)
+          for (const property of moved) expect(BAR_MOVES[look], property).toContain(property)
           expect(moved.has('translate')).toBe(true)
         } else {
-          for (const property of await bubbleMoves(page)) expect(LONE_MOVES, property).toContain(property)
+          for (const property of await bubbleMoves(page)) expect(LONE_MOVES[look], property).toContain(property)
         }
       })
     }
@@ -315,11 +327,11 @@ for (const scale of SCALES) {
 }
 
 test('closes the tooltip of a bar when the pointer leaves the bar through a gap', async ({ page }) => {
-  await page.getByRole('button', { name: 'Pan' }).hover()
+  await tipTrigger(page, 'Pan').hover()
   const popup = page.locator('[data-variant="tooltip"]')
   await expect(popup).toHaveText('Pan')
-  const pan = await box(page.getByRole('button', { name: 'Pan' }))
-  const draw = await box(page.getByRole('button', { name: 'Draw bubble' }))
+  const pan = await box(tipTrigger(page, 'Pan'))
+  const draw = await box(tipTrigger(page, 'Draw bubble'))
   const gap = (pan.x + pan.width + draw.x) / 2
   await page.mouse.move(gap, centre(pan).y)
   await moveOffTriggers(page, gap, pan.y + pan.height * 2)
@@ -359,12 +371,12 @@ test('opens the first tooltip the open delay after the pointer enters its trigge
 })
 
 test('opens the tooltip of a neighbour in a bar at once right after a click', async ({ page }) => {
-  const pan = page.getByRole('button', { name: 'Pan' })
+  const pan = tipTrigger(page, 'Pan')
   await pan.hover()
   await expect(page.locator('[data-variant="tooltip"]')).toHaveText('Pan')
   await page.mouse.down()
   await page.mouse.up()
-  expect(await openingTime(page, page.getByRole('button', { name: 'Draw bubble' }), 'Draw bubble')).toBeLessThan(AT_ONCE)
+  expect(await openingTime(page, tipTrigger(page, 'Draw bubble'), 'Draw bubble')).toBeLessThan(AT_ONCE)
 })
 
 test('builds one tooltip element on the top layer for a whole bar and for a lone trigger', async ({ page }) => {
@@ -395,7 +407,7 @@ test('builds one tooltip element on the top layer for a whole bar and for a lone
   }
 })
 
-test('fades a tooltip in while it grows out of the tip of its arrow to its full size, over the middle of the trigger all the way', async ({ page }) => {
+test('fades a bubble in while it grows out of the tip of its arrow to its full size, over the middle of the trigger all the way', async ({ page }) => {
   await page.evaluate(() => {
     document.addEventListener('transitionrun', (event) => {
       const popup = event.target
@@ -405,7 +417,7 @@ test('fades a tooltip in while it grows out of the tip of its arrow to its full 
       window.tooltipFade = { duration: Number(fade?.getComputedTiming().duration ?? 0), from }
     })
   })
-  const frames = await watch(page, () => hoverAndWait(page, tipTrigger(page, 'Save'), 'Saves the chapter'))
+  const frames = await watch(page, () => hoverAndWait(page, tipTrigger(page, 'Save', 'bubble'), 'Saves the chapter'))
   const tips = shownTips(frames)
   const [first, last] = [tips[0], tips.at(-1)]
   if (!first || !last) throw new Error('no tooltip frame')
@@ -421,8 +433,8 @@ test('fades a tooltip in while it grows out of the tip of its arrow to its full 
   expect(fade.duration).toBeLessThan(400)
 })
 
-for (const [index, appear] of TOOLTIP_APPEARS.entries()) {
-  test(`lets the first tooltip of a bar in by its kind: ${appear}`, async ({ page }) => {
+for (const [index, [look, appear]] of ENTRANCES.entries()) {
+  test(`lets the first ${look} of a bar in by its kind: ${appear}`, async ({ page }) => {
     await page.goto(GUIDE)
     await hydrated(page)
     const trigger = page.getByRole('region', { name: 'Variants', exact: true }).locator('[data-component="tooltip-bar"]').nth(index).locator('[data-tooltip-trigger]').first()
@@ -431,6 +443,7 @@ for (const [index, appear] of TOOLTIP_APPEARS.entries()) {
     const tips = shownTips(await watch(page, () => hoverAndWait(page, trigger, 'Bold')))
     const [first, last] = [tips[0], tips.at(-1)]
     if (!first || !last) throw new Error('no tooltip frame')
+    await expect(popupOf(page, 'Bold')).toHaveAttribute('data-look', look)
     await expect(popupOf(page, 'Bold')).toHaveAttribute('data-appear', appear)
     expect(await bubbleMoves(page)).toEqual(new Set(APPEAR_MOVES[appear]))
     expect(last.opacity).toBeGreaterThanOrEqual(FULL)
@@ -442,7 +455,7 @@ for (const [index, appear] of TOOLTIP_APPEARS.entries()) {
       expect(first.y - last.y).toBeGreaterThan(PIXEL)
       expect(first.y - last.y).toBeLessThanOrEqual(APPEAR_SHIFT + PIXEL)
     }
-    if (appear === 'fade' || appear === 'none') expect(new Set(tips.map((tip) => tip.y)).size).toBe(1)
+    if (appear === 'none') expect(new Set(tips.map((tip) => tip.y)).size).toBe(1)
     expect(tips.filter((tip) => strays(tip, last).across > PIXEL)).toEqual([])
   })
 }
@@ -466,7 +479,7 @@ for (const target of ['Save', 'Pan'] as const) {
     expect(fading.length).toBeGreaterThan(0)
     expect(fading).toEqual([...fading].sort((a, b) => b - a))
     expect((gone?.time ?? Number.NaN) - (closing?.time ?? Number.NaN)).toBeGreaterThan(0)
-    expect((gone?.time ?? Number.NaN) - (closing?.time ?? Number.NaN)).toBeLessThan(AT_ONCE * 2)
+    expect((gone?.time ?? Number.NaN) - (closing?.time ?? Number.NaN)).toBeLessThan(FADE_OUT + AT_ONCE)
     await expect(popup).toHaveCount(0)
     await expect(page.locator('[data-variant="tooltip"]')).toHaveCount(0)
   })
@@ -474,7 +487,7 @@ for (const target of ['Save', 'Pan'] as const) {
 
 for (const scroll of ['wheel', 'scrollBy'] as const) {
   test(`opens a tooltip of a bar on its place right after the page scrolls by ${scroll}`, async ({ page }) => {
-    const pan = page.getByRole('button', { name: 'Pan' })
+    const pan = tipTrigger(page, 'Pan')
     await pan.scrollIntoViewIfNeeded()
     await page.evaluate((by) => window.scrollBy(0, -by), SCROLL)
     await pan.hover()
@@ -496,8 +509,8 @@ for (const scroll of ['wheel', 'scrollBy'] as const) {
     const first = (await tooltipFrames(page)).find((frame) => frame.tips.length > 0)?.tips[0]
     if (!first) throw new Error('no tooltip frame')
     expect(strays(first, placed).across).toBeLessThanOrEqual(PIXEL)
-    expect(strays(first, placed).tip).toBeLessThanOrEqual(TIP_STILL)
-    for (const property of await bubbleMoves(page)) expect(LONE_MOVES, property).toContain(property)
+    expect(strays(first, placed).tip).toBeLessThanOrEqual(APPEAR_SHIFT + PIXEL)
+    for (const property of await bubbleMoves(page)) expect(LONE_MOVES.capsule, property).toContain(property)
   })
 }
 
@@ -539,13 +552,45 @@ for (const scrolled of ['page', 'panel'] as const) {
   })
 }
 
-test('stretches one tooltip of a bar to the next trigger, its arrow and the edge ahead first, and never hides it on the way', async ({ page }) => {
+test('glides one capsule of a bar to the next trigger, both edges together and without an arrow, and never hides it on the way', async ({ page }) => {
   const { handle, start, frames, target, flights: moves } = await crossBar(page, 'Pan', 'Draw bubble')
+  const current = await page.locator('[data-variant="tooltip"]').elementHandle()
+  expect(await current?.evaluate((element, previous) => element === previous, handle)).toBe(true)
+  expect(frames.filter((frame) => openOf(frame).length !== 1 || (openOf(frame)[0]?.opacity ?? 0) < FULL)).toEqual([])
+  expect(flown(moves)).toEqual(new Set(BAR_MOVES.capsule))
+  const shown = frames.flatMap(openOf)
+  const last = shown.at(-1)
+  if (!last) throw new Error('no tooltip frame')
+  expect(shown.filter((tip) => tip.arrow !== null)).toEqual([])
+  expect(Math.abs(centre(last).x - centre(target).x)).toBeLessThanOrEqual(PIXEL)
+  expect(Math.abs(last.width - start.width)).toBeGreaterThan(OUTSIDE_X)
+  const [left, right] = [start.x, start.x + start.width]
+  const [toLeft, toRight] = [last.x - left, last.x + last.width - right]
+  const paths = shown.map((tip) => ({ left: (tip.x - left) / toLeft, right: (tip.x + tip.width - right) / toRight }))
+  expect(paths.some((path) => path.right > TOGETHER && path.right < 1 - TOGETHER)).toBe(true)
+  expect(paths.filter((path) => Math.abs(path.left - path.right) * Math.min(Math.abs(toLeft), Math.abs(toRight)) > 1)).toEqual([])
+  expect(paths.filter((path) => path.right > 1 + TOGETHER)).toEqual([])
+})
+
+test('swaps the text of a capsule: the old one is gone before the new one shows, without a blur or a squeeze', async ({ page }) => {
+  const { frames } = await crossBar(page, 'Pan', 'Draw bubble')
+  const swaps = frames.flatMap(openOf).map((tip) => tip.labels)
+  expect(swaps.some((labels) => labels.length === 2)).toBe(true)
+  expect(swaps.filter((labels) => labels.filter((label) => label.opacity > SEEN).length > 1)).toEqual([])
+  expect(swaps.flat().filter((label) => label.filter !== 'none')).toEqual([])
+  expect(new Set(swaps.flat().map((label) => label.scale)).size).toBe(1)
+  const entering = swaps.flat().filter((label) => label.text === 'Draw bubble')
+  expect(entering.some((label) => label.opacity > 0 && label.opacity < FULL)).toBe(true)
+  expect(swaps.at(-1)?.map(({ text, leaving, opacity }) => ({ text, leaving, opacity }))).toEqual([{ text: 'Draw bubble', leaving: false, opacity: 1 }])
+})
+
+test('stretches one bubble of a bar to the next trigger, its arrow and the edge ahead first, and never hides it on the way', async ({ page }) => {
+  const { handle, start, frames, target, flights: moves } = await crossBar(page, 'Pan', 'Draw bubble', 'bubble')
 
   const current = await page.locator('[data-variant="tooltip"]').elementHandle()
   expect(await current?.evaluate((element, previous) => element === previous, handle)).toBe(true)
   expect(frames.filter((frame) => openOf(frame).length !== 1 || (openOf(frame)[0]?.opacity ?? 0) < FULL)).toEqual([])
-  expect(flown(moves)).toEqual(new Set(['translate', 'width', 'opacity', 'filter', 'scale']))
+  expect(flown(moves)).toEqual(new Set(BAR_MOVES.bubble))
   const [from, to] = [centre(start).x, ofText(frames, 'Draw bubble').at(-1)]
   if (!to) throw new Error('no tooltip frame')
   const middle = course(frames, from, (tip) => tip.x + tip.width / 2)
@@ -569,8 +614,8 @@ test('stretches one tooltip of a bar to the next trigger, its arrow and the edge
   expect(lands(shown.map((tip) => tip.x + tip.width))).toBeLessThan(behind)
 })
 
-test('cross-fades the label of a bar tooltip through two labels with a blur and leaves one label', async ({ page }) => {
-  const { frames } = await crossBar(page, 'Pan', 'Draw bubble')
+test('cross-fades the label of a bubble of a bar through two labels with a blur and leaves one label', async ({ page }) => {
+  const { frames } = await crossBar(page, 'Pan', 'Draw bubble', 'bubble')
   const two = frames.filter((frame) => openOf(frame)[0]?.labels.length === 2)
   expect(two.length).toBeGreaterThan(0)
   const labels = two.flatMap((frame) => openOf(frame).flatMap((tip) => tip.labels))
@@ -589,12 +634,12 @@ test('cross-fades the label of a bar tooltip through two labels with a blur and 
 
 test('opens a lone tooltip in place and at once next to another lone tooltip, which closes as a separate element', async ({ page }) => {
   const popup = page.locator('[data-variant="tooltip"]')
-  await page.getByRole('button', { name: 'Undo' }).hover()
+  await tipTrigger(page, 'Undo').hover()
   await expect(popup).toHaveText('Undo')
   const undo = await popup.elementHandle()
   await clearRecorded(page)
   const frames = await watch(page, async () => {
-    await page.getByRole('button', { name: 'Redo' }).hover()
+    await tipTrigger(page, 'Redo').hover()
     await expect(popupOf(page, 'Redo')).toHaveCount(1)
   })
   const redo = ofText(frames, 'Redo')
@@ -616,7 +661,7 @@ test('opens a lone tooltip in place and at once next to another lone tooltip, wh
   await tipTrigger(page, 'Save').focus()
   await expect(popup).toHaveText('Saves the chapter')
   const afterFocus = await watch(page, async () => {
-    await page.getByRole('button', { name: 'Paste' }).hover()
+    await tipTrigger(page, 'Paste').hover()
     await expect(popupOf(page, 'Paste the copied bubble')).toHaveCount(1)
   })
   const paste = ofText(afterFocus, 'Paste the copied bubble')
@@ -708,8 +753,26 @@ for (const mode of ['light', 'dark'] as const) {
   })
 }
 
-test('opens a lone tooltip above its trigger with an arrow pointing at the middle of the trigger', async ({ page }) => {
+test('opens a lone capsule over the middle of its trigger at the group gap, one size smaller than the trigger and without an arrow', async ({ page }) => {
   const trigger = tipTrigger(page, 'Save')
+  const popup = await openTip(page, trigger, 'Saves the chapter')
+  await expect(popup).toHaveAttribute('data-side', 'top')
+  await expect(popup).toHaveAttribute('data-look', 'capsule')
+  await expect(popup.locator('[data-slot="arrow"]')).toHaveCount(0)
+  const [body, target] = await Promise.all([box(popup), box(trigger)])
+  const steps = await popup.evaluate((element) => ({
+    gap: Number.parseFloat(getComputedStyle(element).getPropertyValue('--ts-space-group')),
+    own: element.getAttribute('data-size'),
+    page: document.documentElement.getAttribute('data-size'),
+  }))
+  expect(steps).toMatchObject({ own: 'md', page: 'lg' })
+  expect(body.height).toBeLessThan(target.height)
+  expect(Math.abs(centre(body).x - centre(target).x)).toBeLessThanOrEqual(PIXEL)
+  expect(Math.abs(target.y - body.y - body.height - steps.gap)).toBeLessThanOrEqual(PIXEL)
+})
+
+test('opens a lone bubble above its trigger with an arrow pointing at the middle of the trigger', async ({ page }) => {
+  const trigger = tipTrigger(page, 'Save', 'bubble')
   const popup = await openTip(page, trigger, 'Saves the chapter')
   await expect(popup).toHaveAttribute('data-side', 'top')
   const [tip, body, target] = await Promise.all([box(popup.locator('[data-slot="arrow"]')), box(popup), box(trigger)])
@@ -719,13 +782,13 @@ test('opens a lone tooltip above its trigger with an arrow pointing at the middl
   expect(tip.y + tip.height).toBeLessThan(target.y)
 })
 
-test('opens a tooltip without an arrow when the arrow is turned off', async ({ page }) => {
-  const popup = await openTip(page, tipTrigger(page, 'Plain'), 'No arrow')
+test('opens a bubble without an arrow when the arrow is turned off', async ({ page }) => {
+  const popup = await openTip(page, tipTrigger(page, 'Plain', 'bubble'), 'No arrow')
   await expect(popup.locator('[data-slot="arrow"]')).toHaveCount(0)
 })
 
-test('opens a lone tooltip below its trigger when there is no room above', async ({ page }) => {
-  const trigger = tipTrigger(page, 'Save')
+test('opens a lone bubble below its trigger when there is no room above', async ({ page }) => {
+  const trigger = tipTrigger(page, 'Save', 'bubble')
   await trigger.scrollIntoViewIfNeeded()
   await trigger.evaluate((element, room) => window.scrollBy(0, element.getBoundingClientRect().top - room), EDGE_ROOM)
   const popup = await openTip(page, trigger, 'Saves the chapter')
@@ -773,8 +836,8 @@ test('opens the tooltip of a vertical bar on its right and on its left when ther
 })
 
 test('keeps the tooltip of a bar on its trigger while the pointer rests in the gap and closes it once the pointer leaves the bar', async ({ page }) => {
-  const pan = page.getByRole('button', { name: 'Pan', exact: true }).first()
-  const draw = page.getByRole('button', { name: 'Draw bubble', exact: true }).first()
+  const pan = tipTrigger(page, 'Pan')
+  const draw = tipTrigger(page, 'Draw bubble')
   const popup = await openTip(page, pan, 'Pan')
   const [left, right] = await Promise.all([box(pan), box(draw)])
   await recordTooltips(page)
@@ -814,10 +877,10 @@ const WHOLE_TEXTS = [
   ['Draw bubble', 'Draw bubble'],
 ] as const
 
-test('shows the whole text of every tooltip: the label fits its clip across and nothing clips its descenders', async ({ page }) => {
+for (const look of LOOKS) test(`shows the whole text of every ${look}: the label fits its clip across and nothing clips its descenders`, async ({ page }) => {
   for (const [name, text] of WHOLE_TEXTS) {
     await page.mouse.move(0, 0)
-    const popup = await openTip(page, tipTrigger(page, name), text)
+    const popup = await openTip(page, tipTrigger(page, name, look), text)
     const fit = await popup.evaluate((element) => {
       const label = element.querySelector('[data-slot="label"]')?.getBoundingClientRect()
       const clip = element.querySelector('[data-slot="clip"]')
@@ -848,7 +911,7 @@ const ARROW_WALK = [
 ] as const
 
 test('keeps the arrow on the middle of its trigger in every frame the bubble does not move between triggers', async ({ page }) => {
-  await tipTrigger(page, 'Select').scrollIntoViewIfNeeded()
+  await tipTrigger(page, 'Select', 'bubble').scrollIntoViewIfNeeded()
   await page.evaluate(() => {
     const strays: string[] = []
     window.tooltipStrays = strays
@@ -870,7 +933,7 @@ test('keeps the arrow on the middle of its trigger in every frame the bubble doe
   for (const [name, wait] of ARROW_WALK) {
     if (name === null) await page.mouse.move(0, 0, { steps: JITTER_STEPS })
     else {
-      const { x, y } = centre(await box(tipTrigger(page, name)))
+      const { x, y } = centre(await box(tipTrigger(page, name, 'bubble')))
       await page.mouse.move(x, y, { steps: JITTER_STEPS })
     }
     await page.waitForTimeout(wait)
@@ -890,10 +953,10 @@ const SEEN = 0.05
 const READABLE = 0.45
 const RETARGET_SPILL = 2
 
-test('keeps the text of a bar tooltip inside the bubble and readable in every frame while the pointer slides slowly and fast', async ({ page }) => {
+test('keeps the text of a bar inside the bubble and readable in every frame while the pointer slides slowly and fast', async ({ page }) => {
   for (const [from, fromText, to, toText, steps] of SLIDES) {
-    await openTip(page, tipTrigger(page, from), fromText)
-    const end = centre(await box(tipTrigger(page, to)))
+    await openTip(page, tipTrigger(page, from, 'bubble'), fromText)
+    const end = centre(await box(tipTrigger(page, to, 'bubble')))
     const open = (await watch(page, () => page.mouse.move(end.x, end.y, { steps }))).flatMap(openOf)
     const route = `${from} → ${to}`
     expect(open.length, route).toBeGreaterThan(0)

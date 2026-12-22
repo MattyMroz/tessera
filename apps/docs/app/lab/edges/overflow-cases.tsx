@@ -9,6 +9,7 @@ import { ButtonGroup } from '@mattymroz/tessera/button-group'
 import { Card, CardActions, CardHeader } from '@mattymroz/tessera/card'
 import { Checkbox } from '@mattymroz/tessera/checkbox'
 import { CodeBlock } from '@mattymroz/tessera/code'
+import { ColorPicker } from '@mattymroz/tessera/color-picker'
 import { Combobox, ComboboxContent, ComboboxInput } from '@mattymroz/tessera/combobox'
 import { ContextMenu, ContextMenuArea, ContextMenuContent } from '@mattymroz/tessera/context-menu'
 import { Dialog, DialogPopup, DialogTitle, DialogTrigger } from '@mattymroz/tessera/dialog'
@@ -17,6 +18,7 @@ import { Field, FieldDescription, FieldError, FieldLabel } from '@mattymroz/tess
 import { Heading } from '@mattymroz/tessera/heading'
 import { Input } from '@mattymroz/tessera/input'
 import { Kbd } from '@mattymroz/tessera/kbd'
+import { Link as TextLink } from '@mattymroz/tessera/link'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@mattymroz/tessera/menu'
 import { Menubar, MenubarMenu } from '@mattymroz/tessera/menubar'
 import { Nav, NavItem } from '@mattymroz/tessera/nav'
@@ -81,6 +83,14 @@ const ACTIONS: readonly OverflowCase[] = [
         <ToolbarToggle label={text} showLabel icon={<Plus />} />
         <ToolbarButton label={text} />
       </Toolbar>
+    ),
+  ],
+  [
+    'link',
+    (text) => (
+      <TextLink href="#long" variant="draw" external="opens in a new tab">
+        {text}
+      </TextLink>
     ),
   ],
 ]
@@ -149,6 +159,16 @@ const INPUTS: readonly OverflowCase[] = [
           <Swatch key={index} value={String(index)} color="gray" aria-label={`${text.slice(0, 6)} ${index}`} />
         ))}
       </SwatchGroup>
+    ),
+  ],
+  [
+    'color-picker',
+    (text) => (
+      <ColorPicker
+        aria-label="Long color"
+        labels={{ open: text, value: text, saturation: text, brightness: text, hue: text, opacity: text, eyedropper: text, swatches: text, format: text }}
+        defaultValue={text}
+      />
     ),
   ],
 ]

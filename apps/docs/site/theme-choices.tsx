@@ -9,7 +9,7 @@ import { mangashift } from '@mattymroz/tessera/theme/mangashift'
 import { isAccentColor, THEME_CONFIG, type Axis, type Choices } from '@mattymroz/tessera/theme/theme'
 import { useTheme } from '@mattymroz/tessera/theme/use-theme'
 import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
-import type { ReactNode } from 'react'
+import { useEffect, type ReactNode } from 'react'
 import { OwnColor } from './pillars/color-own'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -65,7 +65,11 @@ function Choice({ name, note, children }: { readonly name: string; readonly note
     <div className="flex max-w-full flex-col gap-inset">
       <div className="flex items-center justify-between gap-group">
         <Text variant="label">{name}</Text>
-        {note === undefined ? null : <Text variant="description">{note}</Text>}
+        {note !== undefined && (
+          <span data-recipe="text" data-variant="value">
+            {note}
+          </span>
+        )}
       </div>
       {children}
     </div>
@@ -78,12 +82,14 @@ export function ThemeChoices({ full }: { readonly full?: boolean }) {
     if (isChoice(axis, value)) setChoice(axis, value)
   }
   const pickColor = (color: string) => {
-    if (!isAccentColor(color)) return
-    remembered.color = color
-    setChoice('accent', color)
+    if (isAccentColor(color)) setChoice('accent', color)
   }
   const idle = (axis: Axis) => axis === 'sliding' && choices.motion === 'off'
   const own = HEX.test(choices.accent) ? choices.accent : undefined
+
+  useEffect(() => {
+    if (own !== undefined) remembered.color = own
+  }, [own])
 
   return (
     <div {...STILL} className="flex w-full min-w-0 max-w-84 flex-col gap-card">

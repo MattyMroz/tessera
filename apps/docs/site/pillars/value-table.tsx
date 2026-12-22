@@ -49,7 +49,7 @@ function Row({ name, note }: { readonly name: PillarValue; readonly note: ValueN
         </span>
         <div className="flex min-w-0 flex-col items-start gap-inset">
           <CopyName name={name} />
-          <span data-shown={name} className="min-h-5 px-group" />
+          <span data-shown={name} className="line-clamp-2 min-h-5 px-group" />
         </div>
         <div className="col-start-2 @2xl:col-start-auto">
           <Text as="p" variant="description">

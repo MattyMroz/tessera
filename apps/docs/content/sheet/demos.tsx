@@ -93,7 +93,7 @@ export function Preview() {
 export function Island() {
   return (
     <Sheet>
-      <SheetTrigger variant="raised">Page 12</SheetTrigger>
+      <SheetTrigger variant="raised">Open the island</SheetTrigger>
       <SheetPopup>
         <SheetTitle>Page 12</SheetTitle>
         <SheetDescription>1,440 × 2,048 px, changed today at 14:20 by Ada.</SheetDescription>
@@ -110,7 +110,7 @@ export function Island() {
 export function Edge() {
   return (
     <Sheet>
-      <SheetTrigger variant="raised">Page 12</SheetTrigger>
+      <SheetTrigger variant="raised">Open at the edge</SheetTrigger>
       <SheetPopup variant="edge">
         <SheetTitle>Page 12</SheetTitle>
         <SheetDescription>1,440 × 2,048 px, changed today at 14:20 by Ada.</SheetDescription>
@@ -127,7 +127,7 @@ export function Edge() {
 export function Bottom() {
   return (
     <Sheet side="bottom">
-      <SheetTrigger variant="raised">Page 12</SheetTrigger>
+      <SheetTrigger variant="raised">Open from the bottom</SheetTrigger>
       <SheetPopup>
         <SheetTitle>Page 12</SheetTitle>
         <SheetDescription>1,440 × 2,048 px, changed today at 14:20 by Ada.</SheetDescription>
@@ -143,7 +143,7 @@ export function Bottom() {
 export function Beside() {
   return (
     <Sheet modal={false}>
-      <SheetTrigger variant="raised">Page 12</SheetTrigger>
+      <SheetTrigger variant="raised">Open beside the page</SheetTrigger>
       <SheetPopup>
         <SheetTitle>Page 12</SheetTitle>
         <SheetDescription>1,440 × 2,048 px, changed today at 14:20 by Ada.</SheetDescription>

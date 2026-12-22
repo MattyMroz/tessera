@@ -39,17 +39,21 @@
         text-decoration-line: underline;
       }
 
-      &:hover > [data-slot='arrow'] {
+      &:hover > [data-slot='tail'] > [data-slot='arrow'] {
         --_step: calc(var(--ts-shape-stroke) * var(--ts-motion-press-stretch));
         translate: var(--_step) calc(-1 * var(--_step));
       }
 
-      [dir='rtl'] &:hover > [data-slot='arrow'] {
+      [dir='rtl'] &:hover > [data-slot='tail'] > [data-slot='arrow'] {
         translate: calc(-1 * var(--_step)) calc(-1 * var(--_step));
       }
     }
 
-    & > [data-slot='arrow'] {
+    & > [data-slot='tail'] {
+      white-space: nowrap;
+    }
+
+    & > [data-slot='tail'] > [data-slot='arrow'] {
       --_cap: calc(var(--ts-size-icon) - var(--ts-size-icon-cap-pad) - var(--ts-size-icon-cap-pad));
       position: relative;
       display: inline-grid;
@@ -60,24 +64,24 @@
       transition: translate var(--ts-motion-duration-follow) var(--ts-motion-ease-hover);
     }
 
-    & > [data-slot='arrow'] > svg {
+    & > [data-slot='tail'] > [data-slot='arrow'] > svg {
       position: absolute;
       inline-size: calc(var(--_cap) + var(--ts-type-line-offset) + var(--ts-type-line-offset));
       block-size: calc(var(--_cap) + var(--ts-type-line-offset) + var(--ts-type-line-offset));
     }
 
-    [dir='rtl'] & > [data-slot='arrow'] > svg {
+    [dir='rtl'] & > [data-slot='tail'] > [data-slot='arrow'] > svg {
       scale: -1 1;
     }
 
-    & > [data-slot='lines'] {
+    & > [data-slot='tail'] > [data-slot='lines'] {
       position: relative;
       display: inline-block;
       inline-size: 0;
       block-size: 0;
     }
 
-    & > [data-slot='lines'] > [data-slot='line'] {
+    & [data-slot='lines'] > [data-slot='line'] {
       position: absolute;
       top: var(--ts-type-line-offset);
       left: 0;
@@ -89,7 +93,7 @@
       transition-duration: calc(var(--ts-motion-duration-draw-out) * 0);
     }
 
-    & > [data-slot='lines'] > [data-slot='line']::before {
+    & [data-slot='lines'] > [data-slot='line']::before {
       content: '';
       position: absolute;
       inset: 0;
@@ -99,17 +103,17 @@
       transition: scale var(--ts-motion-duration-draw-out) var(--ts-motion-ease-draw);
     }
 
-    & > [data-slot='lines'][data-drawn] > [data-slot='line'] {
+    & [data-slot='lines'][data-drawn] > [data-slot='line'] {
       scale: -1 1;
       transition-delay: var(--ts-motion-duration-draw-in);
     }
 
-    & > [data-slot='lines'][data-drawn] > [data-slot='line']::before {
+    & [data-slot='lines'][data-drawn] > [data-slot='line']::before {
       scale: 1;
       transition-duration: var(--ts-motion-duration-draw-in);
     }
 
-    [dir='rtl'] & > [data-slot='lines'] > [data-slot='line']::before {
+    [dir='rtl'] & [data-slot='lines'] > [data-slot='line']::before {
       transform-origin: right center;
     }
   }

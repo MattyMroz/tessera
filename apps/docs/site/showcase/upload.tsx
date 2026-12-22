@@ -15,7 +15,7 @@ export function Upload() {
   const say = (title: string) => toasts.add({ title, action: { label: 'Undo', onClick: () => toasts.close() } })
   return (
     <Card>
-      <CardHeader level={2} title="Publishing" description="About 4 minutes left" action={<ProgressRing size="lg" aria-label="Whole job" value={52} max={100} format={percent} />} />
+      <CardHeader level={3} title="Publishing" description="52% done, about 4 minutes left" action={<ProgressRing size="lg" aria-label="Whole job" value={52} max={100} format={percent} />} />
       <div className="flex flex-col gap-card">
         <Progress label="Uploading 12 pages" value={64} max={100} format={percent} />
         <Progress label="Chapters translated" value={3} max={CHAPTERS} segments={CHAPTERS} format={chapters} />

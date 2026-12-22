@@ -38,21 +38,60 @@ export function Preview() {
   )
 }
 
-export function Folders() {
+export function FolderLine() {
   return (
-    <div className="w-full max-w-120">
-      <Tabs defaultValue="page">
-        <TabsList aria-label="Open files">
-          <Tab value="page">page.tsx</Tab>
-          <Tab value="styles">globals.css</Tab>
-          <Tab value="readme">README.md</Tab>
-          <Tab value="config">next.config.ts</Tab>
+    <div className="grid w-full max-w-120 gap-card">
+      <Tabs variant="folder" defaultValue="overview">
+        <TabsList aria-label="Folder with a line">
+          <Tab value="overview">Overview</Tab>
+          <Tab value="files">Files</Tab>
+          <Tab value="history">History</Tab>
         </TabsList>
-        <TabPanel value="page">The page of the project and its three sections.</TabPanel>
-        <TabPanel value="styles">One import of the library, nothing else.</TabPanel>
-        <TabPanel value="readme">How to start, in five lines.</TabPanel>
-        <TabPanel value="config">Static export, no server.</TabPanel>
+        <TabPanel value="overview">Twelve pages are translated.</TabPanel>
+        <TabPanel value="files">A cover and twelve pages, 22 MB.</TabPanel>
+        <TabPanel value="history">Saved today at 14:20 by Ada.</TabPanel>
       </Tabs>
+      <Card>
+        <Tabs variant="folder" defaultValue="files">
+          <TabsList aria-label="Folder with a line on a card">
+            <Tab value="overview">Overview</Tab>
+            <Tab value="files">Files</Tab>
+            <Tab value="history">History</Tab>
+          </TabsList>
+          <TabPanel value="overview">Twelve pages are translated.</TabPanel>
+          <TabPanel value="files">A cover and twelve pages, 22 MB.</TabPanel>
+          <TabPanel value="history">Saved today at 14:20 by Ada.</TabPanel>
+        </Tabs>
+      </Card>
+    </div>
+  )
+}
+
+export function FolderBare() {
+  return (
+    <div className="grid w-full max-w-120 gap-card">
+      <Tabs variant="folder-bare" defaultValue="overview">
+        <TabsList aria-label="Folder without a line">
+          <Tab value="overview">Overview</Tab>
+          <Tab value="files">Files</Tab>
+          <Tab value="history">History</Tab>
+        </TabsList>
+        <TabPanel value="overview">Twelve pages are translated.</TabPanel>
+        <TabPanel value="files">A cover and twelve pages, 22 MB.</TabPanel>
+        <TabPanel value="history">Saved today at 14:20 by Ada.</TabPanel>
+      </Tabs>
+      <Card>
+        <Tabs variant="folder-bare" defaultValue="files">
+          <TabsList aria-label="Folder without a line on a card">
+            <Tab value="overview">Overview</Tab>
+            <Tab value="files">Files</Tab>
+            <Tab value="history">History</Tab>
+          </TabsList>
+          <TabPanel value="overview">Twelve pages are translated.</TabPanel>
+          <TabPanel value="files">A cover and twelve pages, 22 MB.</TabPanel>
+          <TabPanel value="history">Saved today at 14:20 by Ada.</TabPanel>
+        </Tabs>
+      </Card>
     </div>
   )
 }

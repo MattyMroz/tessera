@@ -1,57 +1,83 @@
-import type { ReactNode } from 'react'
+// ── Constants ─────────────────────────────────────────────────────────────────
 
-const TILE = 'M12 0C21.4 0 24 2.6 24 12S21.4 24 12 24 0 21.4 0 12 2.6 0 12 0Z'
+const GRID = 24
+const JOINT = 1.4
+const ROUND = 6
+const SHOULDER = 5.25
+const ICON_EDGE = 48
+const ICON_CORNER = 12
+const ICON_SCALE = 1.2
 
-function Mark({ children }: { readonly children: ReactNode }) {
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+type Corners = readonly [topLeft: number, topRight: number, bottomRight: number, bottomLeft: number]
+
+type Tile = readonly [left: number, top: number, right: number, bottom: number, corners: Corners]
+
+export type Shape = readonly Tile[]
+
+// ── Shapes ────────────────────────────────────────────────────────────────────
+
+export const JOINT_T: Shape = [
+  [1, 1, 23, 8, [SHOULDER, SHOULDER, JOINT, JOINT]],
+  [1, 10, 11, 23, [JOINT, JOINT, JOINT, ROUND]],
+  [13, 10, 23, 23, [JOINT, JOINT, ROUND, JOINT]],
+]
+
+const PINWHEEL: Shape = [
+  [1, 1, 14, 8, [SHOULDER, JOINT, JOINT, JOINT]],
+  [16, 1, 23, 14, [JOINT, SHOULDER, JOINT, JOINT]],
+  [10, 16, 23, 23, [JOINT, JOINT, SHOULDER, JOINT]],
+  [1, 10, 8, 23, [JOINT, JOINT, JOINT, SHOULDER]],
+  [10, 10, 14, 14, [2, 2, 2, 2]],
+]
+
+const TWO_TILES: Shape = [
+  [1, 2, 23, 9.5, [3.75, 3.75, 3.75, 3.75]],
+  [8.25, 11.5, 15.75, 23, [JOINT, JOINT, 3.75, 3.75]],
+]
+
+export const LOGOS = [
+  { id: 'E', title: 'The joint', shape: JOINT_T, good: 'Three tiles make one, and the joint between them draws a T.', bad: 'The T is seen a moment after the tile.', pick: true },
+  { id: 'F', title: 'Pinwheel', shape: PINWHEEL, good: 'Four tiles turn around a small one, as in an old floor.', bad: 'At 16 px the middle tile is a dot.', pick: false },
+  { id: 'G', title: 'Two tiles', shape: TWO_TILES, good: 'The plainest T: two tiles and the joint between them.', bad: 'A letter more than a mosaic.', pick: false },
+] as const
+
+// ── Drawings ──────────────────────────────────────────────────────────────────
+
+function outline([left, top, right, bottom, [a, b, c, d]]: Tile): string {
+  const arc = (radius: number, x: number, y: number): string => `A${radius} ${radius} 0 0 1 ${x} ${y}`
+  return [
+    `M${left + a} ${top}H${right - b}`,
+    arc(b, right, top + b),
+    `V${bottom - c}`,
+    arc(c, right - c, bottom),
+    `H${left + d}`,
+    arc(d, left, bottom - d),
+    `V${top + a}`,
+    arc(a, left + a, top),
+    'Z',
+  ].join('')
+}
+
+function placed([left, top, right, bottom, [a, b, c, d]]: Tile): Tile {
+  const at = (value: number): number => ICON_EDGE / 2 + (value - GRID / 2) * ICON_SCALE
+  return [at(left), at(top), at(right), at(bottom), [a * ICON_SCALE, b * ICON_SCALE, c * ICON_SCALE, d * ICON_SCALE]]
+}
+
+export function Mark({ shape }: { readonly shape: Shape }) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className="size-full">
-      {children}
+    <svg viewBox={`0 0 ${GRID} ${GRID}`} fill="currentColor" aria-hidden="true" className="size-full">
+      <path d={shape.map(outline).join('')} />
     </svg>
   )
 }
 
-export function JoinedT() {
+export function AppIcon({ shape }: { readonly shape: Shape }) {
+  const edge: Tile = [0, 0, ICON_EDGE, ICON_EDGE, [ICON_CORNER, ICON_CORNER, ICON_CORNER, ICON_CORNER]]
   return (
-    <Mark>
-      <path
-        fillRule="evenodd"
-        d={`${TILE}M7.5 6.25a2 2 0 0 0 0 4h.75a1.75 1.75 0 0 1 1.75 1.75v4.25a2 2 0 0 0 4 0V12a1.75 1.75 0 0 1 1.75-1.75h.75a2 2 0 0 0 0-4Z`}
-      />
-    </Mark>
+    <svg viewBox={`0 0 ${ICON_EDGE} ${ICON_EDGE}`} fill="currentColor" aria-hidden="true" className="size-full">
+      <path fillRule="evenodd" d={[edge, ...shape.map(placed)].map(outline).join('')} />
+    </svg>
   )
 }
-
-export function SlidingTile() {
-  return (
-    <Mark>
-      <path fillRule="evenodd" d={`${TILE}M8.75 6.5a5.5 5.5 0 0 0 0 11h1.5a5.5 5.5 0 0 0 0-11Z`} />
-      <path opacity="0.45" d="M14.9 6.5h.35a5.5 5.5 0 0 1 0 11h-.35a7.2 7.2 0 0 0 0-11Z" />
-    </Mark>
-  )
-}
-
-export function Mosaic() {
-  return (
-    <Mark>
-      <path d="M4 1h16a3 3 0 0 1 3 3v1.5a3 3 0 0 1-3 3H4a3 3 0 0 1-3-3V4a3 3 0 0 1 3-3Z" />
-      <path d="M12 10a3.25 3.25 0 0 1 3.25 3.25v6.5a3.25 3.25 0 0 1-6.5 0v-6.5A3.25 3.25 0 0 1 12 10Z" />
-      <path opacity="0.3" d="M4.1 10a3.1 3.1 0 1 1 0 6.2 3.1 3.1 0 0 1 0-6.2ZM19.9 10a3.1 3.1 0 1 1 0 6.2 3.1 3.1 0 0 1 0-6.2Z" />
-    </Mark>
-  )
-}
-
-export function FourTiles() {
-  return (
-    <Mark>
-      <path d="M4.25 1h3.5A3.25 3.25 0 0 1 11 4.25v3.5A3.25 3.25 0 0 1 7.75 11h-3.5A3.25 3.25 0 0 1 1 7.75v-3.5A3.25 3.25 0 0 1 4.25 1ZM4.25 13h3.5A3.25 3.25 0 0 1 11 16.25v3.5A3.25 3.25 0 0 1 7.75 23h-3.5A3.25 3.25 0 0 1 1 19.75v-3.5A3.25 3.25 0 0 1 4.25 13ZM16.25 13h3.5A3.25 3.25 0 0 1 23 16.25v3.5A3.25 3.25 0 0 1 19.75 23h-3.5A3.25 3.25 0 0 1 13 19.75v-3.5A3.25 3.25 0 0 1 16.25 13Z" />
-      <path opacity="0.45" d="M18 1a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z" />
-    </Mark>
-  )
-}
-
-export const LOGOS = [
-  { id: 'A', title: 'Joined T', Shown: JoinedT, good: 'One tile with a T whose arms run into the stem on a curve, the same curve as in the folder tabs.', bad: 'Reads as a letter first and as a tile second.' },
-  { id: 'B', title: 'Sliding tile', Shown: SlidingTile, good: 'Shows what the library does: a tile on its way in a track.', bad: 'Close to the icon of a switch.' },
-  { id: 'C', title: 'Mosaic', Shown: Mosaic, good: 'Four tiles of three shapes fit into one T.', bad: 'Small parts blur at 16 px.' },
-  { id: 'D', title: 'Four tiles', Shown: FourTiles, good: 'Plain and easy to remember, one tile is different on purpose.', bad: 'Many products use a grid of four.' },
-] as const

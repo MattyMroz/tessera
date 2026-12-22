@@ -58,6 +58,16 @@ export const letters = (property: 'fontSize' | 'lineHeight' | 'fontFamily' | 'fo
     )
   }
 
+export const mask: Draw = (name) => <Painted {...read(name, 'mask-image')} className="block h-10 w-14" paint={{ mask: name, background: '--ts-color-quaternary-label' }} />
+
+export const joint =
+  (corner: 'borderTopLeftRadius' | 'borderTopRightRadius' | 'borderBottomLeftRadius' | 'borderBottomRightRadius'): Draw =>
+  (name) => (
+    <Painted className="block size-10" paint={{ borderRadius: '--ts-shape-joint', [corner]: '--ts-shape-control', background: '--ts-color-quaternary-label' }}>
+      <span {...read(name, name)} />
+    </Painted>
+  )
+
 export const plain: Draw = (name) => <span {...read(name, name)} />
 
 export function inside(surface: Readonly<Record<`data-${string}`, string>>, draw: Draw): Draw {

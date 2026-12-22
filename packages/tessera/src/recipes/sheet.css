@@ -14,7 +14,8 @@
   [data-recipe='sheet'] {
     --_apart: var(--ts-space-group);
     --_spare: var(--_apart);
-    --_away: calc(100% + var(--_apart) + var(--ts-space-dialog) + var(--ts-space-dialog));
+    --_slides: var(--ts-motion-press-stretch);
+    --_away: calc((100% + var(--_apart) + var(--ts-space-dialog) + var(--ts-space-dialog)) * var(--_slides));
     position: fixed;
     inset: 0;
     z-index: var(--ts-depth-layer-popup);
@@ -38,7 +39,11 @@
       scrollbar-width: none;
       outline: none;
       pointer-events: auto;
-      transition: translate var(--ts-motion-duration-scene) var(--ts-motion-ease-emphasized), transform var(--ts-motion-duration-scene) var(--ts-motion-ease-emphasized);
+      transition: translate var(--ts-motion-duration-scene) var(--ts-motion-ease-emphasized), transform var(--ts-motion-duration-scene) var(--ts-motion-ease-emphasized), opacity var(--ts-motion-duration-scene) var(--ts-motion-ease-emphasized);
+    }
+
+    & > [data-slot='panel']:is([data-starting-style], [data-ending-style]) {
+      opacity: var(--_slides);
     }
 
     & > [data-slot='panel'][data-ending-style] {
@@ -69,7 +74,8 @@
     }
 
     &[data-side='left'] > [data-slot='panel']:is([data-starting-style], [data-ending-style]) {
-      translate: calc(-1 * var(--_away)) 0;
+      --_away: calc((-100% - var(--_apart) - var(--ts-space-dialog) - var(--ts-space-dialog)) * var(--_slides));
+      translate: var(--_away) 0;
     }
 
     &[data-side='bottom'] > [data-slot='panel']:is([data-starting-style], [data-ending-style]) {

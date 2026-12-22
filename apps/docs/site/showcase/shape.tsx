@@ -41,7 +41,7 @@ export function Shape() {
   return (
     <Card>
       <CardHeader
-        level={2}
+        level={3}
         title="Rectangle"
         action={
           <ToggleGroup aria-label="Alignment" size="sm" defaultValue="left">

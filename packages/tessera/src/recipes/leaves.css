@@ -1,9 +1,9 @@
 @layer components {
   [data-recipe='leaves'] {
     --_gap: calc(var(--ts-space-inset) + var(--ts-space-segment));
-    --_rim: calc(var(--ts-size-wrap) + var(--ts-shape-stroke));
+    --_rim: var(--ts-space-inset);
     --_bar: calc(var(--ts-size-height) + var(--_rim) + var(--_rim));
-    --_round: min(calc(var(--ts-shape-control) + var(--_rim)), calc(var(--ts-shape-control) + var(--ts-shape-control)));
+    --_leaf-round: min(calc(var(--ts-shape-control) + var(--_rim)), calc(var(--ts-shape-control) + var(--ts-shape-control)));
     --_reach: var(--ts-space-segment);
     position: relative;
     isolation: isolate;
@@ -12,7 +12,7 @@
     block-size: 100%;
     min-inline-size: 0;
     min-block-size: 0;
-    gap: var(--_gap);
+    gap: var(--_rim) var(--_gap);
     padding: var(--_gap);
     scroll-padding: var(--_bar);
     background: var(--ts-depth-sunken-bg);
@@ -38,8 +38,9 @@
 
     & > [data-component='context-menu'] > [data-slot='leaf'],
     & > [data-component='context-menu'] > [data-slot='rail'] {
-      padding: var(--ts-size-wrap);
-      border-radius: var(--_round);
+      padding: var(--_rim);
+      border-width: 0;
+      border-radius: var(--_leaf-round);
       corner-shape: var(--ts-shape-control-corner);
       user-select: none;
     }
@@ -70,6 +71,25 @@
       min-inline-size: 0;
     }
 
+    & > [data-component='context-menu'] > [data-slot='leaf'] > [data-slot='bar'] > [data-slot='grip'] {
+      min-inline-size: 0;
+      block-size: var(--ts-size-height);
+    }
+
+    & > [data-component='context-menu'] > [data-slot='leaf'] > [data-slot='bar'] > [data-slot='grip']::before {
+      content: '';
+      inline-size: min(var(--ts-size-height), 100%);
+      block-size: var(--ts-size-rail);
+      border-radius: var(--ts-size-rail);
+      background: var(--ts-color-quaternary-label);
+    }
+
+    @media (hover: hover) {
+      & > [data-component='context-menu'] > [data-slot='leaf'] > [data-slot='bar']:hover > [data-slot='grip']::before {
+        background: var(--ts-color-tertiary-label);
+      }
+    }
+
     & > [data-component='context-menu'] > [data-slot='leaf'] [data-slot='list'] {
       padding: 0;
       border-width: 0;
@@ -91,12 +111,27 @@
       opacity: var(--ts-state-disabled);
     }
 
+    & > [data-component='context-menu'] > [data-slot='leaf'][data-loose] [data-slot='tab'] {
+      max-inline-size: none;
+    }
+
+    & > [data-component='context-menu'] > [data-slot='leaf'][data-bar='icons'] [data-slot='tab'],
+    & > [data-component='context-menu'] > [data-slot='leaf'][data-tight] [data-slot='tab']:not([aria-selected='true']) {
+      inline-size: var(--ts-size-height);
+      padding: 0;
+    }
+
+    & > [data-component='context-menu'] > [data-slot='leaf'][data-bar='icons'] [data-slot='tab'] > [data-slot='label'],
+    & > [data-component='context-menu'] > [data-slot='leaf'][data-tight] [data-slot='tab']:not([aria-selected='true']) > [data-slot='label'] {
+      display: none;
+    }
+
     & > [data-slot='pane'] {
       visibility: hidden;
       content-visibility: hidden;
       overflow: auto;
       scrollbar-width: thin;
-      border-radius: 0 0 var(--_round) var(--_round);
+      border-radius: 0 0 var(--_leaf-round) var(--_leaf-round);
       corner-shape: var(--ts-shape-control-corner);
     }
 
@@ -106,7 +141,7 @@
     }
 
     & > [data-slot='pane'][data-main] {
-      border-radius: var(--_round);
+      border-radius: var(--_leaf-round);
     }
 
     & > [data-slot='pane'] > [data-slot='content'] {
@@ -206,7 +241,12 @@
 
     & > [data-slot='ghosts'] > [data-variant='hover'] > [data-slot='body'] > [data-slot='frame'],
     & > [data-slot='ghosts'] > [data-variant='hover'] > [data-slot='body'] > [data-slot='frame'] > [data-slot='fill'] {
-      border-radius: var(--_round);
+      border-radius: var(--_leaf-round);
+    }
+
+    & > [data-slot='ghosts'] > [data-variant='solid'] > [data-slot='body'] > [data-slot='frame'],
+    & > [data-slot='ghosts'] > [data-variant='solid'] > [data-slot='body'] > [data-slot='frame'] > [data-slot='fill'] {
+      border-radius: var(--ts-shape-stroke);
     }
 
     & > [data-slot='offer'] {
@@ -216,6 +256,7 @@
       z-index: 1;
       inline-size: 0;
       block-size: 0;
+      margin-block-start: calc(-1 * var(--ts-space-group));
       visibility: hidden;
       pointer-events: none;
     }
@@ -265,7 +306,7 @@
 
     &[data-look='joined'] {
       --_gap: var(--ts-shape-stroke);
-      --_round: 0;
+      --_leaf-round: 0;
       --_reach: var(--ts-size-wrap);
       padding: 0;
       background: var(--ts-color-opaque-separator);

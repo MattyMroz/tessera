@@ -43,20 +43,17 @@ export function Link({ variant, external, link, children, ref, onClick, onAuxCli
       data-focus="outer"
     >
       <span data-slot="label">{children}</span>
-      {external !== undefined && (
-        <>
+      {(external !== undefined || look === 'draw') && (
+        <span data-slot="tail">
           {NO_BREAK}
-          <span data-slot="arrow" role="img" aria-label={external}>
-            <ArrowUpRight />
-          </span>
-        </>
-      )}
-      {look === 'draw' && (
-        <>
+          {external !== undefined && (
+            <span data-slot="arrow" role="img" aria-label={external}>
+              <ArrowUpRight />
+            </span>
+          )}
+          {look === 'draw' && <span ref={drawLines} data-slot="lines" aria-hidden="true" />}
           {NO_BREAK}
-          <span ref={drawLines} data-slot="lines" aria-hidden="true" />
-          {NO_BREAK}
-        </>
+        </span>
       )}
     </Anchor>
   )

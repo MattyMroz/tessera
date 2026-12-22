@@ -2,19 +2,18 @@ import { writeInstance } from '../../parts/instance'
 import type { Box } from '../../sliding/edges'
 import { THEME_CONFIG } from '../../theme/theme'
 import { arrange, floatingBox, type Arrangement, type Frame, type LeastSize } from './leaves-arrange'
-import { connectCarry, LEAF, type CarryControl, type CarryPills } from './leaves-carry'
-import { leafOf, leavesOf, type DropTarget, type LeavesAxis, type LeavesLayout } from './leaves-layout'
+import { connectCarry, type CarryControl, type CarryPills } from './leaves-carry'
+import { cycleLeaves, enterLeaf, HANDLE, isShown, LEAF, PANE, regionsIn, stepRegions, TAB, targetOf } from './leaves-focus'
+import { leafOf, type DropTarget, type LeavesAxis, type LeavesLayout } from './leaves-layout'
 import { connectResize, type ResizeControl } from './leaves-resize'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const PANE = ":scope > [data-slot='pane']"
-const HANDLE = ":scope > [data-slot='handle']"
 const NEWS = ":scope > [data-slot='news']"
-const CHOSEN = "[data-tab][aria-selected='true'], [data-tab][data-active]"
-const TABBABLE =
-  ':is(a[href], button, input, select, textarea, summary, iframe, [tabindex], [contenteditable]):not(:disabled, [tabindex="-1"], [aria-hidden="true"], [inert], [inert] *)'
+const LIST = ":scope > [data-slot='bar'] [data-slot='list']"
 const RAIL = 'rail'
+const TIGHT = 'data-tight'
+const LOOSE = 'data-loose'
 const NOWHERE: Arrangement = { leaves: new Map(), splits: new Map(), edges: [] }
 const NO_FRAME: Frame = { width: 0, height: 0, gap: 0, inset: 0, bar: 0 }
 const UNFOLDED: LeavesFolds = { folded: new Map(), floating: null }
@@ -38,28 +37,17 @@ export type LeavesControl = {
   connect(root: HTMLElement): () => void
   show(scene: LeavesScene): void
   float(leaf: string | null): void
-  change(layout: LeavesLayout, news?: string): void
+  change(layout: LeavesLayout, news?: string, focus?: string): void
   press(event: KeyboardEvent): void
-  tabOf(pane: string): HTMLElement | null
+  targetOf(pane: string): HTMLElement | undefined
 }
 
 type Drive = { settle(): void; carry: CarryControl; disconnect(): void }
 
-type Region = { readonly leaf: string; readonly element: HTMLElement }
-
-// ── Elements ──────────────────────────────────────────────────────────────────
+type TabsRoom = { readonly text: string; readonly width: number }
 
 function pixels(value: string): number {
   return Number.parseFloat(value) || 0
-}
-
-function isShown(element: Element): boolean {
-  return element.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true })
-}
-
-function stopsIn(region: HTMLElement): readonly HTMLElement[] {
-  const stops = [region, ...region.querySelectorAll<HTMLElement>(TABBABLE)]
-  return stops.filter((stop) => stop.matches(TABBABLE) && isShown(stop))
 }
 
 // ── Control ───────────────────────────────────────────────────────────────────
@@ -67,10 +55,12 @@ function stopsIn(region: HTMLElement): readonly HTMLElement[] {
 export function createLeaves(): LeavesControl {
   const listeners = new Set<() => void>()
   const written = new WeakMap<HTMLElement, string>()
+  let wanted = new WeakMap<HTMLElement, TabsRoom>()
   let scene: LeavesScene | undefined
   let folds = UNFOLDED
   let carried: string | null = null
   let frame = NO_FRAME
+  let rim = 0
   let places = NOWHERE
   let host: HTMLElement | undefined
   let drive: Drive | undefined
@@ -89,6 +79,31 @@ export function createLeaves(): LeavesControl {
     writeInstance(element, { '--ts-i-x': `${x}px`, '--ts-i-y': `${y}px`, '--ts-i-inline-size': `${width}px`, '--ts-i-block-size': `${height}px` })
   }
 
+  // ── Bars ────────────────────────────────────────────────────────────────────
+
+  const measureTabs = (root: HTMLElement): void => {
+    const changed = [...root.querySelectorAll<HTMLElement>(LEAF)].flatMap((leaf) => {
+      const list = leaf.querySelector<HTMLElement>(LIST)
+      return list && wanted.get(leaf)?.text !== list.textContent ? [{ leaf, list }] : []
+    })
+    for (const { leaf } of changed) {
+      leaf.removeAttribute(TIGHT)
+      leaf.setAttribute(LOOSE, '')
+    }
+    for (const { leaf, list } of changed) wanted.set(leaf, { text: list.textContent, width: list.scrollWidth })
+    for (const { leaf } of changed) leaf.removeAttribute(LOOSE)
+  }
+
+  const tighten = (leaf: HTMLElement, width: number): void => {
+    const tight = (wanted.get(leaf)?.width ?? 0) > width - frame.bar - rim - rim
+    if (tight === leaf.hasAttribute(TIGHT)) return
+    leaf.toggleAttribute(TIGHT, tight)
+    for (const tab of leaf.querySelectorAll<HTMLElement>(TAB)) {
+      if (tight) tab.title = tab.getAttribute('aria-label') ?? ''
+      else tab.removeAttribute('title')
+    }
+  }
+
   // ── Places ──────────────────────────────────────────────────────────────────
 
   const boxOf = (layout: LeavesLayout, leaf: string): Box | undefined => {
@@ -100,8 +115,11 @@ export function createLeaves(): LeavesControl {
     places = arrange(layout, sceneNow().least, frame)
     for (const element of root.querySelectorAll<HTMLElement>(LEAF)) {
       const id = element.dataset.leaf ?? ''
-      const box = element.dataset.slot === RAIL ? places.leaves.get(id)?.box : boxOf(layout, id)
-      if (box) write(element, box)
+      const rail = element.dataset.slot === RAIL
+      const box = rail ? places.leaves.get(id)?.box : boxOf(layout, id)
+      if (!box) continue
+      write(element, box)
+      if (!rail) tighten(element, box.width)
     }
     for (const element of root.querySelectorAll<HTMLElement>(PANE)) {
       const leaf = leafOf(layout, element.dataset.pane ?? '')
@@ -134,19 +152,24 @@ export function createLeaves(): LeavesControl {
       inset: pixels(style.paddingLeft),
       bar: pixels(style.scrollPaddingTop),
     }
+    rim = pixels(style.rowGap)
+    measureTabs(root)
     place(root, sceneNow().layout)
     refold()
   }
 
   // ── Changes ─────────────────────────────────────────────────────────────────
 
-  const change = (next: LeavesLayout, news?: string): void => {
+  const change = (next: LeavesLayout, news?: string, focus?: string): void => {
     const now = sceneNow()
     if (next === now.layout) return
     const status = host?.querySelector(NEWS)
     if (status && news !== undefined) status.textContent = news
     now.change(next)
-    queueMicrotask(() => drive?.settle())
+    queueMicrotask(() => {
+      drive?.settle()
+      if (host && focus !== undefined) targetOf(host, focus)?.focus({ preventScroll: true })
+    })
   }
 
   const hold = (pane: string | null): void => {
@@ -155,69 +178,24 @@ export function createLeaves(): LeavesControl {
     notify()
   }
 
-  const tabOf = (pane: string): HTMLElement | null =>
-    [...(host?.querySelectorAll<HTMLElement>(`${LEAF} [data-tab]`) ?? [])].find((tab) => tab.dataset.tab === pane && isShown(tab)) ?? null
-
-  // ── Focus ───────────────────────────────────────────────────────────────────
-
-  const regionsIn = (root: HTMLElement): readonly Region[] => {
-    const leaves = [...root.querySelectorAll<HTMLElement>(LEAF)].filter(isShown)
-    const panes = [...root.querySelectorAll<HTMLElement>(PANE)].filter(isShown)
-    return leavesOf(sceneNow().layout.root).flatMap(({ id, active }) => [
-      ...leaves.filter((leaf) => leaf.dataset.leaf === id).map((element) => ({ leaf: id, element })),
-      ...panes.filter((pane) => pane.dataset.pane === active).map((element) => ({ leaf: id, element })),
-    ])
-  }
-
-  const enter = (regions: readonly Region[], leaf: string): void => {
-    const own = regions.filter((region) => region.leaf === leaf).map(({ element }) => element)
-    const chosen = own.map((element) => element.querySelector<HTMLElement>(CHOSEN)).find((tab) => tab !== null)
-    const target = chosen ?? own.at(-1)
-    target?.focus({ preventScroll: true })
-  }
-
-  const cycle = (root: HTMLElement, event: KeyboardEvent): void => {
-    const regions = regionsIn(root)
-    const leaves = [...new Set(regions.map(({ leaf }) => leaf))]
-    const now = regions.find(({ element }) => element.contains(root.ownerDocument.activeElement))?.leaf
-    const from = now === undefined ? (event.shiftKey ? 0 : -1) : leaves.indexOf(now)
-    const next = leaves[(from + (event.shiftKey ? -1 : 1) + leaves.length) % leaves.length]
-    if (next === undefined) return
-    event.preventDefault()
-    enter(regions, next)
-  }
-
-  const step = (root: HTMLElement, event: KeyboardEvent): void => {
-    const active = root.ownerDocument.activeElement
-    const handles = [...root.querySelectorAll<HTMLElement>(HANDLE)]
-    const elements = [...regionsIn(root).map(({ element }) => element), ...handles]
-    const at = elements.findIndex((element) => element.contains(active))
-    const stops = elements[at] ? stopsIn(elements[at]) : []
-    if (at < 0 || active !== (event.shiftKey ? stops[0] : stops.at(-1))) return
-    const rest = event.shiftKey ? elements.slice(0, at).reverse() : elements.slice(at + 1)
-    const next = rest.map((element) => (event.shiftKey ? stopsIn(element).at(-1) : stopsIn(element)[0])).find((stop) => stop !== undefined)
-    if (!next) return
-    event.preventDefault()
-    next.focus()
-  }
-
   const float = (leaf: string | null): void => {
     if (leaf === folds.floating) return
     const back = folds.floating
     folds = { ...folds, floating: leaf }
     notify()
     queueMicrotask(() => {
-      if (!host) return
-      const regions = regionsIn(host)
-      if (leaf !== null) enter(regions, leaf)
-      else if (back !== null && !host.contains(host.ownerDocument.activeElement)) enter(regions, back)
+      const next = leaf ?? back
+      const { activeElement } = document
+      const lost = !activeElement || !host?.contains(activeElement) || !isShown(activeElement)
+      if (host && next !== null && (leaf !== null || lost)) enterLeaf(host, sceneNow().layout, next)
     })
   }
 
   const press = (event: KeyboardEvent): void => {
     if (!host || event.defaultPrevented || !(event.target instanceof Node) || !host.contains(event.target)) return
-    if (event.key === 'F6') cycle(host, event)
-    if (event.key === 'Tab') step(host, event)
+    const { layout } = sceneNow()
+    if (event.key === 'F6') cycleLeaves(host, layout, event)
+    if (event.key === 'Tab') stepRegions(host, layout, event)
     if (event.key !== 'Escape' || folds.floating === null) return
     event.preventDefault()
     float(null)
@@ -242,11 +220,14 @@ export function createLeaves(): LeavesControl {
       },
       commit: change,
     })
-    const leave = (event: PointerEvent): void => {
+    const leave = ({ target }: PointerEvent): void => {
       const { floating } = folds
-      const target = event.target instanceof Node ? event.target : null
-      if (floating === null || regionsIn(root).some(({ leaf, element }) => leaf === floating && element.contains(target))) return
-      float(null)
+      if (floating === null || !(target instanceof Node)) return
+      if (!regionsIn(root, sceneNow().layout).some(({ leaf, element }) => leaf === floating && element.contains(target))) float(null)
+    }
+    const restyle = (): void => {
+      wanted = new WeakMap()
+      settleNow()
     }
     host = root
     drive = {
@@ -263,7 +244,7 @@ export function createLeaves(): LeavesControl {
       },
     }
     root.addEventListener('pointerdown', leave, { signal })
-    window.addEventListener(THEME_CONFIG.changeEvent, settleNow, { signal })
+    window.addEventListener(THEME_CONFIG.changeEvent, restyle, { signal })
     resizes.observe(root)
     return () => {
       drive?.disconnect()
@@ -288,6 +269,6 @@ export function createLeaves(): LeavesControl {
     float,
     change,
     press,
-    tabOf,
+    targetOf: (pane) => host && targetOf(host, pane),
   }
 }

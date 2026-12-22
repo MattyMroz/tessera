@@ -1,14 +1,13 @@
 import { Alert } from '@mattymroz/tessera/alert'
 import { confirm } from '@mattymroz/tessera/alert-dialog'
 import { Button } from '@mattymroz/tessera/button'
-import { Card, CardHeader } from '@mattymroz/tessera/card'
 import { ContextMenu, ContextMenuArea, ContextMenuContent } from '@mattymroz/tessera/context-menu'
 import { EmptyState } from '@mattymroz/tessera/empty-state'
+import { Heading } from '@mattymroz/tessera/heading'
 import { MenuCheckboxItem, MenuItem, MenuSeparator, MenuSubmenu, MenuSubmenuContent, MenuSubmenuTrigger } from '@mattymroz/tessera/menu'
 import { Menubar, MenubarMenu } from '@mattymroz/tessera/menubar'
 import { ScrollArea } from '@mattymroz/tessera/scroll-area'
 import { Skeleton, SkeletonBlock } from '@mattymroz/tessera/skeleton'
-import { Spinner } from '@mattymroz/tessera/spinner'
 import { Splitter, SplitterHandle, SplitterPanel } from '@mattymroz/tessera/splitter'
 import { Text } from '@mattymroz/tessera/text'
 import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
@@ -19,6 +18,7 @@ import FolderOpen from 'lucide-react/icons/folder-open'
 import Image from 'lucide-react/icons/image'
 import MessageSquare from 'lucide-react/icons/message-square'
 import TriangleAlert from 'lucide-react/icons/triangle-alert'
+import type { ReactNode } from 'react'
 import { Canvas } from './canvas'
 import { ShapeFields } from './shape'
 
@@ -79,9 +79,18 @@ function Menus() {
   )
 }
 
+function Panel({ title, children }: { readonly title: string; readonly children: ReactNode }) {
+  return (
+    <section aria-label={title} className="flex h-full min-h-0 flex-col gap-card-small p-group">
+      <Heading level={3}>{title}</Heading>
+      {children}
+    </section>
+  )
+}
+
 function Page() {
   return (
-    <div data-recipe="surface" data-level="raised" data-surface="" data-inset="card" className="flex h-full flex-col gap-card">
+    <div data-recipe="surface" data-level="sunken" data-surface="" data-inset="card" className="flex h-full flex-col gap-card">
       <Canvas />
       <ContextMenu>
         <ContextMenuArea>
@@ -108,9 +117,8 @@ function Page() {
           <MenuItem tone="danger">Delete the page</MenuItem>
         </ContextMenuContent>
       </ContextMenu>
-      <div className="flex items-center justify-center gap-inset">
-        <Spinner aria-hidden />
-        <Text variant="description">Loading page 3</Text>
+      <div className="flex justify-center">
+        <Text variant="description">Page 3 of 12</Text>
       </div>
     </div>
   )
@@ -118,24 +126,25 @@ function Page() {
 
 export function Editor() {
   return (
-    <div data-recipe="surface" data-level="sunken" data-surface="" data-inset="group" className="hidden flex-col gap-group md:flex">
+    <div data-recipe="surface" data-level="raised" data-surface="" data-inset="group" className="hidden flex-col gap-group md:flex">
       <div className="flex items-center gap-group">
-        <Menus />
+        <div className="-ml-1.5 flex min-w-0 flex-1">
+          <Menus />
+        </div>
         <ToggleGroup aria-label="Shown text" size="sm" defaultValue="translated">
           <ToggleGroupItem value="original">Original</ToggleGroupItem>
           <ToggleGroupItem value="translated">Translated</ToggleGroupItem>
         </ToggleGroup>
-        <Button variant="solid">Export</Button>
+        <Button variant="soft">Export</Button>
       </div>
       <div className="h-120">
         <Splitter>
           <SplitterPanel share={2} min={160} collapsible>
-            <Card>
-              <CardHeader level={2} title="Chapter 12" />
+            <Panel title="Chapter 12">
               <ScrollArea aria-label="Files">
                 <Tree aria-label="Files" nodes={FILES} defaultExpanded={['pages']} defaultSelected="page-3" />
               </ScrollArea>
-            </Card>
+            </Panel>
           </SplitterPanel>
           <SplitterHandle aria-label="Files" />
           <SplitterPanel share={5} min={360}>
@@ -143,14 +152,13 @@ export function Editor() {
           </SplitterPanel>
           <SplitterHandle aria-label="Properties" />
           <SplitterPanel share={2} min={232} collapsible>
-            <Card>
-              <CardHeader level={2} title="Speech bubble" />
+            <Panel title="Speech bubble">
               <ShapeFields />
               <Alert role="note" tone="warning" icon={<TriangleAlert />} title="The text is too long">
                 Two words leave the bubble.
               </Alert>
-              <EmptyState variant="plain" level={3} icon={<MessageSquare />} title="No comments" description="Pick a place on the page and write the first one." />
-            </Card>
+              <EmptyState variant="plain" level={4} icon={<MessageSquare />} title="No comments" description="Pick a place on the page and write the first one." />
+            </Panel>
           </SplitterPanel>
         </Splitter>
       </div>

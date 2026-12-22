@@ -11,7 +11,7 @@ import type { Choices } from '../../theme/theme'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-export const TABS_VARIANTS = ['folder', 'track', 'line'] as const
+export const TABS_VARIANTS = ['folder', 'folder-bare', 'track', 'line'] as const
 
 export type TabsVariant = (typeof TABS_VARIANTS)[number]
 
@@ -31,7 +31,8 @@ export type TabsListProps = Unstyled<BaseTabs.List.Props, 'aria-label'> & {
 export type TabProps = Unstyled<BaseTabs.Tab.Props, 'children'> & { readonly icon?: ReactNode; readonly children: ReactNode }
 
 const TAB = '[role="tab"]'
-const PILLS = { folder: 'folder', track: 'raised', line: 'line' } as const satisfies Record<TabsVariant, PillVariant>
+const PILLS = { folder: 'folder', 'folder-bare': 'folder', track: 'raised', line: 'line' } as const satisfies Record<TabsVariant, PillVariant>
+const SHEET = { 'data-recipe': 'surface', 'data-variant': 'sheet', 'data-surface': '', 'data-inset': 'card-small' } as const
 const TabsContext = createContext<{ readonly chosen: string; readonly variant: TabsVariant } | null>(null)
 
 // ── Parts ─────────────────────────────────────────────────────────────────────
@@ -62,6 +63,7 @@ export function TabsList({ size, sliding, children, ref, ...props }: TabsListPro
   const active = usePill({ axis: 'x', items: TAB })
   const hover = usePill({ axis: 'x', items: TAB, hover: true })
   const track = variant === 'track'
+  const pill = PILLS[variant]
 
   useLayoutEffect(() => {
     const current = list.current?.querySelector<HTMLElement>(`${TAB}[aria-selected="true"]`) ?? null
@@ -77,13 +79,14 @@ export function TabsList({ size, sliding, children, ref, ...props }: TabsListPro
       data-recipe="surface"
       data-level={track ? 'sunken' : undefined}
       data-surface={track ? 'track' : 'line'}
-      data-variant={variant === 'folder' ? 'folder' : undefined}
+      data-variant={pill === 'folder' ? pill : undefined}
+      data-bare={variant === 'folder-bare' ? '' : undefined}
       data-inset="inset"
       data-size={size}
       data-sliding={sliding}
     >
       <Pill variant="hover" pill={hover.pill} />
-      <Pill variant={PILLS[variant]} pill={active.pill} />
+      <Pill variant={pill} pill={active.pill} />
       {children}
     </BaseTabs.List>
   )
@@ -100,6 +103,6 @@ export function Tab({ icon, children, ...props }: TabProps) {
 
 export function TabPanel(props: Unstyled<BaseTabs.Panel.Props>) {
   const { variant } = useHost(TabsContext, 'Tabs', 'TabPanel')
-  const sheet = variant === 'folder' ? ({ 'data-recipe': 'surface', 'data-variant': 'sheet', 'data-surface': '', 'data-inset': 'card-small' } as const) : {}
-  return <BaseTabs.Panel {...props} {...sheet} data-slot="panel" data-focus="outer" />
+  const folder = PILLS[variant] === 'folder'
+  return <BaseTabs.Panel {...props} {...(folder && SHEET)} data-slot="panel" data-bare={variant === 'folder-bare' ? '' : undefined} data-focus="outer" />
 }

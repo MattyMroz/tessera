@@ -13,15 +13,15 @@ const PEOPLE = [
 ]
 
 const TEAM = [
-  { name: 'Ada Lovelace', role: 'Translator', work: '8 pages left', initials: 'AL', status: { tone: 'success', label: 'Online' } },
-  { name: 'Alan Turing', role: 'Letterer', work: '14 pages left', initials: 'AT', status: { tone: 'danger', label: 'Busy' } },
-  { name: 'Grace Hopper', role: 'Proofreader', work: 'Done', initials: 'GH', status: { tone: 'neutral', label: 'Offline' } },
+  { name: 'Ada Lovelace', role: 'Translator, online', work: '8 pages left', initials: 'AL', status: { tone: 'success', label: 'Online' } },
+  { name: 'Alan Turing', role: 'Letterer, busy', work: '14 pages left', initials: 'AT', status: { tone: 'danger', label: 'Busy' } },
+  { name: 'Grace Hopper', role: 'Proofreader, away', work: 'Done', initials: 'GH', status: { tone: 'neutral', label: 'Away' } },
 ] as const
 
 export function Team() {
   return (
     <Card>
-      <CardHeader level={2} title="Chapter 12" />
+      <CardHeader level={3} title="Team" />
       <ul className="flex flex-col gap-group">
         {TEAM.map(({ name, role, work, initials, status }) => (
           <li key={name} className="flex items-center gap-group">

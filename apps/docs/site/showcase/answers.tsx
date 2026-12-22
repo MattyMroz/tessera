@@ -1,10 +1,11 @@
 import { Accordion, AccordionItem } from '@mattymroz/tessera/accordion'
-import { Card } from '@mattymroz/tessera/card'
+import { Card, CardHeader } from '@mattymroz/tessera/card'
 
 export function Answers() {
   return (
     <Card>
-      <Accordion level={2} defaultValue={['colors']}>
+      <CardHeader level={3} title="Questions" />
+      <Accordion level={4} defaultValue={['colors']}>
         <AccordionItem value="colors" title="Can I bring my own colors?">
           Yes. One choice changes the accent everywhere, in the light and in the dark mode.
         </AccordionItem>

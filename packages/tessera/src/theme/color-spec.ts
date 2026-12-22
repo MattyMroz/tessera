@@ -1,8 +1,27 @@
+import { contrast, distance, oklchOfLinear, type Linear } from './color-math'
 import type { NamedAccent } from './theme'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 export const LEAST = { text: 4.5, mark: 3, line: 1.15, step: 0.028, plane: 0.02 } as const
+
+export const LIMITS = {
+  lightPlane: { least: 0.955, most: 1 },
+  lightPage: { least: 0.955, most: 0.995 },
+  darkPage: { least: 0.1, most: 0.25 },
+  darkText: { least: 0.9, most: 0.955 },
+  planeChroma: { least: 0, most: 0.01 },
+  statusChroma: { least: 0, most: 0.2 },
+  liveliness: { least: 0.75, most: 1.01 },
+} as const
+
+const TRACE_OF_COLOR = 0.002
+const COOL_HUES = { least: 240, most: 300 }
+const TINGE = 0.03
+const BROWNS = [
+  { from: 35, to: 50, below: 0.5 },
+  { from: 50, to: 135, below: 0.66 },
+] as const
 
 export const PLANES = {
   page: 'var(--ts-color-background)',
@@ -126,6 +145,39 @@ export const COLOR_PAIRS: readonly ColorPair[] = [
 
   ...STATUS_PAIRS,
 ]
+
+// ── Measures ──────────────────────────────────────────────────────────────────
+
+const READ_AS_CONTRAST: ReadonlySet<PairKind> = new Set(['text', 'mark', 'line'])
+
+export type Comparison = { readonly on: string; readonly front: readonly string[]; readonly ground: readonly string[] }
+
+export function comparisonsOf({ front, before, on }: ColorPair): Comparison[] {
+  return on.map(({ name, layers }) => ({ on: name, front: [front, ...layers], ground: before === undefined ? layers : [before, ...layers] }))
+}
+
+export function differenceOf(kind: PairKind, front: Linear, ground: Linear): number {
+  return READ_AS_CONTRAST.has(kind) ? contrast(front, ground) : distance(front, ground)
+}
+
+export function shownDifference(kind: PairKind, difference: number): number {
+  const precision = READ_AS_CONTRAST.has(kind) ? 100 : 1000
+  return Math.floor(difference * precision) / precision
+}
+
+export function within(limit: keyof typeof LIMITS, value: number): boolean {
+  return value >= LIMITS[limit].least && value <= LIMITS[limit].most
+}
+
+export function isNeutral(color: Linear): boolean {
+  const [, chroma, hue] = oklchOfLinear(color)
+  return within('planeChroma', chroma) && (chroma <= TRACE_OF_COLOR || (hue >= COOL_HUES.least && hue <= COOL_HUES.most))
+}
+
+export function isBrown(color: Linear): boolean {
+  const [lightness, chroma, hue] = oklchOfLinear(color)
+  return chroma > TINGE && BROWNS.some(({ from, to, below }) => hue >= from && hue < to && lightness < below)
+}
 
 // ── Exceptions ────────────────────────────────────────────────────────────────
 

@@ -10,7 +10,7 @@ import Sun from 'lucide-react/icons/sun'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { Appearance } from './appearance'
-import { JoinedT } from './logos'
+import { JOINT_T, Mark } from './logos'
 import { MobileMenu } from './mobile-menu'
 import type { SidebarGroup } from './sidebar'
 
@@ -31,14 +31,14 @@ export function Header({ groups }: { readonly groups: readonly SidebarGroup[] })
   const { choices, setChoice } = useTheme(mangashift)
 
   return (
-    <header data-recipe="surface" data-variant="header">
+    <header data-recipe="surface" data-variant="header" data-size="lg" data-density="compact">
       <div className="mx-auto flex h-16 max-w-380 items-center gap-group px-6">
         <div className="md:hidden">
           <MobileMenu groups={[{ label: 'Tessera', items: LINKS.map(({ href, label }) => ({ href, title: label })) }, ...groups]} />
         </div>
         <Link href="/" className="flex items-center gap-group">
           <span className="block size-6">
-            <JoinedT />
+            <Mark shape={JOINT_T} />
           </span>
           <span data-recipe="text" data-variant="title">
             Tessera

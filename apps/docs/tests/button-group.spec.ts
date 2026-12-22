@@ -53,7 +53,7 @@ function singleLine(groups: Locator): Promise<{ name: string | null; rows: numbe
       const rect = element.getBoundingClientRect()
       return {
         name: element.getAttribute('aria-label'),
-        rows: new Set([...element.children].map((child) => Math.round(child.getBoundingClientRect().top))).size,
+        rows: new Set([...element.querySelectorAll(':scope > [data-recipe="control"]')].map((child) => Math.round(child.getBoundingClientRect().top))).size,
         left: rect.left - frame.left,
         right: rect.right - frame.left,
         frame: frame.width,
@@ -189,15 +189,17 @@ test.describe('on the components page', () => {
     expect(popup.width).toBeGreaterThanOrEqual(anchor.width - TOLERANCE)
   })
 
-  test('adds one DOM node: the group holds the buttons themselves', async ({ page }) => {
+  test('adds one DOM node and the one hover pill of a track: the group holds the buttons themselves', async ({ page }) => {
     const groups = await section(page).getByRole('group').evaluateAll(
       (elements, typical) =>
         elements.map((element) => {
           const count = (node: Element): number =>
             node.matches('[data-slot="icon"]') ? 1 : [...node.children].reduce((total, child) => total + count(child), 1)
-          const children = [...element.children]
+          const pills = element.querySelectorAll(':scope > [data-recipe="indicator"]').length
+          const children = [...element.children].filter((child) => !child.matches('[data-recipe="indicator"]'))
           return {
             name: element.getAttribute('aria-label'),
+            pills: pills - (element.matches('[data-surface="track"]') ? 1 : 0),
             wrappers: children.filter((child) => !child.matches('[data-recipe="control"]')).length,
             heavy: children.filter((child) => count(child) > typical + Math.max(0, child.querySelectorAll(':scope > [data-slot="icon"]').length - 1)).length,
           }
@@ -205,7 +207,7 @@ test.describe('on the components page', () => {
       TYPICAL_CONTROL_NODES,
     )
     expect(groups.length).toBeGreaterThan(0)
-    expect(groups.filter((found) => found.wrappers > 0 || found.heavy > 0)).toEqual([])
+    expect(groups.filter((found) => found.wrappers > 0 || found.heavy > 0 || found.pills !== 0)).toEqual([])
   })
 })
 

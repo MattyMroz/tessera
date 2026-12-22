@@ -520,9 +520,9 @@
       --_side-end: var(--ts-size-gap);
       min-width: 0;
       max-inline-size: none;
-      height: calc(var(--ts-size-leading) + var(--ts-size-gap));
+      height: var(--ts-size-inline);
       gap: 0;
-      margin-block: calc(-1 * var(--ts-size-gap));
+      margin-block: var(--ts-size-inline-bleed);
       border-radius: min(var(--ts-shape-control-radius), var(--ts-size-gap) + var(--ts-shape-stroke));
       color: inherit;
       font-weight: inherit;

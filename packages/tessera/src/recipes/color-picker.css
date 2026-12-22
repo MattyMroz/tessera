@@ -7,11 +7,15 @@
     max-inline-size: 100%;
 
     &[data-variant='panel'] {
-      inline-size: calc(var(--ts-size-label-min) + var(--ts-size-label-min) + var(--ts-size-label-min) + var(--ts-size-label-min));
+      inline-size: fit-content;
+    }
+
+    & > [data-slot='swatches'] {
+      contain: inline-size;
     }
 
     & > [data-slot='field'] > [data-slot='input'] {
-      margin-inline-start: calc(var(--ts-size-gap) * -1);
+      margin-inline-start: calc(var(--ts-space-segment) - var(--ts-size-gap));
       font-family: var(--ts-type-family-mono);
     }
 
@@ -23,7 +27,7 @@
       outline-offset: var(--ts-focus-offset-inset);
     }
 
-    & > [data-slot='field']:has(> [data-slot='input']:disabled) [data-slot='button'] {
+    & > [data-slot='field'] [data-slot='button']:disabled {
       opacity: 1;
     }
 
@@ -51,11 +55,12 @@
     }
 
     &[data-variant='chip']::after,
-    & > [data-slot='area']::after {
+    & > [data-slot='area']::after,
+    & > [data-slot='tracks'] > [data-slot='track']::after {
       content: '';
       position: absolute;
       inset: 0;
-      border: var(--ts-shape-stroke) solid var(--ts-color-separator);
+      border: var(--ts-shape-stroke) solid color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-press) * 100%), transparent);
       border-radius: inherit;
       corner-shape: inherit;
       pointer-events: none;
@@ -73,10 +78,12 @@
     }
 
     & > [data-slot='area'] {
+      inline-size: calc(var(--ts-size-label-min) + var(--ts-size-label-min) + var(--ts-size-label-min) + var(--ts-size-label-min));
+      min-inline-size: 100%;
+      max-inline-size: 100%;
       block-size: calc(var(--ts-size-label-min) + var(--ts-size-label-min) + var(--ts-size-height));
-      border-radius: var(--ts-shape-control);
+      border-radius: min(var(--ts-shape-control), var(--_inset));
       corner-shape: var(--ts-shape-control-corner);
-      background: var(--_paint);
       touch-action: none;
     }
 
@@ -88,33 +95,48 @@
     }
 
     & > [data-slot='area']::before,
-    & > [data-slot='tracks'] > [data-slot='track']::before {
+    & > [data-slot='tracks'] > [data-slot='track'][data-track='alpha']::before {
       content: '';
+      position: absolute;
+    }
+
+    & > [data-slot='area']::before {
+      inset-block: 0 var(--_inset);
+      inset-inline: var(--_inset) 0;
+      background: var(--_paint);
+    }
+
+    & > [data-slot='tracks'] > [data-slot='track'][data-track='alpha']::before {
+      inset-block: 0;
+      inset-inline: 0 var(--_inset);
+      background: var(--_checker);
+    }
+
+    & [data-slot='paint'] {
       position: absolute;
       inset: 0;
     }
 
-    & > [data-slot='area']::before {
-      background: linear-gradient(to top, #000000 var(--_inset), transparent calc(100% - var(--_inset))), linear-gradient(to right, #ffffff var(--_inset), transparent calc(100% - var(--_inset)));
+    & > [data-slot='area'] > [data-slot='paint'] {
+      background: linear-gradient(to top, #000000 var(--_inset), transparent calc(100% - var(--_inset))), linear-gradient(to right, #ffffff var(--_inset), transparent calc(100% - var(--_inset))) 0 0 / 100% calc(100% - var(--_inset)) no-repeat;
     }
 
-    & > [data-slot='tracks'] > [data-track='hue']::before {
+    & > [data-slot='tracks'] > [data-track='hue'] > [data-slot='paint'] {
       background: linear-gradient(to right, #ff0000 var(--_inset), #ffff00, #00ff00, #00ffff, #0000ff, #ff00ff, #ff0000 calc(100% - var(--_inset)));
     }
 
-    & > [data-slot='tracks'] > [data-track='alpha']::before {
-      background: linear-gradient(to right, transparent var(--_inset), var(--_paint) calc(100% - var(--_inset))), var(--_checker);
-    }
-
-    [dir='rtl'] & > [data-slot='area']::before,
-    [dir='rtl'] & > [data-slot='tracks'] > [data-slot='track']::before,
-    [dir='rtl'] & [data-slot='lane'] {
-      scale: -1 1;
+    & > [data-slot='tracks'] > [data-track='alpha'] > [data-slot='paint'] {
+      background: linear-gradient(to right, transparent var(--_inset), var(--_paint) calc(100% - var(--_inset)));
     }
 
     & [data-slot='lane'] {
       position: absolute;
       inset: var(--_inset);
+    }
+
+    [dir='rtl'] & [data-slot='paint'],
+    [dir='rtl'] & [data-slot='lane'] {
+      scale: -1 1;
     }
 
     & [data-slot='thumb'] {
@@ -129,8 +151,8 @@
 
     & [data-slot='ring'] {
       position: absolute;
-      inset-block-start: calc(var(--ts-size-label-gap) * -1);
-      inset-inline-start: calc(var(--ts-size-label-gap) * -1);
+      top: calc(var(--ts-size-label-gap) * -1);
+      left: calc(var(--ts-size-label-gap) * -1);
       box-sizing: border-box;
       inline-size: var(--ts-size-box);
       block-size: var(--ts-size-box);
@@ -155,7 +177,8 @@
       transform-origin: right center;
     }
 
-    & [role='slider'][aria-disabled='true'] {
+    & > [data-slot='area'][aria-disabled='true'],
+    & > [data-slot='tracks'] > [data-slot='track'][aria-disabled='true'] {
       opacity: var(--ts-state-disabled);
       cursor: default;
     }

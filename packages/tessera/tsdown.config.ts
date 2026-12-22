@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, watch as watchFolder, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, utimesSync, watch as watchFolder, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import babel from '@rolldown/plugin-babel'
 import reactCompiler from 'babel-plugin-react-compiler'
@@ -9,8 +9,9 @@ const OUT = 'dist'
 const STYLE_FOLDERS = ['pillars', 'recipes', 'components', 'styles']
 const SOURCE = /\.tsx?$/
 const TEST = /\.test\.tsx?$/
-const STYLE = /\.css$/
+const CONFIG = 'tsdown.config.ts'
 const WRITE_SETTLED = 40
+const STOP = Symbol.for('tessera.stop-following-sources')
 
 function sortedEntries(cwd: string): string[] {
   return readdirSync(resolve(cwd, ROOT), { recursive: true, encoding: 'utf8' })
@@ -37,19 +38,30 @@ function writeChangedStyles(cwd: string): void {
   }
 }
 
-function copyStylesOnChange(cwd: string): void {
+function reloadConfig(cwd: string): void {
+  const now = new Date()
+  utimesSync(resolve(cwd, CONFIG), now, now)
+}
+
+function followSources(cwd: string, entries: readonly string[]): void {
   let settled: NodeJS.Timeout | undefined
-  watchFolder(resolve(cwd, ROOT), { recursive: true }, (_event, file) => {
-    if (!file || !STYLE.test(file)) return
+  const stop: unknown = Reflect.get(globalThis, STOP)
+  if (typeof stop === 'function') stop()
+  const watcher = watchFolder(resolve(cwd, ROOT), { recursive: true }, () => {
     clearTimeout(settled)
-    settled = setTimeout(() => writeChangedStyles(cwd), WRITE_SETTLED)
+    settled = setTimeout(() => {
+      writeChangedStyles(cwd)
+      if (sortedEntries(cwd).join() !== entries.join()) reloadConfig(cwd)
+    }, WRITE_SETTLED)
   })
+  Reflect.set(globalThis, STOP, () => watcher.close())
 }
 
 export default defineConfig(({ cwd = process.cwd(), watch }) => {
-  if (watch) copyStylesOnChange(cwd)
+  const entry = sortedEntries(cwd)
+  if (watch) followSources(cwd, entry)
   return {
-    entry: sortedEntries(cwd),
+    entry,
     clean: !watch,
     root: ROOT,
     outDir: OUT,

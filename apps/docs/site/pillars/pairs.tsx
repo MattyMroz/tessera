@@ -13,7 +13,7 @@ const SIDES = {
 function Side({ side, children }: { readonly side: keyof typeof SIDES; readonly children: ReactNode }) {
   const { label, tone } = SIDES[side]
   return (
-    <div className="relative">
+    <div className="relative grid">
       <Stage>
         <div className="flex w-full flex-col items-center pt-8 pb-group">{children}</div>
       </Stage>

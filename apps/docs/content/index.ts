@@ -214,6 +214,7 @@ const GUIDES: SidebarGroup = {
     { href: '/docs/theming', title: 'Theming' },
     { href: '/docs/sliding', title: 'Sliding' },
     { href: '/docs/mcp', title: 'AI and MCP' },
+    { href: '/docs/inspiration', title: 'Inspiration' },
     { href: '/docs/logo', title: 'Logo' },
     { href: '/docs/dark', title: 'Dark mode' },
     { href: '/docs/changelog', title: 'Changelog' },

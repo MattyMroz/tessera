@@ -1,5 +1,3 @@
-import { zoomOf } from '../paint'
-
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export type Point = { readonly x: number; readonly y: number }
@@ -29,7 +27,7 @@ export function cornerOf(element: Element, host: Element): Corner {
   const box = element.getBoundingClientRect()
   const origin = host.getBoundingClientRect()
   const style = getComputedStyle(element)
-  const zoom = zoomOf(element)
+  const zoom = box.width / Number.parseFloat(style.width) || 1
   return {
     x: box.left - origin.left,
     y: box.top - origin.top,
@@ -39,6 +37,28 @@ export function cornerOf(element: Element, host: Element): Corner {
     power: powerOf(style.getPropertyValue('corner-top-left-shape')),
     zoom,
   }
+}
+
+export type Arc = { readonly center: Point; readonly radius: number; readonly power: number }
+
+const ENDS = [
+  { corner: 'top-left', right: false, bottom: false },
+  { corner: 'top-right', right: true, bottom: false },
+  { corner: 'bottom-left', right: false, bottom: true },
+  { corner: 'bottom-right', right: true, bottom: true },
+] as const
+
+export function arcsOf(element: Element, host: Element): readonly Arc[] {
+  const { x, y, width, height, zoom } = cornerOf(element, host)
+  const style = getComputedStyle(element)
+  return ENDS.map(({ corner, right, bottom }) => {
+    const radius = Math.min(Number.parseFloat(style.getPropertyValue(`border-${corner}-radius`)) * zoom, width / 2, height / 2)
+    return {
+      center: { x: right ? x + width - radius : x + radius, y: bottom ? y + height - radius : y + radius },
+      radius,
+      power: powerOf(style.getPropertyValue(`corner-${corner}-shape`)),
+    }
+  })
 }
 
 export function pixelsOf(element: Element, name: string): number {

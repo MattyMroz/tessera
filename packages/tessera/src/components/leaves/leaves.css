@@ -6,7 +6,13 @@
   }
 
   [data-component='leaves'] > [data-component='context-menu'] > [data-slot='leaf'] > [data-slot='bar'] > [data-slot='tabs'] {
+    flex: 0 1 auto;
+  }
+
+  [data-component='leaves'] > [data-component='context-menu'] > [data-slot='leaf'] > [data-slot='bar'] > [data-slot='grip'] {
+    display: grid;
     flex: 1 1 0;
+    place-items: center;
   }
 
   [data-component='leaves'] > [data-slot='pane'],
@@ -23,11 +29,13 @@
 
   [data-component='leaves'] > [data-slot='offer'] {
     display: grid;
-    place-content: center;
+    place-content: end center;
   }
 
   [data-component='leaves'] > [data-slot='offer'] > [data-slot='ways'] {
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 1fr;
     align-items: center;
   }
 }

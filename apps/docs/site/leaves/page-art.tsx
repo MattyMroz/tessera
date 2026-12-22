@@ -5,6 +5,20 @@ import type { PageKind } from './issue'
 
 const LINES = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const
 const PICTURE = 'M0 26 12 13l9 9 6-6 15 14v2H0Z'
+const FAR_HOUSES = 'M0 74h22V52h18v22h14V40h26v34h16V56h24v18h20V46h22v28h18V58h20v16h20v66H0Z'
+const NEAR_HOUSES =
+  'M0 96h26V78h34v18h12V66l17-13 17 13v30h18V82h30v14h14V70h36v26h16v44H0ZM10 108v10h7v-10ZM34 88v10h7V88ZM46 88v10h7V88ZM34 106v10h7v-10ZM80 74v11h7V74ZM93 74v11h7V74ZM80 94v11h7V94ZM93 94v11h7V94ZM128 92v10h7V92ZM140 110v10h7v-10ZM176 80v10h7V80ZM190 80v10h7V80ZM176 98v10h7V98Z'
+const FLAKES = [
+  [18, 22],
+  [44, 12],
+  [70, 26],
+  [102, 14],
+  [122, 30],
+  [186, 20],
+  [206, 36],
+  [30, 40],
+  [152, 44],
+] as const
 
 // ── Strokes ───────────────────────────────────────────────────────────────────
 
@@ -71,10 +85,14 @@ export function PageArt({ kind }: { readonly kind: PageKind }) {
 
 export function PicturePlate({ height }: { readonly height: number }) {
   return (
-    <svg viewBox="0 0 42 32" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true" className="block w-full" style={{ height }}>
-      <rect width="42" height="32" opacity="0.08" />
-      <circle cx="31" cy="9" r="3.5" opacity="0.18" />
-      <path d={PICTURE} opacity="0.22" />
+    <svg viewBox="0 0 220 140" preserveAspectRatio="xMidYMax slice" fill="currentColor" aria-hidden="true" className="block w-full" style={{ height }}>
+      <rect width="220" height="140" opacity="0.08" />
+      <circle cx="160" cy="28" r="10" opacity="0.14" />
+      <path d={FAR_HOUSES} opacity="0.12" />
+      <path d={NEAR_HOUSES} fillRule="evenodd" opacity="0.5" />
+      {FLAKES.map(([x, y]) => (
+        <circle key={`${x} ${y}`} cx={x} cy={y} r="1.2" opacity="0.3" />
+      ))}
     </svg>
   )
 }

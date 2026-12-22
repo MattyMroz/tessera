@@ -76,7 +76,7 @@ export function ReviewButton({ name, title }: ReviewControlsProps) {
   const review = useReviews()[name] ?? OPEN
   return (
     <Popover>
-      <PopoverTrigger variant={review.verdict === 'open' ? 'outline' : 'soft'}>{review.verdict === 'open' ? 'Review' : VERDICTS[review.verdict]}</PopoverTrigger>
+      <PopoverTrigger variant={review.verdict === 'open' ? 'outline' : 'soft'}>{review.verdict === 'open' ? 'Rate it' : VERDICTS[review.verdict]}</PopoverTrigger>
       <PopoverPopup>
         <PopoverTitle>{`Is ${title} good?`}</PopoverTitle>
         <PopoverDescription>The answer stays in this browser. The Review page collects all of them.</PopoverDescription>

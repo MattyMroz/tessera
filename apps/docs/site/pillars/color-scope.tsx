@@ -1,0 +1,42 @@
+'use client'
+
+import { mangashift } from '@mattymroz/tessera/theme/mangashift'
+import { THEME_CONFIG, type Choices } from '@mattymroz/tessera/theme/theme'
+import { useTheme } from '@mattymroz/tessera/theme/use-theme'
+import { useSyncExternalStore, type ComponentProps, type CSSProperties } from 'react'
+import type { PillarOverrides } from './paint'
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+export type Mode = Exclude<Choices['mode'], 'system'>
+
+export type ColorScopeProps = Omit<ComponentProps<'div'>, 'style'> & {
+  readonly mode: Mode
+  readonly accent?: Choices['accent'] | undefined
+  readonly values?: PillarOverrides | undefined
+}
+
+// ── Page ──────────────────────────────────────────────────────────────────────
+
+function watchTheme(listener: () => void): () => void {
+  window.addEventListener(THEME_CONFIG.changeEvent, listener)
+  return () => window.removeEventListener(THEME_CONFIG.changeEvent, listener)
+}
+
+function shownMode(): Mode {
+  return document.documentElement.getAttribute('data-mode') === 'dark' ? 'dark' : 'light'
+}
+
+export function usePageMode(): Mode {
+  return useSyncExternalStore(watchTheme, shownMode, () => 'light')
+}
+
+// ── Scope ─────────────────────────────────────────────────────────────────────
+
+export function ColorScope({ mode, accent, values, ...div }: ColorScopeProps) {
+  const { choices } = useTheme(mangashift)
+  const chosen = accent ?? choices.accent
+  const named = THEME_CONFIG.axes.accent.some((name) => name === chosen)
+  const style = { colorScheme: mode, ...(!named && { [THEME_CONFIG.accentInput]: chosen }), ...values }
+  return <div {...div} data-mode={mode} data-accent={named ? chosen : THEME_CONFIG.customAccent} data-neutral={choices.neutral} style={style as CSSProperties} />
+}

@@ -1,2 +1,195 @@
 @layer components {
+  [data-recipe='choice-card'] {
+    --_step: var(--ts-state-rest);
+    --_risen: 0;
+    position: relative;
+    isolation: isolate;
+    min-inline-size: 0;
+    padding: var(--ts-shape-inset);
+    border-radius: var(--ts-shape-surface);
+    corner-shape: var(--ts-shape-corner);
+    user-select: none;
+    cursor: var(--ts-state-cursor);
+
+    & > [data-slot='plate'] {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      border-radius: inherit;
+      corner-shape: inherit;
+      pointer-events: none;
+    }
+
+    & > [data-slot='plate'] > [data-slot='rise'] {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      corner-shape: inherit;
+      opacity: 0;
+      filter: var(--ts-depth-raised-drop);
+      transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover);
+    }
+
+    & > [data-slot='plate']::before,
+    & > [data-slot='plate'] > [data-slot='rise']::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      corner-shape: inherit;
+      background: color-mix(in oklab, var(--ts-state-ink) calc(var(--_step) * 100%), transparent);
+      mask: var(--ts-shape-cut-mask);
+    }
+
+    & > [data-slot='plate'] > [data-slot='rise']::before {
+      background: color-mix(in oklab, var(--ts-state-ink) calc(var(--_risen) * 100%), var(--ts-depth-raised-bg));
+    }
+
+    &:has(> [aria-checked='true']) > [data-slot='plate'] > [data-slot='rise'] {
+      opacity: 1;
+    }
+
+    @media (hover: hover) {
+      &:hover:not(:has(> [data-disabled])) {
+        --_step: var(--ts-state-hover);
+      }
+    }
+
+    &:has(> [data-slot='box'][data-pressing]) {
+      --_step: var(--ts-state-press);
+      --_risen: var(--ts-state-rest);
+    }
+
+    &:has(> [data-slot='box']) {
+      scale: var(--ts-motion-press-rest);
+      transition: scale var(--ts-motion-duration-press-out) var(--ts-motion-ease-press-out);
+    }
+
+    &:has(> [data-slot='box'][data-pressing]) {
+      scale: var(--ts-motion-press-scale);
+      transition: scale var(--ts-motion-duration-press-in) var(--ts-motion-ease-press-in);
+      will-change: scale;
+    }
+
+    &:has(> [data-slot='box']:focus-visible:not([data-input='pointer'])) {
+      outline: var(--ts-focus-width) solid var(--ts-focus-color);
+      outline-offset: var(--ts-focus-offset);
+    }
+
+    & > [data-slot='box']:focus-visible {
+      outline: none;
+    }
+
+    &[data-variant='cut'] > [data-slot='box'] {
+      position: absolute;
+      inset-block-start: var(--ts-shape-cut-inset);
+      inset-inline-start: var(--ts-shape-cut-inset);
+      border-radius: 100%;
+      corner-shape: var(--ts-shape-round-corner);
+    }
+
+    &[data-variant='cut'] > [data-slot='plate']::before,
+    &[data-variant='cut'] > [data-slot='plate'] > [data-slot='rise']::before,
+    &[data-variant='cut'] > [data-slot='media'] {
+      border-top-left-radius: 0;
+    }
+
+    [dir='rtl'] &[data-variant='cut'] > [data-slot='plate'],
+    [dir='rtl'] &[data-variant='cut'] > [data-slot='media'],
+    [dir='rtl'] &[data-variant='cut'] > [data-slot='media'] > [data-slot='picture'] {
+      scale: -1 1;
+    }
+
+    &[data-variant='cut']:not(:has(> [data-slot='media'])) > [data-slot='head'] {
+      --_past-cut: calc(var(--ts-shape-cut-inset) + var(--ts-shape-cut) + var(--ts-shape-cut) - var(--ts-shape-inset));
+    }
+
+    &[data-variant='cut']:not(:has(> [data-slot='media'])) > [data-slot='head']:not(:has(> [data-slot='trail'])) {
+      margin-block-start: calc(var(--_past-cut) + var(--ts-space-group));
+    }
+
+    &[data-variant='cut']:not(:has(> [data-slot='media'])) > [data-slot='head'] > [data-slot='trail'] {
+      min-block-size: calc(var(--_past-cut) + var(--ts-space-group) - var(--ts-space-card-small));
+      margin-inline-start: var(--_past-cut);
+      text-align: end;
+    }
+
+    & > [data-slot='media'] {
+      min-inline-size: 0;
+      margin: calc(-1 * var(--ts-shape-inset));
+      margin-block-end: calc(var(--ts-space-card-small) - var(--ts-space-group));
+      overflow: clip;
+      border-top-left-radius: inherit;
+      border-top-right-radius: inherit;
+      corner-shape: inherit;
+      mask: var(--ts-shape-cut-mask);
+    }
+
+    & > [data-slot='media'] > [data-slot='picture'] {
+      display: block;
+    }
+
+    & > [data-slot='head'] {
+      min-inline-size: 0;
+    }
+
+    & > [data-slot='head'] > [data-slot='title'] {
+      flex: 1 1 min(var(--ts-type-measure-min), 100%);
+      min-inline-size: min(var(--ts-type-measure-min), 100%);
+      text-box: trim-both cap alphabetic;
+    }
+
+    & > [data-slot='head'] > [data-slot='trail'] {
+      max-inline-size: 100%;
+      text-box: trim-both cap alphabetic;
+    }
+
+    & > [data-slot='description'] {
+      min-inline-size: 0;
+      font-size: max(var(--ts-type-mini-size), var(--ts-size-text) - var(--ts-shape-stroke));
+      line-height: calc(var(--ts-size-leading) - var(--ts-shape-stroke) - var(--ts-shape-stroke));
+      text-box: trim-both cap alphabetic;
+    }
+
+    &[data-variant='slide'] {
+      padding: var(--ts-shape-control-side);
+      border-radius: var(--ts-shape-control-radius);
+      corner-shape: var(--ts-shape-control-corner);
+    }
+
+    & > [data-slot='target'] {
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      corner-shape: inherit;
+      outline: none;
+    }
+
+    &:has(> [data-disabled]) {
+      cursor: default;
+    }
+
+    &:has(> [data-disabled]) > [data-slot='plate'],
+    &:has(> [data-disabled]) > [data-slot='media'],
+    &:has(> [data-disabled]) > [data-slot='head'],
+    &:has(> [data-disabled]) > [data-slot='description'] {
+      opacity: var(--ts-state-disabled);
+    }
+  }
+
+  @media (forced-colors: active) {
+    [data-recipe='choice-card'] {
+      border: var(--ts-shape-stroke) solid ButtonText;
+    }
+
+    [data-recipe='choice-card']:has(> [aria-checked='true']) {
+      border-color: Highlight;
+    }
+
+    [data-recipe='choice-card'][data-variant='slide']:has(> [aria-checked='true']),
+    [data-recipe='choice-card'][data-variant='slide']:has(> [aria-checked='true']) > [data-slot='description'] {
+      forced-color-adjust: none;
+      color: HighlightText;
+    }
+  }
 }

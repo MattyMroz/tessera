@@ -152,7 +152,7 @@ export function PropertiesPane() {
         </Field>
         <Slider label="Margin" min={0} max={64} step={4} value={style.margin} format={pixels} onValueChange={(margin) => changeStyle({ margin }, 'Change the margin')} />
         <Slider label="Picture" min={20} max={100} step={5} value={style.picture} format={percent} onValueChange={(picture) => changeStyle({ picture }, 'Change the picture')} />
-        <div className="grid grid-cols-2 gap-group">
+        <div className="grid grid-cols-1 gap-group @min-[240px]:grid-cols-2">
           <NumberField aria-label="Width" start="W" unit="mm" min={80} max={420} defaultValue={210} />
           <NumberField aria-label="Height" start="H" unit="mm" min={80} max={594} defaultValue={280} />
         </div>

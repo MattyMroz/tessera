@@ -156,6 +156,8 @@
     --ts-size-rail: max(2px, round(var(--ts-size-height) / 7, 1px));
     --ts-size-grip: round(var(--ts-size-height) / 2, 2px);
     --ts-size-cap-pad: calc((var(--ts-size-leading) - 1cap) / 2);
+    --ts-size-inline: calc(var(--ts-size-leading) + var(--ts-size-gap));
+    --ts-size-inline-bleed: calc((var(--ts-size-leading) - var(--ts-size-gap) - var(--ts-size-inline)) / 2);
     --ts-size-cap-inset: calc((var(--ts-size-step) - 1cap) / 2);
     --ts-size-icon-cap-pad: calc((var(--ts-size-icon) - 1cap) / 2);
     --ts-size-arrow: calc(var(--ts-size-height) / 4);
@@ -167,6 +169,7 @@
     :root,
     [data-size] {
       --ts-size-height: max(var(--ts-size-step), 24px);
+      --ts-size-inline: max(var(--ts-size-leading) + var(--ts-size-gap), 24px);
       --ts-size-box: max(var(--ts-size-icon), 24px);
       --ts-size-track-block: max(round(var(--ts-size-height) * 6 / 7, 1px), 24px);
     }

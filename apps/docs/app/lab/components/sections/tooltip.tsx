@@ -1,6 +1,6 @@
 import { Button } from '@mattymroz/tessera/button'
 import { Text } from '@mattymroz/tessera/text'
-import { Tooltip, TooltipBar } from '@mattymroz/tessera/tooltip'
+import { Tooltip, TooltipBar, type TooltipVariant } from '@mattymroz/tessera/tooltip'
 import Eraser from 'lucide-react/icons/eraser'
 import MessageSquare from 'lucide-react/icons/message-square'
 import MousePointer2 from 'lucide-react/icons/mouse-pointer-2'
@@ -34,13 +34,12 @@ const COLUMN = [
   { label: 'Export', content: 'Export as PDF' },
 ] as const
 
-export function TooltipSection() {
+function Samples({ look }: { readonly look: TooltipVariant }) {
   return (
-    <section aria-labelledby="tooltip-title" className="flex flex-col gap-group">
-      <h2 id="tooltip-title">Tooltip</h2>
+    <>
       <Group title="Text">
         <div className="flex flex-wrap items-center gap-group">
-          <Tooltip content="Saves the chapter">
+          <Tooltip variant={look} content="Saves the chapter">
             <Button variant="soft">Save</Button>
           </Tooltip>
         </div>
@@ -48,7 +47,7 @@ export function TooltipSection() {
       <Group title="Sides">
         <div className="flex flex-wrap items-center gap-group">
           {SIDES.map((side) => (
-            <Tooltip key={side} content={side} side={side}>
+            <Tooltip key={side} variant={look} content={side} side={side}>
               <Button variant="soft">{side}</Button>
             </Tooltip>
           ))}
@@ -57,6 +56,7 @@ export function TooltipSection() {
       <Group title="With a key">
         <div className="flex flex-wrap items-center gap-group">
           <Tooltip
+            variant={look}
             content={
               <>
                 <Text variant="label">Print</Text> <Text variant="kbd">Ctrl+P</Text>
@@ -70,7 +70,7 @@ export function TooltipSection() {
       <Group title="Next to each other">
         <div className="flex flex-wrap items-center gap-inset">
           {GROUP.map((label) => (
-            <Tooltip key={label} content={label}>
+            <Tooltip key={label} variant={look} content={label}>
               <Button>{label.split(' ')[0]}</Button>
             </Tooltip>
           ))}
@@ -78,14 +78,14 @@ export function TooltipSection() {
       </Group>
       <Group title="Without an arrow">
         <div className="flex flex-wrap items-center gap-group">
-          <Tooltip content="No arrow" arrow={false}>
+          <Tooltip variant={look} content="No arrow" arrow={false}>
             <Button variant="soft">Plain</Button>
           </Tooltip>
         </div>
       </Group>
       <Group title="In a bar">
         <div data-recipe="surface" data-level="base" data-surface="" data-inset="inset" className="self-start">
-          <TooltipBar>
+          <TooltipBar variant={look}>
             {TOOLS.map((tool) => (
               <Tooltip key={tool.label} content={tool.label}>
                 <Button aria-label={tool.label} icon={<tool.Icon />} />
@@ -96,7 +96,7 @@ export function TooltipSection() {
       </Group>
       <Group title="In a vertical bar">
         <div data-recipe="surface" data-level="base" data-surface="" data-inset="inset" className="self-start">
-          <TooltipBar orientation="vertical">
+          <TooltipBar variant={look} orientation="vertical">
             {COLUMN.map((item) => (
               <Tooltip key={item.label} content={item.content}>
                 <Button>{item.label}</Button>
@@ -105,6 +105,21 @@ export function TooltipSection() {
           </TooltipBar>
         </div>
       </Group>
-    </section>
+    </>
+  )
+}
+
+export function TooltipSection() {
+  return (
+    <>
+      <section aria-labelledby="tooltip-title" className="flex flex-col gap-group">
+        <h2 id="tooltip-title">Tooltip</h2>
+        <Samples look="capsule" />
+      </section>
+      <section aria-labelledby="tooltip-bubble-title" className="flex flex-col gap-group">
+        <h2 id="tooltip-bubble-title">Tooltip bubble</h2>
+        <Samples look="bubble" />
+      </section>
+    </>
   )
 }

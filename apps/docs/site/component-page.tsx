@@ -1,10 +1,12 @@
 import { Badge } from '@mattymroz/tessera/badge'
 import { Code } from '@mattymroz/tessera/code'
 import { Heading } from '@mattymroz/tessera/heading'
+import { Link } from '@mattymroz/tessera/link'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@mattymroz/tessera/table'
 import { Tab, TabPanel, Tabs, TabsList } from '@mattymroz/tessera/tabs'
 import { Text } from '@mattymroz/tessera/text'
 import type { ReactNode } from 'react'
+import { sourcesOf, type Source } from '../content/inspiration'
 import type { ComponentDoc, Demos, Page, Part, Variant } from './doc'
 import type { Section } from './on-this-page'
 import { Bullets, DocPage, DocSection } from './page-parts'
@@ -15,6 +17,7 @@ import { SourceCode } from './source-code'
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const LINE_LENGTH = 80
+const API_COLUMNS = ['Prop', 'What it does', 'Type', 'Default'] as const
 
 // ── Stages ────────────────────────────────────────────────────────────────────
 
@@ -78,39 +81,67 @@ function VariantCard({ doc, demos, variant }: { readonly doc: ComponentDoc; read
   )
 }
 
-function PartTable({ part }: { readonly part: Part }) {
+function PartRows({ part }: { readonly part: Part }) {
   return (
-    <div className="flex flex-col gap-group">
-      <Heading level={3}>{part.name}</Heading>
-      <Text as="p" variant="description">
-        {part.text}
-      </Text>
-      <Table aria-label={`Props of ${part.name}`}>
-        <TableHead>
-          <TableRow>
-            <TableHeader>Prop</TableHeader>
-            <TableHeader>Type</TableHeader>
-            <TableHeader>Default</TableHeader>
-            <TableHeader>Description</TableHeader>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {part.props.map((prop) => (
-            <TableRow key={prop.name}>
-              <TableCell>
-                <Code>{prop.name}</Code>
-                {prop.required && <Text variant="description"> required</Text>}
-              </TableCell>
-              <TableCell>
-                <Code>{prop.type}</Code>
-              </TableCell>
-              <TableCell>{prop.default === undefined ? '–' : <Code>{prop.default}</Code>}</TableCell>
-              <TableCell>{prop.text}</TableCell>
-            </TableRow>
+    <TableBody>
+      <TableRow>
+        <TableCell colSpan={API_COLUMNS.length}>
+          <div className="flex flex-col gap-inset pt-group">
+            <Heading level={3}>{part.name}</Heading>
+            <Text as="p" variant="description">
+              {part.text}
+            </Text>
+          </div>
+        </TableCell>
+      </TableRow>
+      {part.props.map((prop) => (
+        <TableRow key={prop.name}>
+          <TableCell>
+            <Code>{prop.name}</Code>
+            {prop.required && <Text variant="description"> required</Text>}
+          </TableCell>
+          <TableCell>{prop.text}</TableCell>
+          <TableCell>
+            <Code>{prop.type}</Code>
+          </TableCell>
+          <TableCell>{prop.default === undefined ? '–' : <Code>{prop.default}</Code>}</TableCell>
+        </TableRow>
+      ))}
+    </TableBody>
+  )
+}
+
+function ApiTable({ title, parts }: { readonly title: string; readonly parts: readonly Part[] }) {
+  return (
+    <Table aria-label={`Props of ${title}`}>
+      <TableHead>
+        <TableRow>
+          {API_COLUMNS.map((column) => (
+            <TableHeader key={column}>{column}</TableHeader>
           ))}
-        </TableBody>
-      </Table>
-    </div>
+        </TableRow>
+      </TableHead>
+      {parts.map((part) => (
+        <PartRows key={part.name} part={part} />
+      ))}
+    </Table>
+  )
+}
+
+function SourceList({ sources }: { readonly sources: readonly Source[] }) {
+  return (
+    <ul className="flex flex-col gap-group">
+      {sources.map(({ author, href, idea }) => (
+        <li key={href}>
+          <Text>
+            <Link href={href} external="opens in a new tab">
+              {author}
+            </Link>
+            {`: ${idea}`}
+          </Text>
+        </li>
+      ))}
+    </ul>
   )
 }
 
@@ -123,6 +154,7 @@ function importOf({ name, parts }: ComponentDoc): string {
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export function ComponentPage({ doc, demos }: Page) {
+  const sources = sourcesOf(doc.name)
   const sections: Section[] = [
     { id: 'preview', title: 'Preview' },
     ...(doc.variants.length > 0 ? [{ id: 'variants', title: 'Variants' }] : []),
@@ -131,6 +163,7 @@ export function ComponentPage({ doc, demos }: Page) {
     { id: 'api', title: 'API reference' },
     ...(doc.keys.length > 0 ? [{ id: 'keyboard', title: 'Keyboard' }] : []),
     { id: 'pillars', title: 'Pillars' },
+    ...(sources.length > 0 ? [{ id: 'inspiration', title: 'Inspiration' }] : []),
   ]
 
   return (
@@ -165,22 +198,22 @@ export function ComponentPage({ doc, demos }: Page) {
 
       {doc.examples.length > 0 && (
         <DocSection id="examples" title="Examples">
-          {doc.examples.map(({ demo, title, text }) => (
-            <div key={demo} className="flex flex-col gap-group">
-              <Heading level={3}>{title}</Heading>
-              <Text as="p" variant="description">
-                {text}
-              </Text>
-              <Demo doc={doc} demos={demos} name={demo} />
-            </div>
-          ))}
+          <div className="flex flex-col gap-10">
+            {doc.examples.map(({ demo, title, text }) => (
+              <div key={demo} className="flex flex-col gap-group">
+                <Heading level={3}>{title}</Heading>
+                <Text as="p" variant="description">
+                  {text}
+                </Text>
+                <Demo doc={doc} demos={demos} name={demo} />
+              </div>
+            ))}
+          </div>
         </DocSection>
       )}
 
       <DocSection id="api" title="API reference">
-        {doc.parts.map((part) => (
-          <PartTable key={part.name} part={part} />
-        ))}
+        <ApiTable title={doc.title} parts={doc.parts} />
       </DocSection>
 
       {doc.keys.length > 0 && (
@@ -209,6 +242,12 @@ export function ComponentPage({ doc, demos }: Page) {
       <DocSection id="pillars" title="Pillars" text="Where the look and the motion of this element come from.">
         <Bullets items={doc.pillars} />
       </DocSection>
+
+      {sources.length > 0 && (
+        <DocSection id="inspiration" title="Inspiration" text="The posts and pages with the idea. The code is our own.">
+          <SourceList sources={sources} />
+        </DocSection>
+      )}
     </DocPage>
   )
 }

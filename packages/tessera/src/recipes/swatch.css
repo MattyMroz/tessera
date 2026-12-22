@@ -6,10 +6,17 @@
     border-radius: 100%;
     background: var(--ts-i-color);
     forced-color-adjust: none;
+    scale: var(--ts-motion-press-rest);
+    transition: scale var(--ts-motion-duration-choice) var(--ts-motion-ease-elastic);
 
     [data-shape='square'] & {
       border-radius: var(--ts-shape-box);
       corner-shape: var(--ts-shape-control-corner);
+    }
+
+    :active:not([aria-disabled='true']) > [data-slot='icon'] > & {
+      scale: calc(var(--ts-motion-appear-scale) * var(--ts-motion-appear-scale) * var(--ts-motion-appear-scale));
+      transition: scale var(--ts-motion-duration-press-in) var(--ts-motion-ease-press-in);
     }
   }
 }

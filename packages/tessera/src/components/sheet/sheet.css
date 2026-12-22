@@ -5,7 +5,9 @@
     gap: var(--ts-space-dialog);
   }
 
-  [data-component='sheet'] > [data-slot='panel'] > :is([data-slot='title'], [data-slot='description'], [data-slot='actions']) {
+  [data-component='sheet'] > [data-slot='panel'] > [data-slot='title'],
+  [data-component='sheet'] > [data-slot='panel'] > [data-slot='description'],
+  [data-component='sheet'] > [data-slot='panel'] > [data-slot='actions'] {
     flex-shrink: 0;
   }
 }

@@ -116,9 +116,7 @@ function Sign() {
 function CutPlate({ values, masked }: { readonly values: PillarOverrides; readonly masked: boolean }) {
   return (
     <>
-      <Scope className="absolute inset-0" paint={{ filter: '--ts-depth-raised-drop' }}>
-        <Scope data-layer="plate" data-cut="start" values={values} className="size-full" paint={{ background: '--ts-depth-raised-bg', ...(masked ? { mask: '--ts-shape-cut-mask' } : {}) }} />
-      </Scope>
+      <Scope data-layer="plate" data-cut="start" values={values} className="absolute inset-0" paint={{ background: '--ts-color-opaque-separator', ...(masked ? { mask: '--ts-shape-cut-mask' } : {}) }} />
       <Scope data-cut="start" values={values} className="absolute" paint={{ top: '--ts-shape-cut-inset', left: '--ts-shape-cut-inset' }}>
         <Sign />
         <Painted hidden data-probe="cut" paint={{ width: '--ts-shape-cut' }} />
@@ -152,7 +150,7 @@ export function CutCorner() {
         </DrawingBoard>
       }
     >
-      <Steps label="Steps of the cut" steps={STEPS} step={step} onStepChange={setStep} />
+      <Steps steps={STEPS} step={step} onStepChange={setStep} />
       <Slider label="Sign" min={SIGN.min} max={SIGN.max} value={sign} onValueChange={setSign} format={(value) => `${value} px`} />
       <Slider label="Gap" min={GAP.min} max={GAP.max} value={gap} onValueChange={setGap} format={(value) => `${value} px`} />
       {reading && (

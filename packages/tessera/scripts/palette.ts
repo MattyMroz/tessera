@@ -1,4 +1,4 @@
-import type { Oklch } from './color-math'
+import type { Oklch } from '../src/theme/color-math'
 
 export type AccentFamily = { base: Oklch; bright: Oklch; dim: Oklch }
 

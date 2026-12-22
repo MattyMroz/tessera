@@ -15,6 +15,8 @@ export type Oklch = readonly [lightness: number, chroma: number, hue: number]
 
 export type Linear = readonly [red: number, green: number, blue: number]
 
+type Lab = readonly [lightness: number, a: number, b: number]
+
 // ── Channels ──────────────────────────────────────────────────────────────────
 
 const clip = (channel: number): number => Math.min(1, Math.max(0, channel))
@@ -23,23 +25,27 @@ export const encode = (channel: number): number => (channel <= 0.0031308 ? 12.92
 
 export const decode = (channel: number): number => (channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4)
 
+export function linearOfBytes([red = 0, green = 0, blue = 0]: Iterable<number>): Linear {
+  return [decode(red / CHANNEL_MAX), decode(green / CHANNEL_MAX), decode(blue / CHANNEL_MAX)]
+}
+
 export const bytesOf = (hex: string): number[] => [1, 3, 5].map((start) => Number.parseInt(hex.slice(start, start + 2), 16))
+
+export const linearOf = (hex: string): Linear => linearOfBytes(bytesOf(hex))
 
 export const hexOf = (linear: Linear): string =>
   `#${linear.map((channel) => Math.round(encode(clip(channel)) * CHANNEL_MAX).toString(16).padStart(2, '0')).join('')}`
-
-export function linearOf(hex: string): Linear {
-  const [red = 0, green = 0, blue = 0] = bytesOf(hex).map((byte) => decode(byte / CHANNEL_MAX))
-  return [red, green, blue]
-}
 
 export const painted = ([red, green, blue]: Linear): Linear => [clip(red), clip(green), clip(blue)]
 
 // ── Spaces ────────────────────────────────────────────────────────────────────
 
-export function linearOfOklch([lightness, chroma, hue]: Oklch): Linear {
-  const a = chroma * Math.cos((hue * Math.PI) / 180)
-  const b = chroma * Math.sin((hue * Math.PI) / 180)
+export function labOfOklch([lightness, chroma, hue]: Oklch): Lab {
+  return [lightness, chroma * Math.cos((hue * Math.PI) / 180), chroma * Math.sin((hue * Math.PI) / 180)]
+}
+
+export function linearOfOklch(color: Oklch): Linear {
+  const [lightness, a, b] = labOfOklch(color)
   const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
   const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3
   const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3
@@ -78,11 +84,21 @@ export function widestChroma(lightness: number, hue: number): number {
 export const gamutHex = ([lightness, chroma, hue]: Oklch): string =>
   hexOf(linearOfOklch([lightness, Math.min(chroma, widestChroma(lightness, hue)), hue]))
 
-// ── Contrast ──────────────────────────────────────────────────────────────────
+// ── Measures ──────────────────────────────────────────────────────────────────
 
 export const luminance = (color: Linear): number => painted(color).reduce((sum, channel, index) => sum + channel * (LUMINANCE[index] ?? 0), 0)
 
 export function contrast(first: Linear, second: Linear): number {
   const [bright, dark] = [luminance(first), luminance(second)].toSorted((a, b) => b - a)
   return ((bright ?? 0) + FLARE) / ((dark ?? 0) + FLARE)
+}
+
+export function distance(first: Linear, second: Linear): number {
+  const [one, two] = [labOfOklch(oklchOfLinear(first)), labOfOklch(oklchOfLinear(second))]
+  return Math.hypot(one[0] - two[0], one[1] - two[1], one[2] - two[2])
+}
+
+export function liveliness(color: Linear): number {
+  const [lightness, chroma, hue] = oklchOfLinear(color)
+  return chroma / widestChroma(lightness, hue)
 }

@@ -38,7 +38,8 @@ While dragged the field carries `data-pressing`; the root carries `data-over` an
 - Buttons: a press changes at once, and after 400 ms a held button repeats every 60 ms; Shift makes ten steps. They do not take the focus. At an end the button is `aria-disabled` and dimmed. A click without a pointer (a screen reader) makes one step.
 - Past an end the field stretches towards the pointer by at most 2/7 of its height and springs back when released.
 - Width: the input holds the longest number of the range (at least 4 characters, 5 without a range), so the field does not change its width while the number changes. In `inline` the width follows the number and the unit stays in place.
-- With the motion `off` and under reduced motion nothing stretches and the fill stands at its place in one frame. On a touch screen a sideways drag scrubs and a vertical one scrolls the page.
+- With the motion `off` and under reduced motion nothing stretches and the fill stands at its place in one frame.
+- On a touch screen a sideways drag scrubs and a vertical one scrolls the page. The two arrows of `arrows` stand side by side there, each at least 24 px.
 
 ## Overflow
 

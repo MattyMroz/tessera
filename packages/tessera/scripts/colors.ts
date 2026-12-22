@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { bytesOf, contrast, FLARE, gamutHex, linearOf, linearOfOklch, LUMINANCE, type Oklch } from './color-math'
+import { bytesOf, contrast, FLARE, gamutHex, linearOf, linearOfOklch, LUMINANCE, type Oklch } from '../src/theme/color-math'
 import {
   ACCENT_FAMILIES,
   ACCENT_NAMES,

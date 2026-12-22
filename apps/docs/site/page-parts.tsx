@@ -10,8 +10,8 @@ export function DocPage({ title, summary, sections, action, children }: DocPageP
   return (
     <div className="flex gap-14">
       <main className="flex min-w-0 flex-1 flex-col gap-12 pb-24">
-        <div className="flex items-start gap-card">
-          <div className="flex min-w-0 flex-1 flex-col gap-card-small">
+        <div className="flex items-start gap-4">
+          <div className="flex min-w-0 flex-1 flex-col gap-3">
             <Heading level={1} variant="display">
               {title}
             </Heading>
@@ -23,7 +23,7 @@ export function DocPage({ title, summary, sections, action, children }: DocPageP
         </div>
         {children}
       </main>
-      <div className="sticky top-23 -mx-3 -mt-1 hidden max-h-[calc(100dvh-7rem)] w-54 flex-none self-start xl:flex">
+      <div className="sticky top-23 z-10 -mx-3 -mt-1 hidden max-h-[calc(100dvh-7rem)] w-54 flex-none self-start xl:flex">
         <ScrollArea aria-label="On this page">
           <div className="px-3 py-1">
             <OnThisPage sections={sections} />
@@ -36,8 +36,8 @@ export function DocPage({ title, summary, sections, action, children }: DocPageP
 
 export function DocSection({ id, title, text, children }: { readonly id: string; readonly title: string; readonly text?: string; readonly children: ReactNode }) {
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-24 flex-col gap-card">
-      <div className="flex flex-col gap-group">
+    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-24 flex-col gap-4">
+      <div className="flex flex-col gap-2">
         <Heading level={2} variant="screen-title" id={`${id}-title`}>
           {title}
         </Heading>

@@ -11,7 +11,7 @@ export function Drawing() {
   return (
     <Card>
       <CardHeader
-        level={2}
+        level={3}
         title="Ground floor"
         description="A1.02, revision 6"
         action={

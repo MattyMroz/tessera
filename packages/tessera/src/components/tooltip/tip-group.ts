@@ -28,6 +28,8 @@ export type TipShown = { readonly content: ReactNode; readonly previous: ReactNo
 
 type Entry = 'appear' | 'instant' | 'move'
 
+type TipPlaced = { readonly target: HTMLElement; readonly turn: number; readonly content: ReactNode }
+
 const FLIP: Readonly<Record<TipSide, TipSide>> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
 const SIZED = '[data-size]'
 const SMALLER: Readonly<Record<Choices['size'], Choices['size']>> = { xs: 'xs', sm: 'xs', md: 'sm', lg: 'md', xl: 'lg' }
@@ -164,6 +166,7 @@ export function createTipGroup(options: TipGroupOptions): TipGroup {
   let target: HTMLElement | null = null
   let entry: Entry = 'appear'
   let state: TipShown = HIDDEN
+  let settled: TipPlaced | null = null
   let pressed: HTMLElement | null = null
   let opening: number | undefined
   let closing: number | undefined
@@ -278,6 +281,7 @@ export function createTipGroup(options: TipGroupOptions): TipGroup {
       hiddenAt = performance.now()
       target?.removeAttribute(DESCRIBED)
       target = null
+      settled = null
       const element = bubble
       if (!element) return
       element.removeAttribute(OPEN)
@@ -293,6 +297,8 @@ export function createTipGroup(options: TipGroupOptions): TipGroup {
       const element = bubble
       const trigger = target
       if (!element || !trigger || current !== group) return
+      if (settled?.target === trigger && settled.turn === state.turn && settled.content === state.content) return
+      settled = { target: trigger, turn: state.turn, content: state.content }
       const capsule = options.look === 'capsule'
       copyScope(trigger, element)
       if (capsule) shrink(trigger, element)
