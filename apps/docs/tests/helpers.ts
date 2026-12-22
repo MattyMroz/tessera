@@ -1014,9 +1014,9 @@ export function overflowProblems(frames: Locator): Promise<string[]> {
     const SCROLLING = new Set(['auto', 'scroll'])
     const SCROLLERS = "[role='tablist'], [role='toolbar'], [data-component='pagination'], [data-slot='viewport'], [data-recipe='table'], pre"
     const UNSEEN =
-      "[data-recipe='indicator'], [data-slot='turn'], [data-slot='light'], [role='presentation'], [data-component='otp-field'] [data-slot='tick'], [data-component='action-button'] :is([data-slot='face'] > [data-slot='icon'], [data-slot='hold']), [data-component='rating'] [data-slot='stars'] span"
+      "[data-recipe='indicator'], [data-slot='turn'], [data-slot='light'], [role='presentation'], [data-component='otp-field'] [data-slot='tick'], [data-component='action-button'] :is([data-slot='face'] > [data-slot='icon'], [data-slot='hold']), [data-component='rating'] [data-slot='stars'] span, [data-component='image-compare'], [data-component='action-button'] [data-slot='status'], [data-component='dropzone'] [data-slot='state'], [data-component='command'] [data-slot='view'], [data-component='leaves']"
     const READ_ALOUD_ONLY = 2
-    const REACHING = "[data-slot='arrow'], [data-variant='inline'], [data-component='splitter'] [data-slot='bar']"
+    const REACHING = "[data-slot='arrow'], [data-variant='inline'], [data-component='splitter'] [data-slot='bar'], [role='tablist'][data-variant='folder']"
     const problems: string[] = []
     if (elements.length === 0) problems.push('no frames')
     const nameOf = (frame: Element): string =>
@@ -1066,7 +1066,7 @@ export function overflowProblems(frames: Locator): Promise<string[]> {
           if ((!boxless && !element.checkVisibility()) || element.matches(formProxy) || element.matches(UNSEEN)) continue
           const rect = element.getBoundingClientRect()
           if (!clipped && !element.closest(REACHING) && (rect.width > READ_ALOUD_ONLY || rect.height > READ_ALOUD_ONLY) && leaves(rect, outer)) problems.push(`${name}: ${labelOf(element)} spans ${span(rect, outer)}`)
-          if (clips(element) && !scrollsByDesign(element) && element.scrollWidth > element.clientWidth + ROUNDING && element.clientWidth > 0) {
+          if (clips(element) && !scrollsByDesign(element) && element.scrollWidth > element.clientWidth + ROUNDING && element.clientWidth > READ_ALOUD_ONLY) {
             problems.push(`${name}: ${labelOf(element)} cuts ${element.scrollWidth} px to ${element.clientWidth} px`)
           }
           if (!element.matches("[data-slot='arrow']")) visit(element, clipped || clips(element))

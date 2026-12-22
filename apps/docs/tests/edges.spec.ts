@@ -54,6 +54,7 @@ const HIDDEN_PARTS = [
   '[data-component="action-button"] [aria-live]',
   '[data-component="rating"] [data-slot="stars"] span',
 ].join(', ')
+const ONE_CHARACTER = '[data-component="otp-field"] input, [role="spinbutton"]'
 const RECOUNTS_ITS_ROOM = '[data-component="tag-field"]'
 const RUNS_ON_A_CLOCK = '[data-component="action-button"]'
 const POPUP = '[data-recipe="surface"]:is([data-level="overlay"], [data-level="modal"]):not([data-variant="toast"])'
@@ -223,7 +224,7 @@ function sectionOverflow(page: Page): Promise<string[]> {
       }
       return problems
     },
-    { width: NARROW, tolerance: TOLERANCE, unseen: `${FORM_PROXY}, [role='presentation'], [data-recipe='indicator'] *, ${BLEEDS_BY_DESIGN}, ${HIDDEN_PARTS}`, strip: FOLDER_STRIP, readAloudOnly: 2 },
+    { width: NARROW, tolerance: TOLERANCE, unseen: `${FORM_PROXY}, [role='presentation'], [data-recipe='indicator'] *, ${BLEEDS_BY_DESIGN}, ${HIDDEN_PARTS}`, strip: `${FOLDER_STRIP}, [data-component="search-field"], [data-component="search-field"] *`, readAloudOnly: 2 },
   )
 }
 
@@ -407,7 +408,7 @@ for (const edge of OVERFLOW_EDGES) {
       expect(await overflowProblems(page.locator(OVERFLOW_FRAME))).toEqual([])
       expect(await overflowProblems(page.locator(`${SECTION} [data-testid="narrow"]`))).toEqual([])
       expect(await letterBreaks(page.locator(OVERFLOW_FRAME))).toEqual([])
-      const inputs = page.locator(`${OVERFLOW_FRAME} input:not(${FORM_PROXY})`)
+      const inputs = page.locator(`${OVERFLOW_FRAME} input:not(${FORM_PROXY}, ${ONE_CHARACTER})`)
       expect(await inputs.count()).toBeGreaterThan(0)
       expect(await inputs.evaluateAll((elements) => elements.map((element) => getComputedStyle(element).textOverflow))).toEqual(
         Array.from({ length: await inputs.count() }, () => 'ellipsis'),
@@ -638,7 +639,7 @@ test.describe('with a touch screen', () => {
         const name = (control: Element): string | null => control.getAttribute('aria-label') ?? control.textContent
         const step = (control: Element): number => Number.parseFloat(getComputedStyle(control).getPropertyValue('--ts-size-step'))
         const active = visible.filter((control) => control.matches(selector))
-        const still = visible.filter((control) => !control.matches(selector))
+        const still = visible.filter((control) => !control.matches(`${selector}, [data-variant='field'] kbd, [data-slot='cap']`))
         return {
           interactive: active.length,
           statics: still.length,

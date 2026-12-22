@@ -64,7 +64,17 @@ Nadal wiążące: „Nie rób podwójnych […] tych elementów”; „Dobrze, a
 - NOT CHECKED po ostatnich zmianach: pliki `TIMED` (`LAB_PART=chromium-timed`), `jump.spec.ts`, WebKit.
 - RYZYKO, szybkość: `bun run perf` -> wszystko 1,2 do 2,5 raza wolniej niż ostatni zapis (T3 98 ms zamiast 48, T5 1068 zamiast 515), ale pomiar „not comparable” (inna wersja Chromium) i niestabilny (rozrzut do 129 %, pamięć komputera zajęta w około 90 %). Przed scaleniem: zmierzyć jeszcze raz na spokojnym komputerze razem ze stanem `5955ab6` w tym samym czasie; gdy różnica zostanie, szukać w koszcie stylów (CSS urósł o 40 elementów, selektory `:has`).
 
-### Naprawa 27 czerwonych, w toku (hook celu kazał ją dokończyć i zmierzyć szybkość od nowa)
+### Naprawa 27 czerwonych: zostało 8 (hook celu kazał ją dokończyć i zmierzyć szybkość od nowa)
+
+Commit `f28e652` ma poprawki do 13 czerwonych; późniejszy plan `batch-16` (testy: linia komórki kodu z jej wysokości, gwiazdki Rating i elementy do 2 px jako niewidoczne) jest niezacommitowany. Pętla: poprawka → `bun run build` → w `apps/docs` `LAB_PORT=4460 bunx playwright test --project=chromium --workers=6 --retries=0 --last-failed` (serwer: `bun tests/serve.ts 4460` w tle). Wynik ostatniego przebiegu: `<scratchpad>/pw-6.txt`. Zostało:
+
+- Rating na telefonie rozpycha stronę do 333 px (`phone-width.mjs` wskazuje `rating`): słowa albo gwiazdki `xl` nie mieszczą się w 272 px; dać `max-inline-size: 100%` i skracanie słów.
+- Dotyk, druga asercja (`stretched`): statyczne klawisze w `ShortcutField` („K”, „Shift”, „Ctrl”) i puste części (komórki kodu, separatory) mają inną wysokość niż krok rozmiaru; wyjątek z powodem w teście.
+- `overflow in light, dark, 200 %, 320 px` (4) i `in contrast` (1): odczytać z `pw-6.txt`, co zostało.
+
+Potem: pełny przebieg raz, `bun run perf` na tym komputerze dwa razy: dla `f28e652` i dla `5955ab6` w osobnej kopii (`ship.py worktree`), bo tylko porównanie w tym samym czasie rozstrzyga, czy szybkość spadła.
+
+Starsze ustalenia tej naprawy:
 
 Przyczyny ustalone skryptem `apps/docs/tests/tmp-diagnose.ts` (tymczasowy, do usunięcia przed commitem; `bun tests/tmp-diagnose.ts` w `apps/docs`, serwer testów: `bun tests/serve.ts 4460`):
 

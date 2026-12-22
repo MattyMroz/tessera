@@ -4,6 +4,8 @@ import { Alert } from '@mattymroz/tessera/alert'
 import { AlertDialog, AlertDialogTrigger } from '@mattymroz/tessera/alert-dialog'
 import { Avatar } from '@mattymroz/tessera/avatar'
 import { Badge } from '@mattymroz/tessera/badge'
+import { Banner } from '@mattymroz/tessera/banner'
+import { Bento, BentoItem } from '@mattymroz/tessera/bento'
 import { Breadcrumb, BreadcrumbItem } from '@mattymroz/tessera/breadcrumb'
 import { Button } from '@mattymroz/tessera/button'
 import { ButtonGroup } from '@mattymroz/tessera/button-group'
@@ -18,14 +20,18 @@ import { ColorPicker } from '@mattymroz/tessera/color-picker'
 import { Combobox, ComboboxContent, ComboboxInput } from '@mattymroz/tessera/combobox'
 import { Command } from '@mattymroz/tessera/command'
 import { ContextMenu, ContextMenuArea, ContextMenuContent } from '@mattymroz/tessera/context-menu'
+import { Counter } from '@mattymroz/tessera/counter'
 import { CycleButton } from '@mattymroz/tessera/cycle-button'
 import { DateField } from '@mattymroz/tessera/date-field'
+import { DescriptionItem, DescriptionList } from '@mattymroz/tessera/description-list'
 import { Dialog, DialogPopup, DialogTitle, DialogTrigger } from '@mattymroz/tessera/dialog'
 import { Dropzone, DropzoneFile, DropzoneFiles } from '@mattymroz/tessera/dropzone'
 import { DurationField } from '@mattymroz/tessera/duration-field'
 import { EmptyState } from '@mattymroz/tessera/empty-state'
+import { ExpandableText } from '@mattymroz/tessera/expandable-text'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@mattymroz/tessera/field'
 import { Heading } from '@mattymroz/tessera/heading'
+import { ImageCompare } from '@mattymroz/tessera/image-compare'
 import { InlineEdit } from '@mattymroz/tessera/inline-edit'
 import { Input } from '@mattymroz/tessera/input'
 import { Item, ItemList } from '@mattymroz/tessera/item'
@@ -42,6 +48,7 @@ import { NumberField } from '@mattymroz/tessera/number-field'
 import { OtpField } from '@mattymroz/tessera/otp-field'
 import { Pagination } from '@mattymroz/tessera/pagination'
 import { PasswordField } from '@mattymroz/tessera/password-field'
+import { Picture } from '@mattymroz/tessera/picture'
 import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from '@mattymroz/tessera/popover'
 import { PreviewCard, PreviewCardHeader } from '@mattymroz/tessera/preview-card'
 import { Progress } from '@mattymroz/tessera/progress'
@@ -67,6 +74,8 @@ import { Switch } from '@mattymroz/tessera/switch'
 import { Table, TableBody, TableCell, TableRow } from '@mattymroz/tessera/table'
 import { Tab, TabPanel, Tabs, TabsList } from '@mattymroz/tessera/tabs'
 import { TagField } from '@mattymroz/tessera/tag-field'
+import { Stat } from '@mattymroz/tessera/stat'
+import { StatusDot } from '@mattymroz/tessera/status-dot'
 import { Text } from '@mattymroz/tessera/text'
 import { Textarea } from '@mattymroz/tessera/textarea'
 import { Toggle } from '@mattymroz/tessera/toggle'
@@ -782,4 +791,47 @@ const LAYOUT: readonly OverflowCase[] = [
   ],
 ]
 
-export const OVERFLOW_CASES: readonly OverflowCase[] = [...ACTIONS, ...INPUTS, ...NAVIGATION, ...OVERLAYS, ...DISPLAY, ...FEEDBACK, ...LAYOUT]
+const GRAY = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 3 2'%3E%3Cpath fill='%23999' d='M0 0h3v2H0z'/%3E%3C/svg%3E"
+const NUMBERS_AND_PICTURES: readonly OverflowCase[] = [
+  [
+    'banner',
+    (text) => (
+      <Banner aria-label={`News ${text.slice(0, 6)}`} action={<Button>{text}</Button>} dismissLabel={text} onDismiss={() => undefined}>
+        {text}
+      </Banner>
+    ),
+  ],
+  [
+    'bento',
+    (text) => (
+      <Bento>
+        <BentoItem>
+          <Text as="div">{text}</Text>
+        </BentoItem>
+      </Bento>
+    ),
+  ],
+  ['counter', () => <Counter value={123456789} />],
+  [
+    'description-list',
+    (text) => (
+      <DescriptionList layout="stacked">
+        <DescriptionItem label={text}>{text}</DescriptionItem>
+      </DescriptionList>
+    ),
+  ],
+  [
+    'expandable-text',
+    (text) => (
+      <ExpandableText lines={2} moreLabel={text} lessLabel={text}>
+        {text}
+      </ExpandableText>
+    ),
+  ],
+  ['image-compare', (text) => <ImageCompare aria-label={text} before={{ src: GRAY, alt: text, label: text }} after={{ src: GRAY, alt: '', label: text }} />],
+  ['picture', (text) => <Picture src={GRAY} alt={text} caption={text} />],
+  ['stat', (text) => <Stat label={text} value={1284} note={text} />],
+  ['status-dot', (text) => <StatusDot>{text}</StatusDot>],
+]
+
+export const OVERFLOW_CASES: readonly OverflowCase[] = [...ACTIONS, ...INPUTS, ...NAVIGATION, ...OVERLAYS, ...DISPLAY, ...FEEDBACK, ...LAYOUT, ...NUMBERS_AND_PICTURES]

@@ -354,7 +354,7 @@
     }
 
     &[data-layout='list'] [data-slot='state']:has(> [data-slot='sent']) > [data-slot='detail'] {
-      min-inline-size: calc(var(--ts-type-measure-min) + var(--ts-size-height));
+      min-inline-size: min(100%, var(--ts-type-measure-min) + var(--ts-size-height));
       text-align: end;
     }
 

@@ -15,10 +15,10 @@ export function RatingEdge() {
   return (
     <Edge data-edge-component="rating" title="Rating">
       {SIZES.map((size) => (
-        <div key={size} className="flex w-full items-center gap-inset">
+        <div key={size} className="flex w-full flex-wrap items-center gap-inset">
           <Rating size={size} aria-label={`Rating ${size}`} valueLabel={stars} defaultValue={3} />
           <Button size={size}>{size}</Button>
-          <span className="flex min-w-0 flex-1">
+          <span className="flex min-w-16 flex-1">
             <Input size={size} aria-label={`Field ${size}`} defaultValue={size} />
           </span>
         </div>
