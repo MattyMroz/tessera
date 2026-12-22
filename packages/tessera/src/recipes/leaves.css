@@ -2,6 +2,8 @@
   [data-recipe='leaves'] {
     --_gap: calc(var(--ts-space-inset) + var(--ts-space-segment));
     --_rim: var(--ts-space-inset);
+    --_dash: var(--ts-size-rail);
+    --_long: var(--ts-size-height);
     --_bar: calc(var(--ts-size-height) + var(--_rim) + var(--_rim));
     --_leaf-round: min(calc(var(--ts-shape-control) + var(--_rim)), calc(var(--ts-shape-control) + var(--ts-shape-control)));
     --_reach: calc(var(--ts-space-segment) + var(--ts-size-box) - var(--ts-size-icon));
@@ -61,6 +63,15 @@
       background: color-mix(in oklab, var(--ts-state-selected-fill-color) calc(var(--ts-state-selected-fill) * 100%), var(--ts-depth-raised-bg));
     }
 
+    & > [data-component='context-menu'] > [data-slot='leaf'][data-bar='hidden'] {
+      background: transparent;
+      pointer-events: none;
+    }
+
+    & > [data-component='context-menu'] > [data-slot='leaf'][data-bar='hidden'][data-traded] {
+      background: color-mix(in oklab, var(--ts-state-selected-fill-color) calc(var(--ts-state-selected-fill) * 100%), transparent);
+    }
+
     & > [data-component='context-menu'] > [data-slot='leaf'] > [data-slot='bar'] {
       cursor: grab;
       touch-action: none;
@@ -81,16 +92,21 @@
       block-size: 100%;
     }
 
-    & > [data-component='context-menu'] > [data-slot='leaf'] > [data-slot='bar'] > [data-slot='grip']::after {
+    & > [data-component='context-menu'] > [data-slot='leaf'] > [data-slot='bar'] > [data-slot='grip']::after,
+    & > [data-component='context-menu'] > [data-slot='leaf'][data-bar='hidden'] > [data-slot='bar'] > [data-slot='tab']::after {
       content: '';
-      inline-size: clamp(var(--ts-size-half), 100%, var(--ts-size-height));
-      block-size: var(--ts-size-rail);
-      border-radius: var(--ts-size-rail);
+      block-size: var(--_dash);
+      border-radius: var(--_dash);
       background: var(--ts-color-quaternary-label);
     }
 
+    & > [data-component='context-menu'] > [data-slot='leaf'] > [data-slot='bar'] > [data-slot='grip']::after {
+      inline-size: clamp(var(--ts-size-half), 100%, var(--ts-size-height));
+    }
+
     @media (hover: hover) {
-      & > [data-component='context-menu'] > [data-slot='leaf'] > [data-slot='bar']:hover > [data-slot='grip']::after {
+      & > [data-component='context-menu'] > [data-slot='leaf'] > [data-slot='bar']:hover > [data-slot='grip']::after,
+      & > [data-component='context-menu'] > [data-slot='leaf'][data-bar='hidden'] > [data-slot='bar'] > [data-slot='tab']:hover::after {
         background: var(--ts-color-tertiary-label);
       }
     }
@@ -114,6 +130,16 @@
 
     & > [data-component='context-menu'] > [data-slot='leaf'][data-names='none'] [data-slot='tab'] {
       touch-action: pan-x;
+    }
+
+    & > [data-component='context-menu'] > [data-slot='leaf'][data-bar='hidden'] > [data-slot='bar'] > [data-slot='tab'] {
+      inline-size: calc(var(--_long) + var(--ts-size-height));
+      padding: 0;
+      pointer-events: auto;
+    }
+
+    & > [data-component='context-menu'] > [data-slot='leaf'][data-bar='hidden'] > [data-slot='bar'] > [data-slot='tab']::after {
+      inline-size: var(--_long);
     }
 
     & > [data-component='context-menu'] [data-slot='tab'][data-carried] {
@@ -172,8 +198,14 @@
       content-visibility: visible;
     }
 
-    & > [data-slot='pane'][data-main] {
+    & > [data-slot='pane'][data-bare] {
+      z-index: -1;
       border-radius: var(--_leaf-round);
+      background: var(--ts-depth-raised-bg);
+    }
+
+    & > [data-slot='pane'][data-bare][data-main] {
+      background: var(--ts-color-secondary-background);
     }
 
     & > [data-slot='pane'] > [data-slot='content'] {
@@ -355,7 +387,17 @@
     }
 
     &[data-look='drawers'] > [data-component='context-menu'] > [data-slot='leaf'][data-main] {
-      display: none;
+      background: transparent;
+      box-shadow: none;
+      pointer-events: none;
+    }
+
+    &[data-look='drawers'] > [data-component='context-menu'] > [data-slot='leaf'][data-main] > [data-slot='bar'] {
+      pointer-events: auto;
+    }
+
+    &[data-look='drawers'] > [data-component='context-menu'] > [data-slot='leaf'][data-bar='hidden'] > [data-slot='bar'] {
+      pointer-events: none;
     }
 
     &[data-look='drawers'] > [data-slot='pane'][data-main] {
@@ -381,6 +423,7 @@
     }
 
     [data-recipe='leaves'] > [data-component='context-menu'] > [data-slot='leaf'] > [data-slot='bar'] > [data-slot='grip']::after,
+    [data-recipe='leaves'] > [data-component='context-menu'] > [data-slot='leaf'][data-bar='hidden'] > [data-slot='bar'] > [data-slot='tab']::after,
     [data-recipe='leaves'] [data-slot='icon'] > [data-slot='unsaved'],
     [data-recipe='leaves'] > [data-slot='handle'] > [data-slot='dash'] {
       background: ButtonText;

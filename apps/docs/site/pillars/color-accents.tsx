@@ -9,39 +9,42 @@ import { Text } from '@mattymroz/tessera/text'
 import { ACCENT_COLORS } from '@mattymroz/tessera/theme/accents'
 import { contrast, luminance, oklchOfLinear, type Linear } from '@mattymroz/tessera/theme/color-math'
 import { LEAST } from '@mattymroz/tessera/theme/color-spec'
-import { isAccentColor, type AccentColor, type Choices, type NamedAccent } from '@mattymroz/tessera/theme/theme'
+import { THEME_CONFIG, type AccentColor, type Choices } from '@mattymroz/tessera/theme/theme'
 import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
 import { useRef, useState } from 'react'
-import { paintsIn, shownRatio, useColorReading } from './color-measure'
-import { OwnColor } from './color-own'
+import { paintsIn, shownRatio, useBothModes, useColorReading } from './color-measure'
+import { FIRST_OWN, isNamedAccent, OwnDot } from './color-own'
 import { ColorScope, usePageMode, type Mode } from './color-scope'
+import { Scope } from './paint'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const FIRST_OWN: AccentColor = '#ff5c35'
+const { accentInput, customAccent } = THEME_CONFIG
+
 const HALF_BRIGHT = 0.5
 const GRAY = 0.05
 const SAME_HUE = 15
 const NOTHING: Linear = [0, 0, 0]
 const STATUSES = [
-  { name: 'success', meaning: 'done' },
-  { name: 'warning', meaning: 'look here' },
-  { name: 'danger', meaning: 'failed' },
-  { name: 'info', meaning: 'good to know' },
+  { name: 'success', meaning: '“done”' },
+  { name: 'warning', meaning: '“look here”' },
+  { name: 'danger', meaning: '“failed”' },
+  { name: 'info', meaning: '“good to know”' },
 ] as const
-const NAMES = Object.keys(ACCENT_COLORS).filter((name): name is NamedAccent => Object.hasOwn(ACCENT_COLORS, name))
+const MEANINGS = new Intl.ListFormat('en', { type: 'conjunction' })
+const NAMES = Object.keys(ACCENT_COLORS).filter(isNamedAccent)
 const MODES = [
   { mode: 'light', title: 'Light', page: 'light page' },
   { mode: 'dark', title: 'Dark', page: 'dark page' },
 ] as const
 
 function titleOf(accent: string): string {
-  return accent === 'contrast' ? 'Black and white' : accent.charAt(0).toUpperCase() + accent.slice(1)
+  return accent.charAt(0).toUpperCase() + accent.slice(1)
 }
 
 // ── Reading ───────────────────────────────────────────────────────────────────
 
-type AccentReading = { readonly label: number; readonly white: boolean; readonly page: number; readonly twin: string | undefined }
+type AccentReading = { readonly label: number; readonly white: boolean; readonly page: number; readonly meaning: string | undefined }
 
 function hueApart(one: Linear, other: Linear): number {
   const [[, oneChroma, oneHue], [, otherChroma, otherHue]] = [oklchOfLinear(one), oklchOfLinear(other)]
@@ -55,7 +58,7 @@ function readAccent(host: HTMLElement): AccentReading {
     ['tint', 'on-tint', 'background', ...STATUSES.map(({ name }) => name)].map((name) => [`var(--ts-color-${name})`]),
   )
   const twin = STATUSES.find((_, index) => hueApart(tint, statuses[index] ?? NOTHING) < SAME_HUE)
-  return { label: contrast(label, tint), white: luminance(label) > HALF_BRIGHT, page: contrast(tint, page), twin: twin?.meaning }
+  return { label: contrast(label, tint), white: luminance(label) > HALF_BRIGHT, page: contrast(tint, page), meaning: twin?.meaning }
 }
 
 // ── Tiles ─────────────────────────────────────────────────────────────────────
@@ -64,7 +67,7 @@ type TileProps = { readonly accent: Choices['accent']; readonly title: string; r
 
 function AccentTile({ accent, title, mode }: TileProps) {
   const host = useRef<HTMLDivElement>(null)
-  const reading = useColorReading(host, readAccent)
+  const reading = useColorReading(host, readAccent, 'calm')
   return (
     <ColorScope ref={host} mode={mode} accent={accent} data-recipe="surface" data-level="raised" data-surface="" data-inset="card-small" className="flex min-w-0 flex-col gap-3">
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
@@ -86,36 +89,42 @@ function AccentTile({ accent, title, mode }: TileProps) {
   )
 }
 
-function Verdict({ color, mode, page }: { readonly color: AccentColor; readonly mode: Mode; readonly page: string }) {
-  const host = useRef<HTMLDivElement>(null)
-  const reading = useColorReading(host, readAccent)
+function Verdict() {
+  const [probes, readings] = useBothModes(readAccent, { pace: 'calm', accent: customAccent })
+  const meanings = new Set(MODES.flatMap(({ mode }) => readings?.[mode].meaning ?? []))
   return (
-    <li>
-      <ColorScope ref={host} mode={mode} accent={color} hidden />
-      {reading ? `${shownRatio(reading.page)} on the ${page}${reading.page < LEAST.mark ? ', hard to spot' : ''}${reading.twin === undefined ? '' : `, and the color of “${reading.twin}”`}` : '…'}
-    </li>
+    <>
+      {probes}
+      <ul className="flex flex-col gap-1">
+        {MODES.map(({ mode, page }) => {
+          const own = readings?.[mode].page
+          return <li key={mode}>{own === undefined ? '…' : `${shownRatio(own)} on the ${page}${own < LEAST.mark ? ', hard to spot' : ''}`}</li>
+        })}
+        {meanings.size > 0 && <li>{`This hue already means ${MEANINGS.format(meanings)}, so a button in it looks like a message.`}</li>}
+      </ul>
+    </>
   )
 }
 
 function OwnAccent() {
+  const tiles = useRef<HTMLDivElement>(null)
   const [own, setOwn] = useState<AccentColor>(FIRST_OWN)
   return (
-    <div className="grid gap-4 @2xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+    <Scope ref={tiles} values={{ [accentInput]: own }} className="grid gap-4 @2xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
       <div className="flex flex-col items-start gap-3">
-        <OwnColor color={own} chosen onChoose={(color) => isAccentColor(color) && setOwn(color)} />
+        <div className="flex items-center gap-2">
+          <OwnDot color={own} chosen painted={() => tiles.current} onChoose={setOwn} />
+          <Text variant="label">Your own color</Text>
+        </div>
         <Text as="p" variant="description">
           Any color works. The other tones, the label on it and the ring come from the same rule as in the twenty below.
         </Text>
-        <ul className="flex flex-col gap-1">
-          {MODES.map(({ mode, page }) => (
-            <Verdict key={mode} color={own} mode={mode} page={page} />
-          ))}
-        </ul>
+        <Verdict />
       </div>
       {MODES.map(({ mode, title }) => (
-        <AccentTile key={mode} accent={own} title={title} mode={mode} />
+        <AccentTile key={mode} accent={customAccent} title={title} mode={mode} />
       ))}
-    </div>
+    </Scope>
   )
 }
 

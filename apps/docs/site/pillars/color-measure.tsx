@@ -12,13 +12,16 @@ export type Difference = { readonly value: number; readonly on: string }
 
 export type Differences = ReadonlyMap<string, Difference>
 
-type Read<T> = (probe: HTMLElement) => T
+export type Pace = 'live' | 'calm'
 
-// ── Paint ─────────────────────────────────────────────────────────────────────
+type Read<T> = (host: HTMLElement) => T
 
 type Shelf = { readonly element: HTMLElement; readonly samples: Map<string, HTMLElement> }
 
+// ── Paint ─────────────────────────────────────────────────────────────────────
+
 const PIXEL = [0, 0, 1, 1] as const
+const MOST_SAMPLES = 600
 const shelves = new WeakMap<HTMLElement, Shelf>()
 
 function brushOf(document: Document): CanvasRenderingContext2D {
@@ -31,23 +34,28 @@ function brushOf(document: Document): CanvasRenderingContext2D {
 }
 
 function shelfIn(host: HTMLElement): Shelf {
-  const { element, samples } = shelves.get(host) ?? { element: host.ownerDocument.createElement('div'), samples: new Map<string, HTMLElement>() }
-  element.hidden = true
-  if (element.parentElement !== host) host.append(element)
-  const shelf = { element, samples }
-  shelves.set(host, shelf)
+  const shelf = shelves.get(host) ?? { element: host.ownerDocument.createElement('div'), samples: new Map<string, HTMLElement>() }
+  if (shelf.samples.size > MOST_SAMPLES) {
+    shelf.element.replaceChildren()
+    shelf.samples.clear()
+  }
+  if (shelf.element.parentElement !== host) {
+    shelf.element.hidden = true
+    host.append(shelf.element)
+    shelves.set(host, shelf)
+  }
   return shelf
 }
 
 function samplesIn(host: HTMLElement, layers: Iterable<string>): readonly (readonly [layer: string, sample: HTMLElement])[] {
   const { element, samples } = shelfIn(host)
   return Array.from(layers, (layer) => {
-    const sample = samples.get(layer) ?? host.ownerDocument.createElement('i')
-    if (!samples.has(layer)) {
-      sample.style.backgroundColor = layer
-      element.append(sample)
-      samples.set(layer, sample)
-    }
+    const known = samples.get(layer)
+    if (known) return [layer, known] as const
+    const sample = host.ownerDocument.createElement('i')
+    sample.style.backgroundColor = layer
+    element.append(sample)
+    samples.set(layer, sample)
     return [layer, sample] as const
   })
 }
@@ -64,9 +72,9 @@ export function paintsIn(host: HTMLElement, stacks: readonly (readonly string[])
   })
 }
 
-export function differencesIn(probe: HTMLElement, pairs: readonly ColorPair[]): Differences {
+export function differencesIn(host: HTMLElement, pairs: readonly ColorPair[]): Differences {
   const comparisons = pairs.flatMap((pair) => comparisonsOf(pair).map((comparison) => ({ ...comparison, pair })))
-  const paints = paintsIn(probe, comparisons.flatMap(({ front, ground }) => [front, ground]))
+  const paints = paintsIn(host, comparisons.flatMap(({ front, ground }) => [front, ground]))
   const lowest = new Map<string, Difference>()
   for (const [index, { pair, on }] of comparisons.entries()) {
     const [front, ground] = [paints[index * 2], paints[index * 2 + 1]]
@@ -91,9 +99,9 @@ function areaOf({ left, top, right, bottom }: Box): number {
   return Math.max(0, right - left) * Math.max(0, bottom - top)
 }
 
-function strengthIn(probe: HTMLElement): (color: string) => number {
-  const brush = brushOf(probe.ownerDocument)
-  const [accent = [0, 0, 0]] = paintsIn(probe, [['var(--ts-color-tint)']])
+function strengthIn(host: HTMLElement): (color: string) => number {
+  const brush = brushOf(host.ownerDocument)
+  const [accent = [0, 0, 0]] = paintsIn(host, [['var(--ts-color-tint)']])
   const known = new Map<string, number>()
   return (color) => {
     const before = known.get(color)
@@ -108,10 +116,8 @@ function strengthIn(probe: HTMLElement): (color: string) => number {
   }
 }
 
-export function accentShare(probe: HTMLElement): number {
-  const scene = probe.parentElement
-  if (!scene) return 0
-  const strengthOf = strengthIn(probe)
+function accentShare(host: HTMLElement): number {
+  const strengthOf = strengthIn(host)
   const inked = (element: Element, seen: number, frame: Box): number => {
     const style = getComputedStyle(element)
     const own = seen * Number(style.opacity)
@@ -121,8 +127,8 @@ export function accentShare(probe: HTMLElement): number {
     const inside = style.overflowX === 'visible' ? frame : box
     return Array.from(element.children).reduce((sum, child) => sum + inked(child, own, inside), areaOf(box) * plate * own)
   }
-  const frame = scene.getBoundingClientRect()
-  return inked(scene, 1, frame) / areaOf(frame)
+  const frame = host.getBoundingClientRect()
+  return inked(host, 1, frame) / areaOf(frame)
 }
 
 // ── Words ─────────────────────────────────────────────────────────────────────
@@ -143,98 +149,62 @@ export function shownShare(share: number): string {
 // ── Readings ──────────────────────────────────────────────────────────────────
 
 const WATCHED = { attributeFilter: ['data-mode', 'data-accent', 'data-neutral', 'style'] }
+const SETTLED: Readonly<Record<Pace | 'scene', number>> = { live: 0, calm: 120, scene: 300 }
 
-type Queue = { readonly add: (run: () => void, wait?: number) => void; readonly drop: (run: () => void) => void }
+type Queue = { readonly add: (run: () => void) => void; readonly drop: (run: () => void) => void }
 
 function queueOf(settled: number): Queue {
   const waiting = new Set<() => void>()
-  const timer = { id: 0 }
+  const planned: { timer?: number | undefined } = {}
+  const runAll = () => {
+    planned.timer = undefined
+    const runs = [...waiting]
+    waiting.clear()
+    for (const run of runs) run()
+  }
   return {
-    add: (run, wait = settled) => {
+    add: (run) => {
       waiting.add(run)
-      window.clearTimeout(timer.id)
-      timer.id = window.setTimeout(() => {
-        const runs = [...waiting]
-        waiting.clear()
-        for (const next of runs) next()
-      }, wait)
+      if (settled > 0) window.clearTimeout(planned.timer)
+      else if (planned.timer !== undefined) return
+      planned.timer = window.setTimeout(runAll, settled)
     },
     drop: (run) => waiting.delete(run),
   }
 }
 
-const COLORS = queueOf(120)
-const MOVES = queueOf(300)
+const QUEUES = { live: queueOf(SETTLED.live), calm: queueOf(SETTLED.calm), scene: queueOf(SETTLED.scene) }
 
 function withAncestors(element: HTMLElement): readonly HTMLElement[] {
   return element.parentElement ? [element, ...withAncestors(element.parentElement)] : [element]
 }
 
-function watchColors(probes: readonly HTMLElement[], run: () => void): () => void {
-  const watcher = new MutationObserver(() => COLORS.add(run))
-  for (const element of new Set(probes.flatMap(withAncestors))) watcher.observe(element, WATCHED)
-  COLORS.add(run, 0)
+function watchColors(hosts: readonly HTMLElement[], pace: Pace, run: () => void): () => void {
+  const watcher = new MutationObserver(() => QUEUES[pace].add(run))
+  for (const element of new Set(hosts.flatMap(withAncestors))) watcher.observe(element, WATCHED)
+  QUEUES.live.add(run)
   return () => {
     watcher.disconnect()
-    COLORS.drop(run)
+    QUEUES.live.drop(run)
+    QUEUES[pace].drop(run)
   }
 }
 
-function watchScene(probe: HTMLElement, run: () => void): () => void {
-  const again = () => MOVES.add(run)
-  const watcher = new MutationObserver(again)
-  const resized = new ResizeObserver(again)
-  for (const element of withAncestors(probe)) watcher.observe(element, WATCHED)
-  if (probe.parentElement) {
-    watcher.observe(probe.parentElement, { attributes: true, subtree: true })
-    resized.observe(probe.parentElement)
-  }
-  return () => {
-    watcher.disconnect()
-    resized.disconnect()
-    MOVES.drop(run)
-  }
-}
-
-export function useColorProbe<T>(read: Read<T>): readonly [probe: ReactNode, reading: T | undefined] {
-  const probe = useRef<HTMLSpanElement>(null)
-  const [reading, setReading] = useState<T>()
-
-  useEffect(() => {
-    const element = probe.current
-    if (!element) return
-    return watchColors([element], () => setReading(read(element)))
-  }, [read])
-
-  return [<span key="probe" ref={probe} hidden />, reading]
-}
-
-export function useAccentShare(): readonly [probe: ReactNode, share: number | undefined] {
-  const probe = useRef<HTMLSpanElement>(null)
-  const [share, setShare] = useState<number>()
-
-  useEffect(() => {
-    const element = probe.current
-    if (!element) return
-    return watchScene(element, () => setShare(accentShare(element)))
-  }, [])
-
-  return [<span key="probe" ref={probe} hidden />, share]
-}
-
-export function useColorReading<T>(host: RefObject<HTMLElement | null>, read: Read<T>): T | undefined {
+export function useColorReading<T>(host: RefObject<HTMLElement | null>, read: Read<T>, pace: Pace = 'live'): T | undefined {
   const [reading, setReading] = useState<T>()
 
   useEffect(() => {
     const element = host.current
     if (!element) return
-    return watchColors([element], () => setReading(read(element)))
-  }, [host, read])
+    return watchColors([element], pace, () => setReading(read(element)))
+  }, [host, read, pace])
 
   return reading
 }
 
-export function useBothModes<T>(read: Read<T>, accent?: Choices['accent']): readonly [probes: ReactNode, readings: Readonly<Record<Mode, T>> | undefined] {
+export type BothModesOptions = { readonly pace?: Pace; readonly accent?: Choices['accent'] }
+
+export function useBothModes<T>(read: Read<T>, { pace = 'live', accent }: BothModesOptions = {}): readonly [probes: ReactNode, readings: Readonly<Record<Mode, T>> | undefined] {
   const light = useRef<HTMLDivElement>(null)
   const dark = useRef<HTMLDivElement>(null)
   const [readings, setReadings] = useState<Readonly<Record<Mode, T>>>()
@@ -242,8 +212,8 @@ export function useBothModes<T>(read: Read<T>, accent?: Choices['accent']): read
   useEffect(() => {
     const [bright, dim] = [light.current, dark.current]
     if (!bright || !dim) return
-    return watchColors([bright, dim], () => setReadings({ light: read(bright), dark: read(dim) }))
-  }, [read])
+    return watchColors([bright, dim], pace, () => setReadings({ light: read(bright), dark: read(dim) }))
+  }, [read, pace])
 
   const probes = (
     <>
@@ -252,4 +222,27 @@ export function useBothModes<T>(read: Read<T>, accent?: Choices['accent']): read
     </>
   )
   return [probes, readings]
+}
+
+export function useAccentShare(host: RefObject<HTMLElement | null>): number | undefined {
+  const [share, setShare] = useState<number>()
+
+  useEffect(() => {
+    const element = host.current
+    if (!element) return
+    const run = () => setShare(accentShare(element))
+    const again = () => QUEUES.scene.add(run)
+    const watcher = new MutationObserver(again)
+    const resized = new ResizeObserver(again)
+    for (const ancestor of withAncestors(element)) watcher.observe(ancestor, WATCHED)
+    watcher.observe(element, { attributes: true, subtree: true })
+    resized.observe(element)
+    return () => {
+      watcher.disconnect()
+      resized.disconnect()
+      QUEUES.scene.drop(run)
+    }
+  }, [host])
+
+  return share
 }

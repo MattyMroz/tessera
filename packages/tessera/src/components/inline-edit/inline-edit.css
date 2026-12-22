@@ -1,2 +1,19 @@
 @layer components {
+  [data-component='inline-edit'] {
+    display: inline-flex;
+    align-items: baseline;
+  }
+
+  [data-component='inline-edit'][data-lines='many'] {
+    display: flex;
+  }
+
+  [data-component='inline-edit'] > [data-slot='tools'] {
+    display: inline-grid;
+    grid-auto-flow: column;
+    align-items: center;
+    align-self: center;
+    align-content: center;
+    gap: var(--ts-space-segment);
+  }
 }

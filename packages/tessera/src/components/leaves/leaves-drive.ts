@@ -5,7 +5,7 @@ import { THEME_CONFIG } from '../../theme/theme'
 import { arrange, floatingBox, type Arrangement, type Frame, type LeastSize } from './leaves-arrange'
 import { connectCarry, type CarryControl, type CarryPills } from './leaves-carry'
 import { cycleLeaves, enterLeaf, HANDLE, isShown, LEAF, PANE, regionsIn, stepRegions, TAB, targetOf } from './leaves-focus'
-import { leafOf, total, type DropTarget, type LeavesAxis, type LeavesLayout } from './leaves-layout'
+import { isBare, leafOf, total, type DropTarget, type LeavesAxis, type LeavesLayout } from './leaves-layout'
 import { connectResize, type ResizeControl } from './leaves-resize'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -44,6 +44,7 @@ export type LeavesControl = {
   change(layout: LeavesLayout, news?: string, focus?: string): void
   press(event: KeyboardEvent): void
   finalFocus(): HTMLElement | true
+  openMenu(handle: HTMLElement): void
   holdEdge(handle: HTMLElement | null): (() => void) | undefined
 }
 
@@ -107,6 +108,7 @@ export function createLeaves(): LeavesControl {
   const measureTabs = (root: HTMLElement): readonly TabsOfLeaf[] => {
     const changed = [...root.querySelectorAll<HTMLElement>(LEAF)].flatMap((leaf): TabsOfLeaf[] => {
       const list = leaf.querySelector<HTMLElement>(LIST)
+      if (!list) wanted.delete(leaf)
       return list && isShown(leaf) && wanted.get(leaf)?.text !== list.textContent ? [{ leaf, list }] : []
     })
     for (const { leaf } of changed) {
@@ -120,7 +122,10 @@ export function createLeaves(): LeavesControl {
 
   const fitNames = (leaf: HTMLElement, width: number, active: string): void => {
     const room = wanted.get(leaf)
-    if (!room) return
+    if (!room) {
+      leaf.removeAttribute(NAMES)
+      return
+    }
     const free = width - frame.bar - rim - rim
     const icons = (room.widths.size - 1) * (frame.bar - rim - rim + room.gap)
     const name = Math.min(room.widths.get(active) ?? 0, frame.bar * LEAST_NAME)
@@ -155,7 +160,7 @@ export function createLeaves(): LeavesControl {
       const leaf = leafOf(layout, element.dataset.pane ?? '')
       const box = leaf && boxOf(layout, leaf.id)
       if (!box) continue
-      const bar = leaf.bar === 'hidden' ? 0 : frame.bar
+      const bar = isBare(leaf) ? 0 : frame.bar
       write(element, { ...box, y: box.y + bar, height: Math.max(0, box.height - bar) })
     }
     for (const element of root.querySelectorAll<HTMLElement>(HANDLE)) {
@@ -310,6 +315,10 @@ export function createLeaves(): LeavesControl {
       const target = host && moved !== undefined ? targetOf(host, moved) : undefined
       moved = undefined
       return target ?? true
+    },
+    openMenu(handle) {
+      const { left, bottom } = handle.getBoundingClientRect()
+      handle.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, clientX: left, clientY: bottom }))
     },
     holdEdge: (handle) => (handle ? followDrags(handle, (event) => drive?.resize.grab(handle, event)) : undefined),
   }

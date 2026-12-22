@@ -18,6 +18,8 @@ const MEASURING_FILES = [
   'behavior/title-when-cut.ts',
   'components/bento/bento-travel.ts',
   'components/color-picker/color-picker-drive.ts',
+  'components/expandable-text/expandable-text-cut.ts',
+  'components/image-compare/image-compare-drag.ts',
   'components/menu/submenu-pointer.ts',
   'components/menubar/bar-overflow.ts',
   'components/number-field/number-field-scrub.ts',

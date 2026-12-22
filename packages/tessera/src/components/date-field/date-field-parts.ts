@@ -244,10 +244,6 @@ export function writeTime(time: string, locale: string): string {
   return formatOf(locale, SHORT_TIME).format(Date.UTC(LEAP_YEAR, 0, 1, 0, minutesOf(time)))
 }
 
-export function blankTime(locale: string): string {
-  return `${blankOf('hour', locale)}:${blankOf('minute', locale)}`
-}
-
 // ── Texts ─────────────────────────────────────────────────────────────────────
 
 export function writeValue(value: string, locale: string): string {

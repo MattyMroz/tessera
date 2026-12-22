@@ -4,6 +4,7 @@ import { arrange, edgesOf, type Frame, type LeastSize } from './leaves-arrange'
 import { previewOf, towards, zoneAt } from './leaves-drop'
 import {
   closePane,
+  completed,
   dropPane,
   evenSplit,
   leafOf,
@@ -61,7 +62,7 @@ function problemsOf(layout: LeavesLayout): string[] {
     if (node.type === 'leaf') {
       if (node.panes.length === 0) problems.push(`empty leaf ${node.id}`)
       if (!node.panes.includes(node.active)) problems.push(`${node.id} shows a pane it does not hold`)
-      if (node.panes.includes(layout.main) && node.panes.length > 1) problems.push('tabs beside the main pane')
+      if (node.panes.length > 1 && node.bar === 'hidden') problems.push(`tabs without a bar in ${node.id}`)
       return
     }
     if (node.children.length < 2) problems.push(`split ${node.id} with ${node.children.length} children`)
@@ -95,6 +96,11 @@ const START: LeavesLayout = {
   },
 }
 
+const START_WITH_A_BAR: LeavesLayout = {
+  ...START,
+  root: { ...START.root, children: leavesOf(START.root).map((leaf) => (leaf.id === 'centre' ? { ...leaf, bar: 'labels' } : leaf)) } as LayoutNode,
+}
+
 function randomTarget({ from, below }: Random, layout: LeavesLayout): DropTarget {
   const leaf = from(leavesOf(layout.root)).id
   const side = from(SIDES)
@@ -125,7 +131,7 @@ function changed(random: Random, layout: LeavesLayout): LeavesLayout {
 function walks(check: (layout: LeavesLayout, random: Random) => void): void {
   for (let seed = 1; seed <= RUNS; seed += 1) {
     const random = randomFrom(seed)
-    let layout = frozen(START)
+    let layout = frozen(seed % 2 === 0 ? START : START_WITH_A_BAR)
     for (let step = 0; step < STEPS; step += 1) {
       layout = frozen(changed(random, layout))
       check(layout, random)
@@ -144,10 +150,20 @@ it('keeps every rule of a layout through random moves without changing the layou
 })
 
 it('reads every random layout back from its text without a change', () => {
+  const rounded = (layout: LeavesLayout): unknown => JSON.parse(JSON.stringify(layout), (_, value: unknown) => (typeof value === 'number' ? Number(value.toFixed(9)) : value))
   walks((layout) => {
-    const read = repairLayout(JSON.parse(JSON.stringify(layout)), START, PANES)
-    expect(leavesOf(read.root)).toEqual(leavesOf(layout.root))
-    expect(read.closed).toEqual(layout.closed)
+    const whole = completed(layout, PANES)
+    expect(rounded(repairLayout(JSON.stringify(whole), START, PANES))).toEqual(rounded(whole))
+  })
+})
+
+it('reads a random layout with a lost pane and shows every pane of the first layout that is not closed', () => {
+  walks((layout, random) => {
+    const lost = random.from(PANES.filter((pane) => pane !== layout.main))
+    const saved = JSON.stringify(completed(layout, PANES)).replaceAll(`"${lost}"`, '"gone"')
+    const read = repairLayout(saved, START, PANES)
+    expect(problemsOf(read)).toEqual([])
+    expect(panesOf(read).includes(lost)).toBe(panesOf(START).includes(lost))
   })
 })
 
@@ -155,7 +171,7 @@ it('shows the preview exactly where the pane lands, for random layouts, frames a
   let landed = 0
   walks((layout, random) => {
     const frame = randomFrame(random)
-    const pane = random.from(panesOf(layout).filter((open) => open !== layout.main).concat('files'))
+    const pane = random.from([...panesOf(layout), 'files'])
     const places = arrange(layout, least, frame)
     const point = { x: random.below(frame.width), y: random.below(frame.height) }
     const target = zoneAt(point, { layout, pane, frame, places, tabs: () => [], mirrored: false })?.target

@@ -1,2 +1,39 @@
 @layer components {
+  [data-component='cycle-button'] > [data-slot='label'],
+  [data-component='cycle-button'] > [data-slot='icon'] {
+    display: flex;
+    align-self: stretch;
+    gap: var(--ts-size-label-gap);
+  }
+
+  [data-component='cycle-button'] [data-slot='drum'] {
+    display: grid;
+    flex: 1 1 auto;
+    grid-template-rows: 100%;
+    justify-items: center;
+  }
+
+  [data-component='cycle-button'][data-dots] [data-slot='drum'] {
+    justify-items: start;
+  }
+
+  [data-component='cycle-button'] [data-slot='face'] {
+    display: flex;
+    grid-column: 1;
+    grid-row: 1;
+    align-items: center;
+    gap: var(--ts-size-gap);
+  }
+
+  [data-component='cycle-button'] [data-slot='face'] > [data-slot='icon'] {
+    flex: none;
+  }
+
+  [data-component='cycle-button'] [data-slot='dots'] {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-self: center;
+    gap: var(--ts-space-segment);
+  }
 }

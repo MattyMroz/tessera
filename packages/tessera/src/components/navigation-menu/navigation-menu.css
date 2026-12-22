@@ -1,2 +1,96 @@
 @layer components {
+  [data-component='navigation-menu'][data-slot='bar'] {
+    display: flex;
+    flex: 1;
+    justify-content: space-between;
+    align-items: center;
+    align-self: stretch;
+    gap: var(--ts-space-group);
+  }
+
+  [data-component='navigation-menu'][data-room='list'] {
+    justify-content: flex-end;
+  }
+
+  [data-component='navigation-menu'] > [data-slot='lane'] {
+    display: flex;
+    flex: none;
+  }
+
+  [data-component='navigation-menu'] > [data-slot='lane'] > [data-slot='items'],
+  [data-component='navigation-menu'] > [data-slot='end'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ts-space-inset);
+  }
+
+  [data-component='navigation-menu'] > [data-slot='end'] {
+    gap: var(--ts-space-group);
+  }
+
+  [data-component='navigation-menu'] > [data-slot='menu'] {
+    display: none;
+  }
+
+  [data-component='navigation-menu'][data-room='list'] > [data-slot='menu'] {
+    display: flex;
+  }
+
+  [data-component='navigation-menu'][data-room='list'] > [data-slot='lane'],
+  [data-component='navigation-menu'][data-room='list'] > [data-slot='end'] {
+    display: none;
+  }
+
+  [data-component='navigation-menu'] [data-slot='content'] {
+    display: grid;
+    grid-template-columns: 1fr auto;
+  }
+
+  [data-component='navigation-menu'] [data-slot='groups'] {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--ts-space-inset);
+  }
+
+  [data-component='navigation-menu'] [data-slot='group'] {
+    display: flex;
+    flex: auto;
+    flex-direction: column;
+  }
+
+  [data-component='navigation-menu'][data-panel='wide'] [data-slot='group'] {
+    flex: 1;
+  }
+
+  [data-component='navigation-menu'] [data-slot='aside'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ts-space-inset);
+  }
+
+  [data-component='navigation-menu'] [data-slot='footer'] {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: var(--ts-space-inset) var(--ts-space-card);
+  }
+
+  [data-component='navigation-menu'][data-slot='list'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ts-space-group);
+  }
+
+  @container (inline-size < 400px) {
+    [data-component='navigation-menu']:not([data-room]) > [data-slot='menu'] {
+      display: flex;
+    }
+
+    [data-component='navigation-menu']:not([data-room]) > [data-slot='lane'],
+    [data-component='navigation-menu']:not([data-room]) > [data-slot='end'] {
+      display: none;
+    }
+  }
 }

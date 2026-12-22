@@ -63,7 +63,7 @@ const FACTS: Readonly<Record<PillarName, Omit<Pillar, 'name'>>> = {
     title: 'Focus',
     text: 'One ring, drawn only while you use the keyboard.',
     axes: [],
-    ready: false,
+    ready: true,
   },
   motion: {
     title: 'Motion',

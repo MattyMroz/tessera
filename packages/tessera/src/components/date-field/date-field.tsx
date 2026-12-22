@@ -27,13 +27,12 @@ import { Pill } from '../../sliding/pill-element'
 import { Button } from '../button/button'
 import { Calendar, CalendarRange, type CalendarLabels, type CalendarLook, type CalendarSpan } from '../calendar/calendar'
 import { todayText } from '../calendar/calendar-dates'
-import { Field, FieldLabel } from '../field/field'
+import { Listbox } from '../listbox/listbox'
 import { Popover, PopoverTrigger } from '../popover/popover'
-import { Select, SelectContent, SelectItem, SelectTrigger } from '../select/select'
+import { ScrollArea } from '../scroll-area/scroll-area'
 import { SWAP_IN, SWAP_OUT } from '../select/value-swap'
 import {
   blankOf,
-  blankTime,
   draftOf,
   draftTime,
   endsOf,
@@ -391,7 +390,7 @@ function TypedField({ input, form, disabled, off, box, popup, open, onLeave, chi
       data-variant="field"
       data-focus="outer"
     >
-      {children(id, invalid)}
+      <span data-slot="viewport">{children(id, invalid)}</span>
       <input
         {...wired}
         {...form}
@@ -502,30 +501,23 @@ function DatePopup({ label, popup, anchor, children }: DatePopupProps) {
 type TimesProps = { readonly label: string; readonly step: number; readonly time: string; readonly locale: string; readonly onChoose: (time: string) => void }
 
 function Times({ label, step, time, locale, onChoose }: TimesProps) {
-  const times = timesOf(step, time).map((option) => ({ option, text: writeTime(option, locale) }))
-  const room = times.map(({ text }) => text).join('\n')
-  const shown = (
-    <span data-slot="time">
-      {time !== '' && writeTime(time, locale)}
-      <span data-slot="room" aria-hidden="true">
-        {room}
-      </span>
-    </span>
-  )
+  const options = timesOf(step, time).map((value) => ({ value, label: writeTime(value, locale) }))
   return (
-    <Field>
-      <FieldLabel>{label}</FieldLabel>
-      <Select value={time === '' ? null : time} onValueChange={(next) => next !== null && onChoose(next)}>
-        <SelectTrigger variant="soft" placeholder={blankTime(locale)} labels={{ [time]: shown }} />
-        <SelectContent>
-          {times.map(({ option, text }) => (
-            <SelectItem key={option} value={option}>
-              {text}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-    </Field>
+    <div data-slot="times">
+      <span data-slot="room" aria-hidden="true">
+        {options.map((option) => option.label).join('\n')}
+      </span>
+      <div data-slot="column">
+        <span data-recipe="text" data-variant="label" data-slot="heading" aria-hidden="true">
+          {label}
+        </span>
+        <ScrollArea aria-label={label}>
+          <div data-slot="list">
+            <Listbox key={time === '' ? 'blank' : 'set'} aria-label={label} options={options} value={time === '' ? null : time} onValueChange={onChoose} />
+          </div>
+        </ScrollArea>
+      </div>
+    </div>
   )
 }
 
@@ -555,18 +547,15 @@ function Presets({ label, presets, chosen, onChoose }: PresetsProps) {
   )
 }
 
-type FootProps = { readonly clearLabel: string | undefined; readonly empty: boolean; readonly onClear: () => void; readonly children?: ReactNode }
+type FootProps = { readonly clearLabel: string | undefined; readonly empty: boolean; readonly onClear: () => void }
 
-function Foot({ clearLabel, empty, onClear, children }: FootProps) {
-  if (clearLabel === undefined && !children) return null
+function Foot({ clearLabel, empty, onClear }: FootProps) {
+  if (clearLabel === undefined) return null
   return (
     <div data-slot="foot">
-      {children}
-      {clearLabel !== undefined && (
-        <Button data-slot="clear" disabled={empty} onClick={onClear}>
-          {clearLabel}
-        </Button>
-      )}
+      <Button disabled={empty} onClick={onClear}>
+        {clearLabel}
+      </Button>
     </div>
   )
 }
@@ -609,6 +598,7 @@ export function DateField({
   const box = useRef<HTMLDivElement>(null)
   const popup = useRef<HTMLDivElement>(null)
   const shown = valueOf(draft, pattern) === current ? draft : draftOf(current, periods)
+  const day = valueOf(shown, patternOf(locale, false))
   const step = timeStep ?? QUARTER
   const off = isOff(current, { min, max }, isDisabled)
   const form: FormProps = timed
@@ -631,8 +621,8 @@ export function DateField({
     change(next)
     if (done) toggle(false)
   }
-  const chooseDay = (day: string): void => {
-    const next = { ...shown, ...draftOf(day, null) }
+  const chooseDay = (picked: string): void => {
+    const next = { ...shown, ...draftOf(picked, null) }
     choose(timed && draftTime(shown, periods) === '' ? withTime(next, timeFrom(new Date(), step), periods) : next, !timed)
   }
 
@@ -685,21 +675,30 @@ export function DateField({
         />
         {names && (
           <DatePopup label={names.open} popup={popup} anchor={variant === 'button' ? undefined : box}>
-            <Calendar
-              locale={locale}
-              labels={names}
-              min={min}
-              max={max}
-              isDisabled={isDisabled}
-              weekStart={weekStart}
-              weekLabel={weekLabel}
-              today={today}
-              value={valueOf(shown, patternOf(locale, false))}
-              onValueChange={chooseDay}
-            />
-            <Foot clearLabel={clearLabel} empty={isBlank(shown)} onClear={() => choose({}, true)}>
-              {timed && <Times label={timeLabel} step={step} time={draftTime(shown, periods)} locale={locale} onChoose={(time) => choose(withTime(shown, time, periods), false)} />}
-            </Foot>
+            <div data-slot="choices">
+              <Calendar
+                locale={locale}
+                labels={names}
+                min={min}
+                max={max}
+                isDisabled={isDisabled}
+                weekStart={weekStart}
+                weekLabel={weekLabel}
+                today={today}
+                value={day}
+                onValueChange={chooseDay}
+              />
+              {timed && (
+                <Times
+                  label={timeLabel}
+                  step={step}
+                  time={draftTime(shown, periods)}
+                  locale={locale}
+                  onChoose={(time) => choose(withTime(shown, time, periods), day !== '')}
+                />
+              )}
+            </div>
+            <Foot clearLabel={clearLabel} empty={isBlank(shown)} onClear={() => choose({}, true)} />
           </DatePopup>
         )}
       </Popover>

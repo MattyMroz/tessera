@@ -5,7 +5,7 @@ import { Text } from '@mattymroz/tessera/text'
 import { mangashift } from '@mattymroz/tessera/theme/mangashift'
 import type { Choices } from '@mattymroz/tessera/theme/theme'
 import { useTheme } from '@mattymroz/tessera/theme/use-theme'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Bullets } from '../page-parts'
 import { Bench } from './bench'
 import { ACCENT_USES, NOW, type Draft } from './color-drafts'
@@ -63,7 +63,8 @@ export function ShareOfAccent({ share }: { readonly share: number | undefined })
 export function ColorShare() {
   const mode = usePageMode()
   const accent = useSampleAccent()
-  const [probe, share] = useAccentShare()
+  const host = useRef<HTMLDivElement>(null)
+  const share = useAccentShare(host)
   const [step, setStep] = useState(FIRST_SHOWN)
   const { draft, dose, gray } = PORTIONS[step] ?? PORTIONS[0]
 
@@ -72,11 +73,10 @@ export function ColorShare() {
       <Bench
         drawing={
           <Scope className="overflow-clip" paint={{ borderRadius: '--ts-space-card', boxShadow: '--ts-depth-base-shadow' }}>
-            <ColorScope mode={mode} accent={gray ? 'contrast' : accent} values={draft.values} data-recipe="surface" data-variant="page">
+            <ColorScope ref={host} mode={mode} accent={gray ? 'contrast' : accent} values={draft.values} data-recipe="surface" data-variant="page">
               <Scope values={draft.inner}>
                 <LibraryScene name="how much accent" dose={dose} />
               </Scope>
-              {probe}
             </ColorScope>
           </Scope>
         }

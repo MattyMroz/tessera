@@ -50,6 +50,8 @@
 
     & [data-slot='face'] > [data-slot='icon'] > svg,
     & [data-slot='face'] > [data-slot='icon'] > [data-slot='turn'] > svg,
+    & [data-slot='face'] > [data-slot='icon'] > [data-slot='mark'],
+    & [data-slot='face'] > [data-slot='icon'] > [data-slot='mark'] > svg,
     & [data-slot='face'] > [data-slot='icon'] > [data-slot='stop'] > svg {
       display: block;
       inline-size: 100%;
@@ -79,13 +81,13 @@
       transition: translate var(--ts-motion-duration-draw-out) var(--ts-motion-ease-draw);
     }
 
-    & [data-slot='face'][data-face='done'] > [data-slot='icon'] > svg {
+    & [data-slot='face'][data-face='done'] > [data-slot='icon'] > [data-slot='mark'] {
       translate: 100% 0;
       transition: translate var(--ts-motion-duration-draw-out) var(--ts-motion-ease-draw);
     }
 
     & [data-slot='face'][data-face='done'][data-place='now'] > [data-slot='icon'],
-    & [data-slot='face'][data-face='done'][data-place='now'] > [data-slot='icon'] > svg {
+    & [data-slot='face'][data-face='done'][data-place='now'] > [data-slot='icon'] > [data-slot='mark'] {
       translate: none;
       transition: translate var(--ts-motion-duration-draw-in) var(--ts-motion-ease-draw) var(--ts-motion-duration-press-in);
     }

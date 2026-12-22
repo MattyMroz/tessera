@@ -144,7 +144,15 @@ export function ActionButton({
       <Face of="working" shown={shown} icon={<Turning stopLabel={stopLabel} />} trail={clock && !bare ? <Clock running={working} /> : undefined}>
         {bare ? undefined : workingLabel}
       </Face>
-      <Face of="done" shown={shown} icon={<Check />}>
+      <Face
+        of="done"
+        shown={shown}
+        icon={
+          <span data-slot="mark">
+            <Check />
+          </span>
+        }
+      >
         {bare ? undefined : doneLabel}
       </Face>
       <Face of="failed" shown={shown} icon={<CircleAlert />}>

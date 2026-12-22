@@ -41,6 +41,10 @@ const NO_TRIAL: PillarOverrides = {
   '--_draft-button-glow': 'initial',
 }
 
+export function AccentScope({ accent, ...div }: Omit<ColorScopeProps, 'mode' | 'values'>) {
+  return <ColorScope {...div} mode={usePageMode()} accent={accent} />
+}
+
 export function ColorScope({ mode, accent, values, ...div }: ColorScopeProps) {
   const { choices } = useTheme(mangashift)
   const chosen = accent ?? choices.accent

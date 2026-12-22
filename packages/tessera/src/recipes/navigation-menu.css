@@ -1,2 +1,135 @@
 @layer components {
+  [data-recipe='navigation-menu'][data-slot='bar'] {
+    container-type: inline-size;
+    min-inline-size: 0;
+
+    & > [data-slot='lane'] {
+      position: relative;
+    }
+
+    & [data-slot='items'] {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    & [data-slot='item'] {
+      margin: 0;
+      border: 0;
+      background: transparent;
+      appearance: none;
+      pointer-events: auto;
+    }
+
+    & [data-slot='item']:is([aria-expanded='true'], [aria-current='true']) {
+      color: var(--ts-color-label);
+    }
+
+    & [data-slot='item'] > [data-slot='icon'] {
+      color: var(--ts-color-tertiary-label);
+      transition: rotate var(--ts-motion-duration-choice) var(--ts-motion-ease-standard);
+    }
+
+    & [data-slot='item'][aria-expanded='true'] > [data-slot='icon'] {
+      rotate: var(--ts-motion-flip);
+    }
+  }
+
+  [data-recipe='navigation-menu'][data-slot='hanger'] {
+    inline-size: max-content;
+
+    & > [data-slot='panel'] {
+      --_pad: calc(var(--ts-shape-inset) - var(--ts-shape-stroke));
+      --_overhang: calc(var(--ts-shape-inset) + var(--ts-space-card-small) - var(--ts-shape-control-side));
+      --_shift: calc((var(--ts-space-card) + var(--ts-space-dialog)) * var(--ts-motion-press-stretch));
+      --_back: calc((var(--ts-space-card) + var(--ts-space-dialog)) * var(--ts-motion-press-stretch) * -1);
+      inset-inline-start: calc(-1 * var(--_overhang));
+      padding: 0;
+    }
+
+    &[data-panel='wide'] > [data-slot='panel'] {
+      box-sizing: border-box;
+      inline-size: calc(var(--anchor-width) + var(--_overhang) + var(--_overhang));
+      max-inline-size: none;
+    }
+
+    & [data-slot='view'] {
+      position: relative;
+      overflow: clip;
+    }
+
+    & [data-slot='content'] {
+      box-sizing: border-box;
+      inline-size: max-content;
+      min-inline-size: 100%;
+      max-inline-size: var(--available-width);
+      padding: var(--_pad);
+      outline: none;
+      transition: translate var(--ts-motion-duration-choice) var(--ts-motion-ease-out), opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-out) var(--ts-motion-duration-press-in);
+    }
+
+    &[data-panel='wide'] [data-slot='content'] {
+      inline-size: 100%;
+    }
+
+    & [data-slot='content'][data-ending-style] {
+      right: 0;
+      opacity: 0;
+      transition: translate var(--ts-motion-duration-choice) var(--ts-motion-ease-out), opacity var(--ts-motion-duration-follow) var(--ts-motion-ease-out);
+    }
+
+    & > [data-way] [data-slot='content'][data-starting-style] {
+      opacity: 0;
+    }
+
+    & > [data-way='forward'] [data-slot='content'][data-starting-style],
+    & > [data-way='backward'] [data-slot='content'][data-ending-style] {
+      translate: var(--_shift) 0;
+    }
+
+    & > [data-way='backward'] [data-slot='content'][data-starting-style],
+    & > [data-way='forward'] [data-slot='content'][data-ending-style] {
+      translate: var(--_back) 0;
+    }
+
+    &[data-panel='item'] [data-slot='group'] {
+      max-inline-size: var(--ts-type-measure-narrow);
+    }
+
+    & [data-slot='aside'],
+    & [data-slot='footer'] {
+      box-sizing: border-box;
+      padding: var(--ts-space-card-small);
+      border-radius: var(--ts-shape-control-radius);
+      corner-shape: var(--ts-shape-control-corner);
+      background: color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-rest) * 100%), transparent);
+    }
+
+    & [data-slot='aside'] {
+      inline-size: calc(var(--ts-type-measure-min) + var(--ts-type-measure-min));
+      margin-inline-start: var(--ts-space-group);
+    }
+
+    & [data-slot='footer'] {
+      margin-block-start: var(--ts-space-group);
+    }
+  }
+
+  [data-recipe='navigation-menu'][data-slot='list'] {
+    margin-inline: calc(-1 * var(--ts-space-card-small));
+
+    & [data-slot='footer'] {
+      padding-inline: var(--ts-space-card-small);
+      color: var(--ts-color-label);
+    }
+  }
+
+  [data-recipe='navigation-menu'] [data-slot='group'] > [data-slot='heading'] {
+    padding-inline: var(--ts-space-card-small);
+  }
+
+  [dir='rtl'] [data-recipe='navigation-menu'][data-slot='hanger'] > [data-slot='panel'] {
+    --_shift: calc((var(--ts-space-card) + var(--ts-space-dialog)) * var(--ts-motion-press-stretch) * -1);
+    --_back: calc((var(--ts-space-card) + var(--ts-space-dialog)) * var(--ts-motion-press-stretch));
+  }
 }

@@ -118,12 +118,16 @@
       translate: -100% 0;
     }
 
-    & [data-slot='tick'] > svg {
+    & [data-slot='tick'] > [data-slot='mark'] {
       display: block;
-      inline-size: 100%;
-      block-size: 100%;
-      stroke-width: var(--ts-size-icon-stroke);
       translate: 100% 0;
+    }
+
+    & [data-slot='mark'] > svg {
+      display: block;
+      inline-size: var(--ts-size-icon);
+      block-size: var(--ts-size-icon);
+      stroke-width: var(--ts-size-icon-stroke);
     }
 
     &[data-status] [data-slot='cell'] {
@@ -157,7 +161,7 @@
     }
 
     &[data-status='verified'] [data-slot='tick'],
-    &[data-status='verified'] [data-slot='tick'] > svg {
+    &[data-status='verified'] [data-slot='tick'] > [data-slot='mark'] {
       translate: none;
       transition: translate var(--ts-motion-duration-draw-in) var(--ts-motion-ease-draw);
       transition-delay: calc(var(--_turn) + var(--ts-motion-duration-press-in));

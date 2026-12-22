@@ -2,9 +2,9 @@
 
 import { Text } from '@mattymroz/tessera/text'
 import { COLOR_PAIRS, LEAST } from '@mattymroz/tessera/theme/color-spec'
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { ACCENT_USES, DARK, LIGHT, NOW, PILLS, type Draft } from './color-drafts'
-import { differencesIn, shownPoints, shownRatio, useAccentShare, useColorProbe, type Differences } from './color-measure'
+import { differencesIn, shownPoints, shownRatio, useAccentShare, useColorReading, type Differences } from './color-measure'
 import { ChoiceScene, LibraryScene, WorkScene } from './color-scenes'
 import { ColorScope, usePageMode, type Mode } from './color-scope'
 import { ShareOfAccent, useSampleAccent } from './color-share'
@@ -72,13 +72,13 @@ function Screen({ children }: { readonly children: ReactNode }) {
 type SampleProps = { readonly mode: Mode; readonly draft: Draft; readonly name: string; readonly figures: readonly Figure[]; readonly scene: typeof WorkScene }
 
 function Sample({ mode, draft, name, figures, scene: Scene }: SampleProps) {
-  const [probe, differences] = useColorProbe(readFigures)
+  const host = useRef<HTMLDivElement>(null)
+  const differences = useColorReading(host, readFigures, 'calm')
   return (
     <div className="flex w-full flex-col items-stretch gap-4 self-start">
       <Screen>
-        <ColorScope mode={mode} values={draft.values} data-recipe="surface" data-variant="page">
+        <ColorScope ref={host} mode={mode} values={draft.values} data-recipe="surface" data-variant="page">
           <Scene name={name} />
-          {probe}
         </ColorScope>
       </Screen>
       <Figures figures={figures} differences={differences} />
@@ -92,15 +92,15 @@ function Sample({ mode, draft, name, figures, scene: Scene }: SampleProps) {
 function UseSample({ draft, name }: { readonly draft: Draft; readonly name: string }) {
   const mode = usePageMode()
   const accent = useSampleAccent()
-  const [probe, share] = useAccentShare()
+  const host = useRef<HTMLDivElement>(null)
+  const share = useAccentShare(host)
   return (
     <div className="flex w-full flex-col items-stretch gap-4 self-start">
       <Screen>
-        <ColorScope mode={mode} accent={accent} values={draft.values} data-recipe="surface" data-variant="page">
+        <ColorScope ref={host} mode={mode} accent={accent} values={draft.values} data-recipe="surface" data-variant="page">
           <Scope values={draft.inner}>
             <LibraryScene name={name} />
           </Scope>
-          {probe}
         </ColorScope>
       </Screen>
       <ShareOfAccent share={share} />

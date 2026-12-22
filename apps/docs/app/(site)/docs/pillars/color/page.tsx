@@ -3,6 +3,7 @@ import { ColorAccents } from '../../../../../site/pillars/color-accents'
 import { ColorChange } from '../../../../../site/pillars/color-change'
 import { ColorChecks } from '../../../../../site/pillars/color-checks'
 import { ColorNames } from '../../../../../site/pillars/color-names'
+import { DO_AND_DONT } from '../../../../../site/pillars/color-pairs'
 import { ColorPreview } from '../../../../../site/pillars/color-preview'
 import { ColorRoles } from '../../../../../site/pillars/color-roles'
 import { ColorShare } from '../../../../../site/pillars/color-share'
@@ -28,7 +29,7 @@ export default function ColorPage() {
       preview={<ColorPreview />}
       rule={{ text: 'A color is named after its job, so one change reaches every place that has this job.', content: <ColorNames /> }}
       lessons={LESSONS}
-      pairs={[]}
+      pairs={DO_AND_DONT}
       versions={<ColorVersions />}
       values={COLOR_VALUES}
       change={{ text: 'These three change this whole site and stay in this browser.', content: <ColorChange /> }}

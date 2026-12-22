@@ -178,6 +178,7 @@ export function PasswordField({
           onMouseDown?.(event)
           watch(event)
         }}
+        data-password-field="input"
         render={
           <Input
             {...(size ? { size } : {})}

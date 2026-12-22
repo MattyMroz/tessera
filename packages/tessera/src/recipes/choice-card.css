@@ -1,6 +1,6 @@
 @layer components {
   [data-recipe='choice-card'] {
-    --_step: var(--ts-state-rest);
+    --_step: var(--ts-state-indicator-track);
     --_risen: 0;
     position: relative;
     isolation: isolate;
@@ -42,7 +42,7 @@
     }
 
     & > [data-slot='plate'] > [data-slot='rise']::before {
-      background: color-mix(in oklab, var(--ts-state-ink) calc(var(--_risen) * 100%), var(--ts-depth-raised-bg));
+      background: color-mix(in oklab, var(--ts-state-ink) calc(var(--_risen) * 100%), var(--ts-state-selected-pill));
     }
 
     &:has(> [aria-checked='true']) > [data-slot='plate'] > [data-slot='rise'] {
@@ -51,13 +51,13 @@
 
     @media (hover: hover) {
       &:hover:not(:has(> [data-disabled])) {
-        --_step: var(--ts-state-hover);
+        --_step: calc(var(--ts-state-indicator-track) + var(--ts-state-hover) - var(--ts-state-rest));
       }
     }
 
     &:has(> [data-slot='box'][data-pressing]) {
-      --_step: var(--ts-state-press);
-      --_risen: var(--ts-state-rest);
+      --_step: calc(var(--ts-state-indicator-track) + var(--ts-state-press) - var(--ts-state-rest));
+      --_risen: var(--ts-state-indicator-track);
     }
 
     &:has(> [data-slot='box']) {

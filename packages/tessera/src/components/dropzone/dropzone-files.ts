@@ -1,6 +1,6 @@
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-export type FileProblem = 'type' | 'size' | 'count'
+export type FileProblem = 'folder' | 'type' | 'size' | 'count'
 
 export type FileRejection = { readonly file: File; readonly problem: FileProblem }
 
@@ -10,6 +10,8 @@ export type FileLimits = {
   readonly maxFiles?: number | undefined
 }
 
+export type GivenFiles = { readonly files: readonly File[]; readonly folders?: readonly File[] }
+
 export type SortedFiles = { readonly accepted: readonly File[]; readonly rejected: readonly FileRejection[] }
 
 export type FileName = { readonly start: string; readonly end: string; readonly extension: string }
@@ -17,6 +19,7 @@ export type FileName = { readonly start: string; readonly end: string; readonly 
 // ── Kinds ─────────────────────────────────────────────────────────────────────
 
 const ANY_OF = '/*'
+const PICTURES = 'image/*'
 const LONGEST_EXTENSION = 4
 
 function kindsOf(accept: string | undefined): string[] {
@@ -47,11 +50,15 @@ export function kindNames(accept: string | undefined): string[] {
   return [...new Set(names)].filter((name) => /^[a-z0-9]+$/.test(name) && name.length <= LONGEST_EXTENSION).map((name) => name.toUpperCase())
 }
 
+export function isPicture(preview: string | File | undefined): boolean {
+  return preview instanceof File ? isOfKind(PICTURES, preview.type, '') : preview !== undefined
+}
+
 // ── Files ─────────────────────────────────────────────────────────────────────
 
-export function sortFiles(files: readonly File[], { accept, maxSize, maxFiles }: FileLimits): SortedFiles {
+export function sortFiles({ files, folders = [] }: GivenFiles, { accept, maxSize, maxFiles }: FileLimits): SortedFiles {
   const accepted: File[] = []
-  const rejected: FileRejection[] = []
+  const rejected: FileRejection[] = folders.map((file) => ({ file, problem: 'folder' }))
   for (const file of files) {
     if (!isAccepted(file, accept)) rejected.push({ file, problem: 'type' })
     else if (maxSize !== undefined && file.size > maxSize) rejected.push({ file, problem: 'size' })

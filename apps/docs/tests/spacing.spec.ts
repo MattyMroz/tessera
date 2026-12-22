@@ -10,6 +10,7 @@ const ELEMENT_PAGES = (existsSync(BUILT) ? readdirSync(BUILT) : [])
   .filter((file) => file.endsWith('.html'))
   .map((file) => `/components/${basename(file, '.html')}`)
 const CLICKABLE = "a[href], button, [role='button'], [role='radio'], [role='checkbox'], [role='switch'], [role='tab'], [role='option'], [role='treeitem'], [role^='menuitem']"
+const PILL_ITEM = `[data-slot='row'][data-target], ${CLICKABLE}`
 const MAY_TOUCH = {
   'segments glued into one shape': "[data-surface='joined'] > *",
   'tabs on the edge of one sheet or line': "[role='tab']",
@@ -79,12 +80,13 @@ async function pillGaps(page: Page, scope: Locator): Promise<number[]> {
       const covered = (rect: DOMRect): boolean => rect.left < plate.x + plate.width / 2 && rect.right > plate.x + plate.width / 2 && rect.top < plate.y + plate.height / 2 && rect.bottom > plate.y + plate.height / 2
       const items = [...element.querySelectorAll(clickable)].filter((item) => !item.matches(':disabled, [data-disabled], [aria-disabled="true"]') && item.getBoundingClientRect().width > 0)
       const at = items.findIndex((item) => covered(item.getBoundingClientRect()))
-      const next = at < 0 ? undefined : (items[at + 1] ?? items[at - 1])
+      const outside = (item: Element): boolean => items[at]?.contains(item) === false
+      const next = items.slice(at + 1).find(outside) ?? items.slice(0, Math.max(at, 0)).findLast(outside)
       if (!next) return null
       next.scrollIntoView({ block: 'center' })
       const rect = next.getBoundingClientRect()
       return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
-    }, CLICKABLE)
+    }, PILL_ITEM)
     if (!neighbour) continue
     await page.mouse.move(neighbour.x, neighbour.y)
     await settle(page)

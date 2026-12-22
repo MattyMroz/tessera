@@ -1,2 +1,28 @@
 @layer components {
+  [data-recipe='description-list'] {
+    inline-size: 100%;
+    margin: 0;
+    font-family: var(--ts-type-family-sans);
+    font-size: var(--ts-type-body-size);
+    line-height: var(--ts-type-body-leading);
+
+    & > [data-slot='pair'] {
+      min-inline-size: 0;
+    }
+
+    & > [data-slot='pair'] > [data-slot='label'] {
+      color: var(--ts-color-secondary-label);
+    }
+
+    & > [data-slot='pair'] > [data-slot='value'] {
+      min-inline-size: 0;
+      margin: 0;
+      overflow-wrap: anywhere;
+      font-variant-numeric: tabular-nums;
+    }
+
+    &[data-variant='ends'] > [data-slot='pair'] > [data-slot='value'] {
+      text-align: end;
+    }
+  }
 }

@@ -1,7 +1,7 @@
 import type { Box } from '../../sliding/edges'
 import type { Point } from '../../sliding/targets'
 import { arrange, boxOf, type Arrangement, type Frame, type LeastSize } from './leaves-arrange'
-import { axisOf, dropPane, isFirst, leafOf, leavesOf, type DropTarget, type LeafNode, type LeavesLayout, type LeavesSide } from './leaves-layout'
+import { axisOf, dropPane, isBare, isFirst, leafOf, leavesOf, type DropTarget, type LeafNode, type LeavesLayout, type LeavesSide } from './leaves-layout'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -66,9 +66,12 @@ export function zoneAt(point: Point, { layout, pane, frame, places, tabs, mirror
     .sort((a, b) => a.gap - b.gap)
   if (!found) return undefined
   const { leaf, box, folded, gap } = found
-  const main = leaf.panes.includes(layout.main)
-  const bar = leaf.bar === 'hidden' ? 0 : folded ? box.height : frame.bar
-  if (!main && gap === 0 && point.y < box.y + bar) return { target: { kind: 'into', leaf: leaf.id, index: indexAt(point, tabs(leaf.id), folded === 'columns', mirrored) } }
+  const own = leafOf(layout, pane)
+  const bare = isBare(leaf)
+  const joinable = !own || !isBare(own)
+  const strip = joinable ? box.height : 0
+  const bar = bare ? 0 : folded ? strip : frame.bar
+  if (joinable && gap === 0 && point.y < box.y + bar) return { target: { kind: 'into', leaf: leaf.id, index: indexAt(point, tabs(leaf.id), folded === 'columns', mirrored) } }
 
   const [edge] = [...sidesFrom(point, window)].sort((a, b) => a.away - b.away)
   if (edge && edge.away < EDGE_BAND) return { target: { kind: 'edge', side: edge.side } }
@@ -76,8 +79,9 @@ export function zoneAt(point: Point, { layout, pane, frame, places, tabs, mirror
   const middle = { ...box, y: box.y + bar, height: box.height - bar }
   const side = sideAt(point, middle)
   if (side) return { target: { kind: 'beside', leaf: leaf.id, side } }
-  if (main) return undefined
-  if (leaf.panes.includes(pane)) return { target: { kind: 'into', leaf: leaf.id, index: leaf.panes.indexOf(pane) } }
+  if (bare) return undefined
+  if (leaf === own) return { target: { kind: 'into', leaf: leaf.id, index: leaf.panes.indexOf(pane) } }
+  if (!joinable) return { target: { kind: 'swap', leaf: leaf.id } }
   const joins = point.x < middle.x + middle.width / 2 !== mirrored
   return { target: joins ? { kind: 'into', leaf: leaf.id, index: leaf.panes.length } : { kind: 'swap', leaf: leaf.id }, middle }
 }
@@ -96,7 +100,7 @@ function overlap(start: number, end: number, otherStart: number, otherEnd: numbe
 
 export function towards(layout: LeavesLayout, pane: string, side: LeavesSide): DropTarget | undefined {
   const own = leafOf(layout, pane)
-  if (!own || pane === layout.main) return undefined
+  if (!own) return undefined
   if (own.panes.length > 1) return { kind: 'beside', leaf: own.id, side }
   const { leaves } = arrange(layout, () => NO_SIZE, MAP)
   const box = leaves.get(own.id)?.box
@@ -116,5 +120,6 @@ export function towards(layout: LeavesLayout, pane: string, side: LeavesSide): D
     .filter((leaf) => reach(leaf) > 0)
     .sort((a, b) => reach(b) - reach(a))
   if (!near) return (level ? height < MAP.height : width < MAP.width) ? { kind: 'edge', side } : undefined
-  return near.panes.includes(layout.main) ? { kind: 'beside', leaf: near.id, side } : { kind: 'into', leaf: near.id, index: near.panes.length }
+  const passes = [own, near].some((leaf) => leaf.panes.includes(layout.main) || isBare(leaf))
+  return passes ? { kind: 'beside', leaf: near.id, side } : { kind: 'into', leaf: near.id, index: near.panes.length }
 }

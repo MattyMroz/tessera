@@ -98,14 +98,31 @@ async function labelPlates(page: Page): Promise<LabelPlate[]> {
         const neutralColors = new Set(neutral.map(colorOf))
         const vividColors = new Set(vivid.map(colorOf).filter((color) => !neutralColors.has(color)))
         const fillColors = new Set(fillText.map(colorOf))
+        const windows = new Map<Element, DOMRect | null>()
+        const windowOf = (element: Element): DOMRect | null => {
+          const known = windows.get(element)
+          if (known !== undefined) return known
+          const clip = getComputedStyle(element).overflowX === 'visible' ? null : element.getBoundingClientRect()
+          windows.set(element, clip)
+          return clip
+        }
+        const shows = (element: Element, x: number, y: number): boolean => {
+          for (let node = element.parentElement; node; node = node.parentElement) {
+            const clip = windowOf(node)
+            if (clip && (x < clip.left || x >= clip.right || y < clip.top || y >= clip.bottom)) return false
+          }
+          return x >= 0 && x < innerWidth && y >= 0 && y < innerHeight
+        }
         return [...document.querySelectorAll('[data-recipe="control"] > [data-slot="label"]')].flatMap((label, index) => {
           const control = label.parentElement
-          if (!control || control.closest(':disabled, [aria-disabled="true"], [data-disabled], [aria-hidden="true"]')) return []
+          if (!control) return []
+          const [rect, text] = [control.getBoundingClientRect(), label.getBoundingClientRect()]
+          const beside = { x: rect.left + inset, y: rect.top + rect.height / 2 }
+          const { x, y } = text.left > beside.x + 1 ? beside : { x: text.left + text.width / 2, y: rect.top + inset }
+          if (rect.width === 0 || !shows(control, x, y)) return []
+          if (control.closest(':disabled, [aria-disabled="true"], [data-disabled], [aria-hidden="true"]')) return []
           if (!label.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return []
-          const rect = control.getBoundingClientRect()
-          const [x, y] = [rect.left + inset, rect.top + rect.height / 2]
-          if (rect.width === 0 || !control.contains(document.elementFromPoint(x, y))) return []
-          const [red = 0, green = 0, blue = 0] = context.getImageData(Math.round(x * scale), Math.round(y * scale), 1, 1).data
+          const [red = 0, green = 0, blue = 0] = context.getImageData(Math.floor(x * scale), Math.floor(y * scale), 1, 1).data
           const color = getComputedStyle(label).color
           const filled = control.matches('[data-variant="solid"]') && fillColors.has(color)
           return [{ index, name: `${control.tagName} "${label.textContent?.slice(0, 24)}"`, color, plate: `rgb(${red}, ${green}, ${blue})`, vivid: vividColors.has(color), filled }]

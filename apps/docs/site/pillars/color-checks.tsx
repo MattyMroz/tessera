@@ -143,7 +143,7 @@ function AnswerCell({ answer }: { readonly answer: Answer | undefined }) {
 }
 
 function Answers() {
-  const [probes, readings] = useBothModes(readAnswers)
+  const [probes, readings] = useBothModes(readAnswers, { pace: 'calm' })
   return (
     <>
       {probes}

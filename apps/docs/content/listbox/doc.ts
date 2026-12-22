@@ -29,7 +29,7 @@ export const doc: ComponentDoc = {
       id: 'B',
       demo: 'Track',
       title: 'Track',
-      good: ['White on gray: the choice is seen from across the room.', 'The same pair as in a toggle group, so both can stand in one panel.'],
+      good: ['The choice stands out from the track and is seen from across the room.', 'The same pair as in a toggle group, so both can stand in one panel.'],
       bad: ['On a card it is a box in a box.', 'A long list is a big gray area.'],
     },
     {

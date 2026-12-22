@@ -1,7 +1,7 @@
 ---
 kind: session
 status: in-progress
-updated: 2026-12-22T01:40:19Z
+updated: 2026-12-22T02:02:42Z
 transcript: C:/Users/MattyMroz/.claude/projects/c--Users-MattyMroz-Desktop-PROJECTS-tessera/830dd584-267c-4e2e-827d-0940b9bed8c1.jsonl
 ---
 
@@ -36,7 +36,15 @@ Skutek: (1) wszystkie elementy podstawowe gotowe do oceny; (2) system liści dzi
 
 ### Wytworzone w sesji
 
-Commity lokalne na `feat/slider`, niewysłane: do `47da931` (poprzednie zapisy) i `11ab43d` (dzisiejsza praca). Od `11ab43d` niezapisanych jest tylko to, co wykonawcy zmienili później.
+Commity lokalne na `feat/slider`, niewysłane: do `47da931` (poprzednie zapisy), `11ab43d` (liście, Picture, Bento, nowe drabinki), `1ed72e5` (Tabs z „×”, dwie reguły lintera, krawędź zdjęć), `a41d250` (Counter, Stat, Status dot). Od `a41d250` niezapisane jest tylko to, co wykonawcy zmienili później.
+
+Po 01:40 doszło, wszystko w commitach:
+
+- **Paczka Tabs** od `a3d00c30cc64fcdf0` wpuszczona: „×”, kropka, kółko, wygaszone brzegi, stały promień teczki, pigułki w spoczynku na `left`/`top`.
+- **interfaces.dev przeczytane** i sprawdzone wobec filarów; wynik w `docs/decisions/library.md`, sekcja „Budowa”. Weszły: krawędź tuszu na `Picture`, reguły wtyczki ESLint `no-rebuilt-elements` i `no-touching-controls` (`src/eslint/`, blok `lab/bare-recipes` w `eslint.config.js` i `LAB_BLOCKS`). Do zrobienia: dopisać źródło do skilla `design-rules`.
+- **Counter, Stat, Status dot** zbudowane przeze mnie, strony i dokumenty gotowe; stała `TOO_OFTEN` w `TIME_CONSTANTS`.
+- `_typos.toml`: klasy Unicode w wyrażeniach regularnych nie są literówkami.
+- **Worktree** `.worktrees/feat-display-elements` (gałąź `feat/display-elements` od `1ed72e5`, zablokowana, moja) czeka na wykonawcę; przed użyciem dołączyć w niej `feat/slider`.
 
 Moje po poprzednim zapisie, wszystko w `11ab43d`:
 
@@ -55,10 +63,24 @@ Moje po poprzednim zapisie, wszystko w `11ab43d`:
 Starsze słowa: `docs/reviews/*.md`, poprzednie zapisy i `transcript`. Z tej części sesji, 2026-12-22, dosłownie, najnowsze na końcu:
 
 - „Dark mode ogólnie, jak tutaj masz dark mode, pokazujesz, to tutaj się nie zmienia ten, kurwa, tekst się nie zmienia, bo jest ustawiony na light mode.” → stara strona usunięta, próbki mają własny tryb.
+
 - „Wiesz, trochę śmieszy mnie to, że robisz silnik odstępów, kurwa, a tutaj batony się kurwa nachodzą na siebie, co nie?” (nagłówek: Components i Review) → Nav w rzędzie; strażnik odstępów zlecony testom.
+
 - „https://interfaces.dev/ https://designparser.de/ dam ci jeszcze do tych 9 enginów takie zasady co nie nie wiem moze ci się przdadza do czegoś” → sprawdzić zasady wobec dziewięciu filarów i wpuścić to, czego brakuje.
+
 - „Swoją drogą masz 380 niezakomitowanych zmian.” → commit `11ab43d`; commitować po każdym większym kroku.
+
 - „Kurde, skoro tak ci to przeszkadza, to może weź se tego […] W skill ship i commit. Co nie, w worktree tych wykonawców wypierdol, co nie, no nie wiem. Ty tutaj zarządzasz. W agents repozytorium masz tam tego ship, commit i tam worktree, jak to ma działać.” → odpowiedziałem: obecni wykonawcy kończą w głównym folderze (tylko tam widzi pracę na żywo), a każdy NASTĘPNY wykonawca dostaje własny worktree przez `ship.py worktree`, na stronę wchodzą skończone rzeczy.
+
+- „No bo ship i commit są przetestowane na pewno, to ja wiem. I te hooki, to one są przetestowane. Wszystko to możesz kopiować z tego.” → zgoda na skopiowanie hooków i standardu z repozytorium `agents` (`standard/`); w Tesserze brakuje `ship-push`, `worktree-setup`, `test-weakening` i pełnego strażnika wiadomości; osobny krok, po elementach.
+
+- „Pamiętasz te linki, które ci dałem do tych różnych stron? Warto by jakiegoś, nie wiem, Sonneta puścić […] żeby on znalazł takich więcej tych linków […] agregatorów dobrych praktyk frontendowych […] nie takich, wiesz, AI-slopowych, tylko takich faktycznych, które bazują na matematyce wręcz. […] na przykład jak Apple robi” → Sonnet `a425f3a0b5bc090c4` pisze `docs/research/interface-rules-sources.md`.
+
+- „jeszcze jedna rzecz to z Manga Shiftu ten system tych liści […] to dla mnie jest bardzo ważne, żeby aplikacja mogła na tych liściach bazować i ja mógłbym zmieniać układ całej aplikacji, tak, w zależności od tego, jak bym chciał to sobie układać” → warunek odbioru liści, przekazany wykonawcy w sześciu punktach (cała aplikacja w jednym Leaves, zapis i powrót układu, gotowe układy, zamykanie i przywracanie, wyjmowanie zakładki bez montowania od nowa, najmniejszy przykład kodu).
+
+- „agenta daj, kurde, żeby poprawne logo wymyślił. Jakieś ładne, co nie? Nie musi być T tam, kurde. Tessera jest bardziej takie, że wiesz, że to jest takie, no właśnie, te zaokrąglone, kurde, rogi. Najbardziej mi się podoba ten E i G. Coś w tych jest, ale […] Oba mi się tych w sumie nie podobają, co nie? Coś takiego z pomyślunkiem, to nie musi być kwadrat od razu, tak? Loga są różne. […] W ogóle focus i motion nie są zrobione, jak z czego widzę tutaj w filarach, co nie? Może jakiś jeszcze filar wymyślisz, kto wie? Może filarem będzie właśnie te liście. […] te bento, pudełkowe te rzeczy, nie wiem, jak to się nazywa w sumie.” → agent logo `aa9b0daf10f91a540` (cztery znaki H–K na `/docs/logo`); focus i motion robi wykonawca filarów, potem dziesiąty filar **layout** („układ”: siatka bento, liście, dzielniki).
+
+- „Czy nie mówię, że bez litera T, co nie? Chodzi o to, żeby ona, kurde, reprezentowała, czym jest tessera, tak?” → T dozwolone, warunkiem jest znaczenie; przekazane agentowi.
 
 Wcześniejsze, nadal wiążące: „Nie rób podwójnych […] tych elementów”; „Chyba ikonki też powinny się normalnie w batonie robić”; „Dobrze, ale kurwa 12” (najwyżej około 12 wykonawców); „to nie powinno być ich 90, kurwa, z 80”; „Dark theme trochę mi się nie podoba, bo jest taki za ciemny”; „No chyba, że to są worktree, nie mogę tego patrzeć”; pytania o silniki (dziewięć: kolor, pismo, ruch, odstępy, rozmiar, kształt, głębia, stany, fokus).
 
@@ -76,12 +98,13 @@ Otwartych pytań do niego nie ma; wybory czekające na ocenę są w „Decyzje�
 
 Wszyscy Opus, piszą w głównym folderze bez gita; raport przychodzi w tej sesji i leży w `tmp/reports/<grupa>.md`. Po raporcie: zrzuty, plan do wspólnych plików, `bun run typecheck`, `bunx eslint`, `guard-list.ts`, `contracts.test.ts`, commit skryptem.
 
-- `a3d00c30cc64fcdf0` (pages-c): Tabs; geometria Haza jest na stronie, robi „×”, kropkę i przewijanie wielu zakładek.
+- `aa9b0daf10f91a540` (logo): `site/logos.tsx`, `/docs/logo`; cztery nowe znaki, E i G jako „Earlier”, znak w nagłówku bez zmian do wyboru właściciela.
+- `a425f3a0b5bc090c4` (Sonnet, tylko odczyt i jeden plik): źródła zasad opartych na liczbach. Po raporcie: przeczytać cały plik, piętnaście propozycji sprawdzić wobec filarów, dodać najlepsze adresy do `content/inspiration.ts`, odpowiedzieć właścicielowi.
 - `affe97e5be2da2145` (testy przeglądarkowe, port 4460): dostał też test ściskania ikony, `spacing.spec.ts` (sąsiedzi co najmniej 2 px, pigułki się nie stykają; szkic `gaps.mjs`), Nav w rzędzie; do uruchomienia na świeżej budowie `scale`, `toggle-group`, `button-group`, `lab`, `a11y` po zmianie kolorów; ma pominąć krzyżyki schowanych toastów (`[data-behind]:not([data-expanded])`).
 - `aa2c6211343578d4c` (liście): http://localhost:4450/leaves pokazane właścicielowi; w toku strona elementu, dokument, kontrole; dostał magnes ze Splittera i `followDrags`.
 - `acbab8e605d773634` (more-a): Link i Choice card gotowe; Action button, One-time code w toku.
 - `a275accb93c0bd03a` (kolor): nowe drabinki (ciemna „jak edytor kodu”, jasna „mleko”) są domyślne; przerabia wersje na stronie koloru na „As it was”; czeka zgoda na plan: licznik w wybranym wierszu bierze kolor napisu (`row.css`, `tree.css`; dziś 3,98:1) → zgodzić się.
-- `a3b599f21f2d29818` (filary): strony shape, depth, size, space, state, type istnieją; zostały focus, motion i zebranie wyborów filarów w `/review`.
+- `a3b599f21f2d29818` (filary): strony shape, depth, size, space, state, type gotowe; plan linii teczki wpuszczony; w toku focus, motion (właściciel na nie czeka), potem dziesiąty filar layout (`pillars/layout.css`, liczby `--ts-size-tile-*` i `--ts-size-ratio` przechodzą do niego) i zebranie wyborów filarów w `/review`.
 - `a10ca502e9d8b9936` (more-b): Color picker gotowy; Calendar i Date field w toku. Wyjątki gradientów próbnika (`color-picker.css` linie 5, 131, 135, 139) dopisać do strażnika po raporcie.
 - `ae353731fe8aa5e4b` (more-c): Sheet, Preview card gotowe; Command, Tag field, Dropzone w toku.
 - `a07e0ed6ad4767777` (more-d): Item, Meter (z LevelField) gotowe; Stepper, Rating, Navigation menu, Carousel w toku.
@@ -92,10 +115,12 @@ Skończyli i odebrani dziś: `a1ec3511cda0aeee6` (Number field, Toast, Combobox,
 
 ## Stan pracy
 
-- Elementów jest 87 (66 pierwszych, 21 dalszych bez `setting-row`, z `picture`). Na stronie widać 61; puste miejsca: banner, carousel, chip-group, counter, cycle-button, date-field, description-list, dropzone, duration-field, expandable-text, image-compare, inline-edit, link-field, listbox, navigation-menu, otp-field, password-field, rating, search-field, selection-bar, shortcut-field, sidebar, sortable-list, stat, status-dot, tag-field.
+- Elementów jest 87 (66 pierwszych, 21 dalszych bez `setting-row`, z `picture`). Na stronie widać 70; puste miejsca: banner, carousel, cycle-button, date-field, description-list, dropzone, duration-field, expandable-text, image-compare, inline-edit, link-field, navigation-menu, password-field, selection-bar, shortcut-field, sidebar, sortable-list. Bez wykonawcy są z nich: image-compare, sidebar. Description list, Expandable text i Banner zbudowałem i są na stronie; brakuje im dokumentów w `packages/tessera/docs/`, sekcji skrajności i commita.
+- Maszyna ma zajęte 91 % pamięci (VS Code 9 GB, Edge 4 GB): następnego wykonawcę puścić dopiero, gdy któryś skończy.
+- Do sprawdzenia: w logu strony raz pojawiło się „Hydration failed because the server rendered text didn't match the client”; znaleźć stronę przez `health.mjs`.
 - NOT STARTED:
-  1. Zasady z interfaces.dev (pobrana strona główna; skille i reguły lintera pod `/skills/*`, `/lint-rules/*`, `llms.txt`) wobec dziewięciu filarów i skilla `design-rules`; raport dla właściciela: co mamy, czego brakowało, co weszło.
-  2. Grupa „pokaz”: status-dot, stat, counter, description-list, expandable-text, image-compare, banner. Grupa „powłoka”: sidebar. Zlecić w worktree, gdy zwolni się miejsce.
+  1. Hooki i worktree ze standardu `agents` (zgoda właściciela), osobnym krokiem.
+  2. description-list, expandable-text, image-compare, banner, sidebar: zbudować samemu albo zlecić w worktree, gdy zwolni się pamięć.
   3. Pokaz nowych elementów obok innych na stronie głównej (kontrakt „shows %s beside other elements”), próbnik koloru podpięty do własnego akcentu.
   4. `AGENTS.md` skillem `agents-md`: nagłówki części pliku jako wyjątek od „zero komentarzy”, commity po kroku, praca wielu wykonawców, worktree, Tooltip (kapsuła), nowe drabinki; sprzeczności z raportu dokumentów (spec U26 „prywatne”, F16/F21, Q5, U10, W19, U30, F11, Q12/F15, „Accepted” wobec „Good”, `--ts-motion-choice-overshoot` w `lab/motion-lab.tsx` i `lab/foundation/page.tsx`, brakujący skill `intent`).
   5. Ponowne porównanie Textarea („Summary”), kreatora reguł i grafu gałęzi z jego linkami.
@@ -134,6 +159,5 @@ Skończyli i odebrani dziś: `a1ec3511cda0aeee6` (Number field, Toast, Combobox,
 
 ## Następny krok
 
-1. [REKOMENDACJA] interfaces.dev: pobrać `/skills/better-*`, `/lint-rules/*` i `llms.txt` przez `curl`, wypisać zasady, sprawdzić każdą wobec filarów, wpuścić brakujące, uzupełnić `design-rules`, krótko odpowiedzieć właścicielowi.
-2. Zgoda dla wykonawcy koloru na licznik w wybranym wierszu; odbieranie raportów i commit po każdym.
-3. Grupa „pokaz” i `sidebar` w worktree, gdy zwolni się miejsce; potem strona główna z nowymi elementami.
+1. [REKOMENDACJA] Odbierać raporty wykonawców (zrzuty, plany do wspólnych plików, kontrole, commit skryptem) i w przerwach budować pięć elementów bez wykonawcy: description-list, expandable-text, banner, image-compare, sidebar.
+2. Strona główna z nowymi elementami, potem hooki ze standardu, `AGENTS.md`, testy, recenzja i raport końcowy.

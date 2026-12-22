@@ -105,6 +105,7 @@ const FONT_DESCRIPTORS = new Set([
 ])
 const ENGINE_SUPPORTS = new Set(['(corner-shape: superellipse(2))'])
 const ENGINE_MEDIA = new Set(['(prefers-reduced-motion: reduce)', '(pointer: coarse)', '(prefers-contrast: more)'])
+const SCREEN_SCALE = /^\(min-resolution: [\d.]+dppx\)$/
 const FORCED_COLORS = '(forced-colors: active)'
 const RECIPE_MEDIA = new Set(['(hover: hover)', FORCED_COLORS])
 const CLIP_SUPPORTS = '(overflow-clip-margin: border-box)'
@@ -620,7 +621,8 @@ function checkEngineAt(node: Node & { kind: 'at' }, engine: Engine): string | un
   if (topBlock(node, 'font-face')) return engine === 'type' ? undefined : '@font-face outside the type engine'
   if (topBlock(node, 'keyframes')) return keyframesProblem(engine, node.prelude)
   const conditions = node.name === 'supports' ? ENGINE_SUPPORTS : node.name === 'media' ? ENGINE_MEDIA : undefined
-  return node.block && conditions?.has(condition(node.prelude)) && within(node, 'theme') ? undefined : 'at-rule not allowed'
+  const followsScreen = engine === 'shape' && node.name === 'media' && SCREEN_SCALE.test(condition(node.prelude))
+  return node.block && (followsScreen || conditions?.has(condition(node.prelude))) && within(node, 'theme') ? undefined : 'at-rule not allowed'
 }
 
 function checkKeyframe(node: Node & { kind: 'declaration' }, engine: Engine): string | undefined {

@@ -83,6 +83,23 @@ describe('the zone under the pointer', () => {
     expect(at(100, 300, 'pages', editor, true)).toEqual({ kind: 'swap', leaf: 'left' })
   })
 
+  it('offers the pane of a leaf without a bar a place beside and instead of another leaf, never a tab', () => {
+    expect(at(600, 620, 'canvas')).toEqual({ kind: 'beside', leaf: 'foot', side: 'top' })
+    expect(at(100, 300, 'canvas')).toEqual({ kind: 'swap', leaf: 'left' })
+    expect(at(150, 300, 'canvas')).toEqual({ kind: 'swap', leaf: 'left' })
+    expect(at(12, 300, 'canvas')).toEqual({ kind: 'edge', side: 'left' })
+    expect(at(600, 300, 'canvas')).toBeUndefined()
+  })
+
+  it('takes tabs into the main leaf when it has a bar', () => {
+    const { root } = editor
+    const shown = { ...editor, root: { ...root, children: [split('row', 'columns', [0.2, 0.6, 0.2], [leaf('left', ['layers']), { ...leaf('canvas'), bar: 'labels' }, leaf('right', ['notes'])]), leaf('foot', ['pages'])] } } as const
+    expect(at(600, 20, 'pages', shown)).toEqual({ kind: 'into', leaf: 'canvas', index: 0 })
+    expect(at(500, 300, 'pages', shown)).toEqual({ kind: 'into', leaf: 'canvas', index: 1 })
+    expect(at(700, 300, 'pages', shown)).toEqual({ kind: 'swap', leaf: 'canvas' })
+    expect(at(100, 300, 'canvas', shown)).toEqual({ kind: 'into', leaf: 'left', index: 1 })
+  })
+
   it('takes a pane into a folded leaf anywhere on its strip', () => {
     const small: Frame = { ...frame, width: 480 }
     const places = arrange(editor, () => ({ width: 200, height: 100 }), small)
@@ -143,8 +160,15 @@ describe('moving with the menu', () => {
     expect(towards(editor, 'pages', 'bottom')).toBeUndefined()
   })
 
-  it('never moves the main pane or a closed one', () => {
-    expect(towards(editor, 'canvas', 'left')).toBeUndefined()
+  it('moves the main pane over its neighbours, then along the edge of the window', () => {
+    expect(towards(editor, 'canvas', 'left')).toEqual({ kind: 'beside', leaf: 'left', side: 'left' })
+    expect(towards(editor, 'canvas', 'bottom')).toEqual({ kind: 'beside', leaf: 'foot', side: 'bottom' })
+    expect(towards(walk('canvas', ['left']), 'canvas', 'left')).toEqual({ kind: 'edge', side: 'left' })
+    expect(towards(walk('canvas', ['left', 'left']), 'canvas', 'left')).toBeUndefined()
+  })
+
+  it('has nowhere to move a closed pane or the only one', () => {
     expect(towards(editor, 'files', 'left')).toBeUndefined()
+    expect(towards({ ...editor, root: leaf('canvas') }, 'canvas', 'left')).toBeUndefined()
   })
 })

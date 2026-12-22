@@ -1,16 +1,15 @@
 'use client'
 
-import { LEAVES_LOOKS, repairLayout, type LeavesLayout, type LeavesLook } from '@mattymroz/tessera/leaves'
+import { LEAVES_LOOKS, type LeavesLayout, type LeavesLook } from '@mattymroz/tessera/leaves'
 import { useSyncExternalStore } from 'react'
-import { LAYOUTS } from './layouts'
-import { PANES } from './panes'
+import { repaired, START } from './layouts'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-type Saved = { readonly layout: LeavesLayout; readonly look: LeavesLook }
+type Saved = { readonly layout: LeavesLayout; readonly look: LeavesLook; readonly mine: LeavesLayout | null }
 
 const KEY = 'tessera-leaves'
-const START: Saved = { layout: LAYOUTS.design, look: 'islands' }
+const FIRST: Saved = { layout: START, look: 'islands', mine: null }
 
 // ── Store ─────────────────────────────────────────────────────────────────────
 
@@ -27,8 +26,8 @@ function parsed(): unknown {
 
 function read(): Saved {
   const found = parsed()
-  const { layout, look } = typeof found === 'object' && found !== null ? (found as { readonly layout?: unknown; readonly look?: unknown }) : {}
-  return { layout: repairLayout(layout, START.layout, Object.keys(PANES)), look: LEAVES_LOOKS.find((known) => known === look) ?? START.look }
+  const { layout, look, mine } = typeof found === 'object' && found !== null ? (found as Partial<Record<keyof Saved, unknown>>) : {}
+  return { layout: repaired(layout), look: LEAVES_LOOKS.find((known) => known === look) ?? FIRST.look, mine: mine ? repaired(mine) : null }
 }
 
 function now(): Saved {
@@ -51,5 +50,5 @@ export function keep(part: Partial<Saved>): void {
 }
 
 export function useSaved(): Saved {
-  return useSyncExternalStore(subscribe, now, () => START)
+  return useSyncExternalStore(subscribe, now, () => FIRST)
 }

@@ -7,6 +7,7 @@ import ArrowRight from 'lucide-react/icons/arrow-right'
 import ArrowUp from 'lucide-react/icons/arrow-up'
 import Ellipsis from 'lucide-react/icons/ellipsis'
 import PanelTop from 'lucide-react/icons/panel-top'
+import Plus from 'lucide-react/icons/plus'
 import X from 'lucide-react/icons/x'
 import { memo, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react'
 import { composeRefs } from '../../parts/compose-refs'
@@ -22,7 +23,7 @@ import { Tooltip, TooltipBar } from '../tooltip/tooltip'
 import { edgesOf, LEAST_PANE } from './leaves-arrange'
 import { createLeaves, type LeavesControl } from './leaves-drive'
 import { towards } from './leaves-drop'
-import { closePane, dropPane, leafOf, leavesOf, openPane, type DropTarget, type LeafNode, type LeavesAxis, type LeavesLayout, type LeavesSide } from './leaves-layout'
+import { barOf, closePane, completed, dropPane, isBare, leafOf, leavesOf, openPane, type DropTarget, type LeafNode, type LeavesAxis, type LeavesLayout, type LeavesSide } from './leaves-layout'
 
 export { closePane, dropPane, openPane, panesOf, repairLayout } from './leaves-layout'
 export type { DropTarget, LayoutNode, LeafBar, LeafNode, LeavesAxis, LeavesLayout, LeavesSide, PaneHome, SplitNode } from './leaves-layout'
@@ -59,11 +60,13 @@ export type LeavesLabels = {
   readonly moveDown: string
   readonly join: string
   readonly swap: string
+  readonly open: string
   readonly close: string
   readonly asTab: string
   readonly asSwap: string
   readonly dirty: (title: string) => string
   readonly moved: (title: string, place: LeavesPlace) => string
+  readonly opened: (title: string) => string
   readonly closed: (title: string) => string
 }
 
@@ -118,6 +121,10 @@ function movePane(desk: Desk, pane: string, target: DropTarget): void {
   control.change(dropPane(control.layout(), pane, target), labels.moved(paneOf(panes, pane).title, placeOf(desk, target)), pane)
 }
 
+function showPane({ panes, labels, control }: Desk, pane: string): void {
+  control.change(openPane(control.layout(), pane), labels.opened(paneOf(panes, pane).title), pane)
+}
+
 function shutPane({ panes, labels, control }: Desk, pane: string): void {
   const layout = control.layout()
   const next = closePane(layout, pane)
@@ -130,9 +137,12 @@ function shutPane({ panes, labels, control }: Desk, pane: string): void {
 function PaneMoves({ desk, pane }: { readonly desk: Desk; readonly pane: string }) {
   const { main, panes, labels, control } = desk
   const layout = useSyncExternalStore(control.subscribe, control.layout, control.layout)
-  const others = leavesOf(layout.root).filter((leaf) => !leaf.panes.includes(pane) && !leaf.panes.includes(main))
-  const list = (targetOf: (leaf: LeafNode) => DropTarget) =>
-    others.map((leaf) => {
+  const own = leafOf(layout, pane)
+  const others = leavesOf(layout.root).filter((leaf) => leaf !== own)
+  const hosts = own && !isBare(own) ? others.filter((leaf) => !isBare(leaf)) : []
+  const shut = Object.entries(panes).filter(([id]) => !leafOf(layout, id))
+  const list = (leaves: readonly LeafNode[], targetOf: (leaf: LeafNode) => DropTarget) =>
+    leaves.map((leaf) => {
       const { title, icon } = paneOf(panes, leaf.active)
       return (
         <MenuItem key={leaf.id} icon={icon} onClick={() => movePane(desk, pane, targetOf(leaf))}>
@@ -150,20 +160,32 @@ function PaneMoves({ desk, pane }: { readonly desk: Desk; readonly pane: string 
           </MenuItem>
         )
       })}
-      {others.length > 0 && (
-        <>
-          <MenuSeparator />
-          <MenuSubmenu>
-            <MenuSubmenuTrigger icon={<PanelTop />}>{labels.join}</MenuSubmenuTrigger>
-            <MenuSubmenuContent>{list((leaf) => ({ kind: 'into', leaf: leaf.id, index: leaf.panes.length }))}</MenuSubmenuContent>
-          </MenuSubmenu>
-          <MenuSubmenu>
-            <MenuSubmenuTrigger icon={<ArrowLeftRight />}>{labels.swap}</MenuSubmenuTrigger>
-            <MenuSubmenuContent>{list((leaf) => ({ kind: 'swap', leaf: leaf.id }))}</MenuSubmenuContent>
-          </MenuSubmenu>
-        </>
+      {(others.length > 0 || shut.length > 0) && <MenuSeparator />}
+      {hosts.length > 0 && (
+        <MenuSubmenu>
+          <MenuSubmenuTrigger icon={<PanelTop />}>{labels.join}</MenuSubmenuTrigger>
+          <MenuSubmenuContent>{list(hosts, (leaf) => ({ kind: 'into', leaf: leaf.id, index: leaf.panes.length }))}</MenuSubmenuContent>
+        </MenuSubmenu>
       )}
-      {paneOf(panes, pane).closable && (
+      {others.length > 0 && (
+        <MenuSubmenu>
+          <MenuSubmenuTrigger icon={<ArrowLeftRight />}>{labels.swap}</MenuSubmenuTrigger>
+          <MenuSubmenuContent>{list(others, (leaf) => ({ kind: 'swap', leaf: leaf.id }))}</MenuSubmenuContent>
+        </MenuSubmenu>
+      )}
+      {shut.length > 0 && (
+        <MenuSubmenu>
+          <MenuSubmenuTrigger icon={<Plus />}>{labels.open}</MenuSubmenuTrigger>
+          <MenuSubmenuContent>
+            {shut.map(([id, { title, icon }]) => (
+              <MenuItem key={id} icon={icon} onClick={() => showPane(desk, id)}>
+                {title}
+              </MenuItem>
+            ))}
+          </MenuSubmenuContent>
+        </MenuSubmenu>
+      )}
+      {pane !== main && paneOf(panes, pane).closable && (
         <>
           <MenuSeparator />
           <MenuItem icon={<X />} onClick={() => shutPane(desk, pane)}>
@@ -183,6 +205,14 @@ function PaneIcon({ pane: { icon, dirty } }: { readonly pane: LeavesPane }) {
       {icon}
       {dirty && <span data-slot="unsaved" />}
     </>
+  )
+}
+
+function BareBar({ desk: { panes, labels, control }, leaf: { active } }: { readonly desk: Desk; readonly leaf: LeafNode }) {
+  return (
+    <div data-slot="bar">
+      <Button size="xs" aria-label={nameOf(paneOf(panes, active), labels)} aria-haspopup="menu" data-slot="tab" data-tab={active} data-active="" onClick={(event) => control.openMenu(event.currentTarget)} />
+    </div>
   )
 }
 
@@ -250,13 +280,13 @@ const Leaf = memo(function Leaf({ desk, leaf, folded, floating }: LeafProps) {
         data-main={leaf.panes.includes(desk.main) ? '' : undefined}
         data-shown={folded === undefined || floating ? '' : undefined}
         data-floating={floating ? '' : undefined}
-        data-bar={leaf.bar}
+        data-bar={barOf(leaf)}
         data-recipe="surface"
         data-level="raised"
         data-surface=""
         data-content="controls"
       >
-        {leaf.bar !== 'hidden' && <LeafBar desk={desk} leaf={leaf} />}
+        {isBare(leaf) ? <BareBar desk={desk} leaf={leaf} /> : <LeafBar desk={desk} leaf={leaf} />}
       </div>
       {folded && <Rail desk={desk} leaf={leaf} folded={folded} floating={floating} />}
     </>
@@ -300,7 +330,7 @@ export function Leaves({ layout, onLayoutChange, panes, look, labels, onKeyDown,
       layout,
       least: (id) => paneOf(panes, id).min ?? LEAST_PANE,
       pills: { ghost: ghost.select, mark: mark.select, way: selectWay },
-      change: onLayoutChange,
+      change: (next) => onLayoutChange(completed(next, Object.keys(panes))),
       drop: (pane, target) => movePane(desk, pane, target),
     })
   })
@@ -322,7 +352,7 @@ export function Leaves({ layout, onLayoutChange, panes, look, labels, onKeyDown,
           onContextMenu={(event) => {
             const target = event.target instanceof Element ? event.target : null
             const pane = target?.closest<HTMLElement>('[data-tab]')?.dataset.tab ?? target?.closest<HTMLElement>('[data-leaf]')?.dataset.active
-            if (pane === undefined || pane === layout.main) event.preventBaseUIHandler()
+            if (pane === undefined) event.preventBaseUIHandler()
             else setSubject(pane)
           }}
         >
@@ -335,18 +365,20 @@ export function Leaves({ layout, onLayoutChange, panes, look, labels, onKeyDown,
       {Object.entries(panes).map(([id, { title, children }]) => {
         const leaf = leafOf(layout, id)
         if (!leaf) return null
+        const bare = isBare(leaf)
         const lifted = floating === leaf.id
         const shown = leaf.active === id && (lifted || !folded.has(leaf.id))
         return (
           <div
             key={id}
             id={`${uid}${id}`}
-            role={leaf.bar === 'hidden' ? 'region' : 'tabpanel'}
+            role={bare ? 'region' : 'tabpanel'}
             aria-label={title}
             tabIndex={0}
             data-slot="pane"
             data-pane={id}
             data-main={id === layout.main ? '' : undefined}
+            data-bare={bare ? '' : undefined}
             data-shown={shown ? '' : undefined}
             data-floating={lifted ? '' : undefined}
             data-focus="inset"

@@ -5,6 +5,10 @@
     gap: var(--ts-space-inset);
   }
 
+  [data-component='leaves'] > [data-component='context-menu'] > [data-slot='leaf'][data-bar='hidden'] > [data-slot='bar'] {
+    justify-content: center;
+  }
+
   [data-component='leaves'] > [data-component='context-menu'] > [data-slot='leaf'] > [data-slot='bar'] > [data-slot='tabs'] {
     flex: 0 1 auto;
   }

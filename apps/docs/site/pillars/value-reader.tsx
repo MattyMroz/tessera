@@ -44,11 +44,11 @@ export function shownValue(computed: string): string {
   const exact = computed.trim()
   if (COLOR.test(exact)) return shownColor(exact)
   if (SHARE.test(exact)) return exact.replace(NO_ZERO, '$10.')
+  const seconds = SECONDS.exec(exact)?.[1]
+  if (seconds !== undefined) return `${Math.round(Number(seconds) * 1000)} ms`
   const short = exact.replace(LONG_FRACTION, (number) => String(Number(Number(number).toFixed(2))))
   const pixels = PIXELS.exec(short)?.[1]
-  if (pixels !== undefined) return `${pixels} px`
-  const seconds = SECONDS.exec(short)?.[1]
-  return seconds === undefined ? short : `${Math.round(Number(seconds) * 1000)} ms`
+  return pixels === undefined ? short : `${pixels} px`
 }
 
 function readInto(host: HTMLElement): void {

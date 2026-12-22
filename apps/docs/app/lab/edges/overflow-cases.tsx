@@ -10,6 +10,7 @@ import { ButtonGroup } from '@mattymroz/tessera/button-group'
 import { Calendar } from '@mattymroz/tessera/calendar'
 import { Card, CardActions, CardHeader } from '@mattymroz/tessera/card'
 import { Checkbox } from '@mattymroz/tessera/checkbox'
+import { ChipGroup } from '@mattymroz/tessera/chip-group'
 import { ChoiceCard, ChoiceCardGroup } from '@mattymroz/tessera/choice-card'
 import { CodeBlock } from '@mattymroz/tessera/code'
 import { ColorPicker } from '@mattymroz/tessera/color-picker'
@@ -33,6 +34,7 @@ import { Nav, NavItem } from '@mattymroz/tessera/nav'
 import { NumberField } from '@mattymroz/tessera/number-field'
 import { OtpField } from '@mattymroz/tessera/otp-field'
 import { Pagination } from '@mattymroz/tessera/pagination'
+import { PasswordField } from '@mattymroz/tessera/password-field'
 import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from '@mattymroz/tessera/popover'
 import { PreviewCard, PreviewCardHeader } from '@mattymroz/tessera/preview-card'
 import { Progress } from '@mattymroz/tessera/progress'
@@ -146,6 +148,15 @@ const INPUTS: readonly OverflowCase[] = [
       </>
     ),
   ],
+  [
+    'password-field',
+    (text) => (
+      <>
+        <PasswordField aria-label="Long password" showLabel="Show" capsLockLabel="Caps Lock is on" defaultValue={text} defaultRevealed start={<Link />} />
+        <PasswordField variant="word" aria-label="Long password with a word" showLabel="Show" hideLabel="Hide" capsLockLabel="Caps Lock is on" defaultValue={text} />
+      </>
+    ),
+  ],
   ['number-field', (text) => <NumberField aria-label="Long number" start={text} unit={text} defaultValue={123456789012} />],
   [
     'otp-field',
@@ -189,6 +200,22 @@ const INPUTS: readonly OverflowCase[] = [
         removeLabel={(tag) => `Remove ${tag}`}
         defaultValue={['first', 'second']}
       />
+    ),
+  ],
+  [
+    'chip-group',
+    (text) => (
+      <>
+        <ChipGroup aria-label={`Filters ${text.slice(0, 6)}`} options={[{ value: 'long', label: text, icon: <Link />, trail: 128 }]} defaultValue={['long']} />
+        <ChipGroup
+          aria-label={`Folded ${text.slice(0, 6)}`}
+          variant="check"
+          options={['first', 'second', 'third'].map((value) => ({ value, label: text }))}
+          max={1}
+          moreLabel={(hidden) => `${hidden} ${text}`}
+          lessLabel={text}
+        />
+      </>
     ),
   ],
   [

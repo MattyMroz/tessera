@@ -124,8 +124,9 @@
       transparent calc(var(--ts-shape-folder) - var(--ts-shape-stroke) - var(--_ts-shape-soft)),
       var(--ts-color-opaque-separator) calc(var(--ts-shape-folder) - var(--ts-shape-stroke) + var(--_ts-shape-soft)) calc(var(--ts-shape-folder) - var(--_ts-shape-soft)),
       currentColor calc(var(--ts-shape-folder) + var(--_ts-shape-soft));
-    --ts-shape-foot-start: radial-gradient(circle at 0 0, var(--_ts-shape-foot-line));
-    --ts-shape-foot-end: radial-gradient(circle at 100% 0, var(--_ts-shape-foot-line));
+    --_ts-shape-foot-top: calc(100% - var(--ts-shape-folder));
+    --ts-shape-foot-start: radial-gradient(circle at calc(100% - var(--ts-shape-foot)) var(--_ts-shape-foot-top), var(--_ts-shape-foot-line));
+    --ts-shape-foot-end: radial-gradient(circle at var(--ts-shape-foot) var(--_ts-shape-foot-top), var(--_ts-shape-foot-line));
   }
 
   [data-cut] {
@@ -178,6 +179,72 @@
     }
   }
 
+
+  @media (min-resolution: 1.05dppx) {
+    :root {
+      --ts-shape-stroke: calc(1px / 1.1);
+    }
+  }
+
+  @media (min-resolution: 1.18dppx) {
+    :root {
+      --ts-shape-stroke: calc(1px / 1.25);
+    }
+  }
+
+  @media (min-resolution: 1.3dppx) {
+    :root {
+      --ts-shape-stroke: calc(1px / 1.36);
+    }
+  }
+
+  @media (min-resolution: 1.43dppx) {
+    :root {
+      --ts-shape-stroke: calc(1px / 1.5);
+    }
+  }
+
+  @media (min-resolution: 1.6dppx) {
+    :root {
+      --ts-shape-stroke: calc(1px / 1.65);
+    }
+  }
+
+  @media (min-resolution: 1.7dppx) {
+    :root {
+      --ts-shape-stroke: calc(1px / 1.75);
+    }
+  }
+
+  @media (min-resolution: 1.83dppx) {
+    :root {
+      --ts-shape-stroke: calc(1px / 1.9);
+    }
+  }
+
+  @media (min-resolution: 1.98dppx) {
+    :root {
+      --ts-shape-stroke: 1px;
+    }
+  }
+
+  @media (min-resolution: 2.15dppx) {
+    :root {
+      --ts-shape-stroke: calc(2px / 2.25);
+    }
+  }
+
+  @media (min-resolution: 2.4dppx) {
+    :root {
+      --ts-shape-stroke: calc(2px / 2.5);
+    }
+  }
+
+  @media (min-resolution: 2.95dppx) {
+    :root {
+      --ts-shape-stroke: 1px;
+    }
+  }
 
   @media (prefers-contrast: more) {
     :root {

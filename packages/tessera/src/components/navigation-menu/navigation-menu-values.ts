@@ -1,6 +1,10 @@
 import type { Point, Rect } from '../../sliding/targets'
 import { headingInto } from '../menu/submenu-pointer'
 
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+export const LIST_LEVEL = 3
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export type PanelWay = 'forward' | 'backward'

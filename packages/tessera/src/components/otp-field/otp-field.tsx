@@ -68,7 +68,9 @@ function Cell({ index, char, masked, own, label, labelledBy }: CellProps) {
         {masked && filled ? <span data-slot="dot" /> : char}
       </span>
       <span data-slot="tick" aria-hidden="true">
-        <Check />
+        <span data-slot="mark">
+          <Check />
+        </span>
       </span>
     </span>
   )

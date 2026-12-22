@@ -1,6 +1,6 @@
 import type { Box } from '../../sliding/edges'
 import type { Size } from '../../sliding/targets'
-import { holds, leafOf, leavesOf, mainOf, total, type LayoutNode, type LeavesAxis, type LeavesLayout, type SplitNode } from './leaves-layout'
+import { holds, isBare, leafOf, leavesOf, mainOf, total, type LayoutNode, type LeavesAxis, type LeavesLayout, type SplitNode } from './leaves-layout'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -40,7 +40,7 @@ function gapsOf(count: number, { gap }: Frame): number {
 
 function leastOf(node: LayoutNode, axis: LeavesAxis, room: Room): number {
   if (node.type === 'leaf') {
-    const bar = axis === 'rows' && node.bar !== 'hidden' ? room.frame.bar : 0
+    const bar = axis === 'rows' && !isBare(node) ? room.frame.bar : 0
     return bar + Math.max(...node.panes.map((pane) => room.least(pane)[ALONG[axis].length]))
   }
   const sizes = node.children.map((child) => leastOf(child, axis, room))

@@ -113,7 +113,7 @@ function ColumnNames() {
 }
 
 export function ColorRoles() {
-  const [probes, readings] = useBothModes(readRoles)
+  const [probes, readings] = useBothModes(readRoles, { pace: 'calm' })
   return (
     <div className="@container flex flex-col gap-12">
       {probes}

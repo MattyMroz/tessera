@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
+  barOf,
   closePane,
+  completed,
   dropPane,
   evenSplit,
   leafOf,
@@ -8,6 +10,7 @@ import {
   panesOf,
   repairLayout,
   resizeSplit,
+  type DropTarget,
   type LayoutNode,
   type LeafNode,
   type LeavesAxis,
@@ -37,6 +40,8 @@ const editor = layoutOf(
 )
 
 const columns = layoutOf(split('row', 'columns', [0.2, 0.5, 0.3], [leaf('left', ['layers']), canvas, leaf('right', ['properties'])]))
+
+const equals = layoutOf(split('row', 'columns', [0.2, 0.5, 0.3], [leaf('left', ['layers']), leaf('centre', ['canvas']), leaf('right', ['properties', 'notes'])]))
 
 function outline(node: LayoutNode): unknown {
   if (node.type === 'leaf') return node.panes.join('+')
@@ -76,11 +81,23 @@ describe('dropping into a leaf', () => {
 
   it.each([
     ['the same place in its own leaf', 'notes', { kind: 'into', leaf: 'right', index: 1 }],
-    ['the leaf of the main pane', 'layers', { kind: 'into', leaf: 'centre', index: 0 }],
+    ['a leaf without a bar', 'layers', { kind: 'into', leaf: 'centre', index: 0 }],
     ['a leaf that is gone', 'layers', { kind: 'into', leaf: 'nowhere', index: 0 }],
-    ['a place for the main pane', 'canvas', { kind: 'into', leaf: 'left', index: 0 }],
+    ['the pane of a leaf without a bar', 'canvas', { kind: 'into', leaf: 'left', index: 0 }],
   ] as const)('returns the same layout for %s', (_, pane, target) => {
     expect(dropPane(editor, pane, target)).toBe(editor)
+  })
+
+  it('adds tabs to the main pane when its leaf has a bar', () => {
+    const next = dropPane(equals, 'layers', { kind: 'into', leaf: 'centre', index: 1 })
+    expect(outline(next.root)).toEqual({ columns: ['canvas+layers', 'properties+notes'] })
+    expect(sizesOf(next.root, 'row')).toEqual([0.7, 0.3])
+  })
+
+  it('makes the main pane a tab and gives its room to the leaf it joins', () => {
+    const next = dropPane(equals, 'canvas', { kind: 'into', leaf: 'right', index: 0 })
+    expect(outline(next.root)).toEqual({ columns: ['layers', 'canvas+properties+notes'] })
+    expect(sizesOf(next.root, 'row')).toEqual([0.2, 0.8])
   })
 })
 
@@ -104,8 +121,17 @@ describe('swapping two leaves', () => {
   })
 
   it.each([
+    ['a pane alone in its leaf', 'layers', { columns: ['canvas', 'layers', 'properties+notes'] }],
+    ['a pane with other tabs', 'notes', { columns: ['layers', 'properties+notes', 'canvas'] }],
+  ] as const)('exchanges the whole leaf of %s with the main pane, which stays without a bar', (_, pane, top) => {
+    const next = dropPane(editor, pane, { kind: 'swap', leaf: 'centre' })
+    expect(outline(next.root)).toEqual({ rows: [top, 'pages'] })
+    expect(sizesOf(next.root, 'top')).toEqual([0.2, 0.6, 0.2])
+    expect([leafOf(next, 'canvas')?.bar, leafOf(next, pane)?.bar, leafOf(next, pane)?.active]).toEqual(['hidden', 'labels', pane])
+  })
+
+  it.each([
     ['its own leaf', 'layers', 'left'],
-    ['the main pane', 'layers', 'centre'],
     ['a closed pane', 'files', 'left'],
   ])('returns the same layout for %s', (_, pane, target) => {
     expect(dropPane(editor, pane, { kind: 'swap', leaf: target })).toBe(editor)
@@ -176,7 +202,82 @@ describe('dropping at the edge of the window', () => {
   })
 })
 
+describe('moving the main pane', () => {
+  const nested = layoutOf(split('row', 'columns', [0.25, 0.75], [leaf('left', ['layers']), split('column', 'rows', [0.7, 0.3], [canvas, leaf('foot', ['notes'])])]))
+  const moved = (layout: LeavesLayout, target: DropTarget): LeavesLayout => dropPane(layout, 'canvas', target)
+
+  it('changes only its place in its own row', () => {
+    const next = moved(columns, { kind: 'beside', leaf: 'left', side: 'left' })
+    expect(outline(next.root)).toEqual({ columns: ['canvas', 'layers', 'properties'] })
+    expect(sizesOf(next.root, 'row')).toEqual([0.5, 0.2, 0.3])
+  })
+
+  it('takes its room along to an edge of the window and leaves the others as wide as they were', () => {
+    const next = moved(nested, { kind: 'edge', side: 'right' })
+    expect(outline(next.root)).toEqual({ columns: ['layers', 'notes', 'canvas'] })
+    expect(sizesOf(next.root, 'row')).toEqual([0.25, 0.25, 0.5])
+  })
+
+  it('takes its room along beside a leaf of another row', () => {
+    const next = moved(nested, { kind: 'beside', leaf: 'left', side: 'right' })
+    expect(outline(next.root)).toEqual({ columns: ['layers', 'canvas', 'notes'] })
+    expect(sizesOf(next.root, 'row')).toEqual([0.25, 0.5, 0.25])
+  })
+
+  it('gets two thirds of the window above all the others', () => {
+    const next = moved(columns, { kind: 'edge', side: 'top' })
+    expect(outline(next.root)).toEqual({ rows: ['canvas', { columns: ['layers', 'properties'] }] })
+    expect(sizesOf(next.root, 'split-1')).toEqual([0.6667, 0.3333])
+    expect(sizesOf(next.root, 'row')).toEqual([0.4, 0.6])
+  })
+
+  it('widens the leaf it joins from below by the room it leaves', () => {
+    const next = moved(columns, { kind: 'beside', leaf: 'left', side: 'bottom' })
+    expect(outline(next.root)).toEqual({ columns: [{ rows: ['layers', 'canvas'] }, 'properties'] })
+    expect(sizesOf(next.root, 'row')).toEqual([0.7, 0.3])
+    expect(sizesOf(next.root, 'split-1')).toEqual([0.3333, 0.6667])
+  })
+
+  it('leaves a leaf with tabs and keeps the larger part', () => {
+    const tabs = layoutOf(split('row', 'columns', [0.2, 0.8], [leaf('left', ['layers']), leaf('centre', ['canvas', 'notes'])]))
+    const next = moved(tabs, { kind: 'beside', leaf: 'centre', side: 'right' })
+    expect(outline(next.root)).toEqual({ columns: ['layers', 'notes', 'canvas'] })
+    expect(sizesOf(next.root, 'row')).toEqual([0.2, 0.2667, 0.5333])
+  })
+
+  it('keeps its leaf, so leaves that took room from it give it back there', () => {
+    const next = moved(columns, { kind: 'edge', side: 'top' })
+    expect(leafOf(next, 'canvas')).toEqual(canvas)
+  })
+
+  it.each([
+    ['beside itself', columns, { kind: 'beside', leaf: 'centre', side: 'left' }],
+    ['where it already is', columns, { kind: 'beside', leaf: 'left', side: 'right' }],
+    ['when it is alone in the window', layoutOf(canvas), { kind: 'edge', side: 'left' }],
+  ] as const)('returns the same layout %s', (_, layout, target) => {
+    expect(moved(layout, target)).toBe(layout)
+  })
+})
+
+describe('the bar of a leaf', () => {
+  it('shows when a leaf without a bar gets a few tabs', () => {
+    expect(barOf(canvas)).toBe('hidden')
+    expect(barOf({ ...canvas, panes: ['canvas', 'notes'] })).toBe('labels')
+  })
+
+  it('stays with a leaf that is closed and opened again', () => {
+    const strip = layoutOf(split('row', 'columns', [0.2, 0.8], [leaf('left', ['layers'], { bar: 'icons' }), canvas]))
+    expect(leafOf(openPane(closePane(strip, 'layers'), 'layers'), 'layers')?.bar).toBe('icons')
+  })
+})
+
 describe('closing and opening a pane', () => {
+  it('leaves the whole window to the main pane when every other one is closed', () => {
+    const last = panesOf(editor).reduce(closePane, editor)
+    expect(last.root).toEqual(canvas)
+    expect(panesOf(panesOf(editor).reduce(openPane, last)).toSorted()).toEqual(panesOf(editor).toSorted())
+  })
+
   it('gives the room back to the leaf it was taken from', () => {
     const halved = dropPane(editor, 'notes', { kind: 'beside', leaf: 'left', side: 'right' })
     expect(sizesOf(halved.root, 'top')).toEqual([0.1, 0.1, 0.6, 0.2])
@@ -259,18 +360,20 @@ describe('sizes', () => {
 })
 
 describe('repairing a saved layout', () => {
-  const known = ['canvas', 'layers', 'properties', 'notes', 'pages', 'files']
-  const repaired = (saved: unknown): LeavesLayout => repairLayout(saved, editor, known)
+  const all = ['canvas', 'layers', 'properties', 'notes', 'pages', 'files']
+  const repaired = (saved: unknown, known: readonly string[] = all): LeavesLayout => repairLayout(saved, editor, known)
 
   it('keeps a good layout with its closed panes as it was', () => {
-    const saved = closePane(closePane(editor, 'layers'), 'notes')
+    const saved = completed(closePane(closePane(editor, 'layers'), 'notes'), all)
     expect(repaired(JSON.parse(JSON.stringify(saved)))).toEqual(saved)
+    expect(repaired(JSON.stringify(saved))).toEqual(saved)
   })
 
   it.each([
     ['nothing', undefined],
     ['null', null],
-    ['a text', 'layout'],
+    ['a text that is not JSON', 'layout'],
+    ['a text cut in the middle', JSON.stringify(editor).slice(0, 200)],
     ['a list', []],
     ['another version', { ...editor, version: 2 }],
     ['no root', { version: 1, main: 'canvas' }],
@@ -288,20 +391,23 @@ describe('repairing a saved layout', () => {
         leaf('again', ['layers']),
       ]),
     )
-    const next = repaired(saved)
+    const next = repaired(saved, ['canvas', 'layers', 'pages'])
     expect(outline(next.root)).toEqual({ rows: ['canvas', 'layers+pages'] })
     expect(sizesOf(next.root, 'all')).toEqual([0.625, 0.375])
   })
 
   it('flattens a split inside a split of the same axis', () => {
     const saved = layoutOf(split('a', 'columns', [0.5, 0.5], [canvas, split('b', 'columns', [0.4, 0.6], [leaf('left', ['layers']), leaf('right', ['notes'])])]))
-    expect(outline(repaired(saved).root)).toEqual({ columns: ['canvas', 'layers', 'notes'] })
-    expect(sizesOf(repaired(saved).root, 'a')).toEqual([0.5, 0.2, 0.3])
+    const next = repaired(saved, ['canvas', 'layers', 'notes'])
+    expect(outline(next.root)).toEqual({ columns: ['canvas', 'layers', 'notes'] })
+    expect(sizesOf(next.root, 'a')).toEqual([0.5, 0.2, 0.3])
   })
 
-  it('leaves the main pane alone in its leaf', () => {
-    const saved = layoutOf(split('a', 'columns', [0.5, 0.5], [leaf('centre', ['layers', 'canvas']), leaf('right', ['notes'])]))
-    expect(outline(repaired(saved).root)).toEqual({ columns: ['canvas', 'notes'] })
+  it('gives a bar to a leaf with a few tabs', () => {
+    const saved = layoutOf(split('a', 'columns', [0.5, 0.5], [leaf('centre', ['layers', 'canvas'], { bar: 'hidden' }), leaf('right', ['notes'])]))
+    const next = repaired(saved, ['canvas', 'layers', 'notes'])
+    expect(outline(next.root)).toEqual({ columns: ['layers+canvas', 'notes'] })
+    expect(leafOf(next, 'canvas')?.bar).toBe('labels')
   })
 
   it('mends sizes, ids, the shown pane and the bar', () => {
@@ -318,7 +424,7 @@ describe('repairing a saved layout', () => {
         ],
       },
     }
-    const next = repaired(saved)
+    const next = repaired(saved, ['canvas', 'layers', 'notes', 'pages'])
     expect(next.root).toEqual({
       type: 'split',
       id: 'split-1',
@@ -332,13 +438,83 @@ describe('repairing a saved layout', () => {
     })
   })
 
-  it('keeps only the places of closed panes that make sense', () => {
+  it('keeps only the places of closed panes that make sense and takes the others from the first layout', () => {
     const good = { leaf: 'left', target: { kind: 'edge', side: 'left' }, share: 0.2 }
     const saved = {
       ...columns,
       closed: { files: good, layers: good, gone: good, notes: { ...good, target: { kind: 'edge', side: 'up' } }, pages: { ...good, target: { kind: 'into', leaf: 'left', index: -1 } } },
     }
-    expect(repaired(saved).closed).toEqual({ files: good })
+    expect(repaired(saved).closed).toEqual({
+      files: good,
+      notes: { leaf: 'right', target: { kind: 'into', leaf: 'right', index: 1 }, share: 1 },
+      pages: { leaf: 'foot', target: { kind: 'edge', side: 'bottom' }, share: 0.25 },
+    })
+  })
+})
+
+describe('naming every pane', () => {
+  it('lists the panes that are not shown, so nothing is taken for a new one later', () => {
+    const next = completed(columns, ['canvas', 'layers', 'properties', 'notes'])
+    expect(next.complete).toBe(true)
+    expect(Object.keys(next.closed ?? {})).toEqual(['notes'])
+    expect(outline(openPane(next, 'notes').root)).toEqual({ columns: ['layers', 'canvas', 'properties', 'notes'] })
+  })
+
+  it('returns the same layout when every pane is named', () => {
+    const next = completed(columns, ['canvas', 'layers', 'properties', 'notes'])
+    expect(completed(next, ['canvas', 'layers', 'properties', 'notes'])).toBe(next)
+    expect(completed(openPane(next, 'notes'), ['canvas', 'layers', 'properties', 'notes'])).toMatchObject({ complete: true })
+  })
+})
+
+describe('panes that a saved layout does not know', () => {
+  const all = ['canvas', 'layers', 'properties', 'notes', 'pages']
+  const missing = (layout: LeavesLayout, pane: string): LeavesLayout => {
+    const { closed, ...rest } = closePane(layout, pane)
+    return closed ? { ...rest, complete: true } : layout
+  }
+
+  it.each(all.slice(1))('puts %s back where it starts, with every size', (pane) => {
+    const next = repairLayout(missing(editor, pane), editor, all)
+    expect(measured(next.root)).toEqual(measured(editor.root))
+    expect(next.closed).toEqual({})
+  })
+
+  it.each(all.slice(1))('leaves %s closed when the layout was written without it, and opens it where it starts', (pane) => {
+    const { complete, ...written } = missing(editor, pane)
+    const next = repairLayout(written, editor, all)
+    expect(complete).toBe(true)
+    expect(panesOf(next)).not.toContain(pane)
+    expect(measured(openPane(next, pane).root)).toEqual(measured(editor.root))
+  })
+
+  it('puts all of them back at once', () => {
+    const saved = all.slice(1).reduce(missing, editor)
+    expect(outline(saved.root)).toBe('canvas')
+    expect(panesOf(repairLayout(saved, editor, all)).toSorted()).toEqual(all.toSorted())
+  })
+
+  it('puts a missing tab beside its old neighbour, wherever that one stands now', () => {
+    const saved = missing(dropPane(editor, 'properties', { kind: 'into', leaf: 'foot', index: 0 }), 'notes')
+    expect(outline(repairLayout(saved, editor, all).root)).toEqual({ rows: [{ columns: ['layers', 'canvas'] }, 'properties+notes+pages'] })
+  })
+
+  it('does not change the shown tab of the leaf it comes back to', () => {
+    const start = layoutOf(split('row', 'columns', [0.3, 0.7], [leaf('left', ['layers', 'notes', 'pages'], { active: 'pages' }), canvas]))
+    const saved = missing({ ...start, root: openPane(start, 'layers').root }, 'notes')
+    expect(leafOf(repairLayout(saved, start, all), 'notes')).toMatchObject({ panes: ['layers', 'notes', 'pages'], active: 'layers' })
+  })
+
+  it('leaves a pane closed that was closed on purpose', () => {
+    const saved = completed(closePane(editor, 'notes'), all)
+    expect(repairLayout(saved, editor, all)).toEqual(saved)
+  })
+
+  it('leaves a pane closed that starts closed and remembers its place', () => {
+    const start = closePane(editor, 'pages')
+    const next = repairLayout(missing(editor, 'pages'), start, all)
+    expect(panesOf(next)).not.toContain('pages')
+    expect(outline(openPane(next, 'pages').root)).toEqual(outline(editor.root))
   })
 })
 

@@ -27,11 +27,13 @@ const LABELS: LeavesLabels = {
   moveDown: 'Move down',
   join: 'Add as a tab to',
   swap: 'Swap with',
+  open: 'Open',
   close: 'Close',
   asTab: 'Tab',
   asSwap: 'Swap',
   dirty: (title) => `${title}, not saved`,
   moved: (title, place) => ('near' in place ? `${title} moved, near ${place.near}` : `${title} moved to the ${place.side} edge`),
+  opened: (title) => `${title} is open`,
   closed: (title) => `${title} is closed`,
 }
 

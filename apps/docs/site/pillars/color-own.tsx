@@ -1,11 +1,9 @@
 'use client'
 
-import { Button } from '@mattymroz/tessera/button'
 import { ColorPicker } from '@mattymroz/tessera/color-picker'
 import { Swatch, SwatchGroup } from '@mattymroz/tessera/swatch'
 import { ACCENT_COLORS } from '@mattymroz/tessera/theme/accents'
 import { isAccentColor, THEME_CONFIG, type AccentColor, type Choices, type NamedAccent } from '@mattymroz/tessera/theme/theme'
-import { useRef, type CSSProperties } from 'react'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -28,19 +26,20 @@ const ONE_ROW = 'grid w-52 @[39.25rem]:w-157'
 
 // ── Paint ─────────────────────────────────────────────────────────────────────
 
-const stroke: { frame?: number | undefined; color: string } = { color: '' }
+const BETWEEN_PAINTS = 50
+const stroke: { timer?: number | undefined; color: string } = { color: '' }
 
-function paintNextFrame(element: HTMLElement, color: string): void {
+function paintSoon(element: HTMLElement, color: string): void {
   stroke.color = color
-  stroke.frame ??= window.requestAnimationFrame(() => {
-    stroke.frame = undefined
+  stroke.timer ??= window.setTimeout(() => {
+    stroke.timer = undefined
     element.style.setProperty(THEME_CONFIG.accentInput, stroke.color)
-  })
+  }, BETWEEN_PAINTS)
 }
 
 function stopPainting(): void {
-  if (stroke.frame !== undefined) window.cancelAnimationFrame(stroke.frame)
-  stroke.frame = undefined
+  window.clearTimeout(stroke.timer)
+  stroke.timer = undefined
 }
 
 // ── Accents ───────────────────────────────────────────────────────────────────
@@ -63,7 +62,7 @@ export function OwnDot({ color, chosen, painted, onChoose }: OwnDotProps) {
   }
   const paint = (next: string) => {
     const element = painted()
-    if (element) paintNextFrame(element, next)
+    if (element) paintSoon(element, next)
   }
   return (
     <ColorPicker
@@ -102,33 +101,6 @@ export function AccentRow({ label, accent, own, wide, painted, onChoose }: Accen
       <div className="col-start-1 row-start-1 self-end justify-self-end">
         <OwnDot color={own} chosen={!named} painted={painted} onChoose={onChoose} />
       </div>
-    </div>
-  )
-}
-
-// ── Button ────────────────────────────────────────────────────────────────────
-
-export type OwnColorProps = { readonly color: string; readonly chosen: boolean; readonly onChoose: (color: string) => void }
-
-export function ColorDot({ color }: { readonly color: string }) {
-  return <span data-recipe="swatch" style={{ '--ts-i-color': color } as CSSProperties} />
-}
-
-export function OwnColor({ color, chosen, onChoose }: OwnColorProps) {
-  const picker = useRef<HTMLInputElement>(null)
-  const choose = () => {
-    onChoose(color)
-    picker.current?.click()
-  }
-  return (
-    <div className="relative grid">
-      <Button variant="soft" icon={<ColorDot color={color} />} aria-pressed={chosen} onClick={choose}>
-        {'Your own color '}
-        <span data-recipe="text" data-variant="kbd">
-          {color.toUpperCase()}
-        </span>
-      </Button>
-      <input ref={picker} type="color" tabIndex={-1} aria-hidden="true" value={color} onChange={(event) => onChoose(event.currentTarget.value)} className="sr-only bottom-0 left-0" />
     </div>
   )
 }

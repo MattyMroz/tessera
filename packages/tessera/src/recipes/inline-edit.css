@@ -1,2 +1,103 @@
 @layer components {
+  [data-recipe='inline-edit'] {
+    position: relative;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+
+    & > [data-slot='field'][data-recipe='control'][data-variant='inline'] {
+      flex: 0 1 auto;
+      height: auto;
+      margin-block: calc(-1 * var(--ts-space-segment) - var(--ts-shape-stroke));
+      margin-inline: calc(-1 * var(--ts-size-gap) - var(--ts-shape-stroke));
+      padding-block: var(--ts-space-segment);
+      color: inherit;
+      font: inherit;
+      letter-spacing: inherit;
+      cursor: text;
+      touch-action: auto;
+    }
+
+    & > [data-slot='field']::before {
+      background: color-mix(in oklab, var(--_ink) calc(var(--ts-state-hover) * 100%), transparent);
+      opacity: 0;
+      transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover);
+    }
+
+    @media (hover: hover) {
+      &:not([data-waits]):hover > [data-slot='field']:not(:has(> [data-slot='input']:is(:disabled, [readonly])))::before {
+        opacity: 1;
+        transition: none;
+      }
+    }
+
+    &:focus-within > [data-slot='field']::before {
+      background: color-mix(in oklab, var(--_ink) calc(var(--ts-state-rest) * 100%), transparent);
+      opacity: 1;
+      transition: none;
+    }
+
+    & > [data-slot='field']:has(> [data-slot='input']:is([aria-invalid='true'], :user-invalid))::before {
+      opacity: 1;
+    }
+
+    & > [data-slot='field'] > [data-slot='input'] {
+      flex: 0 1 auto;
+      min-inline-size: 0;
+      max-inline-size: 100%;
+      height: auto;
+      letter-spacing: inherit;
+      text-align: start;
+      cursor: inherit;
+    }
+
+    &[data-align='end'] > [data-slot='field'] > [data-slot='input'] {
+      text-align: end;
+    }
+
+    &[data-waits] > [data-slot='field'] {
+      cursor: inherit;
+    }
+
+    &[data-lines='many'] > [data-slot='field'] {
+      flex: 1 1 auto;
+      align-items: stretch;
+      width: auto;
+      min-height: 0;
+    }
+
+    &[data-lines='many'] > [data-slot='field'] > [data-slot='input'] {
+      min-block-size: 0;
+      scrollbar-width: none;
+    }
+
+    & > [data-slot='spoken'] {
+      position: absolute;
+      inline-size: var(--ts-shape-stroke);
+      block-size: var(--ts-shape-stroke);
+      overflow: clip;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    & > [data-slot='tools'] {
+      flex: none;
+      block-size: 0;
+      margin-inline-start: calc(var(--ts-size-gap) + var(--ts-size-gap));
+    }
+
+    & > [data-slot='tools'] > [data-slot='edit'],
+    & > [data-slot='tools'] > [data-slot='save'] {
+      grid-area: 1 / 1;
+    }
+
+    & > [data-slot='tools'] > [data-slot='edit'],
+    &:not(:focus-within) > [data-slot='tools'] > :is([data-slot='save'], [data-slot='cancel']) {
+      visibility: hidden;
+    }
+
+    &:not(:focus-within) > [data-slot='tools'] > [data-slot='edit'] {
+      visibility: visible;
+    }
+  }
 }

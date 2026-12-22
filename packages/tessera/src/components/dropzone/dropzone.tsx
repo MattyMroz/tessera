@@ -10,7 +10,7 @@ import type { Choices } from '../../theme/theme'
 import { Button } from '../button/button'
 import { Progress } from '../progress/progress'
 import { driveCurtain, driveList, driveZone, focusNeighbour, type FileDrag } from './dropzone-drive'
-import { kindNames, mayBeAccepted, sortFiles, splitName, type FileLimits, type FileRejection } from './dropzone-files'
+import { isPicture, kindNames, mayBeAccepted, sortFiles, splitName, type FileLimits, type FileRejection, type GivenFiles } from './dropzone-files'
 
 export type { FileProblem, FileRejection } from './dropzone-files'
 
@@ -24,6 +24,7 @@ export type DropzoneProps = {
   readonly title: ReactNode
   readonly browseLabel: string
   readonly dropLabel: (count: number, fits: boolean) => string
+  readonly addedLabel: (count: number) => string
   readonly rejectionLabel: (rejections: readonly FileRejection[]) => string
   readonly onFiles: (files: readonly File[]) => void
   readonly onReject?: (rejections: readonly FileRejection[]) => void
@@ -53,7 +54,7 @@ export type DropzoneFileProps = Again &
   Gone & {
     readonly name: string
     readonly detail?: ReactNode
-    readonly preview?: string | undefined
+    readonly preview?: string | File | undefined
     readonly progress?: number | undefined
     readonly done?: boolean
     readonly failed?: boolean
@@ -100,6 +101,7 @@ export function Dropzone({
   title,
   browseLabel,
   dropLabel,
+  addedLabel,
   rejectionLabel,
   onFiles,
   onReject,
@@ -116,6 +118,7 @@ export function Dropzone({
   const [over, setOver] = useState(false)
   const [drag, setDrag] = useState(NOTHING)
   const [rejected, setRejected] = useState<readonly FileRejection[]>([])
+  const [news, setNews] = useState({ count: 0, turn: 0 })
   const input = useRef<HTMLInputElement>(null)
   const note = useId()
   const wholePage = page === true
@@ -123,15 +126,18 @@ export function Dropzone({
   const state = over ? (drag.fits ? 'fits' : 'wrong') : undefined
   const kinds = kindNames(accept)
 
-  const take = (files: readonly File[]): void => {
-    const sorted = sortFiles(files, limits)
-    setRejected(sorted.rejected)
-    if (sorted.accepted.length > 0) onFiles(sorted.accepted)
-    if (sorted.rejected.length > 0) onReject?.(sorted.rejected)
+  const take = (given: GivenFiles): void => {
+    const { accepted, rejected: refused } = sortFiles(given, limits)
+    setRejected(refused)
+    setNews(({ turn }) => ({ count: accepted.length, turn: turn + 1 }))
+    if (accepted.length > 0) onFiles(accepted)
+    if (refused.length > 0) onReject?.(refused)
   }
   const show = (next: FileDrag | null): void => {
     setOver(next !== null)
-    if (next) setDrag({ count: next.count, fits: mayBeAccepted(next.types, accept) })
+    if (!next) return
+    setRejected([])
+    setDrag({ count: next.count, fits: mayBeAccepted(next.types, accept) })
   }
   const latest = useRef({ take, show })
 
@@ -149,7 +155,7 @@ export function Dropzone({
           : {
               page: wholePage,
               over: (next) => latest.current.show(next),
-              take: (files) => latest.current.take(files),
+              take: (given) => latest.current.take(given),
               open: () => input.current?.click(),
             },
       )
@@ -187,9 +193,12 @@ export function Dropzone({
           )
         )}
       </div>
-      <Button variant="raised" disabled={disabled ?? false} aria-describedby={rejected.length > 0 || description != null ? note : undefined} onClick={() => input.current?.click()} data-slot="browse">
+      <Button variant="ghost" disabled={disabled ?? false} aria-describedby={rejected.length > 0 || description != null ? note : undefined} onClick={() => input.current?.click()} data-slot="browse">
         {browseLabel}
       </Button>
+      <span role="status" data-slot="spoken">
+        {news.count > 0 && <span key={news.turn}>{addedLabel(news.count)}</span>}
+      </span>
       <input
         ref={input}
         type="file"
@@ -199,7 +208,7 @@ export function Dropzone({
         accept={accept}
         multiple={maxFiles !== 1}
         onChange={({ currentTarget }) => {
-          take(Array.from(currentTarget.files ?? []))
+          take({ files: Array.from(currentTarget.files ?? []) })
           currentTarget.value = ''
         }}
       />
@@ -226,19 +235,43 @@ export function DropzoneFiles({ layout, size, ...props }: DropzoneFilesProps) {
   return <ul {...props} ref={driveList} data-component="dropzone" data-dropzone="files" data-layout={layout ?? 'list'} data-size={size} />
 }
 
+function Thumb({ preview, extension }: { readonly preview: string | File | undefined; readonly extension: string }) {
+  const [broken, setBroken] = useState<string | File>()
+  const show = useCallback(
+    (picture: HTMLImageElement | null) => {
+      if (!picture || !(preview instanceof File)) return
+      const source = URL.createObjectURL(preview)
+      picture.src = source
+      return () => URL.revokeObjectURL(source)
+    },
+    [preview],
+  )
+  return (
+    <span data-slot="thumb" aria-hidden="true">
+      {preview !== broken && isPicture(preview) ? (
+        <img
+          ref={show}
+          src={typeof preview === 'string' ? preview : undefined}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          data-slot="picture"
+          onError={() => setBroken(preview)}
+        />
+      ) : (
+        <span data-slot="kind">{extension.toUpperCase()}</span>
+      )}
+    </span>
+  )
+}
+
 export function DropzoneFile({ name, detail, preview, progress, done, failed, onRetry, retryLabel, onRemove, removeLabel }: DropzoneFileProps) {
   const id = useId()
-  const [broken, setBroken] = useState<string>()
   const { start, end, extension } = splitName(name)
   return (
     <li data-slot="file" data-failed={failed ? '' : undefined}>
-      <span data-slot="thumb" aria-hidden="true">
-        {preview === undefined || preview === broken ? (
-          <span data-slot="kind">{extension.toUpperCase()}</span>
-        ) : (
-          <img src={preview} alt="" decoding="async" draggable={false} data-slot="picture" onError={() => setBroken(preview)} />
-        )}
-      </span>
+      <Thumb preview={preview} extension={extension} />
       <span data-slot="lines">
         <span id={id} title={name} data-slot="name">
           {start !== '' && <span data-slot="start">{start}</span>}
@@ -256,7 +289,7 @@ export function DropzoneFile({ name, detail, preview, progress, done, failed, on
       </span>
       {(onRetry || onRemove) && (
         <span data-slot="tools">
-          {onRetry && <Button size="sm" icon={<RotateCw />} aria-label={retryLabel} onClick={onRetry} />}
+          {onRetry && <Button size="sm" icon={<RotateCw />} aria-label={retryLabel} data-slot="again" onClick={onRetry} />}
           {onRemove && (
             <Button
               size="sm"

@@ -1,5 +1,5 @@
 import { readMotion } from '../../sliding/motion'
-import { createPopupFlight, menuGrace, type FlightPositioner, type PopupFlight } from '../../sliding/popup-flight'
+import { createPopupFlight, menuGrace, type FlightPopup, type FlightPositioner } from '../../sliding/popup-flight'
 import type { Point } from '../../sliding/targets'
 import { SUBMENU_REST } from '../menu/submenu-pointer'
 import { betweenItemAndPanel, headingToPanel } from './navigation-menu-values'
@@ -7,6 +7,8 @@ import { betweenItemAndPanel, headingToPanel } from './navigation-menu-values'
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export type PanelAnchor = { readonly contextElement: Element; readonly getBoundingClientRect: () => DOMRect }
+
+export type PanelFlight = (hanger: HTMLElement, panel: HTMLElement, opener: () => string | undefined) => () => void
 
 export type BarPointer = {
   readonly items: string
@@ -16,9 +18,13 @@ export type BarPointer = {
   readonly show: (opener: HTMLElement | null) => void
 }
 
+type Panel = FlightPopup & { readonly element: HTMLElement }
+
 // ── Panel ─────────────────────────────────────────────────────────────────────
 
+const RTL = ':dir(rtl)'
 const WATCHED = ['style', 'data-closed'] as const
+const MIRRORED: Readonly<Record<string, string>> = { start: 'end', end: 'start' }
 
 export function anchorUnder(menu: HTMLElement, opener: HTMLElement): PanelAnchor {
   return {
@@ -42,21 +48,38 @@ function placeOf(positioner: HTMLElement): FlightPositioner {
   }
 }
 
-export function createPanelFlight(): PopupFlight<HTMLElement> {
-  const flight = createPopupFlight<HTMLElement>({ grace: menuGrace, motion: readMotion })
+function panelOf(element: HTMLElement): Panel {
+  const pinnedEdge = (): string | undefined => {
+    const { align } = element.dataset
+    if (align === undefined || !element.matches(RTL)) return align
+    return MIRRORED[align] ?? align
+  }
   return {
-    ...flight,
-    watch(positioner, panel, opener) {
-      const place = placeOf(positioner)
-      const update = (): void => flight.update(place, panel, opener())
-      const observer = new MutationObserver(update)
-      observer.observe(positioner, { attributes: true, attributeFilter: [...WATCHED] })
-      update()
-      return () => {
-        observer.disconnect()
-        flight.release(place, panel)
-      }
+    element,
+    get isConnected() {
+      return element.isConnected
     },
+    get dataset() {
+      return { ...element.dataset, align: pinnedEdge() }
+    },
+    getBoundingClientRect: () => element.getBoundingClientRect(),
+    animate: (keyframes, options) => element.animate(keyframes, options),
+  }
+}
+
+export function createPanelFlight(): PanelFlight {
+  const flight = createPopupFlight<Panel>({ grace: menuGrace, motion: ({ element }) => readMotion(element) })
+  return (hanger, element, opener) => {
+    const place = placeOf(hanger)
+    const panel = panelOf(element)
+    const update = (): void => flight.update(place, panel, opener())
+    const observer = new MutationObserver(update)
+    observer.observe(hanger, { attributes: true, attributeFilter: [...WATCHED] })
+    update()
+    return () => {
+      observer.disconnect()
+      flight.release(place, panel)
+    }
   }
 }
 

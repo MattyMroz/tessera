@@ -2,6 +2,7 @@
 
 import { Button } from '@mattymroz/tessera/button'
 import { Checkbox } from '@mattymroz/tessera/checkbox'
+import { Input } from '@mattymroz/tessera/input'
 import { Switch } from '@mattymroz/tessera/switch'
 import { Text } from '@mattymroz/tessera/text'
 import { contrast } from '@mattymroz/tessera/theme/color-math'
@@ -14,14 +15,14 @@ import { Ringed } from './ringed'
 
 // ── Looks ─────────────────────────────────────────────────────────────────────
 
-const SOFT = {
-  '--ts-focus-width': '3px',
-  '--ts-focus-offset': '0px',
-  '--ts-focus-offset-inset': '-3px',
-  '--ts-focus-color': 'color-mix(in oklab, var(--ts-color-label) 46%, transparent)',
+const IN_A_FIELD = {
+  '--ts-focus-field-color': 'color-mix(in oklab, var(--ts-focus-color) 75%, transparent)',
+  '--ts-focus-halo-color': 'color-mix(in oklab, var(--ts-focus-color) 16%, transparent)',
 }
 
-const BLUE = { '--ts-focus-color': 'var(--ts-color-info)' }
+const PALE = { ...IN_A_FIELD, '--ts-focus-color': 'color-mix(in oklab, var(--ts-color-label) 46%, transparent)' }
+
+const BLUE = { ...IN_A_FIELD, '--ts-focus-color': 'var(--ts-color-info)' }
 
 // ── Sample ────────────────────────────────────────────────────────────────────
 
@@ -36,6 +37,11 @@ function Sample({ look }: { readonly look?: PillarOverrides }) {
   return (
     <Scope ref={host} values={look} className="flex w-full flex-col items-center gap-6 py-group">
       <div inert className="flex flex-wrap items-center justify-center gap-6">
+        <div className="w-32">
+          <Ringed place="field">
+            <Input aria-label="Name" defaultValue="Winter light" />
+          </Ringed>
+        </div>
         <Ringed>
           <Button variant="solid">Save</Button>
         </Ringed>
@@ -72,24 +78,24 @@ export function FocusChoices() {
       versions={[
         {
           id: 'A',
-          title: 'Thin ring',
-          good: 'Sharp and exact, with a gap that keeps it off the button. The site uses it now.',
+          title: 'Dark ring',
+          good: 'Sharp, and the strongest of the three. The site uses it now.',
           bad: 'It is a dark outline, the kind you did not like around a field.',
           sample: <Sample />,
         },
         {
           id: 'B',
-          title: 'Soft band',
-          good: 'No outline and no gap: a grey band grows out of the control, like the halo of a field.',
-          bad: 'On a grey surface it is a little weaker than the thin ring.',
-          pick: true,
-          sample: <Sample look={SOFT} />,
+          title: 'Pale ring',
+          good: 'The same ring in light grey, so nothing black appears on the page.',
+          bad: 'It has just enough contrast on the page and a little less on a grey tray.',
+          sample: <Sample look={PALE} />,
         },
         {
           id: 'C',
           title: 'Blue ring',
-          good: 'Everyone knows it from the system, and nothing else on the page looks like it.',
-          bad: 'A color of its own in a black and white app.',
+          good: 'Nothing black, and nothing else on the page is blue, so you find it at once. Everyone knows it from the system.',
+          bad: 'A color of its own in a black and white app. A field shows it after a click too.',
+          pick: true,
           sample: <Sample look={BLUE} />,
         },
       ]}

@@ -17,10 +17,12 @@ export const LABELS: LeavesLabels = {
   moveDown: 'Move down',
   join: 'Add as a tab to',
   swap: 'Swap with',
+  open: 'Open',
   close: 'Close',
   asTab: 'Tab',
   asSwap: 'Swap',
   dirty: (title) => `${title}, not saved`,
   moved: (title, place) => `${title} ${where(place)}`,
+  opened: (title) => `${title} is open`,
   closed: (title) => `${title} is closed`,
 }
