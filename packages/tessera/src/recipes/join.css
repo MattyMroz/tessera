@@ -1,0 +1,7 @@
+@layer components {
+  [data-recipe='join'] {
+    gap: var(--ts-space-segment);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+}

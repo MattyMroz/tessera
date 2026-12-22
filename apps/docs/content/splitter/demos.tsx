@@ -6,6 +6,7 @@ import { Nav, NavItem } from '@mattymroz/tessera/nav'
 import { NumberField } from '@mattymroz/tessera/number-field'
 import { Splitter, SplitterHandle, SplitterPanel } from '@mattymroz/tessera/splitter'
 import { Text } from '@mattymroz/tessera/text'
+import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
 import { Tree } from '@mattymroz/tessera/tree'
 import Archive from 'lucide-react/icons/archive'
 import Image from 'lucide-react/icons/image'
@@ -27,6 +28,8 @@ const OUTLINE = [
   { id: 'three', label: 'Chapter 3' },
 ]
 
+const MAGNETS: Readonly<Record<string, readonly number[]>> = { Half: [1 / 2], Quarters: [1 / 4, 1 / 2, 3 / 4], Off: [] }
+
 const EVEN = [1, 1]
 
 export function Preview() {
@@ -35,7 +38,7 @@ export function Preview() {
       <Splitter>
         <SplitterPanel share={3} min={128} collapsible>
           <Card>
-            <CardHeader title="Layers" level={3} />
+            <CardHeader title="Layers" level={2} />
             <Tree aria-label="Layers" nodes={LAYERS} defaultSelected="cover" />
           </Card>
         </SplitterPanel>
@@ -44,13 +47,13 @@ export function Preview() {
           <Splitter orientation="vertical">
             <SplitterPanel min={88}>
               <Card>
-                <CardHeader title="Poster" level={3} description="1080 × 1350 px" />
+                <CardHeader title="Poster" level={2} description="1080 × 1350 px" />
               </Card>
             </SplitterPanel>
             <SplitterHandle aria-label="Poster" />
             <SplitterPanel min={104} collapsible>
               <Card>
-                <CardHeader title="Cover" level={3} />
+                <CardHeader title="Cover" level={2} />
                 <div className="grid grid-cols-2 gap-group">
                   <NumberField aria-label="Width" start="W" min={1} defaultValue={840} />
                   <NumberField aria-label="Height" start="H" min={1} defaultValue={560} />
@@ -186,6 +189,34 @@ export function Columns() {
           </Card>
         </SplitterPanel>
       </Splitter>
+    </div>
+  )
+}
+
+export function Magnets() {
+  const [where, setWhere] = useState('Half')
+  return (
+    <div className="flex h-64 w-full flex-col items-center gap-group">
+      <Splitter snap={MAGNETS[where] ?? []}>
+        <SplitterPanel share={2} min={96}>
+          <Card>
+            <CardHeader title="Original" level={3} />
+          </Card>
+        </SplitterPanel>
+        <SplitterHandle aria-label="Original" />
+        <SplitterPanel share={3} min={96}>
+          <Card>
+            <CardHeader title="Translation" level={3} />
+          </Card>
+        </SplitterPanel>
+      </Splitter>
+      <ToggleGroup aria-label="Where the edge holds" value={where} onValueChange={setWhere}>
+        {Object.keys(MAGNETS).map((name) => (
+          <ToggleGroupItem key={name} value={name}>
+            {name}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
     </div>
   )
 }

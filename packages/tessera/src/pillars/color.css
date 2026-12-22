@@ -1,5 +1,12 @@
+@property --ts-in-color-accent {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: oklch(62.3% 0.214 259.815);
+}
+
 @layer theme {
-  :root {
+  :root,
+  [data-mode="light"] {
     --ts-color-background: #fdfdfe;
     --ts-color-secondary-background: #f9f9fb;
     --ts-color-tertiary-background: #ffffff;
@@ -17,15 +24,9 @@
     --ts-color-inverse-hover: #2c2c31;
     --ts-color-inverse-press: #3d3d42;
     --ts-color-thumb: #ffffff;
-    --ts-color-thumb-on: var(--ts-color-inverse-label);
     --ts-color-separator: rgb(116 116 127 / 0.26);
     --ts-color-opaque-separator: #e1e1e6;
     --ts-color-control-border: rgb(116 116 127 / 0.82);
-    --ts-color-tint: var(--ts-color-inverse-background);
-    --ts-color-tint-bright: var(--ts-color-inverse-background);
-    --ts-color-tint-dim: var(--ts-color-inverse-background);
-    --ts-color-on-tint: var(--ts-color-inverse-label);
-    --ts-color-glow: transparent;
     --ts-color-success: oklch(58% 0.15 150);
     --ts-color-warning: oklch(64% 0.17 48);
     --ts-color-danger: oklch(60% 0.195 25);
@@ -137,6 +138,30 @@
     --ts-color-separator: rgb(139 139 143 / 0.24);
     --ts-color-opaque-separator: #252527;
     --ts-color-control-border: rgb(139 139 143 / 0.74);
+  }
+
+  :root,
+  [data-accent="contrast"] {
+    --ts-color-thumb-on: var(--ts-color-inverse-label);
+    --ts-color-tint: var(--ts-color-inverse-background);
+    --ts-color-tint-bright: var(--ts-color-inverse-background);
+    --ts-color-tint-dim: var(--ts-color-inverse-background);
+    --ts-color-on-tint: var(--ts-color-inverse-label);
+    --ts-color-glow: transparent;
+  }
+
+  [data-accent="custom"] {
+    --_ts-color-custom-label: clamp(0.00212, (0.42727 - (0.2126 * clamp(0, r, 1) + 0.7152 * clamp(0, g, 1) + 0.0722 * clamp(0, b, 1))) * 1e6, 1);
+    --ts-color-thumb-on: #ffffff;
+    --ts-color-tint: oklch(from var(--ts-in-color-accent) l c h / 1);
+    --ts-color-tint-bright: oklch(from var(--ts-in-color-accent) calc(l + 0.073) calc(c * 0.87) h / 1);
+    --ts-color-tint-dim: oklch(from var(--ts-in-color-accent) calc(l + -0.182) calc(c * 0.867) h / 1);
+    --ts-color-on-tint: color(from var(--ts-in-color-accent) srgb-linear var(--_ts-color-custom-label) var(--_ts-color-custom-label) var(--_ts-color-custom-label) / 1);
+    --ts-color-glow: oklch(from var(--ts-in-color-accent) l c h / 0.22);
+  }
+
+  [data-mode="dark"][data-accent="custom"] {
+    --ts-color-glow: oklch(from var(--ts-in-color-accent) l c h / 0.45);
   }
 
   [data-accent="red"] {

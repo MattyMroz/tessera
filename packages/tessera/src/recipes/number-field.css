@@ -114,6 +114,7 @@
 
     &[data-variant='inline'] > [data-slot='field'] {
       max-inline-size: 100%;
+      min-block-size: var(--ts-size-box);
       margin: 0;
     }
 
@@ -165,35 +166,39 @@
     }
 
     &[data-variant='arrows'] > [data-slot='field'] > [data-slot='arrows'] {
-      inline-size: var(--ts-size-height);
+      --_touch: calc(var(--ts-size-box) - var(--ts-size-icon));
+      --_aside: calc(var(--_touch) + var(--_touch) + var(--_touch));
+      --_seam: min(var(--_rim), var(--_touch));
+      --_seam-round: min(var(--_button-round), var(--_aside));
+      inline-size: calc(var(--ts-size-height) + var(--_aside));
       block-size: var(--ts-size-height);
       margin: calc(-1 * var(--ts-shape-stroke));
-      margin-inline-start: calc(-1 * var(--ts-size-gap));
     }
 
     &[data-variant='arrows'] [data-slot='step'] {
       --_label: var(--ts-color-secondary-label);
-      width: 100%;
+      flex: 1 0 calc(var(--ts-size-box) - var(--ts-size-wrap));
+      width: auto;
       min-width: 0;
-      height: 100%;
+      height: auto;
       min-height: 0;
-      padding-block: var(--_rim) 0;
+      padding-block: var(--_rim) var(--_seam);
       border-width: 0;
-      border-radius: var(--_button-round) var(--_button-round) 0 0;
+      border-radius: var(--_button-round) var(--_button-round) var(--_seam-round) var(--_seam-round);
     }
 
     &[data-variant='arrows'] [data-slot='step']:last-child {
-      padding-block: 0 var(--_rim);
-      border-radius: 0 0 var(--_button-round) var(--_button-round);
+      padding-block: var(--_seam) var(--_rim);
+      border-radius: var(--_seam-round) var(--_seam-round) var(--_button-round) var(--_button-round);
     }
 
     &[data-variant='arrows'] [data-slot='step']::before {
-      inset: var(--_rim) var(--_rim) 0;
+      inset: var(--_rim) var(--_rim) var(--_seam);
       border-width: 0;
     }
 
     &[data-variant='arrows'] [data-slot='step']:last-child::before {
-      inset: 0 var(--_rim) var(--_rim);
+      inset: var(--_seam) var(--_rim) var(--_rim);
     }
 
     &[data-variant='arrows'] [data-slot='step']:is(:hover, [data-pressing]) {

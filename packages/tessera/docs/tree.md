@@ -41,7 +41,7 @@ Every other `<div>` prop reaches the tree. Tree takes no `className`, `style` or
 - Arrow up and Arrow down go to the previous and the next visible row and stop at the ends; Home and End jump to them.
 - Arrow right opens a node, and on an open one goes to its first child; Arrow left closes it, and on a closed one goes to its parent. From right to left the two are swapped.
 - Enter chooses and opens or closes, Space only chooses, `*` opens every node of the level.
-- Letters go to the next row that starts with them.
+- Letters go to the next row that starts with them; a space right after a letter belongs to the name.
 - One row is in the tab order: the last focused one, else the chosen one, else the first.
 - A choice hidden in a closed parent stays chosen, and its pill comes back with the row.
 - Choosing another row draws again only the two rows that change.

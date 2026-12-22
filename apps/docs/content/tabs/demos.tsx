@@ -30,9 +30,7 @@ export function Preview() {
         </TabsList>
         {VIEWS.map(({ value, text }) => (
           <TabPanel key={value} value={value}>
-            <Card>
-              <Text as="p">{text}</Text>
-            </Card>
+            <Text as="p">{text}</Text>
           </TabPanel>
         ))}
       </Tabs>

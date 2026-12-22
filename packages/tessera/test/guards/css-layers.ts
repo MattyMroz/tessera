@@ -125,7 +125,7 @@ const ENGINE_OUTPUT = new RegExp(`^--ts-(?:${ENGINES.join('|')})-[a-z0-9-]+$`)
 const BRIDGE_VALUE = new RegExp(`^var\\(--ts-(?:${ENGINES.join('|')})-[a-z0-9-]+\\)$`)
 const PART_LOCAL = /^--_(?!ts-)[a-z0-9-]+$/
 const IMPORTANT = /!\s*important/i
-const ENGINE_SELECTOR = /:root|:where\(|:is\(|:not\(|\)|\[data-[a-z0-9-]+(?:[~|^$*]?=(?:"[^"]*"|'[^']*'|[a-z0-9-]+))?\]|[,>\s]/g
+const ENGINE_SELECTOR = /:root|:where\(|:is\(|:not\(|:nth-(?:last-)?child\(1 of |\)|\[aria-hidden='true'\]|\[data-[a-z0-9-]+(?:[~|^$*]?=(?:"[^"]*"|'[^']*'|[a-z0-9-]+))?\]|[,>\s]/g
 const COMPONENT_SELECTOR = /:focus-visible|\*(?!=)/i
 const IMPORT = /^(["'])([^"']+)\1$/
 const VENDOR_PREFIX = /^-(?:webkit|moz|ms|o)-/
@@ -165,6 +165,12 @@ const VENDOR_VARIABLES: Readonly<Record<string, string>> = {
   '--available-height': 'Base UI measures the room left in the viewport, so the popup fits in the window',
   '--available-width': 'Base UI measures the room left in the viewport, so the popup fits in the window',
   '--anchor-width': 'a popup with data-width="trigger" is at least as wide as its trigger',
+  '--drawer-swipe-progress': 'Base UI measures how far a drawer is pulled, so the scrim fades with the hand',
+  '--drawer-swipe-strength': 'Base UI measures how fast a drawer is let go, so a quick pull closes it sooner',
+  '--drawer-swipe-movement-x': 'Base UI measures the pull of a drawer from the side, so the panel stays under the finger',
+  '--drawer-swipe-movement-y': 'Base UI measures the pull of a drawer from the bottom, so the panel stays under the finger',
+  '--drawer-snap-point-offset': 'Base UI places a drawer that rests half open',
+  '--drawer-keyboard-inset': 'Base UI measures the keyboard of a phone, so the panel stands above it',
   '--toast-index': 'Base UI counts the toasts in front of a toast, so the pile steps back one by one',
   '--toast-height': 'Base UI measures a toast, so an open pile gives each one its own height',
   '--toast-frontmost-height': 'Base UI measures the front toast, so the ones behind it are as tall',

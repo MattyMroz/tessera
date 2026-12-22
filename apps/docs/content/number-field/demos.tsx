@@ -19,7 +19,7 @@ export function Preview() {
   return (
     <div className="w-76 max-w-full">
       <Card>
-        <CardHeader title="Polygon" level={3} action={<NumberField variant="inline" aria-label="Scale" unit="%" min={10} max={400} defaultValue={100} />} />
+        <CardHeader title="Polygon" level={2} action={<NumberField variant="inline" aria-label="Scale" unit="%" min={10} max={400} defaultValue={100} />} />
         <div className="grid grid-cols-2 items-center gap-group">
           <NumberField aria-label="X" start="X" defaultValue={120} />
           <NumberField aria-label="Y" start="Y" defaultValue={48} />
@@ -30,7 +30,7 @@ export function Preview() {
           <Text>Sides</Text>
           <NumberField variant="stepper" stepLabels={['Fewer sides', 'More sides']} aria-label="Sides" min={3} max={12} defaultValue={6} />
           <Text>Corners</Text>
-          <NumberField variant="arrows" stepLabels={['Sharper corners', 'Rounder corners']} aria-label="Corners" unit="px" min={0} max={90} defaultValue={8} />
+          <NumberField variant="arrows" stepLabels={['Sharper corners', 'Rounder corners']} aria-label="Corners" unit="%" min={0} max={100} defaultValue={20} />
         </div>
       </Card>
     </div>

@@ -15,7 +15,8 @@
     align-items: center;
   }
 
-  [data-component='tabs'] > [data-slot='panel'] {
+  [data-component='tabs'] > [data-slot='panel'],
+  [data-component='tabs'][data-layout='folder'] > [data-slot='list'] {
     align-self: stretch;
   }
 }

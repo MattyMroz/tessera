@@ -23,11 +23,13 @@ const CORNER_CLOSE: readonly Choices['corners'][] = ['md', 'full']
 const COMPOSED_SIZES: readonly Choices['size'][] = ['sm', 'lg']
 const TEXTAREA_LINES = 'First line\nSecond line\nThird line'
 const CAPSULES = [
-  "main [data-recipe='control']:not([data-surface='joined'] > *, [data-slot='action'] > *, [data-slot='close'], :has(> textarea), [role='checkbox'][data-slot='box'])",
+  "main [data-recipe='control']:not([data-surface='joined'] > *, [data-slot='action'] > *, [data-slot='close'], :has(> textarea), [role='checkbox'][data-slot='box'], [data-variant='inline'])",
   "main [data-surface='track']",
   "main [data-surface='joined']",
-  "main [data-recipe='indicator'] > [data-slot='squash']",
+  "main [data-recipe='indicator'] [data-slot='fill']",
 ].join(', ')
+
+const DIALOG = '[role="dialog"]:not([data-variant="toast"])'
 
 type Theme = { readonly corners: Choices['corners']; readonly density: Choices['density']; readonly mode: 'light' | 'dark' }
 
@@ -74,6 +76,7 @@ function engineOf(target: Locator): Promise<Engine> {
       group: '--ts-space-group',
       card: '--ts-space-card',
       'card-small': '--ts-space-card-small',
+      dialog: '--ts-space-dialog',
     }
     const length = (value: string): number => {
       const probe = document.createElement('div')
@@ -137,12 +140,18 @@ async function closed(page: Page, popup: Locator): Promise<void> {
 
 function ownRadius(control: Locator): Promise<number> {
   return control.evaluate((element) => {
+    const scope = document.createElement('div')
+    for (const axis of ['data-corners', 'data-curve', 'data-size']) {
+      const value = element.parentElement?.closest(`[${axis}]`)?.getAttribute(axis)
+      if (value) scope.setAttribute(axis, value)
+    }
     const twin = element.cloneNode(false)
     if (!(twin instanceof HTMLElement)) throw new Error('no twin')
     twin.removeAttribute('data-slot')
-    document.body.append(twin)
+    scope.append(twin)
+    document.body.append(scope)
     const radius = Number.parseFloat(getComputedStyle(twin).borderTopRightRadius)
-    twin.remove()
+    scope.remove()
     return radius
   })
 }
@@ -293,7 +302,7 @@ test.describe('optical symmetry', () => {
     })
   }
 
-  test('rounds every one-line control, pill and track into a capsule with full corners, also inside a surface, but a check box', async ({ page }) => {
+  test('rounds every one-line control, pill and track into a capsule with full corners, also inside a surface, but a check box and a value typed in a line of text', async ({ page }) => {
     for (const path of [PAGE, OVERLAYS]) {
       await visit(page, path)
       await theme(page, { corners: 'full', density: 'compact', mode: 'light' })
@@ -343,12 +352,12 @@ test.describe('optical symmetry', () => {
         const card = composition.getByTestId(`composed-card-${corners}-${size}`)
         await expectSurface(card, `${label} card`)
         expect(await card.evaluate((element) => element.scrollWidth <= element.clientWidth), `${label} card overflow`).toBe(true)
-        const popover = await opened(page, composition.getByRole('button', { name: `Composed popover ${label}`, exact: true }), page.getByRole('dialog'))
+        const popover = await opened(page, composition.getByRole('button', { name: `Composed popover ${label}`, exact: true }), page.locator(DIALOG))
         await expectComposed(popover, `${label} popover`)
         await closed(page, popover)
         await theme(page, { corners, density: 'compact', mode: 'light' })
         await sized(page.locator('html'), size)
-        const dialog = await opened(page, composition.getByRole('button', { name: 'Composed dialog', exact: true }), page.getByRole('dialog'))
+        const dialog = await opened(page, composition.getByRole('button', { name: 'Composed dialog', exact: true }), page.locator(DIALOG))
         await expectComposed(dialog, `${label} dialog`)
         await closed(page, dialog)
       }

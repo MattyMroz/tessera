@@ -3,7 +3,7 @@
 import { useRender } from '@base-ui/react/use-render'
 import { createContext, use, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ReactElement, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { createTipGroup, type TipGroup, type TipShown, type TipSide } from './tip-group'
+import { createTipGroup, type TipGroup, type TipLook, type TipShown, type TipSide } from './tip-group'
 
 const DEFAULT_SIDE: TooltipSide = 'top'
 const BAR_SIDE: Readonly<Record<TooltipBarOrientation, TooltipSide>> = { horizontal: 'top', vertical: 'right' }
@@ -14,12 +14,15 @@ export type TooltipSide = TipSide
 
 export type TooltipBarOrientation = 'horizontal' | 'vertical'
 
+export type TooltipVariant = TipLook
+
 export const TOOLTIP_APPEARS = ['grow', 'slide', 'fade', 'none'] as const
 
 export type TooltipAppear = (typeof TOOLTIP_APPEARS)[number]
 
 export type TooltipProps = {
   readonly content: ReactNode
+  readonly variant?: TooltipVariant
   readonly side?: TooltipSide
   readonly arrow?: boolean
   readonly appear?: TooltipAppear
@@ -28,6 +31,7 @@ export type TooltipProps = {
 
 export type TooltipBarProps = {
   readonly orientation?: TooltipBarOrientation
+  readonly variant?: TooltipVariant
   readonly side?: TooltipSide
   readonly arrow?: boolean
   readonly appear?: TooltipAppear
@@ -36,17 +40,20 @@ export type TooltipBarProps = {
 
 type BubbleProps = {
   readonly group: TipGroup
-  readonly arrow: boolean
+  readonly look: TooltipVariant
+  readonly arrow: boolean | undefined
   readonly appear: TooltipAppear | undefined
 }
 
+const DEFAULT_LOOK: TooltipVariant = 'capsule'
+const APPEARS: Readonly<Record<TooltipVariant, TooltipAppear>> = { capsule: 'slide', bubble: 'grow' }
 const NOTHING: TipShown = { content: null, previous: null, turn: 0 }
 
 function nothing(): TipShown {
   return NOTHING
 }
 
-function Bubble({ group, arrow, appear }: BubbleProps) {
+function Bubble({ group, look, arrow, appear }: BubbleProps) {
   const shown = useSyncExternalStore(group.subscribe, group.shown, nothing)
   const id = useId()
   const { placed, attach } = group
@@ -65,10 +72,11 @@ function Bubble({ group, arrow, appear }: BubbleProps) {
       data-inset="inset"
       data-level="overlay"
       data-variant="tooltip"
-      data-appear={appear ?? 'grow'}
+      data-look={look}
+      data-appear={appear ?? APPEARS[look]}
       data-material="solid"
     >
-      {arrow ? (
+      {arrow ?? look === 'bubble' ? (
         <span data-slot="arrow">
           <svg fill="currentColor" aria-hidden="true" focusable="false">
             <path />
@@ -101,24 +109,26 @@ function useTrigger(group: TipGroup, content: ReactNode, children: ReactElement)
   return useRender({ render: children, ref: trigger, props: group.trigger })
 }
 
-export function Tooltip({ content, side, arrow, appear, children }: TooltipProps) {
+export function Tooltip({ content, variant, side, arrow, appear, children }: TooltipProps) {
   const bar = use(BarContext)
   const wanted = side ?? DEFAULT_SIDE
-  const [own] = useState(() => createTipGroup({ side: () => wanted, heldByGroup: false }))
+  const look = variant ?? DEFAULT_LOOK
+  const [own] = useState(() => createTipGroup({ look, side: () => wanted, heldByGroup: false }))
   const element = useTrigger(bar ?? own, content, children)
   if (bar) return element
   return (
     <>
       {element}
-      <Bubble group={own} arrow={arrow ?? true} appear={appear} />
+      <Bubble group={own} look={look} arrow={arrow} appear={appear} />
     </>
   )
 }
 
-export function TooltipBar({ orientation, side, arrow, appear, children }: TooltipBarProps) {
+export function TooltipBar({ orientation, variant, side, arrow, appear, children }: TooltipBarProps) {
   const axis = orientation ?? 'horizontal'
   const wanted = side ?? BAR_SIDE[axis]
-  const [group] = useState(() => createTipGroup({ side: () => wanted, heldByGroup: true }))
+  const look = variant ?? DEFAULT_LOOK
+  const [group] = useState(() => createTipGroup({ look, side: () => wanted, heldByGroup: true }))
   const { enterGroup, leaveGroup } = group
 
   return (
@@ -126,7 +136,7 @@ export function TooltipBar({ orientation, side, arrow, appear, children }: Toolt
       <div data-component="tooltip-bar" data-orientation={axis} onPointerEnter={enterGroup} onPointerLeave={leaveGroup}>
         {children}
       </div>
-      <Bubble group={group} arrow={arrow ?? true} appear={appear} />
+      <Bubble group={group} look={look} arrow={arrow} appear={appear} />
     </BarContext>
   )
 }

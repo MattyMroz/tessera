@@ -16,6 +16,7 @@
     --_shade: none;
     --_side-start: var(--ts-shape-control-side);
     --_side-end: var(--ts-shape-control-side);
+    --_free: calc(var(--ts-shape-control-radius) - var(--ts-shape-joint));
     position: relative;
     isolation: isolate;
     display: inline-flex;
@@ -28,9 +29,12 @@
     height: var(--ts-size-height);
     margin: 0;
     padding-block: 0;
-    padding-inline: var(--_side-start) var(--_side-end);
+    padding-inline: calc(var(--_side-start) - (1 - var(--ts-shape-free-start-start)) * var(--ts-shape-joint-ease)) calc(var(--_side-end) - (1 - var(--ts-shape-free-start-end)) * var(--ts-shape-joint-ease));
     border: var(--ts-shape-stroke) solid transparent;
-    border-radius: var(--ts-shape-control-radius);
+    border-start-start-radius: calc(var(--ts-shape-joint) + var(--_free) * var(--ts-shape-free-start-start));
+    border-start-end-radius: calc(var(--ts-shape-joint) + var(--_free) * var(--ts-shape-free-start-end));
+    border-end-start-radius: calc(var(--ts-shape-joint) + var(--_free) * var(--ts-shape-free-end-start));
+    border-end-end-radius: calc(var(--ts-shape-joint) + var(--_free) * var(--ts-shape-free-end-end));
     corner-shape: var(--ts-shape-control-corner);
     color: var(--_label);
     font-family: var(--ts-type-family-sans);
@@ -113,7 +117,7 @@
       cursor: pointer;
     }
 
-    &:where(button, a[href]):not([role], [data-hug], [data-surface='track'] > *, [data-surface='joined'] > *):has(> [data-slot='label']) {
+    &:where(button, a[href]):not([role], [data-hug], [data-surface='track'] > *, [data-surface='joined'] > *, [data-join] > *):has(> [data-slot='label']) {
       min-width: var(--ts-size-label-min);
     }
 
@@ -584,6 +588,14 @@
 
   [data-surface='bar'] > [data-recipe='control'] {
     flex-shrink: 0;
+  }
+
+  [data-join='x'] > [data-recipe='control'][data-variant='field'] {
+    flex-grow: 1;
+  }
+
+  [data-surface='track'] > [data-recipe='control'][data-variant='ghost']:not([aria-expanded='true'], [data-popup-open], [aria-pressed='true'])::before {
+    background: transparent;
   }
 
   [data-recipe='control'][data-slot='close'],

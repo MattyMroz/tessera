@@ -18,7 +18,7 @@ export type Walls = { readonly start: number; readonly end: number }
 
 export type Edge = { readonly at: number; readonly velocity: number }
 
-export type Slide = { readonly lead: number; readonly trail: number; readonly damping: number }
+export type Slide = { readonly lead: number; readonly trail: number; readonly climb: number; readonly damping: number }
 
 export type PillState = { readonly start: Edge; readonly end: Edge; readonly cross: Edge }
 
@@ -97,15 +97,16 @@ export function planFlight({ axis, from, to, walls, slide }: FlightRequest): Pil
   const target = spanOf(to, axis)
   const cross = crossOf(to, axis)
   const way = Math.max(Math.abs(target.start - from.start.at), Math.abs(target.end - from.end.at), Math.abs(cross - from.cross.at))
-  if (way < SETTLED || slide.lead <= 0) return undefined
+  const lead = axis === 'x' ? slide.lead : slide.climb
+  if (way < SETTLED || lead <= 0) return undefined
   const drift = target.start + target.end - from.start.at - from.end.at
-  const trail = axis === 'x' ? Math.max(slide.lead, slide.trail) : slide.lead
-  const pace = (leads: boolean): number => (leads ? slide.lead : trail)
+  const trail = axis === 'x' ? Math.max(slide.lead, slide.trail) : lead
+  const pace = (leads: boolean): number => (leads ? lead : trail)
   const start = springTo(from.start, target.start, pace(drift <= 0), slide.damping)
   const end = springTo(from.end, target.end, pace(drift >= 0), slide.damping)
-  const across = springTo(from.cross, cross, slide.lead, CRITICAL_DAMPING)
+  const across = springTo(from.cross, cross, lead, CRITICAL_DAMPING)
   const room = { start: Math.min(walls.start, target.start, from.start.at), end: Math.max(walls.end, target.end, from.end.at) }
-  const duration = drift === 0 ? slide.lead : pace(false)
+  const duration = drift === 0 ? lead : pace(false)
   return {
     axis,
     to,

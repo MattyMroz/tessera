@@ -209,14 +209,19 @@
       --_shadow: none;
       z-index: 1;
       margin-block-end: calc(-1 * var(--ts-shape-stroke));
-      padding-block-start: var(--ts-shape-stroke);
-      padding-inline: calc(var(--ts-shape-folder) + var(--ts-shape-folder) + var(--ts-shape-folder));
+      padding-block: var(--ts-size-wrap) calc(var(--ts-size-wrap) + var(--ts-shape-stroke));
     }
 
     &[data-variant='sheet'] {
       --_bg: var(--ts-depth-raised-bg);
       --_shadow: none;
       border-color: var(--ts-color-opaque-separator);
+      border-radius: var(--ts-shape-folder);
+      corner-shape: var(--ts-shape-round-corner);
+    }
+
+    :has(> [data-variant='folder'] > :nth-child(3)[aria-selected='true']) > &[data-variant='sheet'] {
+      border-start-start-radius: 0;
     }
 
     &:is([data-surface='track'], [data-surface='line']) {
@@ -471,6 +476,43 @@
 
         & > [data-slot='clip'] > [data-slot='label'] {
           transform-origin: right center;
+        }
+      }
+
+      &[data-look='capsule'] {
+        --_soft: calc(var(--ts-shape-control-side) - var(--ts-shape-stroke) - var(--ts-shape-stroke));
+        --_breath: calc(var(--ts-size-cap-inset) - var(--ts-shape-stroke));
+        --_gap: var(--ts-space-group);
+
+        &:not([data-open], [data-snap], [data-instant]) {
+          transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-out), translate var(--ts-motion-duration-hover-out) var(--ts-motion-ease-out);
+        }
+
+        & > [data-slot='clip'] {
+          justify-content: start;
+          justify-items: start;
+          margin-block: calc(-1 * var(--_breath));
+          margin-inline-end: calc(-1 * var(--_soft));
+          padding-block: var(--_breath);
+          padding-inline-end: var(--_soft);
+          mask-image: linear-gradient(to right, currentColor calc(100% - var(--_soft)), transparent);
+        }
+
+        [dir='rtl'] & > [data-slot='clip'] {
+          mask-image: linear-gradient(to left, currentColor calc(100% - var(--_soft)), transparent);
+        }
+
+        & > [data-slot='clip'] > [data-slot='label'] {
+          filter: none;
+          transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-out) var(--ts-motion-duration-press-in);
+
+          &[data-leaving] {
+            transition: opacity var(--ts-motion-duration-press-in) var(--ts-motion-ease-out);
+          }
+
+          &[data-squish] {
+            transition-duration: calc(var(--ts-motion-duration-follow) * 0);
+          }
         }
       }
 

@@ -1,0 +1,33 @@
+@layer components {
+  [data-component='leaves'] > [data-component='context-menu'] > [data-slot='leaf'] > [data-slot='bar'] {
+    display: flex;
+    align-items: center;
+    gap: var(--ts-space-inset);
+  }
+
+  [data-component='leaves'] > [data-component='context-menu'] > [data-slot='leaf'] > [data-slot='bar'] > [data-slot='tabs'] {
+    flex: 1 1 0;
+  }
+
+  [data-component='leaves'] > [data-slot='pane'],
+  [data-component='leaves'] > [data-slot='pane'] > [data-slot='content'] {
+    display: grid;
+    grid-template-columns: 100%;
+    grid-template-rows: 100%;
+  }
+
+  [data-component='leaves'] > [data-slot='handle'] {
+    display: grid;
+    place-items: center;
+  }
+
+  [data-component='leaves'] > [data-slot='offer'] {
+    display: grid;
+    place-content: center;
+  }
+
+  [data-component='leaves'] > [data-slot='offer'] > [data-slot='ways'] {
+    display: inline-flex;
+    align-items: center;
+  }
+}

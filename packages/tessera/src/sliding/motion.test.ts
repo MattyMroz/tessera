@@ -24,16 +24,18 @@ describe('motion outputs', () => {
       '--ts-motion-ease-hover': ' ease-out',
       '--ts-motion-duration-lead': '.2s',
       '--ts-motion-duration-trail': '.42s',
+      '--ts-motion-duration-climb': '.32s',
       '--ts-motion-duration-fill': '.26s',
       '--ts-motion-duration-follow-lead': '.12s',
       '--ts-motion-duration-follow-trail': '.26s',
+      '--ts-motion-duration-follow-climb': '.28s',
       '--ts-motion-slide-damping': '1',
     }
     expect(parseMotion((name) => outputs[name] ?? '')).toEqual(MOTION)
   })
 
   it('treats missing outputs as no motion', () => {
-    const still = { lead: 0, trail: 0, damping: 1 }
+    const still = { lead: 0, trail: 0, climb: 0, damping: 1 }
     expect(parseMotion(() => '')).toEqual({ pressHold: 0, follow: 0, hoverOut: 0, choice: 0, ease: '', fill: 0, slide: still, followSlide: still })
   })
 

@@ -7,7 +7,7 @@ created: 2026-12-21
 
 # Plan: Tessera jako biblioteka ze stroną
 
-Polecenie właściciela z 2026-12-21: „zrobienie najlepszej repozytorium komponentów, które jesteśmy w stanie zrobić”. Ten plan zastępuje kolejność rund z E3 i E4 w [masterplan.md](masterplan.md): zamiast jednego elementu na raz powstają wszystkie podstawowe naraz, na stronie, a właściciel ocenia każdy osobno.
+Polecenie właściciela z 2026-12-21: „zrobienie najlepszej repozytorium komponentów, które jesteśmy w stanie zrobić”. Cel z 2026-12-22: „komplet wszystkich komponentów podstawowych do oceny właściciela […] + system liści, system kolorów, system zaokrągleń i inne systemy filarowe”. Ten plan zastępuje kolejność rund z E3 i E4 w [masterplan.md](masterplan.md): zamiast jednego elementu na raz powstają wszystkie podstawowe naraz, na stronie, a właściciel ocenia każdy osobno.
 
 ## Rezultat
 
@@ -15,8 +15,10 @@ Jedna strona, http://localhost:4450, na której jest każdy podstawowy element: 
 
 ## Warunki końcowe
 
-- Każdy z 47 elementów ma stronę z co najmniej dwoma wariantami i jedną rekomendacją, dokument w `packages/tessera/docs/`, sekcję na stronie skrajności i działa w jasnym i ciemnym trybie. Pilnuje tego `contracts.test.ts`.
+- Każdy z 66 elementów ma stronę z co najmniej dwoma wariantami i jedną rekomendacją, dokument w `packages/tessera/docs/`, sekcję na stronie skrajności i działa w jasnym i ciemnym trybie. Pilnuje tego `contracts.test.ts`.
 - Każdy wybór jednej rzeczy z kilku przesuwa pigułkę tym samym mechanizmem (`src/sliding/`).
+- System liści działa na pełnym oknie pod http://localhost:4450/leaves, w trzech wyglądach do wyboru.
+- Każdy z dziewięciu filarów ma stronę z regułą, żywym pokazem, wersjami do wyboru i wszystkimi wartościami.
 - Bramki lokalne i CI zielone, wydajność nie gorsza niż przed zmianą.
 - Właściciel obejrzał każdy element. Element jest przyjęty tylko na jego słowo.
 
@@ -24,7 +26,7 @@ Jedna strona, http://localhost:4450, na której jest każdy podstawowy element: 
 
 Filar to jeden plik CSS w `packages/tessera/src/pillars/`. Tylko filary mają liczby i kolory; element bierze z nich wartości i niczego nie wymyśla. Dlatego zmiana jednego filaru zmienia wszystkie elementy naraz.
 
-1. **Color:** nazwy ról (tekst, tło, akcent, status). Do wyboru: tryb jasny i ciemny, 20 akcentów, 4 czernie. Generowany z `scripts/palette.ts`.
+1. **Color:** nazwy ról (tekst, tło, akcent, status). Do wyboru: tryb jasny i ciemny, 20 akcentów i własny kolor aplikacji, 4 czernie. Generowany z `scripts/palette.ts`, pary kolorów pilnowane testem kontrastu.
 2. **Type:** kroje, wielkości tekstu, interlinie.
 3. **Space:** odstępy w kartach, oknach i grupach. Do wyboru: gęstość, 5 stopni.
 4. **Size:** wysokości kontrolek 16, 20, 24, 28 i 36 px razem z tekstem, ikoną i kreską.
@@ -72,21 +74,23 @@ Zasada: nazwa folderu mówi, co jest w środku, a element ma wszystko swoje w je
 
 ## Elementy podstawowe
 
-47 elementów w siedmiu grupach:
+66 elementów w siedmiu grupach. Pogrubione doszły 2026-12-22.
 
-- **Akcje:** Button, Button group, Toggle, Toggle group, Toolbar.
-- **Pola:** Field, Input, Textarea, Number field, Select, Combobox, Checkbox, Radio, Switch, Slider, Swatch.
-- **Nawigacja:** Nav, Tabs, Breadcrumb, Pagination, Menu, Context menu, Menubar, Tree.
-- **Okna:** Dialog, Alert dialog, Popover, Tooltip, Toast.
-- **Treść:** Text, Heading, Badge, Kbd, Avatar, Card, Table, Code, Separator.
-- **Informacja zwrotna:** Alert, Progress, Progress ring, Spinner, Skeleton, Empty state.
-- **Układ:** Accordion, Scroll area, Splitter.
+- **Akcje:** Button, Button group, Toggle, Toggle group, Toolbar, **Link**, **Action button**.
+- **Pola:** Field, Input, Textarea, Number field, Select, Combobox, Checkbox, Radio, Switch, Slider, Swatch, **Choice card**, **One-time code**, **Tag field**, **Dropzone**, **Calendar**, **Date field**, **Color picker**, **Rating**.
+- **Nawigacja:** Nav, Tabs, Breadcrumb, Pagination, Menu, Context menu, Menubar, Tree, **Command**, **Stepper**, **Navigation menu**.
+- **Okna:** Dialog, Alert dialog, Popover, Tooltip, Toast, **Sheet**, **Preview card**.
+- **Treść:** Text, Heading, Badge, Kbd, Avatar, Card, Table, Code, Separator, **Item**, **Carousel**.
+- **Informacja zwrotna:** Alert, Progress, Progress ring, Spinner, Skeleton, Empty state, **Meter**.
+- **Układ:** Accordion, Scroll area, Splitter, **Leaves**.
 
-Skąd wybór: 24 elementy Tessera już miała, 22 dochodzą, bo MangaShift albo typowa strona ich używa, a Swatch (wybór koloru z krótkiego zestawu) wyszedł z przeglądu: właściciel pytał, gdzie zmienia się kolory. Najczęściej używany brak w MangaShift to przewijana lista (22 miejsca): składa się z Scroll area i Nav.
+Skąd wybór: 24 elementy Tessera już miała, 22 doszły, bo MangaShift albo typowa strona ich używa, a Swatch wyszedł z przeglądu właściciela. 19 ostatnich to różnica między naszą listą a częściami Base UI, listą shadcn i podstawowymi grupami uiarc.dev, uzupełniona wzorami z 30 linków właściciela. Karty wzorów: `tmp/ref/patterns/` i `tmp/ref/x/`.
+
+Co świadomie nie jest osobnym elementem, bo robi to istniejący: hasło i szukanie (Input), pole wyboru wielu z listy (Tag field), przycisk dzielony (Button group), segmenty (Toggle group), zwijana część (Accordion), szufladka z dołu (Sheet), oś zdarzeń (Stepper w pionie), natywny select (Select).
 
 ### Zaawansowane, później
 
-Kolejność według użycia w MangaShift i linków właściciela: Color picker, wiersz ustawienia, Stepper, Command (paleta poleceń), Calendar, kod jednorazowy, Duration field, pasek miniatur, oś czasu, kreator reguł, karta przebiegu agenta. System liści ma osobny plan: [leaves.md](leaves.md).
+Kolejność według użycia w MangaShift i linków właściciela: wiersz ustawienia, Duration field, pasek miniatur, oś czasu montażu, kreator reguł, karta przebiegu agenta, tabela z sortowaniem, wykresy. System liści ma osobny plan: [leaves.md](leaves.md).
 
 ## Kolory: co zdecydowane, co do wyboru
 
@@ -103,17 +107,18 @@ Do wyboru przez właściciela, na żywo na stronie Theming:
 
 ## Kolejność prac
 
-1. Rozpoznanie: 30 filmów, dwie strony, notatki właściciela, MangaShift. **Zrobione.**
-2. Fundament: wersje bibliotek, nowe foldery, sliding, suwak. **Zrobione, do oceny.**
-3. Strona i jej podstrony. **Zrobione, do oceny.**
-4. Nowe elementy i strony wszystkich 47. **W toku.**
-5. Testy, wydajność, dokumenty.
-6. Ocena właściciela, element po elemencie, poprawki wracają do filaru albo przepisu.
-7. Kolory po ocenie wariantów.
-8. System liści po akceptacji jego planu.
-9. Elementy zaawansowane.
+01. Rozpoznanie: 30 filmów, dwie strony, notatki właściciela, MangaShift. **Zrobione.**
+02. Fundament: wersje bibliotek, nowe foldery, sliding, suwak. **Zrobione, do oceny.**
+03. Strona i jej podstrony. **Zrobione, do oceny.**
+04. Pierwsze 47 elementów i ich strony. **Zrobione, do oceny**, kończą się Tabs, Number field, Toast, Combobox, Tree i Splitter.
+05. 18 brakujących elementów podstawowych. **W toku.**
+06. System liści. **W toku.**
+07. Systemy filarowe: strony, akcent własny, testy kolorów, wersje do wyboru. **W toku.**
+08. Testy przeglądarkowe, wydajność, dokumenty.
+09. Ocena właściciela, element po elemencie, poprawki wracają do filaru albo przepisu.
+10. Elementy zaawansowane.
 
-Punkty 6 do 9 czekają na właściciela; każdy ma osobne słowo „tak”.
+Punkty 9 i 10 czekają na właściciela; każdy ma osobne słowo „tak”.
 
 ## Czego nie robimy
 

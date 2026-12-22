@@ -18,10 +18,13 @@ import {
   MIN_CONTRAST,
   overflowProblems,
   pageScroll,
+  pillBox,
+  pillGap,
   recordAnimations,
   recorded,
   row,
   stateStep,
+  visit,
   windowProblems,
   type EdgeCase,
 } from './helpers'
@@ -35,7 +38,8 @@ const TOLERANCE = 0.5
 const NARROW = 320
 const LONG = 'Export every chapter of this volume as one continuous vertical video'
 const SECTION = '[data-edge-component]'
-const POPUP = '[data-recipe="surface"]:is([data-level="overlay"], [data-level="modal"])'
+const WRAPPING = '[data-recipe="accordion"] [data-slot="label"]'
+const POPUP = '[data-recipe="surface"]:is([data-level="overlay"], [data-level="modal"]):not([data-variant="toast"])'
 const LINE_MARGIN = 2
 const MIN_MAIN_WIDTH = 280
 const LOW_WINDOW = { width: 900, height: 360 } as const
@@ -113,9 +117,8 @@ function sideGutters(menu: Locator): Promise<{ start: number; end: number }> {
 }
 
 async function open(page: Page): Promise<void> {
-  await page.goto(EDGES)
+  await visit(page, EDGES)
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
-  await hydrated(page)
 }
 
 function region(page: Page, name: string): Locator {
@@ -132,7 +135,12 @@ function activePill(scope: Locator): Locator {
 
 function sectionOverflow(page: Page): Promise<string[]> {
   return page.locator(SECTION).evaluateAll(
-    (sections, { width, tolerance, formProxy }) => {
+    (sections, { width, tolerance, unseen }) => {
+      const INLINE = '[data-variant="inline"]'
+      const contentRight = (element: Element): number => {
+        const style = getComputedStyle(element)
+        return element.getBoundingClientRect().right - (element.matches(INLINE) ? Number.parseFloat(style.paddingRight) + Number.parseFloat(style.borderRightWidth) : 0)
+      }
       const problems: string[] = []
       const label = (element: Element): string =>
         `${element.localName}${element.getAttribute('data-recipe') ? `[${element.getAttribute('data-recipe')}]` : ''} "${(element.textContent ?? '').slice(0, 16)}"`
@@ -146,20 +154,21 @@ function sectionOverflow(page: Page): Promise<string[]> {
         }
         const frame = narrow.getBoundingClientRect()
         if (Math.abs(frame.width - width) > tolerance) problems.push(`${name}: container ${frame.width} px wide`)
-        if (narrow.scrollWidth > narrow.clientWidth) problems.push(`${name}: scrolls ${narrow.scrollWidth} px in ${narrow.clientWidth} px`)
+        const hanging = Math.max(0, ...[...narrow.querySelectorAll(INLINE)].map((element) => Math.ceil(element.getBoundingClientRect().right - frame.right)))
+        if (narrow.scrollWidth > narrow.clientWidth + hanging) problems.push(`${name}: scrolls ${narrow.scrollWidth} px in ${narrow.clientWidth} px`)
         const clipping = [...narrow.querySelectorAll('*')].filter((element) => getComputedStyle(element).overflowX !== 'visible')
         const clipped = new Set(clipping.flatMap((element) => [...element.querySelectorAll('*')]))
-        for (const element of narrow.querySelectorAll(`:not(${formProxy})`)) {
+        for (const element of narrow.querySelectorAll(`:not(${unseen})`)) {
           const rect = element.getBoundingClientRect()
           if (clipped.has(element) || (rect.width === 0 && rect.height === 0)) continue
-          if (rect.left < frame.left - tolerance || rect.right > frame.right + tolerance) {
+          if (rect.left < frame.left - tolerance || contentRight(element) > frame.right + tolerance) {
             problems.push(`${name}: ${label(element)} spans ${Math.round(rect.left - frame.left)}..${Math.round(rect.right - frame.left)} px`)
           }
         }
       }
       return problems
     },
-    { width: NARROW, tolerance: TOLERANCE, formProxy: FORM_PROXY },
+    { width: NARROW, tolerance: TOLERANCE, unseen: `${FORM_PROXY}, [role='presentation'], [data-recipe='indicator'] *` },
   )
 }
 
@@ -207,15 +216,15 @@ function leftEdge(rect: Box, width: number): Box {
 test.describe('at 1280 px', () => {
   test.use(edgeContext({ media: 'light' }))
 
-  test('shortens a long label with an ellipsis inside a 320 px container', async ({ page }) => {
+  test('shortens a long label with an ellipsis inside a 320 px container, but for the heading of an accordion, which wraps', async ({ page }) => {
     await open(page)
     const { labels, problems } = await page.locator(`${SECTION} [data-testid="narrow"]`).evaluateAll(
-      (containers, { long, tolerance }) => {
+      (containers, { long, tolerance, wrapping }) => {
         const found = containers.flatMap((container) => {
           const frame = container.getBoundingClientRect()
           const name = container.closest('[data-edge-component]')?.getAttribute('data-edge-component') ?? ''
           return [...container.querySelectorAll('[data-slot="label"]:not([data-recipe="text"])')]
-            .filter((label) => label.textContent === long)
+            .filter((label) => label.textContent === long && !label.matches(wrapping))
             .map((label) => {
               const control = label.closest('[data-recipe]') ?? label
               const problems: string[] = []
@@ -228,15 +237,15 @@ test.describe('at 1280 px', () => {
         })
         return { labels: found.length, problems: found.flat() }
       },
-      { long: LONG, tolerance: TOLERANCE },
+      { long: LONG, tolerance: TOLERANCE, wrapping: WRAPPING },
     )
     expect(labels).toBeGreaterThan(0)
     expect(problems).toEqual([])
   })
 
-  test('keeps every control at least as wide as the height of one line of its size, a growing text area included', async ({ page }) => {
+  test('keeps every control at least as wide as the height of one line of its size, a growing text area included, a decoration excluded', async ({ page }) => {
     await open(page)
-    const narrower = await page.locator('main [data-recipe="control"]').evaluateAll((controls, tolerance) => {
+    const narrower = await page.locator('main [data-recipe="control"]:not([aria-hidden="true"])').evaluateAll((controls, tolerance) => {
       const visible = controls
         .map((control) => ({ rect: control.getBoundingClientRect(), line: Number.parseFloat(getComputedStyle(control).getPropertyValue('--ts-size-height')) }))
         .filter(({ rect }) => rect.height > 0)
@@ -281,20 +290,21 @@ for (const width of EDGE_WIDTHS) {
       expect(wider).toEqual([])
     })
 
-    test('keeps the label of every control and row of every lab page on one line', async ({ page }) => {
+    test('keeps the label of every control and row of every lab page on one line, but for the heading of an accordion, which wraps', async ({ page }) => {
       const broken: string[] = []
       for (const path of LAB_PAGES) {
         await page.goto(path)
         await page.evaluate(() => document.fonts.ready.then(() => undefined))
         await hydrated(page)
-        const lines = await page.evaluate(() =>
-          [...document.querySelectorAll('[data-recipe="control"] > [data-slot="label"], [data-recipe="row"] > [data-slot="label"]')].flatMap((label) => {
+        const lines = await page.evaluate((wrapping) =>
+          [...document.querySelectorAll('[data-recipe="control"] > [data-slot="label"], [data-recipe="row"] > [data-slot="label"]')].filter((label) => !label.matches(wrapping)).flatMap((label) => {
             const range = document.createRange()
             range.selectNodeContents(label)
             const rects = [...range.getClientRects()].filter((rect) => rect.width > 0)
             const spread = Math.max(...rects.map((rect) => rect.top)) - Math.min(...rects.map((rect) => rect.top))
             return spread >= label.getBoundingClientRect().height / 2 ? [`"${label.textContent?.slice(0, 30)}" on 2 lines or more`] : []
           }),
+          WRAPPING,
         )
         broken.push(...lines.map((line) => `${path}: ${line}`))
       }
@@ -442,12 +452,7 @@ for (const zoom of EDGE_ZOOMS) {
       await expect(pill).toHaveAttribute('data-visible', 'true')
       await target.click()
       await expect(target).toHaveAttribute('aria-checked', 'true')
-      await expect
-        .poll(async () => {
-          const [from, to] = await Promise.all([box(pill), box(target)])
-          return Math.max(Math.abs(from.x - to.x), Math.abs(from.width - to.width))
-        })
-        .toBeLessThanOrEqual(TOLERANCE)
+      await expect.poll(() => pillGap(pill, target)).toBeLessThanOrEqual(TOLERANCE)
     })
   })
 }
@@ -510,7 +515,7 @@ test.describe(`in a ${LOW_WINDOW.width} × ${LOW_WINDOW.height} px window`, () =
     const pill = menu.locator('[data-recipe="indicator"]')
     await expect
       .poll(async () => {
-        const [from, to, frame] = await Promise.all([box(pill), box(last), box(menu)])
+        const [from, to, frame] = await Promise.all([pillBox(pill), box(last), box(menu)])
         const inside = to.y >= frame.y - TOLERANCE && to.y + to.height <= frame.y + frame.height + TOLERANCE
         return inside && Math.abs(from.y - to.y) <= TOLERANCE && Math.abs(from.height - to.height) <= TOLERANCE
       })
@@ -609,12 +614,7 @@ test.describe('with a touch screen', () => {
         return {
           interactive: active.length,
           statics: still.length,
-          smaller: active
-            .filter((control) => {
-              const rect = control.getBoundingClientRect()
-              return Math.min(rect.width, rect.height) < target - tolerance
-            })
-            .map(name),
+          smaller: active.filter((control) => control instanceof HTMLElement && Math.min(control.offsetWidth, control.offsetHeight) < target - tolerance).map(name),
           stretched: still.filter((control) => Math.abs(control.getBoundingClientRect().height - step(control)) > tolerance).map(name),
         }
       },
@@ -677,7 +677,7 @@ test.describe('in forced colors', () => {
       region(page, 'States').getByRole('radiogroup', { name: 'Flat choice', exact: true }),
     ]
     for (const group of groups) {
-      const pill = activePill(group).locator('[data-slot="squash"]')
+      const pill = activePill(group).locator('[data-slot="fill"]')
       await expect(activePill(group)).toHaveAttribute('data-visible', 'true')
       const [fill, track] = await Promise.all([
         pill.evaluate((element) => getComputedStyle(element).backgroundColor),
@@ -721,7 +721,7 @@ test.describe('in forced colors', () => {
     await menu.getByRole('menuitem', { name: /Open/ }).hover()
     const hoverPill = menu.locator('[data-recipe="indicator"][data-variant="hover"]')
     await expect(hoverPill).toHaveAttribute('data-visible', 'true')
-    const outline = await hoverPill.locator('[data-slot="squash"]').evaluate((element) => ({
+    const outline = await hoverPill.locator('[data-slot="body"]').evaluate((element) => ({
       width: Number.parseFloat(getComputedStyle(element).outlineWidth),
       style: getComputedStyle(element).outlineStyle,
     }))
@@ -770,12 +770,7 @@ test.describe('in a collection that changes', () => {
     const before = await box(target)
     await section.getByRole('button', { name: 'Rename the first tab', exact: true }).click()
     await expect.poll(async () => (await box(target)).x).toBeGreaterThan(before.x + TOLERANCE)
-    await expect
-      .poll(async () => {
-        const [ride, tab] = await Promise.all([box(pill), box(target)])
-        return Math.max(Math.abs(ride.x - tab.x), Math.abs(ride.width - tab.width))
-      })
-      .toBeLessThanOrEqual(TOLERANCE)
+    await expect.poll(() => pillGap(pill, target)).toBeLessThanOrEqual(TOLERANCE)
   })
 
   test('shows the one choice of a list with the pill and many choices with the selected fill', async ({ page }) => {
@@ -795,7 +790,7 @@ test.describe('in a collection that changes', () => {
     const chosen = one.getByRole('option', { name: 'Bubbles', exact: true })
     const pill = one.locator('[data-recipe="indicator"]')
     await expect(pill).toHaveAttribute('data-visible', 'true')
-    const [ride, option] = await Promise.all([box(pill), box(chosen)])
+    const [ride, option] = await Promise.all([pillBox(pill), box(chosen)])
     expect(Math.abs(ride.y - option.y)).toBeLessThanOrEqual(TOLERANCE)
     expect(await stateStep(chosen)).toBe(0)
 
@@ -881,8 +876,8 @@ test.describe('in the scope of a subtree', () => {
     await open(page)
     const still = region(page, 'Motion off')
     const tooltip = page.locator(TOOLTIP)
-    const flights = async (): Promise<number> =>
-      (await recorded(page)).filter((animation) => animation.variant === 'tooltip' && animation.properties.includes('translate')).length
+    const moves = async () => (await recorded(page)).filter((animation) => animation.variant === 'tooltip' && animation.properties.includes('translate'))
+    const flights = async (): Promise<number> => (await moves()).filter((animation) => animation.duration !== null).length
     const settled = async (name: string): Promise<boolean> => {
       const [tip, trigger] = await Promise.all([box(tooltip), box(still.getByRole('button', { name, exact: true }))])
       return Math.abs(tip.x + tip.width / 2 - (trigger.x + trigger.width / 2)) <= TOLERANCE
@@ -895,7 +890,7 @@ test.describe('in the scope of a subtree', () => {
     await expect(tooltip).toHaveText('Second still tip')
     await expect(tooltip).toHaveAttribute('data-motion', 'off')
     await expect.poll(() => settled('Second still')).toBe(true)
-    expect(await flights()).toBe(0)
+    expect(await moves()).toEqual([])
 
     await still.getByRole('button', { name: 'Moving', exact: true }).hover()
     await expect(tooltip).toHaveText('Moving tip')
@@ -903,7 +898,7 @@ test.describe('in the scope of a subtree', () => {
     await expect.poll(flights).toBe(1)
   })
 
-  test('changes a theme axis and opens a menu without re-rendering a component outside the menu but its trigger', async ({ page }) => {
+  test('changes a theme axis and opens a menu without re-rendering a component outside the menu but its trigger and the open messages, whose height the axis changes', async ({ page }) => {
     await page.addInitScript(installCommitProbe)
     await open(page)
     await expect.poll(() => page.evaluate(() => window.labRenders?.some((render) => render.area === 'page') ?? false)).toBe(true)
@@ -912,7 +907,7 @@ test.describe('in the scope of a subtree', () => {
     await page.getByRole('menuitemcheckbox', { name: 'sm', exact: true }).click()
     await expect(page.getByRole('menu')).toHaveCount(0)
     await expect(page.locator('html')).toHaveAttribute('data-corners', 'sm')
-    expect(await page.evaluate(() => (window.labRenders ?? []).filter((render) => render.area !== 'panel').length)).toBe(0)
+    expect(await page.evaluate(() => (window.labRenders ?? []).filter((render) => render.area !== 'panel' && render.area !== 'message').length)).toBe(0)
 
     await clearRenders(page)
     const trigger = region(page, 'Small bar').getByRole('button', { name: 'File', exact: true })

@@ -67,7 +67,7 @@ test.describe('on the components page', () => {
     await visit(page, PAGE)
   })
 
-  test('renders a track group like a toggle group and a joined group as one clipped shape', async ({ page }) => {
+  test('renders a track group like a toggle group and a joined group as one clipped shape whose corners only the end segments repeat, with square plates', async ({ page }) => {
     const attributes = (name: string): Promise<Record<string, string | null>> =>
       group(page, name).evaluate((element) =>
         Object.fromEntries(['role', 'data-recipe', 'data-level', 'data-surface', 'data-inset'].map((name) => [name, element.getAttribute(name)])),
@@ -75,13 +75,28 @@ test.describe('on the components page', () => {
     expect(await attributes('History')).toEqual({ role: 'group', 'data-recipe': 'surface', 'data-level': 'sunken', 'data-surface': 'track', 'data-inset': 'inset' })
     expect(await attributes('Pages')).toEqual({ role: 'group', 'data-recipe': 'surface', 'data-level': null, 'data-surface': 'joined', 'data-inset': null })
     const lone = await page.getByRole('region', { name: 'Button', exact: true }).getByRole('button', { name: 'solid', exact: true }).evaluate((element) => getComputedStyle(element).borderTopLeftRadius)
-    const pages = await group(page, 'Pages').evaluate((element) => ({
-      radius: getComputedStyle(element).borderTopLeftRadius,
-      overflow: getComputedStyle(element).overflow,
-      padding: getComputedStyle(element).paddingLeft,
-      segments: [...element.children].map((child) => getComputedStyle(child).borderTopLeftRadius),
-    }))
-    expect(pages).toEqual({ radius: lone, overflow: 'clip', padding: '0px', segments: ['0px', '0px', '0px'] })
+    const pages = await group(page, 'Pages').evaluate((element) => {
+      const corners = (target: Element, pseudo?: string): string[] => {
+        const { borderTopLeftRadius, borderTopRightRadius, borderBottomRightRadius, borderBottomLeftRadius } = getComputedStyle(target, pseudo)
+        return [borderTopLeftRadius, borderTopRightRadius, borderBottomRightRadius, borderBottomLeftRadius]
+      }
+      return {
+        group: corners(element),
+        overflow: getComputedStyle(element).overflow,
+        padding: getComputedStyle(element).paddingLeft,
+        segments: [...element.children].map((child) => corners(child)),
+        plates: [...element.children].map((child) => corners(child, '::before')),
+      }
+    })
+    const square = ['0px', '0px', '0px', '0px']
+    expect(lone).not.toBe('0px')
+    expect(pages).toEqual({
+      group: [lone, lone, lone, lone],
+      overflow: 'clip',
+      padding: '0px',
+      segments: [[lone, '0px', '0px', lone], square, ['0px', lone, lone, '0px']],
+      plates: [square, square, square],
+    })
   })
 
   test('paints the raised shadow on the joined group and none on its segments, so no line shows where they meet', async ({ page }) => {

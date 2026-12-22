@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { framesOf, planFlight, restingOn, SETTLED, spareOf, springTo, type Box, type PillFlight, type Slide, type Walls } from './edges'
 
-const STRETCH: Slide = { lead: 160, trail: 320, damping: 1 }
-const GLIDE: Slide = { lead: 200, trail: 200, damping: 1 }
-const BOUNCE: Slide = { lead: 260, trail: 260, damping: 0.6 }
+const STRETCH: Slide = { lead: 160, trail: 320, climb: 240, damping: 1 }
+const GLIDE: Slide = { lead: 200, trail: 200, climb: 240, damping: 1 }
+const BOUNCE: Slide = { lead: 260, trail: 260, climb: 300, damping: 0.6 }
 const OPEN: Walls = { start: -1000, end: 1000 }
 const LEFT: Box = { x: 0, y: 4, width: 60, height: 28 }
 const RIGHT: Box = { x: 180, y: 4, width: 90, height: 28 }
@@ -60,10 +60,10 @@ describe('planFlight', () => {
     expect(Math.min(...lengths)).toBeGreaterThanOrEqual(LEFT.width - 1e-6)
   })
 
-  it('moves a vertical pill as one piece at the pace of the leading edge', () => {
+  it('moves a vertical pill as one piece at its own pace', () => {
     const below: Box = { ...LEFT, y: 104 }
     const flight = planFlight({ axis: 'y', from: restingOn(LEFT, 'y'), to: below, walls: OPEN, slide: STRETCH })
-    expect(flight?.duration).toBe(STRETCH.lead)
+    expect(flight?.duration).toBe(STRETCH.climb)
     for (const time of TIMES) {
       const state = flight?.at(time)
       expect((state?.end.at ?? 0) - (state?.start.at ?? 0)).toBeCloseTo(LEFT.height, 6)

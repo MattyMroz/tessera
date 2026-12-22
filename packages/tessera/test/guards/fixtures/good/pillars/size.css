@@ -10,6 +10,18 @@
   initial-value: 0;
 }
 
+@property --ts-i-x {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --ts-i-y {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 @property --ts-i-inline-size {
   syntax: '<length>';
   inherits: false;

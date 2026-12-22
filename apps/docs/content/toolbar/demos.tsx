@@ -73,6 +73,20 @@ export function Raised() {
   )
 }
 
+export function Solid() {
+  return (
+    <Toolbar plate="solid" aria-label="Tools with a strong plate">
+      <ToolbarGroup aria-label="Tool with a strong plate" defaultValue="comment">
+        {TOOLS.map((tool) => (
+          <ToolbarItem key={tool.value} {...tool} />
+        ))}
+      </ToolbarGroup>
+      <ToolbarSeparator />
+      <ToolbarButton label="Undo" icon={<Undo2 />} />
+    </Toolbar>
+  )
+}
+
 export function Track() {
   return (
     <Toolbar variant="track" aria-label="Tools in a track">

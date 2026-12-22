@@ -104,8 +104,8 @@ function pillsOn(target: Locator): Promise<number> {
     const rect = element.getBoundingClientRect()
     const pills = element.parentElement?.querySelectorAll<HTMLElement>(':scope > [data-recipe="indicator"]') ?? []
     return [...pills].filter((pill) => {
-      const box = pill.getBoundingClientRect()
-      const overlap = Math.min(box.right, rect.right) - Math.max(box.left, rect.left)
+      const { x, width } = window.pillBox(pill)
+      const overlap = Math.min(x + width, rect.right) - Math.max(x, rect.left)
       return Number.parseFloat(getComputedStyle(pill).opacity) > 0 && overlap > rect.width / 2
     }).length
   })
@@ -117,10 +117,9 @@ function rowPill(menu: Locator) {
 
 function paint(pill: Locator) {
   return pill.evaluate((element) => {
-    const squash = element.querySelector('[data-slot="squash"]')
-    if (!squash) throw new Error('no squash')
-    const style = getComputedStyle(squash)
-    return { color: style.backgroundColor, opacity: style.opacity }
+    const [body, fill] = ['body', 'fill'].map((slot) => element.querySelector(`[data-slot="${slot}"]`))
+    if (!body || !fill) throw new Error('no pill')
+    return { color: getComputedStyle(fill).backgroundColor, opacity: getComputedStyle(body).opacity }
   })
 }
 
@@ -143,7 +142,7 @@ test('shows the accent pill on the trigger of a menu opened from a closed bar at
   const help = trigger(page, 'Accent A', 'Help')
   await help.click()
   const pill = frame(page, 'Accent A').locator('[data-recipe="indicator"][data-variant="active"]')
-  const first = await pill.evaluate((element) => ({ moving: element.getAnimations().length, left: element.getBoundingClientRect().left }))
+  const first = await pill.evaluate((element) => ({ moving: element.getAnimations({ subtree: true }).length, left: window.pillBox(element).x }))
   const target = await help.evaluate((element) => element.getBoundingClientRect().left)
   expect(first.moving).toBe(0)
   expect(Math.abs(first.left - target)).toBeLessThanOrEqual(CENTRE_TOLERANCE)
@@ -184,11 +183,11 @@ test('keeps the pill of a danger row in the danger colour in every frame while t
   await page.mouse.move(1, 1)
   const frames = await pill.evaluate(
     async (element, { count, ms }) => {
-      const squash = element.querySelector('[data-slot="squash"]')
-      if (!squash) throw new Error('no squash')
+      const fill = element.querySelector('[data-slot="fill"]')
+      if (!fill) throw new Error('no fill')
       const seen: { color: string; opacity: number }[] = []
       for (let index = 0; index < count; index += 1) {
-        seen.push({ color: getComputedStyle(squash).backgroundColor, opacity: Number.parseFloat(getComputedStyle(element).opacity) })
+        seen.push({ color: getComputedStyle(fill).backgroundColor, opacity: Number.parseFloat(getComputedStyle(element).opacity) })
         await new Promise((resolve) => setTimeout(resolve, ms))
       }
       return seen
@@ -217,8 +216,9 @@ test('moves the accent pill between open menus with the time and the curve of th
     await open(page, label, 'File')
     await clearRecorded(page)
     await trigger(page, label, 'Edit').hover()
-    await expect.poll(async () => (await recorded(page)).filter((animation) => animation.variant === variant).length).toBeGreaterThan(0)
-    const [first] = (await recorded(page)).filter((animation) => animation.variant === variant)
+    const flown = async () => (await recorded(page)).filter((animation) => animation.variant === variant && animation.duration !== null)
+    await expect.poll(async () => (await flown()).length).toBeGreaterThan(0)
+    const [first] = await flown()
     await page.keyboard.press('Escape')
     await expect(page.getByRole('menu')).toHaveCount(0)
     return { duration: first?.duration, easing: first?.easing }

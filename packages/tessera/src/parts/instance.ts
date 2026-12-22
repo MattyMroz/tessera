@@ -1,6 +1,8 @@
 export const INSTANCE_KEYS = {
   '--ts-i-value': '<number>',
   '--ts-i-start': '<number>',
+  '--ts-i-x': '<length>',
+  '--ts-i-y': '<length>',
   '--ts-i-inline-size': '<length>',
   '--ts-i-block-size': '<length>',
   '--ts-i-spare': '<length>',

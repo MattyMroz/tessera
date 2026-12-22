@@ -1,3 +1,4 @@
+import { TOOLTIP_APPEARS, type TooltipAppear } from '@mattymroz/tessera/tooltip'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { box, choose, clearRecorded, failures, hydrated, recordAnimations, recorded, startTrace, TOOLTIP_EXCEPTIONS } from './helpers'
 
@@ -7,7 +8,6 @@ declare global {
     tooltipOpening?: { entered?: number; opened?: number }
     tooltipLeft?: number
     tooltipStrays?: string[]
-    tooltipSlide?: string[]
     tooltipFade?: { duration: number; from: number }
   }
 }
@@ -19,6 +19,7 @@ type ShownTip = {
   readonly x: number
   readonly y: number
   readonly width: number
+  readonly height: number
   readonly opacity: number
   readonly open: boolean
   readonly scale: string
@@ -31,6 +32,7 @@ type TooltipFrame = { readonly time: number; readonly tips: readonly ShownTip[] 
 
 const PAGE = '/lab/components'
 const OVERLAYS = '/lab/overlays'
+const GUIDE = '/components/tooltip'
 const SETTLE = 600
 const GAP_PAUSE = 20
 const STILL = 1000
@@ -45,9 +47,12 @@ const CLOSE_DELAY = 100
 const GRACE = 400
 const AT_ONCE = 100
 const APPEAR_SHIFT = 4
+const APPEAR_SCALE = 0.9
+const TIP_STILL = 1
 const SCALES = [1, 1.25, 1.5] as const
 const BAR_MOVES = ['translate', 'width', 'opacity', 'filter', 'scale']
-const LONE_MOVES = ['translate', 'opacity']
+const LONE_MOVES = ['opacity', 'scale']
+const APPEAR_MOVES: Readonly<Record<TooltipAppear, readonly string[]>> = { grow: LONE_MOVES, slide: ['opacity', 'translate'], fade: ['opacity'], none: [] }
 const GAP_HOLD = 400
 const EDGE_ROOM = 2
 const BRIGHT = 0.8
@@ -60,6 +65,10 @@ async function flights(page: Page): Promise<{ properties: readonly string[] }[]>
 
 function flown(list: readonly { properties: readonly string[] }[]): Set<string> {
   return new Set(list.flatMap(({ properties }) => properties))
+}
+
+async function bubbleMoves(page: Page): Promise<Set<string>> {
+  return flown((await recorded(page)).filter((animation) => animation.variant === 'tooltip'))
 }
 
 async function recordTooltips(page: Page): Promise<void> {
@@ -84,6 +93,7 @@ async function recordTooltips(page: Page): Promise<void> {
         x: rect.x,
         y: rect.y,
         width: rect.width,
+        height: rect.height,
         opacity: Number(style.opacity),
         open: popup.hasAttribute('data-open'),
         scale: style.scale,
@@ -123,6 +133,10 @@ function openOf(frame: TooltipFrame): ShownTip[] {
 
 function shownTips(frames: readonly TooltipFrame[]): ShownTip[] {
   return frames.flatMap((frame) => frame.tips)
+}
+
+function strays(from: ShownTip, to: { x: number; y: number; width: number; height: number }): { across: number; tip: number } {
+  return { across: Math.abs(centre(from).x - centre(to).x), tip: Math.abs(from.y + from.height - to.y - to.height) }
 }
 
 function ofText(frames: readonly TooltipFrame[], text: string): ShownTip[] {
@@ -288,10 +302,13 @@ for (const scale of SCALES) {
         const frames = await tooltipFrames(page)
         expect(frames.filter((frame) => (bar ? openOf(frame) : frame.tips).length === 0)).toEqual([])
         expect(frames.at(-1)?.tips.map((tip) => tip.text)).toEqual([to])
-        const moved = flown(await flights(page))
-        for (const property of moved) expect(bar ? BAR_MOVES : LONE_MOVES, property).toContain(property)
-        if (bar) expect(moved.has('translate')).toBe(true)
-        else expect(moved.has('width')).toBe(false)
+        if (bar) {
+          const moved = flown(await flights(page))
+          for (const property of moved) expect(BAR_MOVES, property).toContain(property)
+          expect(moved.has('translate')).toBe(true)
+        } else {
+          for (const property of await bubbleMoves(page)) expect(LONE_MOVES, property).toContain(property)
+        }
       })
     }
   })
@@ -378,21 +395,14 @@ test('builds one tooltip element on the top layer for a whole bar and for a lone
   }
 })
 
-test('fades a tooltip in while it slides the appear shift from the trigger and never scales it', async ({ page }) => {
+test('fades a tooltip in while it grows out of the tip of its arrow to its full size, over the middle of the trigger all the way', async ({ page }) => {
   await page.evaluate(() => {
-    window.tooltipSlide = []
     document.addEventListener('transitionrun', (event) => {
       const popup = event.target
-      if (!(popup instanceof HTMLElement) || !popup.matches('[data-variant="tooltip"]')) return
-      if (event.propertyName === 'opacity') {
-        const fade = popup.getAnimations().find((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'opacity')?.effect
-        const from = fade instanceof KeyframeEffect ? Number(fade.getKeyframes()[0]?.['opacity'] ?? 1) : 1
-        window.tooltipFade = { duration: Number(fade?.getComputedTiming().duration ?? 0), from }
-      }
-      if (event.propertyName !== 'translate') return
-      const effect = popup.getAnimations().find((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'translate')?.effect
-      const frames = effect instanceof KeyframeEffect ? effect.getKeyframes() : []
-      window.tooltipSlide = frames.map((frame) => String(frame['translate'] ?? ''))
+      if (!(popup instanceof HTMLElement) || !popup.matches('[data-variant="tooltip"]') || event.propertyName !== 'opacity') return
+      const fade = popup.getAnimations().find((animation) => animation instanceof CSSTransition && animation.transitionProperty === 'opacity')?.effect
+      const from = fade instanceof KeyframeEffect ? Number(fade.getKeyframes()[0]?.['opacity'] ?? 1) : 1
+      window.tooltipFade = { duration: Number(fade?.getComputedTiming().duration ?? 0), from }
     })
   })
   const frames = await watch(page, () => hoverAndWait(page, tipTrigger(page, 'Save'), 'Saves the chapter'))
@@ -400,20 +410,42 @@ test('fades a tooltip in while it slides the appear shift from the trigger and n
   const [first, last] = [tips[0], tips.at(-1)]
   if (!first || !last) throw new Error('no tooltip frame')
   expect(last.opacity).toBeGreaterThanOrEqual(FULL)
-  const slide = (await page.evaluate(() => window.tooltipSlide ?? [])).map((value) => Number.parseFloat(value.split(' ')[1] ?? '0'))
-  expect(slide).toHaveLength(2)
-  expect((slide[0] ?? 0) - (slide[1] ?? 0)).toBeGreaterThan(PIXEL)
-  expect((slide[0] ?? 0) - (slide[1] ?? 0)).toBeLessThanOrEqual(APPEAR_SHIFT + PIXEL)
-  expect(Math.abs(first.x - last.x)).toBeLessThanOrEqual(PIXEL)
-  expect(Math.abs(first.width - last.width)).toBeLessThanOrEqual(PIXEL)
-  expect(tips.filter((tip) => tip.scale !== 'none' || tip.transform !== 'none')).toEqual([])
-  const rising = tips.map((tip) => tip.opacity)
-  expect(rising).toEqual([...rising].sort((a, b) => a - b))
+  expect(last.scale).toBe('none')
+  expect(first.width).toBeLessThan(last.width - PIXEL)
+  expect(first.width).toBeGreaterThanOrEqual(last.width * APPEAR_SCALE - PIXEL)
+  expect(tips.filter((tip) => strays(tip, last).across > PIXEL || strays(tip, last).tip > TIP_STILL || tip.transform !== 'none')).toEqual([])
+  for (const rising of [tips.map((tip) => tip.opacity), tips.map((tip) => tip.width)]) expect(rising).toEqual([...rising].sort((a, b) => a - b))
   const fade = await page.evaluate(() => window.tooltipFade ?? { duration: 0, from: 1 })
   expect(fade.from).toBeLessThan(FULL)
   expect(fade.duration).toBeGreaterThan(FADE_LEAST)
   expect(fade.duration).toBeLessThan(400)
 })
+
+for (const [index, appear] of TOOLTIP_APPEARS.entries()) {
+  test(`lets the first tooltip of a bar in by its kind: ${appear}`, async ({ page }) => {
+    await page.goto(GUIDE)
+    await hydrated(page)
+    const trigger = page.getByRole('region', { name: 'Variants', exact: true }).locator('[data-component="tooltip-bar"]').nth(index).locator('[data-tooltip-trigger]').first()
+    await trigger.scrollIntoViewIfNeeded()
+    await clearRecorded(page)
+    const tips = shownTips(await watch(page, () => hoverAndWait(page, trigger, 'Bold')))
+    const [first, last] = [tips[0], tips.at(-1)]
+    if (!first || !last) throw new Error('no tooltip frame')
+    await expect(popupOf(page, 'Bold')).toHaveAttribute('data-appear', appear)
+    expect(await bubbleMoves(page)).toEqual(new Set(APPEAR_MOVES[appear]))
+    expect(last.opacity).toBeGreaterThanOrEqual(FULL)
+    if (appear === 'none') expect(first.opacity).toBeGreaterThanOrEqual(FULL)
+    else expect(first.opacity).toBeLessThan(FULL)
+    if (appear === 'grow') expect(first.width).toBeLessThan(last.width - PIXEL)
+    else expect(new Set(tips.map((tip) => tip.width)).size).toBe(1)
+    if (appear === 'slide') {
+      expect(first.y - last.y).toBeGreaterThan(PIXEL)
+      expect(first.y - last.y).toBeLessThanOrEqual(APPEAR_SHIFT + PIXEL)
+    }
+    if (appear === 'fade' || appear === 'none') expect(new Set(tips.map((tip) => tip.y)).size).toBe(1)
+    expect(tips.filter((tip) => strays(tip, last).across > PIXEL)).toEqual([])
+  })
+}
 
 for (const target of ['Save', 'Pan'] as const) {
   test(`closes the tooltip of ${target} the close delay after the pointer leaves, fading it out before it leaves the top layer`, async ({ page }) => {
@@ -462,9 +494,10 @@ for (const scroll of ['wheel', 'scrollBy'] as const) {
 
     const placed = await box(popup)
     const first = (await tooltipFrames(page)).find((frame) => frame.tips.length > 0)?.tips[0]
-    expect(Math.abs((first?.x ?? Number.NaN) - placed.x)).toBeLessThanOrEqual(PIXEL)
-    expect(Math.abs((first?.y ?? Number.NaN) - placed.y)).toBeLessThanOrEqual(APPEAR_SHIFT + PIXEL)
-    for (const property of flown(await flights(page))) expect(LONE_MOVES, property).toContain(property)
+    if (!first) throw new Error('no tooltip frame')
+    expect(strays(first, placed).across).toBeLessThanOrEqual(PIXEL)
+    expect(strays(first, placed).tip).toBeLessThanOrEqual(TIP_STILL)
+    for (const property of await bubbleMoves(page)) expect(LONE_MOVES, property).toContain(property)
   })
 }
 
@@ -506,7 +539,7 @@ for (const scrolled of ['page', 'panel'] as const) {
   })
 }
 
-test('moves one tooltip of a bar to the next trigger with its width and position and never hides it on the way', async ({ page }) => {
+test('stretches one tooltip of a bar to the next trigger, its arrow and the edge ahead first, and never hides it on the way', async ({ page }) => {
   const { handle, start, frames, target, flights: moves } = await crossBar(page, 'Pan', 'Draw bubble')
 
   const current = await page.locator('[data-variant="tooltip"]').elementHandle()
@@ -526,8 +559,14 @@ test('moves one tooltip of a bar to the next trigger with its width and position
   expect(middle.step).toBeLessThanOrEqual(Math.abs(middle.end - from) * 0.75)
   expect(width.step).toBeLessThanOrEqual(Math.abs(width.end - start.width) * 0.75)
   expect(Math.abs((to.arrow?.x ?? Number.NaN) - centre(target).x)).toBeLessThanOrEqual(PIXEL)
-  const arrows = frames.flatMap((frame) => openOf(frame).map((tip) => tip.arrow?.x ?? Number.NaN))
+  const shown = frames.flatMap(openOf)
+  const arrows = shown.map((tip) => tip.arrow?.x ?? Number.NaN)
   expect(arrows.filter((x) => x < Math.min(from, centre(target).x) - 1 || x > Math.max(from, centre(target).x) + 1)).toEqual([])
+  const lands = (places: readonly number[]): number => places.findIndex((place) => Math.abs(place - (places.at(-1) ?? 0)) <= PIXEL)
+  expect(centre(target).x).toBeGreaterThan(from)
+  const behind = lands(shown.map((tip) => tip.x))
+  expect(lands(arrows)).toBeLessThan(behind)
+  expect(lands(shown.map((tip) => tip.x + tip.width))).toBeLessThan(behind)
 })
 
 test('cross-fades the label of a bar tooltip through two labels with a blur and leaves one label', async ({ page }) => {
@@ -632,11 +671,12 @@ test('does not open a tooltip for a trigger that a click focused', async ({ page
   await expect(page.locator('[data-variant="tooltip"]')).toHaveCount(0)
 })
 
-test('opens a tooltip with the fade of the reduced motion and without the slide, and with nothing at all when the motion is off', async ({ page }) => {
+test('opens a tooltip with the fade of the reduced motion and at its full size, and with nothing at all when the motion is off', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   const reduced = shownTips(await watch(page, () => hoverAndWait(page, tipTrigger(page, 'Save'), 'Saves the chapter')))
   expect(reduced[0]?.opacity).toBeLessThan(FULL)
   expect(Math.abs((reduced[0]?.y ?? Number.NaN) - (reduced.at(-1)?.y ?? Number.NaN))).toBeLessThanOrEqual(PIXEL)
+  expect(new Set(reduced.map((tip) => tip.width)).size).toBe(1)
   const crossed = await crossBar(page, 'Pan', 'Draw bubble')
   expect(course(crossed.frames, centre(crossed.start).x, (tip) => tip.x + tip.width / 2).inside).toBe(0)
   expect(flown(crossed.flights).has('translate')).toBe(false)
@@ -649,6 +689,7 @@ test('opens a tooltip with the fade of the reduced motion and without the slide,
   const off = shownTips(await watch(page, () => hoverAndWait(page, tipTrigger(page, 'Save'), 'Saves the chapter')))
   expect(off[0]?.opacity).toBeGreaterThanOrEqual(FULL)
   expect(Math.abs((off[0]?.y ?? Number.NaN) - (off.at(-1)?.y ?? Number.NaN))).toBeLessThanOrEqual(PIXEL)
+  expect(new Set(off.map((tip) => tip.width)).size).toBe(1)
   await page.mouse.move(0, 0)
   await expect(page.locator('[data-variant="tooltip"]')).toHaveCount(0)
   const moved = await crossBar(page, 'Pan', 'Draw bubble')
@@ -815,7 +856,8 @@ test('keeps the arrow on the middle of its trigger in every frame the bubble doe
       const popup = document.querySelector<HTMLElement>('[data-variant="tooltip"]:popover-open[data-open]')
       const arrow = popup?.querySelector('[data-slot="arrow"]')
       const trigger = popup ? document.querySelector(`[aria-describedby="${popup.id}"]`) : null
-      if (popup && arrow && trigger && !popup.getAnimations().some((animation) => animation.playState === 'running' && 'transitionProperty' in animation && animation.transitionProperty === 'width')) {
+      const still = (animation: Animation): boolean => animation.playState !== 'running' || (animation instanceof CSSTransition && ['opacity', 'scale'].includes(animation.transitionProperty))
+      if (popup && arrow && trigger && popup.getAnimations().every(still)) {
         const [tip, anchor] = [arrow.getBoundingClientRect(), trigger.getBoundingClientRect()]
         const across = popup.dataset.side === 'top' || popup.dataset.side === 'bottom'
         const off = across ? tip.left + tip.width / 2 - (anchor.left + anchor.width / 2) : tip.top + tip.height / 2 - (anchor.top + anchor.height / 2)

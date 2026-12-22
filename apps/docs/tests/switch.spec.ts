@@ -1,9 +1,11 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { choose, settle, visit } from './helpers'
+import { box, choose, courseOf, pillBox, settle, visit, watchPill, type PillFrame } from './helpers'
 
 const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const
 const TOLERANCE = 0.5
 const STRETCH = 1.25
+const FLIGHT = 600
+const STRETCH_SPREAD = 0.25
 const THUMB_SHARE = 0.75
 const SHARE_TOLERANCE = 0.001
 const LAYOUT_TOLERANCE = 0.01
@@ -76,52 +78,28 @@ function track(page: Page, name: string): Locator {
   return page.getByRole('region', { name: 'Switch', exact: true }).getByRole('switch', { name, exact: true })
 }
 
-function geometry(target: Locator) {
-  return target.evaluate((element) => {
-    const rect = element.getBoundingClientRect()
-    const squash = element.querySelector('[data-slot="squash"]')
-    const bars = [...element.querySelectorAll('[data-slot="bar"]')].map((bar) => bar.getBoundingClientRect().width)
-    const cap = squash?.getBoundingClientRect()
-    if (!cap || bars.length !== 2) throw new Error('no thumb')
-    const [towardsEnd = 0, towardsStart = 0] = bars
-    const left = cap.left - towardsStart
-    const right = cap.right + towardsEnd
-    return { width: rect.width, height: rect.height, start: left - rect.left, end: rect.right - right, top: cap.top - rect.top, bottom: rect.bottom - cap.bottom, thumb: right - left }
-  })
+function thumbOf(target: Locator): Locator {
+  return target.locator('[data-recipe="indicator"]')
 }
 
-type Flown = HTMLElement & { flight?: Animation }
-
-async function flightOf(target: Locator, act: () => Promise<void>): Promise<number[]> {
-  await target.evaluate((element) => {
-    const ride = element.querySelector<Flown>('[data-recipe="indicator"]')
-    if (!ride) throw new Error('no thumb')
-    delete ride.flight
-    ride.animate = (...args: Parameters<Element['animate']>): Animation => {
-      const animation = Element.prototype.animate.apply(ride, args)
-      ride.flight ??= animation
-      return animation
-    }
-  })
-  await act()
-  const read = (): Promise<number[]> =>
-    target.evaluate((element) => {
-      const animation = element.querySelector<Flown>('[data-recipe="indicator"]')?.flight
-      const frames = animation?.effect instanceof KeyframeEffect ? animation.effect.getKeyframes() : []
-      return frames.map((frame) => new DOMMatrix(String(frame['transform'] ?? 'none')).m41)
-    })
-  let frames: number[] = []
-  await expect
-    .poll(async () => {
-      frames = await read()
-      return frames.length
-    })
-    .toBeGreaterThan(1)
-  return frames
+async function geometry(target: Locator) {
+  const [track, thumb] = await Promise.all([box(target), pillBox(thumbOf(target))])
+  return {
+    width: track.width,
+    height: track.height,
+    start: thumb.x - track.x,
+    end: track.x + track.width - thumb.x - thumb.width,
+    top: thumb.y - track.y,
+    bottom: track.y + track.height - thumb.y - thumb.height,
+    thumb: thumb.width,
+  }
 }
 
-function restOf(target: Locator): Promise<number> {
-  return target.evaluate((element) => new DOMMatrix(getComputedStyle(element.querySelector('[data-recipe="indicator"]') ?? element).transform).m41)
+async function flightOf(target: Locator): Promise<PillFrame[]> {
+  const stop = await watchPill(thumbOf(target))
+  await target.click()
+  await target.page().waitForTimeout(FLIGHT)
+  return stop()
 }
 
 test.beforeEach(async ({ page }) => {
@@ -228,19 +206,26 @@ test('keeps the thumb its own shape on a press with the motion off', async ({ pa
   }
 })
 
-test('rides the thumb the same overshoot both ways and settles on its place', async ({ page }) => {
+test('stretches the thumb the same both ways: the edge ahead lands first, the edge behind follows, neither passes its place, and the thumb settles back where it started', async ({ page }) => {
   const target = track(page, 'lg off')
   await target.scrollIntoViewIfNeeded()
-  const start = await restOf(target)
-  const forth = await flightOf(target, () => target.click())
   await settle(page)
-  const home = await flightOf(target, () => target.click())
-  await settle(page)
-  const over = Math.max(...forth) - (forth.at(-1) ?? 0)
-  const under = (home.at(-1) ?? 0) - Math.min(...home)
-  expect(over).toBeGreaterThan(0)
-  expect(Math.abs(over - under)).toBeLessThanOrEqual(TOLERANCE)
-  expect(Math.abs((await restOf(target)) - start)).toBeLessThanOrEqual(TOLERANCE)
+  const start = await geometry(target)
+  const forth = courseOf(await flightOf(target))
+  await expect(target).toHaveAttribute('aria-checked', 'true')
+  const away = await geometry(target)
+  const home = courseOf(await flightOf(target))
+  await expect(target).toHaveAttribute('aria-checked', 'false')
+  for (const course of [forth, home]) {
+    expect(course.aheadLands).toBeLessThan(course.behindLands)
+    expect(course.passed).toBeLessThanOrEqual(TOLERANCE)
+    expect(course.stretched).toBeGreaterThan(start.thumb * (STRETCH - 1))
+  }
+  expect(Math.abs(forth.stretched - home.stretched)).toBeLessThanOrEqual(forth.stretched * STRETCH_SPREAD)
+  expect(Math.abs(away.end - start.start)).toBeLessThanOrEqual(TOLERANCE)
+  const back = await geometry(target)
+  expect(Math.abs(back.start - start.start)).toBeLessThanOrEqual(TOLERANCE)
+  expect(Math.abs(back.thumb - start.thumb)).toBeLessThanOrEqual(TOLERANCE)
 })
 
 test('sets a label beside the track at the label gap, centred on it, and presses and toggles the track from a click on the label', async ({ page }) => {

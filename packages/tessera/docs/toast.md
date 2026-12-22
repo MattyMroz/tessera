@@ -57,7 +57,7 @@ No part takes `className`, `style` or `render`.
 
 ## Overflow
 
-The stack is as wide as a readable line (`--ts-type-measure`) and never wider than the window without `--ts-space-card` on both sides. The texts wrap; when less than 12 characters would stay beside the buttons, the buttons move under the text.
+The stack is as wide as a readable line (`--ts-type-measure`) and never wider than the window without `--ts-space-card` on both sides. The texts wrap and the icon stays on the first line; when less than 12 characters would stay beside the buttons, the buttons move under the text.
 
 ## Example
 

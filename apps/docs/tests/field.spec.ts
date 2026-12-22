@@ -173,9 +173,10 @@ test.describe('on the components page', () => {
     await expect(input).not.toBeFocused()
   })
 
-  test('wraps start and end in icon slots that keep the size of a glyph and take the size of a button', async ({ page }) => {
+  test('wraps start and end in icon slots that keep the size of a glyph and set a button as far from the end of the field as from its top and bottom', async ({ page }) => {
     const host = hostOf(section(page, 'Input').getByRole('textbox', { name: 'Search', exact: true }))
-    const [glyph, button, icon, buttonSlot] = await Promise.all([
+    const [frame, glyph, button, icon, buttonSlot] = await Promise.all([
+      box(host),
       box(host.locator(':scope > [data-slot="icon"]').first()),
       box(host.getByRole('button')),
       host.evaluate((element) => {
@@ -189,8 +190,12 @@ test.describe('on the components page', () => {
       box(host.locator(':scope > [data-slot="icon"]').last()),
     ])
     expect(Math.abs(glyph.width - icon)).toBeLessThanOrEqual(TOLERANCE)
-    expect(Math.abs(buttonSlot.width - button.width)).toBeLessThanOrEqual(TOLERANCE)
+    expect(Math.abs(buttonSlot.x - button.x)).toBeLessThanOrEqual(TOLERANCE)
     expect(Math.abs(buttonSlot.height - button.height)).toBeLessThanOrEqual(TOLERANCE)
+    const [above, under, after] = [button.y - frame.y, frame.y + frame.height - button.y - button.height, frame.x + frame.width - button.x - button.width]
+    expect(above).toBeGreaterThan(0)
+    expect(Math.abs(above - under)).toBeLessThanOrEqual(TOLERANCE)
+    expect(Math.abs(above - after)).toBeLessThanOrEqual(TOLERANCE)
   })
 
   test('draws a glyph in an icon slot in the secondary label colour and leaves a button in a slot its own colour', async ({ page }) => {

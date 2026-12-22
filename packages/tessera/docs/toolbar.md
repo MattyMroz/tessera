@@ -6,16 +6,17 @@ A bar of tools, across or down, with one highlight that slides under the pointer
 
 `Toolbar`:
 
-| Prop          | Type                                        | Default            | Notes                                                                                                                                                   |
-| ------------- | ------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `aria-label`  | `string`                                    | required           | name of the bar                                                                                                                                         |
-| `orientation` | `'horizontal' \| 'vertical'`                | `'horizontal'`     | across or down; the arrow keys follow it                                                                                                                |
-| `variant`     | `'raised' \| 'track' \| 'bare'`             | `'raised'`         | `raised` is an island with the chosen tool on a solid plate; `track` is a sunken capsule with a raised plate; `bare` has no background and a flat plate |
-| `tooltipSide` | `'top' \| 'bottom' \| 'left' \| 'right'`    | `'top'`, `'right'` | side of the tooltips; above a bar that goes across, to the right of one that goes down                                                                  |
-| `disabled`    | `boolean`                                   | `false`            | disables every tool                                                                                                                                     |
-| `size`        | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`      | inherited          | sets `data-size`                                                                                                                                        |
-| `sliding`     | `'stretch' \| 'glide' \| 'bounce' \| 'off'` | inherited          | how the highlight and the plate travel                                                                                                                  |
-| `children`    | `ReactNode`                                 | required           | the tools                                                                                                                                               |
+| Prop          | Type                                        | Default            | Notes                                                                                                                                                        |
+| ------------- | ------------------------------------------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `aria-label`  | `string`                                    | required           | name of the bar                                                                                                                                              |
+| `orientation` | `'horizontal' \| 'vertical'`                | `'horizontal'`     | across or down; the arrow keys follow it                                                                                                                     |
+| `variant`     | `'raised' \| 'track' \| 'bare'`             | `'raised'`         | `raised` is an island with the chosen tool on a quiet gray plate; `track` is a sunken capsule with a raised plate; `bare` has no background and a flat plate |
+| `plate`       | `'quiet' \| 'solid'`                        | `'quiet'`          | `solid` fills the plate of the chosen tool with the accent                                                                                                   |
+| `tooltipSide` | `'top' \| 'bottom' \| 'left' \| 'right'`    | `'top'`, `'right'` | side of the tooltips; above a bar that goes across, to the right of one that goes down                                                                       |
+| `disabled`    | `boolean`                                   | `false`            | disables every tool                                                                                                                                          |
+| `size`        | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`      | inherited          | sets `data-size`                                                                                                                                             |
+| `sliding`     | `'stretch' \| 'glide' \| 'bounce' \| 'off'` | inherited          | how the highlight and the plate travel                                                                                                                       |
+| `children`    | `ReactNode`                                 | required           | the tools                                                                                                                                                    |
 
 Every tool (`ToolbarButton`, `ToolbarToggle`, `ToolbarItem`, `ToolbarMenu`) takes:
 
@@ -37,7 +38,7 @@ A part outside of its host throws while rendering.
 
 ## Rendered attributes
 
-`<div data-component="toolbar" data-recipe="toolbar" data-variant>` holds the size › the wrapper of `TooltipBar` › `<div role="toolbar" data-slot="bar" data-recipe="surface" data-orientation>`, which takes every other prop and starts with the highlight; a group is `<div data-slot="group">` with its own plate before its tools; a tool is `<button data-recipe="control" data-variant="ghost" data-slot="tool" data-focus="inset">`.
+`<div data-component="toolbar" data-recipe="toolbar" data-variant data-plate>` holds the size › the wrapper of `TooltipBar` › `<div role="toolbar" data-slot="bar" data-recipe="surface" data-orientation>`, which takes every other prop and starts with the highlight; a group is `<div data-slot="group">` with its own plate before its tools; a tool is `<button data-recipe="control" data-variant="ghost" data-slot="tool" data-focus="inset">`.
 
 ## Behaviour
 

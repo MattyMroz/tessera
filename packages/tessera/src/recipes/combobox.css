@@ -4,6 +4,7 @@
     max-inline-size: 100%;
 
     & > [data-recipe='control'] > [data-slot='icon']:is([role='button'], [aria-haspopup]) {
+      inline-size: var(--ts-size-box);
       block-size: 100%;
       cursor: var(--ts-state-cursor);
 
@@ -12,6 +13,11 @@
           color: var(--ts-color-label);
         }
       }
+    }
+
+    & > [data-recipe='control'] > [data-slot='icon']:is([role='button'], [aria-haspopup]) > svg {
+      inline-size: var(--ts-size-icon);
+      margin-inline: auto;
     }
 
     & > [data-recipe='control'] > [data-slot='icon'][aria-haspopup] > svg {

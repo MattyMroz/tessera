@@ -7,6 +7,6 @@ export const MOTION: Motion = {
   choice: 220,
   ease: 'ease-out',
   fill: 260,
-  slide: { lead: 200, trail: 420, damping: 1 },
-  followSlide: { lead: 120, trail: 260, damping: 1 },
+  slide: { lead: 200, trail: 420, climb: 320, damping: 1 },
+  followSlide: { lead: 120, trail: 260, climb: 280, damping: 1 },
 }

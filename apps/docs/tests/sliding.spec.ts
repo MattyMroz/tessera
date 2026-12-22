@@ -39,7 +39,7 @@ async function watch(pill: Locator): Promise<() => Promise<Frame[]>> {
     store.__watching = true
     const sample = (): void => {
       if (!store.__watching) return
-      const rect = element.getBoundingClientRect()
+      const { x, y } = window.pillBox(element)
       const seen = (menu: Element): boolean =>
         menu.getBoundingClientRect().width > 0 &&
         [menu, menu.parentElement].every((part) => {
@@ -48,7 +48,7 @@ async function watch(pill: Locator): Promise<() => Promise<Frame[]>> {
           return style.visibility === 'visible' && Number.parseFloat(style.opacity) > 0 && style.display !== 'none'
         })
       const menus = [...document.querySelectorAll('[role="menu"]')].filter(seen).length
-      frames.push({ opacity: Number.parseFloat(getComputedStyle(element).opacity), x: rect.x, y: rect.y, menus })
+      frames.push({ opacity: Number.parseFloat(getComputedStyle(element).opacity), x, y, menus })
       requestAnimationFrame(sample)
     }
     requestAnimationFrame(sample)
@@ -213,7 +213,7 @@ function rowState(page: Page): Promise<RowState> {
     if (!menu) throw new Error('no menu')
     const rows = [...menu.querySelectorAll('[role^="menuitem"]')]
     const pill = menu.querySelector(':scope > [data-recipe="indicator"]')
-    const top = pill?.getBoundingClientRect().y ?? Number.NaN
+    const top = pill ? window.pillBox(pill).y : Number.NaN
     const name = (row: Element | undefined): string => row?.textContent.trim() ?? 'none'
     return {
       pill: pill?.getAttribute('data-visible') === 'true' ? name(rows.find((row) => Math.abs(row.getBoundingClientRect().y - top) < 1)) : 'hidden',
@@ -289,7 +289,7 @@ for (const scale of SCALES) {
           const [parent, ...rest] = document.querySelectorAll('[role="menu"]')
           const rows = [...(parent?.querySelectorAll('[role^="menuitem"]') ?? [])]
           const pill = parent?.querySelector(':scope > [data-recipe="indicator"]')
-          const top = pill?.getBoundingClientRect().y ?? Number.NaN
+          const top = pill ? window.pillBox(pill).y : Number.NaN
           const resting = rows.find((row) => Math.abs(row.getBoundingClientRect().y - top) < 1)
           const shown = rest.filter((menu) => menu.getBoundingClientRect().width > 0 && getComputedStyle(menu.parentElement ?? menu).visibility === 'visible')
           frames.push({
@@ -353,7 +353,7 @@ test('keeps the row pill on the row of the shown submenu in every frame while th
       const [parent, ...rest] = document.querySelectorAll('[role="menu"]')
       const rows = [...(parent?.querySelectorAll('[role^="menuitem"]') ?? [])]
       const pill = parent?.querySelector(':scope > [data-recipe="indicator"]')
-      const top = pill?.getBoundingClientRect().y ?? Number.NaN
+      const top = pill ? window.pillBox(pill).y : Number.NaN
       const shown = rest.filter((menu) => menu.getBoundingClientRect().width > 0 && getComputedStyle(menu.parentElement ?? menu).visibility === 'visible')
       frames.push({
         resting: pill?.getAttribute('data-visible') !== 'true' ? 'hidden' : (rows.find((row) => Math.abs(row.getBoundingClientRect().y - top) < 1)?.textContent.trim() ?? 'moving'),
@@ -410,7 +410,8 @@ for (const scale of SCALES) {
           if (!store.__gliding) return
           const [parent, ...rest] = document.querySelectorAll('[role="menu"]')
           const rows = [...(parent?.querySelectorAll('[role^="menuitem"]') ?? [])]
-          const top = parent?.querySelector(':scope > [data-recipe="indicator"]')?.getBoundingClientRect().y ?? Number.NaN
+          const pill = parent?.querySelector(':scope > [data-recipe="indicator"]')
+          const top = pill ? window.pillBox(pill).y : Number.NaN
           frames.push({
             resting: rows.find((row) => Math.abs(row.getBoundingClientRect().y - top) < 1)?.textContent.trim() ?? 'moving',
             submenu: rest.at(-1)?.querySelector('[role^="menuitem"]')?.textContent.trim().split(' ')[0] ?? 'none',

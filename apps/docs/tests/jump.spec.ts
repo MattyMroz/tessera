@@ -122,11 +122,11 @@ function differences(page: Page, rest: Buffer, layered: Buffer, target: Target, 
   )
 }
 
-test('draws every pressable button and anchor at rest as in the first frame of its press at real device scales', async ({ playwright, baseURL }) => {
-  test.skip(process.platform !== 'win32', 'Chromium outside Windows keeps glyphs in a layer on half pixels; docs/decisions/e3-motion.md, point 24')
-  const problems: string[] = []
-  let measured = 0
-  for (const ratio of RATIOS) {
+for (const ratio of RATIOS) {
+  test(`draws every pressable button and anchor at rest as in the first frame of its press at a real device scale of ${ratio}`, async ({ playwright, baseURL }) => {
+    test.skip(process.platform !== 'win32', 'Chromium outside Windows keeps glyphs in a layer on half pixels; docs/decisions/e3-motion.md, point 24')
+    const problems: string[] = []
+    let measured = 0
     const browser = await playwright.chromium.launch({ args: [`--force-device-scale-factor=${ratio}`, `--window-size=${WINDOW.width},${WINDOW.height}`] })
     const page = await browser.newPage()
     await page.goto(`${baseURL ?? ''}${PAGE}`)
@@ -147,13 +147,13 @@ test('draws every pressable button and anchor at rest as in the first frame of i
         const layered = await page.screenshot({ clip: target.clip, animations: 'allow', caret: 'hide' })
         await element.evaluate((node) => node.removeAttribute('data-jump-probe'))
         for (const { part, value, limit, unit } of await differences(page, rest, layered, target, ratio)) {
-          if (value > limit) problems.push(`DSF ${ratio} ${group} "${target.name}" ${part}: ${value.toFixed(3)} ${unit}`)
+          if (value > limit) problems.push(`${group} "${target.name}" ${part}: ${value.toFixed(3)} ${unit}`)
         }
         measured++
       }
     }
     await browser.close()
-  }
-  expect(measured).toBeGreaterThan(0)
-  expect(problems).toEqual([])
-})
+    expect(measured).toBeGreaterThan(0)
+    expect(problems).toEqual([])
+  })
+}

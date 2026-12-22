@@ -1,4 +1,4 @@
-export type Oklch = readonly [lightness: number, chroma: number, hue: number]
+import type { Oklch } from './color-math'
 
 export type AccentFamily = { base: Oklch; bright: Oklch; dim: Oklch }
 
@@ -41,6 +41,8 @@ const isAccentName = (name: string): name is AccentName => name in ACCENT_FAMILI
 export const ACCENT_NAMES: readonly AccentName[] = Object.keys(ACCENT_FAMILIES).filter(isAccentName)
 
 export const ACCENTS: readonly Accent[] = ['contrast', ...ACCENT_NAMES]
+
+export const FIRST_CUSTOM_ACCENT: AccentName = 'blue'
 
 export const DEFAULT_NEUTRAL: Neutral = 'k2'
 

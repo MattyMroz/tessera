@@ -37,7 +37,7 @@ export function Drawing() {
         </TabPanel>
       </Tabs>
       <CardActions>
-        <ButtonGroup variant="joined" aria-label="Revision">
+        <ButtonGroup aria-label="Revision">
           <Button variant="soft" aria-label="Previous revision" icon={<ChevronLeft />} />
           <Button variant="soft" aria-label="Next revision" icon={<ChevronRight />} />
         </ButtonGroup>

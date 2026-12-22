@@ -27,7 +27,7 @@
       background: color-mix(in oklab, var(--ts-state-selected-fill-color) calc(var(--ts-state-selected-fill) * 100%), transparent);
     }
 
-    &[data-variant='raised'] [data-slot='tool'][data-inked]:not([data-disabled]) {
+    &[data-plate='solid'] [data-slot='tool'][data-inked]:not([data-disabled]) {
       color: var(--ts-color-on-tint);
     }
 

@@ -29,6 +29,7 @@ import { Radio, RadioGroup } from '@mattymroz/tessera/radio'
 import { ScrollArea } from '@mattymroz/tessera/scroll-area'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@mattymroz/tessera/select'
 import { Separator } from '@mattymroz/tessera/separator'
+import { Sheet, SheetActions, SheetClose, SheetDescription, SheetPopup, SheetTitle, SheetTrigger } from '@mattymroz/tessera/sheet'
 import { Skeleton, SkeletonText } from '@mattymroz/tessera/skeleton'
 import { Slider } from '@mattymroz/tessera/slider'
 import { Spinner } from '@mattymroz/tessera/spinner'
@@ -268,6 +269,21 @@ const OVERLAYS: readonly OverflowCase[] = [
           <PopoverTitle>{text}</PopoverTitle>
         </PopoverPopup>
       </Popover>
+    ),
+  ],
+  [
+    'sheet',
+    (text) => (
+      <Sheet>
+        <SheetTrigger variant="outline">{text}</SheetTrigger>
+        <SheetPopup>
+          <SheetTitle>{text}</SheetTitle>
+          <SheetDescription>{text}</SheetDescription>
+          <SheetActions>
+            <SheetClose variant="solid">{text}</SheetClose>
+          </SheetActions>
+        </SheetPopup>
+      </Sheet>
     ),
   ],
   [

@@ -13,6 +13,10 @@
     grid-template-rows: 100%;
   }
 
+  [data-component='splitter'] > [data-slot='panel'][data-collapsed] {
+    display: none;
+  }
+
   [data-component='splitter'] > [data-slot='handle'] {
     display: grid;
     grid-template-columns: 100%;

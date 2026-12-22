@@ -249,7 +249,7 @@ test.describe('with the commit probe', () => {
     await expect(choice).toHaveAttribute('aria-checked', 'false')
   })
 
-  test('changes a theme axis without re-rendering any component outside the panel', async ({ page }) => {
+  test('changes a theme axis without re-rendering any component outside the panel but the open messages, whose height the axis changes', async ({ page }) => {
     for (const { path, accent, corners } of THEME_CHANGES) {
       await (path === STRESS ? mountStress(page) : visit(page, path))
       await expect.poll(() => page.evaluate(() => window.labRenders?.some((render) => render.area === 'page') ?? false), path).toBe(true)
@@ -258,7 +258,7 @@ test.describe('with the commit probe', () => {
       await choose(page, 'corners', corners)
       const renders = await page.evaluate(() => window.labRenders?.map((render) => render.area) ?? [])
       expect(renders, path).toContain('panel')
-      expect(renders.filter((render) => render !== 'panel'), path).toEqual([])
+      expect(renders.filter((render) => render !== 'panel' && render !== 'message'), path).toEqual([])
     }
   })
 })

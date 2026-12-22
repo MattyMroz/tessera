@@ -1,6 +1,6 @@
-import type { Choices } from './theme'
+import type { NamedAccent } from './theme'
 
-export const ACCENT_COLORS: Readonly<Record<Choices['accent'], string>> = {
+export const ACCENT_COLORS: Readonly<Record<NamedAccent, string>> = {
   contrast: 'var(--ts-color-label)',
   red: 'oklch(63.7% 0.237 25.331)',
   orange: 'oklch(70.5% 0.213 47.604)',

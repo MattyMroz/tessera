@@ -1,7 +1,7 @@
 @layer components {
   [data-recipe='splitter'] {
     --_gap: var(--ts-space-group);
-    --_spill: calc(var(--ts-size-box) - var(--ts-size-icon));
+    --_spill: calc(var(--ts-size-wrap) + var(--ts-size-box) - var(--ts-size-icon));
     --_thick: var(--ts-size-rail);
     --_long: min(var(--ts-size-track-inline), 100%);
     gap: var(--_gap);
@@ -14,7 +14,6 @@
 
     &[data-variant='line'] {
       --_gap: var(--ts-shape-stroke);
-      --_spill: calc(var(--ts-size-wrap) + var(--ts-size-box) - var(--ts-size-icon));
       --_thick: calc(var(--ts-size-rail) - var(--ts-shape-stroke));
     }
 
@@ -59,32 +58,19 @@
       transform-origin: center bottom;
     }
 
-    & > [data-slot='panel'][data-collapsed] {
-      flex: 0 0 0;
-      min-inline-size: 0;
-      min-block-size: 0;
-      overflow: clip;
-      visibility: hidden;
-    }
-
-    & > [data-slot='panel'][data-collapsed]:not(:first-child, :last-child) {
-      margin-inline-end: calc(-1 * var(--_gap));
-    }
-
-    &[data-orientation='vertical'] > [data-slot='panel'][data-collapsed]:not(:first-child, :last-child) {
-      margin-inline-end: 0;
-      margin-block-end: calc(-1 * var(--_gap));
-    }
-
     & > [data-slot='handle'] {
       --_wide: calc(var(--_gap) + var(--_spill) + var(--_spill));
       --_before: calc(-1 * (var(--_gap) + var(--_spill)));
       --_after: var(--_before);
+      --_empty-before: 0;
+      --_empty-after: 0;
       --_shift: calc(var(--ts-i-stretch) * var(--ts-motion-press-stretch) * 100%);
       position: relative;
       z-index: 1;
+      box-sizing: border-box;
       inline-size: var(--_wide);
       margin-inline: var(--_before) var(--_after);
+      padding-inline: var(--_empty-before) var(--_empty-after);
       outline: none;
       cursor: col-resize;
       touch-action: none;
@@ -96,19 +82,27 @@
       block-size: var(--_wide);
       margin-inline: 0;
       margin-block: var(--_before) var(--_after);
+      padding-inline: 0;
+      padding-block: var(--_empty-before) var(--_empty-after);
       cursor: row-resize;
     }
 
     &:has(> [data-slot='panel'][data-collapsed]:first-child) > [data-slot='handle']:nth-child(2) {
       --_thick: var(--ts-size-rail);
-      --_before: calc(-1 * var(--_gap));
+      --_before: 0;
       --_after: calc(-1 * (var(--_wide) + var(--_gap)));
+      --_empty-after: calc(var(--_spill) + var(--_spill));
     }
 
     &:has(> [data-slot='panel'][data-collapsed]:last-child) > [data-slot='handle']:nth-last-child(2) {
       --_thick: var(--ts-size-rail);
       --_before: calc(-1 * (var(--_wide) + var(--_gap)));
-      --_after: calc(-1 * var(--_gap));
+      --_after: 0;
+      --_empty-before: calc(var(--_spill) + var(--_spill));
+    }
+
+    & > [data-slot='handle'][data-held] {
+      --_thick: calc(var(--ts-size-rail) + var(--ts-shape-stroke) + var(--ts-shape-stroke));
     }
 
     & > [data-slot='handle'][data-over] {

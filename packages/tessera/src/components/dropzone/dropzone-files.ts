@@ -1,0 +1,54 @@
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+export type FileProblem = 'type' | 'size' | 'count'
+
+export type FileRejection = { readonly file: File; readonly problem: FileProblem }
+
+export type FileLimits = {
+  readonly accept?: string | undefined
+  readonly maxSize?: number | undefined
+  readonly maxFiles?: number | undefined
+}
+
+export type SortedFiles = { readonly accepted: readonly File[]; readonly rejected: readonly FileRejection[] }
+
+// ── Kinds ─────────────────────────────────────────────────────────────────────
+
+const ANY_OF = '/*'
+
+function kindsOf(accept: string | undefined): string[] {
+  return (accept ?? '')
+    .split(',')
+    .map((kind) => kind.trim().toLowerCase())
+    .filter(Boolean)
+}
+
+function isOfKind(kind: string, type: string, name: string): boolean {
+  if (kind.startsWith('.')) return name.toLowerCase().endsWith(kind)
+  return kind.endsWith(ANY_OF) ? type.startsWith(kind.slice(0, -1)) : type === kind
+}
+
+export function isAccepted({ name, type }: Pick<File, 'name' | 'type'>, accept: string | undefined): boolean {
+  const kinds = kindsOf(accept)
+  return kinds.length === 0 || kinds.some((kind) => isOfKind(kind, type.toLowerCase(), name))
+}
+
+export function mayBeAccepted(types: readonly string[], accept: string | undefined): boolean {
+  const kinds = kindsOf(accept)
+  if (kinds.length === 0 || types.length === 0 || kinds.some((kind) => kind.startsWith('.'))) return true
+  return types.some((type) => type === '' || kinds.some((kind) => isOfKind(kind, type.toLowerCase(), '')))
+}
+
+// ── Files ─────────────────────────────────────────────────────────────────────
+
+export function sortFiles(files: readonly File[], { accept, maxSize, maxFiles }: FileLimits): SortedFiles {
+  const accepted: File[] = []
+  const rejected: FileRejection[] = []
+  for (const file of files) {
+    if (!isAccepted(file, accept)) rejected.push({ file, problem: 'type' })
+    else if (maxSize !== undefined && file.size > maxSize) rejected.push({ file, problem: 'size' })
+    else if (maxFiles !== undefined && accepted.length >= maxFiles) rejected.push({ file, problem: 'count' })
+    else accepted.push(file)
+  }
+  return { accepted, rejected }
+}

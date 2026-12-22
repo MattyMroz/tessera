@@ -3,7 +3,8 @@ import { THEME_CONFIG, applyChoices, readSaved, resolveChoices, themeScript, wri
 
 type FakeRoot = {
   attributes: Map<string, string>
-  style: { colorScheme: string }
+  inline: Map<string, string>
+  style: { colorScheme: string; setProperty: (name: string, value: string | null) => void; removeProperty: (name: string) => string }
   getAttribute: (name: string) => string | null
   setAttribute: (name: string, value: string) => void
   removeAttribute: (name: string) => void
@@ -44,9 +45,19 @@ const blockedScope = {
 
 function fakeRoot(): FakeRoot {
   const attributes = new Map<string, string>()
+  const inline = new Map<string, string>()
   return {
     attributes,
-    style: { colorScheme: '' },
+    inline,
+    style: {
+      colorScheme: '',
+      setProperty: (name, value) => inline.set(name, value ?? ''),
+      removeProperty: (name) => {
+        const old = inline.get(name) ?? ''
+        inline.delete(name)
+        return old
+      },
+    },
     getAttribute: (name) => attributes.get(name) ?? null,
     setAttribute: (name, value) => attributes.set(name, value),
     removeAttribute: (name) => attributes.delete(name),
@@ -58,12 +69,17 @@ const countChange = () => {
   changes += 1
 }
 
+const COLOR = '#7c3aed'
+const NOT_COLORS = ['voilet', 'inherit', 'red; background: url(x)', '']
+const RELATIVE_TO_A_COLOR = /^oklch\(from (?:#[\da-f]{6}|\w+\([^()]*\)) l c h\)$/
+
 beforeEach(() => {
   changes = 0
   queue = []
   const target = Object.assign(new EventTarget(), { requestAnimationFrame })
   target.addEventListener(THEME_CONFIG.changeEvent, countChange)
   vi.stubGlobal('window', target)
+  vi.stubGlobal('CSS', { supports: (property: string, value: string) => property === 'color' && RELATIVE_TO_A_COLOR.test(value) })
 })
 
 afterEach(() => {
@@ -78,6 +94,18 @@ it('layers defaults, then the theme, then the saved choices', () => {
 it('keeps every valid saved value and drops invalid values and unknown axes one by one', () => {
   const scope = savedScope({ version: 1, choices: { accent: 'teal', corners: 'xl', density: 'snug', mode: 7, radius: 'lg' } })
   expect(readSaved(scope)).toEqual({ accent: 'teal', density: 'snug' })
+})
+
+it.each([COLOR, 'oklch(60% 0.2 30)', 'var(--brand)'])('keeps the saved accent %s, because it is a color', (accent) => {
+  expect(readSaved(savedScope({ version: 1, choices: { accent, corners: 'md' } }))).toEqual({ accent, corners: 'md' })
+})
+
+it.each(NOT_COLORS)('drops the saved accent "%s", because it is not a color, and keeps the rest', (accent) => {
+  expect(readSaved(savedScope({ version: 1, choices: { accent, corners: 'md' } }))).toEqual({ corners: 'md' })
+})
+
+it('takes a color for the accent alone', () => {
+  expect(readSaved(savedScope({ version: 1, choices: { neutral: COLOR, mode: COLOR } }))).toEqual({})
 })
 
 it('drops the removed profile axis of a saved record and keeps its platform and typeset', () => {
@@ -136,6 +164,23 @@ it('applies every axis as a data attribute and announces the change', () => {
   })
   expect(root.style.colorScheme).toBe('light')
   expect(changes).toBe(1)
+})
+
+it('gives a color to the input of the color pillar and takes it back with the next named accent', () => {
+  const root = fakeRoot()
+  applyChoices(root, resolveChoices({ accent: COLOR }, {}), false)
+  expect(root.attributes.get('data-accent')).toBe('custom')
+  expect(Object.fromEntries(root.inline)).toEqual({ [THEME_CONFIG.accentInput]: COLOR })
+  applyChoices(root, resolveChoices({ accent: COLOR }, { accent: 'teal' }), false)
+  expect(root.attributes.get('data-accent')).toBe('teal')
+  expect(root.inline.size).toBe(0)
+})
+
+it('leaves the color of the custom accent to the CSS of the app when the theme names no color', () => {
+  const root = fakeRoot()
+  applyChoices(root, resolveChoices({ accent: 'custom' }, {}), false)
+  expect(root.attributes.get('data-accent')).toBe('custom')
+  expect(root.inline.size).toBe(0)
 })
 
 it('holds every motion time at zero from the change of the axes until the second frame after it', () => {
@@ -204,6 +249,17 @@ it('runs the boot script to the same attributes as applyChoices', () => {
   expect(root.attributes.has(THEME_CONFIG.holdAttribute)).toBe(true)
   expect(root.style.colorScheme).toBe('dark')
   expect(announced()).toBe(1)
+})
+
+it('paints the saved color from the boot script and falls back to the accent of the theme when the saved value is not a color', () => {
+  const own = bootPage({ accent: 'rose' }, { accent: COLOR }).root
+  expect(own.attributes.get('data-accent')).toBe('custom')
+  expect(own.inline.get(THEME_CONFIG.accentInput)).toBe(COLOR)
+  for (const accent of NOT_COLORS) {
+    const { root } = bootPage({ accent: 'rose' }, { accent } as Theme)
+    expect(root.attributes.get('data-accent')).toBe('rose')
+    expect(root.inline.size).toBe(0)
+  }
 })
 
 it('follows the system color scheme from the boot script while the saved mode is system', () => {

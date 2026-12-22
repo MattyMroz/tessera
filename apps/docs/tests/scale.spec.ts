@@ -15,6 +15,7 @@ const CORNERS: readonly Choices['corners'][] = ['none', 'sm', 'md', 'lg', 'full'
 const CURVES: readonly Choices['curve'][] = ['round', 'squircle']
 const MODES = ['light', 'dark'] as const
 const RING = /(?:^|,\s*)(?:rgba?\([^)]*\)\s+)?0px 0px 0px 1px/
+const HARD_DROP = / 0px\)(?= drop-shadow|$)/
 
 type Metrics = {
   readonly height: number
@@ -216,12 +217,15 @@ test.describe('size scale', () => {
       const shadows = await page.evaluate(() =>
         [
           ...[...document.querySelectorAll('[data-recipe="control"][data-variant="raised"]')].map((element) => getComputedStyle(element, '::before').boxShadow),
-          ...[...document.querySelectorAll('[data-recipe="indicator"][data-variant="raised"] > [data-slot="squash"]')].map((element) => getComputedStyle(element).boxShadow),
+
           ...[...document.querySelectorAll('[data-recipe="surface"][data-level="raised"], [data-surface="joined"]:has(> [data-variant="raised"])')].map((element) => getComputedStyle(element).boxShadow),
         ].filter((shadow) => shadow !== 'none'),
       )
       expect(shadows.length).toBeGreaterThan(0)
       expect(shadows.filter((shadow) => RING.test(shadow))).toEqual([])
+      const drops = await page.locator('[data-recipe="indicator"][data-variant="raised"] > [data-slot="body"]').evaluateAll((elements) => elements.map((element) => getComputedStyle(element).filter))
+      expect(drops.length).toBeGreaterThan(0)
+      expect(drops.filter((drop) => !drop.startsWith('drop-shadow(') || HARD_DROP.test(drop))).toEqual([])
     })
 
     test(`draws no border on a menu, a popover and a dialog and lifts a menu over a card by its fill only in the dark mode (${mode})`, async ({ page }) => {

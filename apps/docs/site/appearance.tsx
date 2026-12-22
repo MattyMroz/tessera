@@ -6,20 +6,22 @@ import { ThemeChoices } from './theme-choices'
 
 export function Appearance({ compact }: { readonly compact?: boolean }) {
   return (
-    <Popover>
-      {compact ? (
-        <PopoverTrigger variant="ghost" aria-label="Appearance" icon={<Palette />} />
-      ) : (
-        <PopoverTrigger variant="ghost" icon={<Palette />}>
-          Appearance
-        </PopoverTrigger>
-      )}
-      <PopoverPopup>
-        <PopoverTitle>Appearance</PopoverTitle>
-        <div className="w-84 max-w-full">
-          <ThemeChoices />
-        </div>
-      </PopoverPopup>
-    </Popover>
+    <div data-size="lg" data-density="compact">
+      <Popover>
+        {compact ? (
+          <PopoverTrigger variant="ghost" aria-label="Appearance" icon={<Palette />} />
+        ) : (
+          <PopoverTrigger variant="ghost" icon={<Palette />}>
+            Appearance
+          </PopoverTrigger>
+        )}
+        <PopoverPopup>
+          <PopoverTitle>Appearance</PopoverTitle>
+          <div className="w-84 max-w-full">
+            <ThemeChoices />
+          </div>
+        </PopoverPopup>
+      </Popover>
+    </div>
   )
 }

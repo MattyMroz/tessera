@@ -3,6 +3,9 @@ import { Splitter, SplitterHandle, SplitterPanel } from '@mattymroz/tessera/spli
 import { Text } from '@mattymroz/tessera/text'
 import { Edge, LONG } from '../edge'
 
+const QUARTERS = [1 / 4, 1 / 2, 3 / 4]
+const NOWHERE: readonly number[] = []
+
 export function SplitterEdge() {
   return (
     <Edge data-edge-component="splitter" title="Splitter">
@@ -43,7 +46,7 @@ export function SplitterEdge() {
         </Splitter>
       </div>
       <div className="h-24 w-full">
-        <Splitter variant="line">
+        <Splitter variant="line" snap={NOWHERE}>
           <SplitterPanel min={0} collapsible defaultCollapsed>
             <Text>Closed</Text>
           </SplitterPanel>
@@ -54,6 +57,21 @@ export function SplitterEdge() {
           <SplitterHandle aria-label="Long text" />
           <SplitterPanel min={64}>
             <Text>B</Text>
+          </SplitterPanel>
+        </Splitter>
+      </div>
+      <div className="h-24 w-full">
+        <Splitter snap={QUARTERS}>
+          <SplitterPanel min={48} collapsible>
+            <Text>One</Text>
+          </SplitterPanel>
+          <SplitterHandle aria-label="One" />
+          <SplitterPanel min={48}>
+            <Text>Two</Text>
+          </SplitterPanel>
+          <SplitterHandle aria-label="Two" />
+          <SplitterPanel min={48}>
+            <Text>Three</Text>
           </SplitterPanel>
         </Splitter>
       </div>

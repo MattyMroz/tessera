@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { box, clearRecorded, colorOf, failures, hover, offCompositor, recordAnimations, recorded, row, startTrace, visit } from './helpers'
+import { box, clearRecorded, colorOf, failures, hover, offCompositor, pillBox, pillGap, recordAnimations, recorded, row, startTrace, visit } from './helpers'
 
 declare global {
   interface Window {
@@ -53,7 +53,7 @@ async function watchRow(page: Page, name: string): Promise<() => Promise<RowFram
         const target = [...(menu?.querySelectorAll('[role^="menuitem"]') ?? [])].find((item) => item.textContent.trim().startsWith(rowName))
         const pill = menu?.querySelector(':scope > [data-recipe="indicator"]')
         const rect = target?.getBoundingClientRect()
-        const plate = pill?.getBoundingClientRect()
+        const plate = pill ? window.pillBox(pill) : undefined
         const shown = rest.filter((part) => {
           const holder = part.parentElement ?? part
           const style = getComputedStyle(holder)
@@ -94,9 +94,7 @@ function pill(menu: Locator): Locator {
 }
 
 async function distance(menu: Locator, target: Locator): Promise<number> {
-  const [from, to] = await Promise.all([pill(menu).boundingBox(), target.boundingBox()])
-  if (!from || !to) return Number.POSITIVE_INFINITY
-  return Math.max(Math.abs(from.x - to.x), Math.abs(from.y - to.y), Math.abs(from.width - to.width), Math.abs(from.height - to.height))
+  return (await target.isVisible()) ? pillGap(pill(menu), target) : Number.POSITIVE_INFINITY
 }
 
 async function expectPillOn(menu: Locator, target: Locator): Promise<void> {
@@ -433,7 +431,7 @@ test('walks a menu with the arrows and opens its submenu with ArrowRight', async
   for (let step = 0; step < 3; step += 1) await page.keyboard.press('ArrowDown')
   const exportRow = row(menus, 'Export')
   await expect(exportRow).toBeFocused()
-  await expect.poll(async () => Math.abs((await box(pill(menus))).y - (await box(exportRow)).y)).toBeLessThan(TOLERANCE)
+  await expect.poll(async () => Math.abs((await pillBox(pill(menus))).y - (await box(exportRow)).y)).toBeLessThan(TOLERANCE)
   await page.keyboard.press('ArrowRight')
   await expect(menus).toHaveCount(2)
   await expect(row(menus.nth(1), 'Pages as WebP')).toBeFocused()

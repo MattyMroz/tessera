@@ -9,6 +9,7 @@ declare global {
 
 const LAB_PAGES = ['/lab', '/lab/foundation', '/lab/components', '/lab/overlays', '/lab/edges'] as const
 const PAGE = '/lab/components'
+const EDGES = '/lab/edges'
 const HELD = 300
 const OUTSIDE = 40
 const MOVE_STEPS = 4
@@ -145,19 +146,74 @@ test.describe('the press mechanism', () => {
 
 const OVERLAYS = '/lab/overlays'
 const SETTLE = 600
-const ENGINE_TIMES = ['duration-hover-out', 'duration-follow', 'duration-choice', 'duration-scene', 'duration-press-in', 'duration-press-out'] as const
+const ENGINE_TIMES = [
+  'duration-hover-out',
+  'duration-follow',
+  'duration-choice',
+  'duration-scene',
+  'duration-press-in',
+  'duration-press-out',
+  'duration-lead',
+  'duration-trail',
+  'duration-climb',
+  'duration-follow-lead',
+  'duration-follow-trail',
+  'duration-follow-climb',
+] as const
 const MOTION_MODES = [
-  { name: 'ordinary motion', times: [150, 100, 220, 250, 50, 224], prepare: async (): Promise<void> => undefined },
+  { name: 'ordinary motion', times: [150, 100, 220, 250, 50, 224, 200, 420, 320, 120, 260, 280], prepare: async (): Promise<void> => undefined },
   {
     name: 'system reduced motion',
-    times: [150, 0, 0, 250, 0, 0],
+    times: [150, 0, 0, 250, 0, 0, 0, 0, 0, 0, 0, 0],
     prepare: (page: Page): Promise<void> => page.emulateMedia({ reducedMotion: 'reduce' }),
   },
-  { name: 'motion off', times: [0, 0, 0, 0, 0, 0], prepare: (page: Page): Promise<void> => choose(page, 'motion', 'off') },
+  { name: 'motion off', times: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], prepare: (page: Page): Promise<void> => choose(page, 'motion', 'off') },
 ] as const
 
 function region(page: Page, name: string): Locator {
   return page.getByRole('region', { name, exact: true })
+}
+
+type VerticalGroup = {
+  readonly name: string
+  readonly path: string
+  readonly open?: (page: Page) => Promise<unknown>
+  readonly group: (page: Page) => Locator
+  readonly item: string
+  readonly choice?: true
+}
+
+const VERTICAL_GROUPS: readonly VerticalGroup[] = [
+  { name: 'nav', path: EDGES, group: (page) => region(page, 'Nav').getByTestId('full').getByRole('navigation', { name: /^Many pages/ }), item: 'a[data-recipe="row"]' },
+  { name: 'tree', path: EDGES, group: (page) => region(page, 'Tree').getByTestId('full').getByRole('tree', { name: 'Extra small', exact: true }), item: '[role="treeitem"]', choice: true },
+  { name: 'vertical toolbar', path: EDGES, group: (page) => region(page, 'Toolbar').getByTestId('full').getByRole('toolbar', { name: 'Down the side, raised', exact: true }), item: '[data-slot="tool"]' },
+  {
+    name: 'combobox',
+    path: EDGES,
+    open: (page) => region(page, 'Combobox').getByTestId('full').getByRole('combobox', { name: 'Nothing chosen', exact: true }).click(),
+    group: (page) => page.getByRole('listbox'),
+    item: '[role="option"]',
+  },
+  {
+    name: 'menu',
+    path: PAGE,
+    open: (page) => region(page, 'Menu').getByRole('button', { name: 'Project', exact: true }).click(),
+    group: (page) => page.getByRole('menu'),
+    item: '[role="menuitem"]',
+  },
+  { name: 'context menu', path: PAGE, open: (page) => page.getByText('Right-click this page', { exact: true }).click({ button: 'right' }), group: (page) => page.getByRole('menu'), item: '[role="menuitem"]' },
+  { name: 'select', path: PAGE, open: (page) => region(page, 'Select').getByRole('combobox').first().click(), group: (page) => page.getByRole('listbox'), item: '[role="option"]' },
+]
+
+async function pillFlights(page: Page, act: () => Promise<unknown>): Promise<Record<string, (number | null)[]>> {
+  await clearRecorded(page)
+  await act()
+  await page.waitForTimeout(SETTLE)
+  const flights: Record<string, (number | null)[]> = {}
+  for (const { recipe, variant, duration } of await recorded(page)) {
+    if (recipe === 'indicator' && variant !== null && duration !== null) flights[variant] = [...new Set([...(flights[variant] ?? []), duration])]
+  }
+  return flights
 }
 
 function popupTimings(page: Page, selector: string): Promise<{ property: string; duration: number; easing: string; engine: { scene: number; ease: string } }[]> {
@@ -245,7 +301,23 @@ for (const mode of MOTION_MODES) {
       expect(tooltip.map((seen) => [seen.property, seen.duration])).toEqual([['opacity', mode.times[0]]])
     })
 
-    test('fly the pills for the follow and the choice time and the tooltip for the follow time', async ({ page }) => {
+    test('fly the pill of every vertical group for the climbing time of a hover and of a choice', async ({ page }) => {
+      const climb = mode.times[8]
+      const followClimb = mode.times[11]
+      await page.addInitScript(recordAnimations)
+      for (const { name, path, open, group, item, choice } of VERTICAL_GROUPS) {
+        await visit(page, path)
+        await mode.prepare(page)
+        if (open) await open(page)
+        const items = group(page).locator(item)
+        await items.nth(0).hover()
+        await page.waitForTimeout(SETTLE)
+        expect(await pillFlights(page, () => items.nth(1).hover()), `${name} hover`).toEqual(followClimb === 0 ? {} : { hover: [followClimb] })
+        if (choice) expect((await pillFlights(page, () => items.nth(1).click())).active ?? [], `${name} choice`).toEqual(climb === 0 ? [] : [climb])
+      }
+    })
+
+    test('fly the hover pill for the trailing time of a hover, the chosen pill for the trailing time of a choice and the tooltip of a bar like the hover pill, with the follow time for its text', async ({ page }) => {
       await page.addInitScript(recordAnimations)
       await visit(page, '/lab/components')
       await mode.prepare(page)
@@ -258,17 +330,14 @@ for (const mode of MOTION_MODES) {
       await range.getByRole('radio', { name: 'Month' }).click()
       await page.waitForTimeout(SETTLE)
       const pills = (await recorded(page)).filter((animation) => animation.recipe === 'indicator' && animation.duration !== null)
-      const [, follow = 0, choice = 0] = mode.times
+      const [, follow = 0, , , , , , trail = 0, , , followTrail = 0] = mode.times
       if (follow === 0) {
         expect(pills).toEqual([])
       } else {
-        const hovers = pills.filter((animation) => animation.easing !== 'linear')
-        const choices = pills.filter((animation) => animation.easing === 'linear')
-        expect(hovers.length).toBeGreaterThan(0)
-        expect(choices.length).toBeGreaterThan(0)
-        expect(hovers.map((animation) => animation.duration)).toEqual(hovers.map(() => follow))
-        expect(new Set(hovers.map((animation) => animation.easing))).toEqual(new Set(['ease-out']))
-        expect(choices.map((animation) => animation.duration)).toEqual(choices.map(() => choice))
+        const flown = (variant: string): [number | null, string | null][] =>
+          pills.filter((animation) => animation.variant === variant).map(({ duration, easing }) => [duration, easing])
+        expect(new Map(flown('hover'))).toEqual(new Map([[followTrail, 'linear']]))
+        expect(new Map(flown('raised'))).toEqual(new Map([[trail, 'linear']]))
       }
 
       await visit(page, OVERLAYS)
@@ -287,6 +356,9 @@ for (const mode of MOTION_MODES) {
         expect(tooltips).toEqual([])
       } else {
         expect(flown).toEqual(new Set(['translate', 'width', 'opacity', 'filter', 'scale']))
+        const flights = tooltips.filter((animation) => animation.duration !== null)
+        expect(new Set(flights.flatMap((animation) => animation.properties))).toEqual(new Set(['translate', 'width']))
+        expect(new Map(flights.map(({ duration, easing }) => [duration, easing]))).toEqual(new Map([[followTrail, 'linear']]))
         const timings = await page.locator('[data-variant="tooltip"]').evaluate((popup) => {
           const probe = document.createElement('div')
           document.body.append(probe)
@@ -306,7 +378,7 @@ for (const mode of MOTION_MODES) {
         const moves = timings.popup.filter(([name]) => name !== 'opacity')
         expect([fade?.[0], fade?.[1]]).toEqual(['opacity', mode.times[0]])
         for (const [name, duration, curve] of [...moves, ...timings.label]) expect([name, duration, curve], name).toEqual([name, follow, timings.ease])
-        expect(moves.map(([name]) => name).sort()).toEqual(['translate', 'width'])
+        expect(moves.map(([name]) => name).sort()).toEqual(['scale', 'translate', 'width'])
         expect(timings.label.map(([name]) => name).sort()).toEqual(['filter', 'opacity', 'scale'])
       }
     })
@@ -327,12 +399,12 @@ test.describe('the interaction of options, rows and a listbox trigger', () => {
     expect(await plate(chosen)).toBe('rgba(0, 0, 0, 0)')
     await other.hover()
     await expect(pill).toHaveAttribute('data-visible', 'true')
-    const hovered = await pill.locator('[data-slot="squash"]').evaluate((element) => getComputedStyle(element).opacity)
+    const hovered = await pill.locator('[data-slot="body"]').evaluate((element) => getComputedStyle(element).opacity)
     await page.mouse.down()
     await page.waitForTimeout(SETTLE)
     await expect(other).not.toHaveAttribute('data-pressing')
     expect(await plate(other)).toBe('rgba(0, 0, 0, 0)')
-    expect(await pill.locator('[data-slot="squash"]').evaluate((element) => getComputedStyle(element).opacity)).toBe(hovered)
+    expect(await pill.locator('[data-slot="body"]').evaluate((element) => getComputedStyle(element).opacity)).toBe(hovered)
     await page.mouse.up()
 
     await visit(page, OVERLAYS)
@@ -340,7 +412,7 @@ test.describe('the interaction of options, rows and a listbox trigger', () => {
     const menu = page.getByRole('menu')
     const open = row(menu, 'Open')
     await hover(page, open)
-    const fill = (): Promise<string> => menu.locator('[data-recipe="indicator"] [data-slot="squash"]').evaluate((element) => getComputedStyle(element).opacity)
+    const fill = (): Promise<string> => menu.locator('[data-recipe="indicator"] [data-slot="body"]').evaluate((element) => getComputedStyle(element).opacity)
     const before = await fill()
     await page.mouse.down()
     await page.waitForTimeout(SETTLE)

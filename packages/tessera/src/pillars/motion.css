@@ -32,6 +32,12 @@
   initial-value: 0s;
 }
 
+@property --ts-motion-duration-climb {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0s;
+}
+
 @property --ts-motion-duration-fill {
   syntax: '<time>';
   inherits: true;
@@ -45,6 +51,12 @@
 }
 
 @property --ts-motion-duration-follow-trail {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0s;
+}
+
+@property --ts-motion-duration-follow-climb {
   syntax: '<time>';
   inherits: true;
   initial-value: 0s;
@@ -92,36 +104,44 @@
   [data-sliding='stretch'] {
     --_ts-motion-lead: 200ms;
     --_ts-motion-trail: 420ms;
+    --_ts-motion-climb: 320ms;
     --_ts-motion-fill: 260ms;
     --_ts-motion-follow-lead: 120ms;
     --_ts-motion-follow-trail: 260ms;
+    --_ts-motion-follow-climb: 280ms;
     --ts-motion-slide-damping: 1;
   }
 
   [data-sliding='glide'] {
     --_ts-motion-lead: 260ms;
     --_ts-motion-trail: 260ms;
+    --_ts-motion-climb: 320ms;
     --_ts-motion-fill: 260ms;
     --_ts-motion-follow-lead: 160ms;
     --_ts-motion-follow-trail: 160ms;
+    --_ts-motion-follow-climb: 280ms;
     --ts-motion-slide-damping: 1;
   }
 
   [data-sliding='bounce'] {
     --_ts-motion-lead: 340ms;
     --_ts-motion-trail: 340ms;
+    --_ts-motion-climb: 400ms;
     --_ts-motion-fill: 340ms;
     --_ts-motion-follow-lead: 220ms;
     --_ts-motion-follow-trail: 220ms;
+    --_ts-motion-follow-climb: 340ms;
     --ts-motion-slide-damping: 0.62;
   }
 
   [data-sliding='off'] {
     --_ts-motion-lead: 0ms;
     --_ts-motion-trail: 0ms;
+    --_ts-motion-climb: 0ms;
     --_ts-motion-fill: 0ms;
     --_ts-motion-follow-lead: 0ms;
     --_ts-motion-follow-trail: 0ms;
+    --_ts-motion-follow-climb: 0ms;
     --ts-motion-slide-damping: 1;
   }
 
@@ -182,8 +202,10 @@
   [data-sliding] {
     --ts-motion-duration-lead: calc(var(--_ts-motion-lead) * var(--_ts-motion-live));
     --ts-motion-duration-trail: calc(var(--_ts-motion-trail) * var(--_ts-motion-live));
+    --ts-motion-duration-climb: calc(var(--_ts-motion-climb) * var(--_ts-motion-live));
     --ts-motion-duration-fill: calc(var(--_ts-motion-fill) * var(--_ts-motion-live));
     --ts-motion-duration-follow-lead: calc(var(--_ts-motion-follow-lead) * var(--_ts-motion-live));
     --ts-motion-duration-follow-trail: calc(var(--_ts-motion-follow-trail) * var(--_ts-motion-live));
+    --ts-motion-duration-follow-climb: calc(var(--_ts-motion-follow-climb) * var(--_ts-motion-live));
   }
 }

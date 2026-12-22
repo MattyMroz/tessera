@@ -23,12 +23,17 @@ export const TOOLBAR_VARIANTS = ['raised', 'track', 'bare'] as const
 
 export type ToolbarVariant = (typeof TOOLBAR_VARIANTS)[number]
 
+export const TOOLBAR_PLATES = ['quiet', 'solid'] as const
+
+export type ToolbarPlate = (typeof TOOLBAR_PLATES)[number]
+
 export type ToolbarOrientation = 'horizontal' | 'vertical'
 
 export type ToolbarProps = Unstyled<BaseToolbar.Root.Props, 'aria-label' | 'orientation' | 'children'> & {
   readonly 'aria-label': string
   readonly orientation?: ToolbarOrientation
   readonly variant?: ToolbarVariant
+  readonly plate?: ToolbarPlate
   readonly tooltipSide?: TooltipSide
   readonly size?: Choices['size']
   readonly sliding?: Choices['sliding']
@@ -65,7 +70,7 @@ export type ToolbarMenuProps = ToolLook & { readonly disabled?: boolean; readonl
 
 type Bar = {
   readonly axis: 'x' | 'y'
-  readonly variant: ToolbarVariant
+  readonly mark: PillVariant
   readonly hold: (tool: HTMLElement | null) => void
 }
 
@@ -83,7 +88,7 @@ const SURFACES = {
   bare: { 'data-level': undefined, 'data-surface': 'bar' },
 } as const satisfies Record<ToolbarVariant, object>
 
-const MARKS: Readonly<Record<ToolbarVariant, PillVariant>> = { raised: 'solid', track: 'raised', bare: 'active' }
+const MARKS: Readonly<Record<ToolbarVariant, PillVariant>> = { raised: 'active', track: 'raised', bare: 'active' }
 
 const BarContext = createContext<Bar | null>(null)
 const ChooserContext = createContext<Chooser | null>(null)
@@ -99,14 +104,15 @@ function focusEnd(event: KeyboardEvent<HTMLDivElement>): void {
   target.focus()
 }
 
-export function Toolbar({ orientation, variant, tooltipSide, size, sliding, children, ref, onKeyDown, ...props }: ToolbarProps) {
+export function Toolbar({ orientation, variant, plate, tooltipSide, size, sliding, children, ref, onKeyDown, ...props }: ToolbarProps) {
   const direction = orientation ?? 'horizontal'
   const axis = direction === 'vertical' ? 'y' : 'x'
   const look = variant ?? 'raised'
+  const mark = plate === 'solid' ? 'solid' : MARKS[look]
   const { container, pill, select } = usePill({ axis, items: TOOL, hover: true })
   const hold = (tool: HTMLElement | null): void => select(tool, null)
   return (
-    <div data-component="toolbar" data-recipe="toolbar" data-variant={look} data-size={size} data-sliding={sliding}>
+    <div data-component="toolbar" data-recipe="toolbar" data-variant={look} data-plate={plate} data-size={size} data-sliding={sliding}>
       <TooltipBar orientation={direction} {...(tooltipSide ? { side: tooltipSide } : {})}>
         <BaseToolbar.Root
           {...props}
@@ -123,7 +129,7 @@ export function Toolbar({ orientation, variant, tooltipSide, size, sliding, chil
           data-content="controls"
         >
           <Pill variant="hover" pill={pill} />
-          <BarContext value={{ axis, variant: look, hold }}>{children}</BarContext>
+          <BarContext value={{ axis, mark, hold }}>{children}</BarContext>
         </BaseToolbar.Root>
       </TooltipBar>
     </div>
@@ -201,7 +207,7 @@ export function ToolbarToggle({ pressed, defaultPressed, onPressedChange, ...loo
 // ── Choices ───────────────────────────────────────────────────────────────────
 
 export function ToolbarGroup({ value, defaultValue, onValueChange, children, ...props }: ToolbarGroupProps) {
-  const { axis, variant } = useHost(BarContext, 'Toolbar', 'ToolbarGroup')
+  const { axis, mark } = useHost(BarContext, 'Toolbar', 'ToolbarGroup')
   const [choice] = useState(() => createSingleChoice(value ?? defaultValue ?? null))
   const { container, pill, select } = usePill({ axis, items: TOOL })
   const [chooser] = useState<Chooser>(() => {
@@ -241,7 +247,7 @@ export function ToolbarGroup({ value, defaultValue, onValueChange, children, ...
 
   return (
     <BaseToolbar.Group {...props} ref={container} role="radiogroup" onClick={choose} data-slot="group">
-      <Pill variant={MARKS[variant]} pill={pill} />
+      <Pill variant={mark} pill={pill} />
       <ChooserContext value={chooser}>{children}</ChooserContext>
     </BaseToolbar.Group>
   )

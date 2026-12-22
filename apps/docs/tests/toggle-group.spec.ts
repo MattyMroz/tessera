@@ -5,6 +5,7 @@ import {
   box,
   clearRecorded,
   clearRenders,
+  courseOf,
   failures,
   installCommitProbe,
   lightness,
@@ -18,13 +19,14 @@ import {
   recorded,
   startTrace,
   visit,
+  watchPill,
+  type PillFrame,
 } from './helpers'
 
 const PAGE = '/lab/components'
 const EDGES = '/lab/edges'
 const TOLERANCE = 0.5
 const SETTLE = 600
-const SAMPLE = 8
 const TYPEAHEAD_MARGIN = 100
 const PILL_EDGE = 6
 const STRETCH_SHARE = 0.25
@@ -76,29 +78,6 @@ async function expectChosen(scope: Locator, name: string): Promise<void> {
   await expect.poll(() => pillGap(activePill(scope), option)).toBeLessThan(TOLERANCE)
 }
 
-type PillFrame = { readonly opacity: number; readonly x: number; readonly width: number }
-
-async function watchPill(pill: Locator): Promise<() => Promise<PillFrame[]>> {
-  await pill.evaluate((element, every) => {
-    const frames: { opacity: number; x: number; width: number }[] = []
-    const store = window as unknown as { __pillFrames: typeof frames; __watchingPill: boolean }
-    store.__pillFrames = frames
-    store.__watchingPill = true
-    const sample = (): void => {
-      if (!store.__watchingPill) return
-      const { x, width } = window.pillBox(element)
-      frames.push({ opacity: Number.parseFloat(getComputedStyle(element).opacity), x, width })
-      setTimeout(sample, every)
-    }
-    sample()
-  }, SAMPLE)
-  return () =>
-    pill.evaluate(() => {
-      const store = window as unknown as { __pillFrames: PillFrame[]; __watchingPill: boolean }
-      store.__watchingPill = false
-      return store.__pillFrames
-    })
-}
 
 async function slideFrames(scope: Locator, from: string, to: string): Promise<PillFrame[]> {
   const pill = activePill(scope)
@@ -111,9 +90,6 @@ async function slideFrames(scope: Locator, from: string, to: string): Promise<Pi
   return stop()
 }
 
-function fallsBack(places: readonly number[]): number {
-  return Math.max(...places.slice(1).map((place, index) => (places[index] ?? place) - place))
-}
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(recordAnimations)
@@ -345,21 +321,12 @@ for (const [from, to] of [
   ['B', 'A'],
 ] as const) {
   test(`stretches the chosen pill from ${from} to ${to} at the wall of the track: the edge ahead lands first, the edge behind follows, and neither passes its place or turns back`, async ({ page }) => {
-    const widths = group(page, 'Different widths')
-    const frames = await slideFrames(widths, from, to)
-    const [start, end] = await Promise.all([from, to].map((name) => box(widths.getByRole('radio', { name, exact: true }))))
-    if (!start || !end) throw new Error('no options')
-    const way = Math.sign(end.x - start.x)
-    const starts = frames.map((frame) => frame.x * way)
-    const ends = frames.map((frame) => (frame.x + frame.width) * way)
-    const [ahead, behind] = way > 0 ? [ends, starts] : [starts, ends]
-    const landed = (places: readonly number[]): number => places.findIndex((place) => Math.abs(place - (places.at(-1) ?? 0)) < TOLERANCE)
-    expect(landed(ahead)).toBeLessThan(landed(behind))
-    for (const places of [ahead, behind]) {
-      expect(fallsBack(places), 'turned back').toBeLessThan(TOLERANCE)
-      expect(Math.max(...places) - (places.at(-1) ?? 0), 'passed its place').toBeLessThan(TOLERANCE)
-    }
-    expect(Math.max(...frames.map((frame) => frame.width)) - end.width).toBeGreaterThan(Math.abs(end.x - start.x) * STRETCH_SHARE)
+    const frames = await slideFrames(group(page, 'Different widths'), from, to)
+    const course = courseOf(frames)
+    expect(course.aheadLands).toBeLessThan(course.behindLands)
+    expect(course.turnedBack).toBeLessThan(TOLERANCE)
+    expect(course.passed).toBeLessThan(TOLERANCE)
+    expect(course.stretched).toBeGreaterThan(Math.abs((frames.at(-1)?.x ?? 0) - (frames[0]?.x ?? 0)) * STRETCH_SHARE)
   })
 }
 

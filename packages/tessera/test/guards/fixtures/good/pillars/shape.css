@@ -20,6 +20,11 @@
     --ts-in-shape-radius: 0;
   }
 
+  [data-join='x'] > :not(:nth-child(1 of :not([aria-hidden='true']))),
+  [data-join='x'] > :not(:nth-last-child(1 of :not([aria-hidden='true']))) {
+    --ts-shape-k: 0;
+  }
+
   @supports (corner-shape: superellipse(2)) {
     :root {
       --_ts-shape-cap: 0.72;

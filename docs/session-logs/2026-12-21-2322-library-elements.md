@@ -1,7 +1,7 @@
 ---
 kind: session
 status: in-progress
-updated: 2026-12-21T23:22:37Z
+updated: 2026-12-21T23:42:12Z
 transcript: C:/Users/MattyMroz/.claude/projects/c--Users-MattyMroz-Desktop-PROJECTS-tessera/830dd584-267c-4e2e-827d-0940b9bed8c1.jsonl
 ---
 
@@ -12,6 +12,8 @@ Zastępuje zapis `2026-12-21-2203-library-review.md`; czyta się tylko ten.
 ## Cel
 
 Słowami właściciela: „zrobienie najlepszej repozytorium komponentów, które jesteśmy w stanie zrobić”. 47 podstawowych elementów i strona dokumentacji wzorowana na https://uiarc.dev/components, czarno-biała, jasna i ciemna, na żywo pod http://localhost:4450. Obowiązuje ostatnie polecenie: „zastosuj się do moich poprawek i iteruj dalej nad nowymi elementami. Wszystkie podstawowe elementy w ogóle powinny być zrobione […] Chciałbym, żebyś też robił jakieś komity […] Ale tak to literuj!”.
+
+**Cel ustawiony przez właściciela komendą `/goal` (2026-12-22, hook Stop pilnuje go do spełnienia), dosłownie:** „komplet wszystkich komponentów podstawowych do oceny właściciela najelsze koemty mają być brane z x i innych żródeł lub twoejej wiedzy + system liści system kolorów system zaokrągleń i inne systemu filarowe”. Skutek: (1) domknąć wszystkie podstawowe elementy, sprawdzić listę względem uiarc.dev, shadcn i 30 linków z X i dorobić brakujące podstawowe; (2) zbudować system liści do oceny (plan `docs/plans/leaves.md`, wcześniej czekał na słowo, teraz jest zlecony); (3) strona każdego z dziewięciu filarów z żywym pokazem, zwłaszcza kolory i zaokrąglenia. Nie pytać, czy zaczynać.
 
 ## Skille do wczytania
 
@@ -34,7 +36,7 @@ Słowami właściciela: „zrobienie najlepszej repozytorium komponentów, któr
 
 ### Wytworzone w sesji
 
-Commity lokalne na `feat/slider`, niewysłane: `794d98a`, `56d2d6a`, `454168c`, `6e0f90e` (tooltip, strażnik), `05cabb0` (Textarea, Swatch, strona główna). Od tego czasu niezacommitowane (moje i wykonawców): około 90 plików.
+Commity lokalne na `feat/slider`, niewysłane: `794d98a`, `56d2d6a`, `454168c`, `6e0f90e` (tooltip, strażnik), `05cabb0` (Textarea, Swatch, strona główna), `2cb4bc8` (ekran edytora, Kbd, kolory kodu), `1508a7a` (rogi zagnieżdżone, Select w oknie, ciemny tor), `0da8600` (postęp i stany, `/docs/dark`). Od tego czasu niezacommitowane (moje i wykonawców): około 90 plików.
 
 - **Tooltip:** `components/tooltip/{tip-group,tip-course,tooltip}.ts(x)`; w poziomie dymek i strzałka jadą sprężynami jak pigułka, `appear` `grow` (domyślny, wskazany) | `slide` | `fade` | `none`; strona z czterema wariantami.
 - **Strażnik stylów** `test/guards/css-layers.ts`: ogólna reguła `> svg` w slocie przepisu zamiast ośmiu wyjątków; zmienna lokalna z liczbą liczona osobno w każdym przepisie, 0 neutralne; dozwolone `transition: none`, `-100%`, `-100cqi`, `1fr`, maski z gradientem, kursory, `--toast-*`; wyjątek `TABS_HOST`. Lista naruszeń: `cd packages/tessera && bun <scratchpad>/guard-list.ts [plik]`.
@@ -62,9 +64,9 @@ Commity lokalne na `feat/slider`, niewysłane: `794d98a`, `56d2d6a`, `454168c`, 
 
 ## Stan repo / środowiska
 
-- `C:/Users/MattyMroz/Desktop/PROJECTS/tessera`, branch `feat/slider`, HEAD `05cabb0`, 6 commitów przed `origin/feat/slider`, PR #8 otwarty.
+- `C:/Users/MattyMroz/Desktop/PROJECTS/tessera`, branch `feat/slider`, HEAD `0da8600`, 9 commitów przed `origin/feat/slider`, PR #8 otwarty.
 - Kopia `.worktrees/build-bun-1-5` (`build/bun-1-5`, zablokowana) to inna sesja: nie ruszać. `stash@{0}` nie jest nasz.
-- Procesy w tle, moje: `bunx tsdown --watch` (`bx3ieddx3`; nowy plik paczki wymaga restartu), `bunx next dev -p 4450` (`byetpe2y8`), serwer budowy produkcyjnej `bun tests/serve.ts 4460` (`b0u3fohjs`, pokazuje `apps/docs/out`). `cd apps/docs && bunx next build` działa obok `next dev` (18 s).
+- Procesy w tle, moje: `bunx tsdown --watch` (`bgll8a59l`; łapie też zmiany samych stylów; nowy plik paczki wymaga restartu), `bunx next dev -p 4450` (`byetpe2y8`), serwer budowy produkcyjnej `bun tests/serve.ts 4460` (`b0u3fohjs`, pokazuje `apps/docs/out`). `cd apps/docs && bunx next build` działa obok `next dev` (18 s).
 - Commit: `git add packages/tessera apps/docs docs` i `git commit -F <plik>` w pętli z ponownym `git add`, bo mdformat i wykonawcy zmieniają pliki.
 - `<scratchpad>` = `C:/Users/MattyMroz/AppData/Local/Temp/claude/s/491096018542/scratchpad`. Skrypty (przed nimi `export MSYS_NO_PATHCONV=1`): `look.mjs`, `open.mjs`, `zoom.mjs`, `tip-frames.mjs`, `motion.mjs`, `health.mjs [ścieżki] [szerokość]` (błędy i poziomy pasek na wszystkich stronach), `wide.mjs <ścieżka> <szerokość>` (co wystaje), `overflow.ts <szerokość> [element]` (uruchamiać `bun` z `apps/docs`), `lag.mjs`, `eval.mjs`.
 
@@ -73,7 +75,9 @@ Commity lokalne na `feat/slider`, niewysłane: `794d98a`, `56d2d6a`, `454168c`, 
 Opus, piszą tylko swoje pliki w głównym folderze, bez gita; raporty przychodzą w tej sesji.
 
 - `a3d00c30cc64fcdf0` (pages-c): sprawdza wpuszczone poprawki; Tabs jak w VS Code: `onClose` (×, Delete, środkowy przycisk), `dirty`, przewijanie wielu zakładek z wygaszeniem, podgląd edytora, czytelna teczka na ciemnej karcie; propozycja wygaszenia brzegów wysokiego menu. Odda plan do wspólnych plików.
-- `a5cc4f549f47431d0` (pages-b): dymek na uchwycie Textarea, dopisanie stanów do sekcji skrajności swoich pól, ostatnie przejście stron.
+- `a5cc4f549f47431d0` (pages-b), `aa84f36ddf3715490` (new-b), `ab57032c2e07206d8` (new-a): skończyli, wszystko wpuszczone.
+- `a8348e1177f5623ff` (dokumenty): `structure.md`, `specification.md`, `AGENTS.md`, `masterplan.md`, skill `tessera-element`, `README.md` według `tmp/BRIEF-DOCS.md`; po raporcie przeczytać diff `AGENTS.md`.
+- `adcc652d375637afc` (skill): `.claude/skills/design-rules/**` i przy okazji uwagi do strony głównej i `/components/table`; `.claude/skills/*` jest ignorowane przez gita poza `tessera-element`, więc dopisać wyjątek w `.gitignore`.
 - `ab57032c2e07206d8` (new-a: progress, progress-ring, spinner, skeleton, separator, avatar, empty-state): brak pierwszego raportu; długie teksty wychodzą z ramki (lista przekazana), siedem sekcji skrajności podepnie sam w `edges/page.tsx`; wyjątek na gradient `recipes/skeleton.css` (podać selektor i deklarację).
 - `aa84f36ddf3715490` (new-b: accordion, breadcrumb, pagination, toggle, toolbar, scroll-area): ScrollArea oddana; kończy strażniki.
 - `a1ec3511cda0aeee6` (new-c: number-field, toast, combobox, tree, splitter): brak pierwszego raportu; `HOLD_PACE` w `number-field-scrub.ts` łamie kontrakt stałych czasu (dopisać do `TIME_CONSTANTS` albo filar).
@@ -84,7 +88,7 @@ Po każdym: przeczytać raport, obejrzeć zrzuty, wpuścić plan, `bun run typec
 
 ## Stan pracy
 
-- Miejsce zatrzymania: nowa strona główna z `Editor` (menubar, drzewo, płótno, właściwości w Splitterze) i kartą `Chapters` skompilowana bez błędów; zrzuty zrobione, nieobejrzane.
+- Miejsce zatrzymania: odebrani wszyscy poza new-c, pages-c (Tabs), testami, dokumentami i skillem. Strona główna obejrzana w obu trybach. Strażnicy: 424 z 425 (zostaje `HOLD_PACE`, new-c). Lint i typy czyste.
 - DONE z przeglądu: sliding pionowy, podwójny garb, suwak, Switch, Radio, Checkbox, Input, Tabs (teczki), Dialog, czerwień, Badge, Tooltip, Textarea, Kbd, Code, pasek kolumny bocznej, Theming, zaznaczanie etykiety, logo A–D.
 - W TOKU: Skeleton z widoczną animacją, NumberField więcej, Toolbar i ScrollArea na stronach, duże menu (zrobione, do obejrzenia), Tabs jak VS Code, testy przeglądarkowe.
 - NOT STARTED: pomiar wydajności `bun run perf` przed i po (bez dławienia zero spóźnionych klatek; przy CPU ×4 `lag.mjs` pokazał 22 na 466), WebKit, `docs/decisions/library.md` (odsyła do niego `inspiration.md`), `structure.md`, `specification.md` (W6 statusy, sliding, foldery, trasy), `masterplan.md`, `AGENTS.md` (opis pigułki, tooltipa, tras i folderów jest sprzed przebudowy), skill `design-rules` własnymi słowami ze wskazaniem designparser, warianty czerni i pigułki w ciemnym trybie, specy przeglądarkowe nowych elementów, drobne kropki na łączeniach wypełnienia suwaka przy skali 1,25 (prawie niewidoczne).
@@ -125,6 +129,6 @@ Po każdym: przeczytać raport, obejrzeć zrzuty, wpuścić plan, `bun run typec
 
 ## Następny krok
 
-1. [REKOMENDACJA] Obejrzeć `shots/home-light.png` i `home-dark.png`, poprawić układ `Editor`, uruchomić `bun run typecheck`, `bun run lint`, `health.mjs`, zacommitować.
-2. Odebrać wykonawców (sekcja wyżej), wpuścić plany, dopisać wyjątek gradientu i `HOLD_PACE`.
-3. Decyzje i dokumenty (`docs/decisions/library.md`, `structure.md`, `specification.md`, `AGENTS.md`), skill `design-rules`, warianty ciemnego trybu, perf, WebKit, pełny vitest i Playwright, raport końcowy.
+1. [REKOMENDACJA] Odebrać new-c, pages-c (Tabs), testy, dokumenty i skill (sekcja wyżej): raport, zrzuty, plan, `bun run typecheck`, `bunx eslint .`, `bunx vitest run packages/tessera --maxWorkers=6`, `health.mjs`, commit.
+2. Specy przeglądarkowe nowych elementów (żaden z 23 nowych nie ma własnego `.spec.ts`), WebKit, `bun run perf` po zakończeniu testów, pełny Playwright na budowie produkcyjnej.
+3. Decyzje są w `docs/decisions/library.md`, warianty ciemnego trybu na `/docs/dark` (polecany B). Dalej: dokumenty i skill od wykonawców, perf, WebKit, pełny vitest i Playwright, raport końcowy.

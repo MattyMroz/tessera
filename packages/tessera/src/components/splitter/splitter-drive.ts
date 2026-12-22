@@ -1,5 +1,5 @@
 import { writeInstance } from '../../parts/instance'
-import { bandStretch } from '../../parts/range'
+import { bandStretch, TAP_SLOP } from '../../parts/range'
 import { readMotion } from '../../sliding/motion'
 import { dragTo, reopened, sharedBy, shutAt, turned, turnOf, type Limit, type Pair, type Side, type Split } from './splitter-split'
 
@@ -11,6 +11,9 @@ const WEIGHT_OF_SHARE = 1000
 const SHARE_DIGITS = 4
 const PERCENT = 100
 const PRIMARY_BUTTON = 0
+const NO_BUTTONS = 0
+const DOUBLE = 2
+const NO_STOPS: readonly number[] = []
 const SIDES = ['before', 'after'] as const
 const PANEL = "[data-slot='panel']"
 const HANDLE = "[data-slot='handle']"
@@ -18,6 +21,7 @@ const BAR = "[data-slot='bar']"
 const RTL = ':dir(rtl)'
 const COLLAPSED = 'data-collapsed'
 const DRAGGING = 'data-dragging'
+const HELD = 'data-held'
 const OVER = 'data-over'
 const ANCHOR = 'data-anchor'
 const CROWDED = 'data-crowded'
@@ -30,9 +34,14 @@ export type PanelRules = Limit & {
   readonly onCollapse: (collapsed: boolean) => void
 }
 
+export type SplitterRules = {
+  snap(): readonly number[]
+  onShares(shares: readonly number[]): void
+}
+
 export type SplitterControl = {
   put(panel: HTMLElement, rules: PanelRules): () => void
-  connect(root: HTMLElement, onShares: (shares: readonly number[]) => void): () => void
+  connect(root: HTMLElement, rules: SplitterRules): () => void
 }
 
 type Axis = {
@@ -67,6 +76,9 @@ type Grip = {
   readonly origin: number
   readonly strip: DOMRect
   readonly band: number
+  readonly listening: AbortController
+  at: number
+  still: boolean
   shown: Split
 }
 
@@ -141,6 +153,10 @@ function storedWeight(panel: HTMLElement): number {
   return Number(panel.style.getPropertyValue('--ts-i-value'))
 }
 
+function stay(event: Event): void {
+  event.preventDefault()
+}
+
 function describe(handle: HTMLElement, name: string, value: string): void {
   if (handle.getAttribute(name) !== value) handle.setAttribute(name, value)
 }
@@ -175,10 +191,11 @@ function springBack(poses: readonly Pose[], root: HTMLElement): readonly Animati
 
 // ── Driver ────────────────────────────────────────────────────────────────────
 
-function drive(root: HTMLElement, rules: ReadonlyMap<Element, PanelRules>, onShares: (shares: readonly number[]) => void): Drive {
+function drive(root: HTMLElement, rules: ReadonlyMap<Element, PanelRules>, { snap, onShares }: SplitterRules): Drive {
   const settled = new WeakSet(partsOf(root, PANEL).filter(isShut))
   let springs: readonly Animation[] = []
   let held: Grip | undefined
+  let taps = 0
 
   const limitOf = (panel: HTMLElement): Limit => rules.get(panel) ?? { min: 0, collapsible: false }
 
@@ -211,6 +228,7 @@ function drive(root: HTMLElement, rules: ReadonlyMap<Element, PanelRules>, onSha
     const keptBy = (panel: HTMLElement): number => (isShut(panel) ? storedWeight(panel) / perPixel : sizeOf(panel))
     const shut = isShut(before) ? 'before' : isShut(after) ? 'after' : null
     const size = { before: sizeOf(before), after: sizeOf(after) }
+    const origin = shut === 'before' ? after : before
     return {
       ...beside,
       axis,
@@ -219,8 +237,8 @@ function drive(root: HTMLElement, rules: ReadonlyMap<Element, PanelRules>, onSha
       perPixel,
       others: new Map(open.filter((panel) => panel !== before && panel !== after).map((panel) => [panel, sizeOf(panel) * perPixel])),
       kept: { before: keptBy(before), after: keptBy(after) },
-      position: shut ? axis.edge(strip) + (strip[axis.length] - gap) / 2 - axis.edge(before.getBoundingClientRect()) : size.before,
-      start: { ...size, shut, over: 0 },
+      position: shut ? axis.edge(strip) + (strip[axis.length] - gap) / 2 - axis.edge(origin.getBoundingClientRect()) : size.before,
+      start: { ...size, shut, over: 0, held: false },
     }
   }
 
@@ -304,63 +322,94 @@ function drive(root: HTMLElement, rules: ReadonlyMap<Element, PanelRules>, onSha
     const grip = held
     if (!grip) return
     held = undefined
+    taps = grip.still ? taps + 1 : 0
     const { hinge, shown } = grip
     const { handle, start } = hinge
-    handle.removeEventListener('pointermove', move)
-    handle.removeEventListener('pointerup', release)
-    handle.removeEventListener('pointercancel', release)
-    root.ownerDocument.removeEventListener('keydown', cancel, { capture: true })
+    grip.listening.abort()
     if (handle.hasPointerCapture(grip.pointer)) handle.releasePointerCapture(grip.pointer)
     handle.removeAttribute(DRAGGING)
+    handle.removeAttribute(HELD)
     const poses = slacken([hinge.before, hinge.after, handle])
     fit()
     springs = springBack(poses, root)
     if (shown.before !== start.before || shown.shut !== start.shut) commit(hinge, shown)
   }
 
-  const cancel = (event: KeyboardEvent): void => {
-    if (event.key !== 'Escape' || !held) return
+  const follow = (grip: Grip, free: boolean): void => {
+    const { hinge, shown } = grip
+    const { handle, pair, position } = hinge
+    const next = dragTo(position + grip.at - grip.origin, pair, shown.shut, free ? NO_STOPS : snap())
+    grip.shown = next
+    if (next.before !== shown.before || next.shut !== shown.shut) {
+      place(hinge, next)
+      announce(handle, pair, next.before)
+    }
+    handle.toggleAttribute(HELD, next.held)
+    pull(grip)
+  }
+
+  const move = (event: PointerEvent): void => {
+    if (!held || event.pointerId !== held.pointer) return
+    if (event.buttons === NO_BUTTONS) {
+      release()
+      return
+    }
+    const { hinge, origin, strip } = held
+    const { axis, handle } = hinge
+    lead(event, handle, strip, axis)
+    held.at = axis.along(event)
+    held.still = held.still && Math.abs(held.at - origin) <= TAP_SLOP
+    follow(held, event.altKey)
+  }
+
+  const end = (event: PointerEvent): void => {
+    if (event.pointerId === held?.pointer) release()
+  }
+
+  const press = (event: KeyboardEvent): void => {
+    if (!held || (event.key !== 'Escape' && event.key !== 'Alt')) return
     event.preventDefault()
+    if (event.key === 'Alt') {
+      follow(held, event.type === 'keydown')
+      return
+    }
     event.stopPropagation()
     held.shown = held.hinge.start
     place(held.hinge, held.shown)
     release()
   }
 
-  const move = (event: PointerEvent): void => {
-    if (!held || event.pointerId !== held.pointer) return
-    const { hinge, origin, strip, shown } = held
-    const { axis, handle, pair, position } = hinge
-    lead(event, handle, strip, axis)
-    held.shown = dragTo(position + axis.along(event) - origin, pair, shown.shut)
-    if (held.shown.before !== shown.before || held.shown.shut !== shown.shut) {
-      place(hinge, held.shown)
-      announce(handle, pair, held.shown.before)
-    }
-    pull(held)
-  }
-
   const down = (event: PointerEvent): void => {
+    end(event)
     if (event.button !== PRIMARY_BUTTON || held) return
     const handle = handleAt(event.target)
     const hinge = handle && hingeAt(handle)
     if (!hinge) return
+    const listening = new AbortController()
+    const origin = hinge.axis.along(event)
     held = {
       hinge,
       pointer: event.pointerId,
-      origin: hinge.axis.along(event),
+      origin,
       strip: handle.getBoundingClientRect(),
       band: Number.parseFloat(getComputedStyle(root).getPropertyValue('--ts-size-step')),
+      listening,
+      at: origin,
+      still: true,
       shown: hinge.start,
     }
     hinge.before.setAttribute(ANCHOR, 'start')
     hinge.after.setAttribute(ANCHOR, 'end')
     handle.setAttribute(DRAGGING, '')
+    const everywhere = { capture: true, signal: listening.signal }
+    const { ownerDocument: page } = root
+    page.addEventListener('pointermove', move, everywhere)
+    page.addEventListener('pointerup', end, everywhere)
+    page.addEventListener('pointercancel', end, everywhere)
+    page.addEventListener('dragstart', stay, everywhere)
+    page.addEventListener('keydown', press, everywhere)
+    page.addEventListener('keyup', press, everywhere)
     handle.setPointerCapture(event.pointerId)
-    handle.addEventListener('pointermove', move)
-    handle.addEventListener('pointerup', release)
-    handle.addEventListener('pointercancel', release)
-    root.ownerDocument.addEventListener('keydown', cancel, { capture: true })
   }
 
   const hover = (event: PointerEvent): void => {
@@ -379,6 +428,8 @@ function drive(root: HTMLElement, rules: ReadonlyMap<Element, PanelRules>, onSha
   }
 
   const reset = (event: MouseEvent): void => {
+    if (taps < DOUBLE) return
+    taps = 0
     const handle = handleAt(event.target)
     const hinge = handle && hingeAt(handle)
     const before = hinge && rules.get(hinge.before)
@@ -442,8 +493,8 @@ export function createSplitter(): SplitterControl {
         rules.delete(panel)
       }
     },
-    connect(root, onShares) {
-      const connected = drive(root, rules, onShares)
+    connect(root, own) {
+      const connected = drive(root, rules, own)
       current = connected
       return () => {
         current = undefined

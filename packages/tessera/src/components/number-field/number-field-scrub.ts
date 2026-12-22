@@ -6,6 +6,7 @@ import { perPixel, settle, SHIFT_FACTOR, within, type Scale } from './number-fie
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const PRIMARY_BUTTON = 0
+const NO_BUTTONS = 0
 const HOLD_DELAY = 400
 const HOLD_PACE = 60
 const STRETCH_SHARE = 0.175
@@ -34,6 +35,7 @@ type Grip = {
   readonly way: number
   readonly width: number
   readonly height: number
+  readonly listening: AbortController
   x: number
   wanted: number
   shown: number
@@ -105,6 +107,7 @@ function connectHold(root: HTMLElement, { onHold, onStep, onStepped }: ScrubOpti
 export function connectScrub(root: HTMLElement, options: ScrubOptions): () => void {
   const hold = connectHold(root, options)
   let held: Grip | undefined
+  let flight: Animation | undefined
 
   const editing = (): boolean => root.ownerDocument.activeElement === fieldIn(root)
 
@@ -130,17 +133,14 @@ export function connectScrub(root: HTMLElement, options: ScrubOptions): () => vo
     const easing = style.getPropertyValue('--ts-motion-ease-elastic')
     writeInstance(root, { '--ts-i-stretch': 0 })
     root.removeAttribute('data-over')
-    if (choice > 0) root.animate([{ scale }, {}], { duration: choice, easing })
+    if (choice > 0) flight = root.animate([{ scale }, {}], { duration: choice, easing })
   }
 
   const release = (): void => {
     const grip = held
     if (!grip) return
     held = undefined
-    root.removeEventListener('pointermove', move)
-    root.removeEventListener('pointerup', up)
-    root.removeEventListener('pointercancel', release)
-    root.ownerDocument.removeEventListener('keydown', cancel, { capture: true })
+    grip.listening.abort()
     if (root.hasPointerCapture(grip.pointer)) root.releasePointerCapture(grip.pointer)
     fieldIn(root)?.parentElement?.removeAttribute(PRESSING)
     spring()
@@ -156,8 +156,16 @@ export function connectScrub(root: HTMLElement, options: ScrubOptions): () => vo
     release()
   }
 
+  const end = (event: PointerEvent): void => {
+    if (event.pointerId === held?.pointer) release()
+  }
+
   const move = (event: PointerEvent): void => {
     if (!held || event.pointerId !== held.pointer) return
+    if (event.buttons === NO_BUTTONS) {
+      release()
+      return
+    }
     if (!held.moved) {
       if (Math.abs(event.clientX - held.x) <= TAP_SLOP) return
       held.moved = true
@@ -184,15 +192,20 @@ export function connectScrub(root: HTMLElement, options: ScrubOptions): () => vo
   }
 
   const down = (event: PointerEvent): void => {
+    end(event)
     if (event.button !== PRIMARY_BUTTON || held || hold.start(event) || editing() || isLocked(root)) return
+    flight?.cancel()
     const { width, height } = root.getBoundingClientRect()
     const from = options.value()
-    held = { pointer: event.pointerId, from, way: root.matches(RTL) ? -1 : 1, width, height, x: event.clientX, wanted: from, shown: from, moved: false }
+    const listening = new AbortController()
+    held = { pointer: event.pointerId, from, way: root.matches(RTL) ? -1 : 1, width, height, listening, x: event.clientX, wanted: from, shown: from, moved: false }
+    const everywhere = { capture: true, signal: listening.signal }
+    const { ownerDocument: page } = root
+    page.addEventListener('pointermove', move, everywhere)
+    page.addEventListener('pointerup', up, everywhere)
+    page.addEventListener('pointercancel', end, everywhere)
+    page.addEventListener('keydown', cancel, everywhere)
     root.setPointerCapture(event.pointerId)
-    root.addEventListener('pointermove', move)
-    root.addEventListener('pointerup', up)
-    root.addEventListener('pointercancel', release)
-    root.ownerDocument.addEventListener('keydown', cancel, { capture: true })
   }
 
   const keepFocus = (event: MouseEvent): void => {

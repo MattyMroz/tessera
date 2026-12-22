@@ -1,5 +1,6 @@
 import { writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
+import { bytesOf, contrast, FLARE, gamutHex, linearOf, linearOfOklch, LUMINANCE, type Oklch } from './color-math'
 import {
   ACCENT_FAMILIES,
   ACCENT_NAMES,
@@ -9,6 +10,7 @@ import {
   DARK_FOREGROUND,
   DARK_LADDER,
   DEFAULT_NEUTRAL,
+  FIRST_CUSTOM_ACCENT,
   LEAST_WHITE_CONTRAST,
   LIGHT_NEUTRAL,
   NEUTRALS,
@@ -24,8 +26,18 @@ import {
   type DarkTone,
   type Mode,
   type Neutral,
-  type Oklch,
 } from './palette'
+
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const OUTPUT_PREFIX = '--ts-color-'
+const ACCENT_INPUT = '--ts-in-color-accent'
+const CUSTOM_LABEL = '--_ts-color-custom-label'
+const VARIABLE = /var\(--ts-color-([a-z-]+)\)/g
+const TARGET = resolve(import.meta.dirname, '../src/pillars/color.css')
+const ACCENTS_TARGET = resolve(import.meta.dirname, '../src/theme/accents.ts')
+
+// ── Types ─────────────────────────────────────────────────────────────────────
 
 export const COLOR_ROLES = [
   'background',
@@ -75,71 +87,23 @@ type Roles = Partial<Record<ColorRole, string>>
 
 type NeutralTones = Record<keyof typeof LIGHT_NEUTRAL, string>
 
-const OUTPUT_PREFIX = '--ts-color-'
-const VARIABLE = /var\(--ts-color-([a-z-]+)\)/g
-const TARGET = resolve(import.meta.dirname, '../src/pillars/color.css')
-const ACCENTS_TARGET = resolve(import.meta.dirname, '../src/theme/accents.ts')
-
-const parse = (hex: string): number[] => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16))
-
-const toHex = (rgb: readonly number[]): string =>
-  `#${rgb.map((v) => Math.round(Math.min(255, Math.max(0, v))).toString(16).padStart(2, '0')).join('')}`
-
-const gamma = (v: number): number => (v <= 0.0031308 ? 12.92 * v : 1.055 * v ** (1 / 2.4) - 0.055)
-
-function oklchToLinear(lightness: number, chroma: number, hue: number): number[] {
-  const a = chroma * Math.cos((hue * Math.PI) / 180)
-  const b = chroma * Math.sin((hue * Math.PI) / 180)
-  const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3
-  const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3
-  const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3
-  return [
-    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-  ]
-}
-
-const inGamut = (lightness: number, chroma: number, hue: number): boolean =>
-  oklchToLinear(lightness, chroma, hue).every((v) => v >= -1e-5 && v <= 1 + 1e-5)
-
-function maxChroma(lightness: number, hue: number): number {
-  let low = 0
-  let high = 0.4
-  for (let step = 0; step < 18; step++) {
-    const middle = (low + high) / 2
-    if (inGamut(lightness, middle, hue)) low = middle
-    else high = middle
-  }
-  return low
-}
-
-const gamutHex = ([lightness, chroma, hue]: Oklch): string =>
-  toHex(
-    oklchToLinear(lightness, Math.min(chroma, maxChroma(lightness, hue)), hue).map(
-      (v) => gamma(Math.min(1, Math.max(0, v))) * 255,
-    ),
-  )
+// ── Values ────────────────────────────────────────────────────────────────────
 
 const decimal = (value: number, digits: number): string => String(Number(value.toFixed(digits)))
 
 const sourceOklch = ([lightness, chroma, hue]: Oklch, alpha?: number): string =>
   `oklch(${decimal(lightness * 100, 1)}% ${decimal(chroma, 3)} ${decimal(hue, 3)}${alpha === undefined ? '' : ` / ${alpha}`})`
 
-const rgba = (hex: string, alpha: number): string => `rgb(${parse(hex).join(' ')} / ${alpha})`
+const rgba = (hex: string, alpha: number): string => `rgb(${bytesOf(hex).join(' ')} / ${alpha})`
 
-const LUMINANCE = [0.2126, 0.7152, 0.0722] as const
-const FLARE = 0.05
+const DARK_LABEL = gamutHex(DARK_FOREGROUND)
 
-export function whiteContrast([lightness, chroma, hue]: Oklch): number {
-  const linear = oklchToLinear(lightness, chroma, hue).map((v) => Math.min(1, Math.max(0, v)))
-  const luminance = LUMINANCE.reduce((sum, share, index) => sum + share * (linear[index] ?? 0), 0)
-  return (1 + FLARE) / (luminance + FLARE)
-}
-
-const labelOn = (fill: Oklch): string => (whiteContrast(fill) >= LEAST_WHITE_CONTRAST ? WHITE : gamutHex(DARK_FOREGROUND))
+const labelOn = (fill: Oklch): string =>
+  contrast(linearOf(WHITE), linearOfOklch(fill)) >= LEAST_WHITE_CONTRAST ? WHITE : DARK_LABEL
 
 const variable = (role: ColorRole): string => `var(${OUTPUT_PREFIX}${role})`
+
+// ── Roles ─────────────────────────────────────────────────────────────────────
 
 function darkTones(neutral: Neutral): NeutralTones {
   const black = BLACKS[neutral]
@@ -209,6 +173,33 @@ const familyRoles = (family: AccentFamily, mode: Mode): Roles => ({
 const accentRoles = (accent: Accent, mode: Mode): Roles =>
   accent === 'contrast' ? CONTRAST_ROLES : familyRoles(ACCENT_FAMILIES[accent], mode)
 
+const median = (values: readonly number[]): number => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)] ?? 0
+
+const fromAccent = (lightness: string, chroma: string, alpha: number): string =>
+  `oklch(from var(${ACCENT_INPUT}) ${lightness} ${chroma} h / ${alpha})`
+
+function customTone(tone: 'bright' | 'dim'): string {
+  const families = Object.values<AccentFamily>(ACCENT_FAMILIES)
+  const lighter = decimal(median(families.map((family) => family[tone][0] - family.base[0])), 3)
+  const purer = decimal(median(families.map((family) => family[tone][1] / family.base[1])), 3)
+  return fromAccent(`calc(l + ${lighter})`, `calc(c * ${purer})`, 1)
+}
+
+function customLabelTone(): string {
+  const brightestUnderWhite = decimal((1 + FLARE) / LEAST_WHITE_CONTRAST - FLARE, 5)
+  const fill = ['r', 'g', 'b'].map((channel, index) => `${LUMINANCE[index]} * clamp(0, ${channel}, 1)`).join(' + ')
+  return `clamp(${decimal(linearOf(DARK_LABEL)[0], 5)}, (${brightestUnderWhite} - (${fill})) * 1e6, 1)`
+}
+
+const customRoles = (mode: Mode): Roles => ({
+  tint: fromAccent('l', 'c', 1),
+  'tint-bright': customTone('bright'),
+  'tint-dim': customTone('dim'),
+  'on-tint': `color(from var(${ACCENT_INPUT}) srgb-linear var(${CUSTOM_LABEL}) var(${CUSTOM_LABEL}) var(${CUSTOM_LABEL}) / 1)`,
+  'thumb-on': WHITE,
+  glow: fromAccent('l', 'c', ALPHA[mode].glow),
+})
+
 function statusRoles(mode: Mode): Roles {
   const roles: Roles = {}
   for (const status of STATUSES) {
@@ -240,48 +231,64 @@ function changed(roles: Roles, base: Roles): Roles {
   return result
 }
 
+// ── Files ─────────────────────────────────────────────────────────────────────
+
 const attribute = (name: string, value: string): string => `[data-${name}="${value}"]`
 
-function rule(selector: string, roles: Roles): string[] {
-  const declarations = COLOR_ROLES.flatMap((role) => {
-    const value = roles[role]
-    return value === undefined ? [] : [`    ${OUTPUT_PREFIX}${role}: ${value};`]
-  })
+const defaultOr = (selector: string): string => `:root,\n  ${selector}`
+
+function rule(selector: string, roles: Roles, locals: Readonly<Record<string, string>> = {}): string[] {
+  const declarations = [
+    ...Object.entries(locals).map(([name, value]) => `    ${name}: ${value};`),
+    ...COLOR_ROLES.flatMap((role) => {
+      const value = roles[role]
+      return value === undefined ? [] : [`    ${OUTPUT_PREFIX}${role}: ${value};`]
+    }),
+  ]
   return declarations.length === 0 ? [] : [`  ${selector} {\n${declarations.join('\n')}\n  }`]
 }
 
 export function renderColorCss(): string {
   const dark = attribute('mode', 'dark')
   const darkNeutral = neutralRoles('dark', DEFAULT_NEUTRAL)
+  const accentRules = (accent: string, rolesOf: (mode: Mode) => Roles, locals?: Readonly<Record<string, string>>): string[] => [
+    ...rule(attribute('accent', accent), rolesOf('light'), locals),
+    ...rule(dark + attribute('accent', accent), changed(rolesOf('dark'), rolesOf('light'))),
+  ]
   const rules = [
-    ...rule(':root', { ...neutralRoles('light', DEFAULT_NEUTRAL), ...accentRoles('contrast', 'light'), ...statusRoles('light') }),
+    ...rule(defaultOr(attribute('mode', 'light')), { ...neutralRoles('light', DEFAULT_NEUTRAL), ...statusRoles('light') }),
     ...rule(dark, { ...darkNeutral, ...changed(statusRoles('dark'), statusRoles('light')) }),
     ...NEUTRALS.filter((neutral) => neutral !== DEFAULT_NEUTRAL).flatMap((neutral) =>
       rule(dark + attribute('neutral', neutral), changed(neutralRoles('dark', neutral), darkNeutral)),
     ),
-    ...ACCENT_NAMES.flatMap((name) => {
-      const light = familyRoles(ACCENT_FAMILIES[name], 'light')
-      return [
-        ...rule(attribute('accent', name), light),
-        ...rule(dark + attribute('accent', name), changed(familyRoles(ACCENT_FAMILIES[name], 'dark'), light)),
-      ]
-    }),
+    ...rule(defaultOr(attribute('accent', 'contrast')), CONTRAST_ROLES),
+    ...accentRules('custom', customRoles, { [CUSTOM_LABEL]: customLabelTone() }),
+    ...ACCENT_NAMES.flatMap((name) => accentRules(name, (mode) => familyRoles(ACCENT_FAMILIES[name], mode))),
   ]
-  return `@layer theme {\n${rules.join('\n\n')}\n}\n`
+  const input = [
+    `@property ${ACCENT_INPUT} {`,
+    "  syntax: '<color>';",
+    '  inherits: true;',
+    `  initial-value: ${sourceOklch(ACCENT_FAMILIES[FIRST_CUSTOM_ACCENT].base)};`,
+    '}',
+  ].join('\n')
+  return `${input}\n\n@layer theme {\n${rules.join('\n\n')}\n}\n`
 }
 
 export function renderAccents(): string {
   const colors = ACCENT_NAMES.map((name) => `  ${name}: '${sourceOklch(ACCENT_FAMILIES[name].base)}',`)
   return [
-    "import type { Choices } from './theme'",
+    "import type { NamedAccent } from './theme'",
     '',
-    'export const ACCENT_COLORS: Readonly<Record<Choices[\'accent\'], string>> = {',
+    'export const ACCENT_COLORS: Readonly<Record<NamedAccent, string>> = {',
     `  contrast: '${variable('label')}',`,
     ...colors,
     '}',
     '',
   ].join('\n')
 }
+
+// ── Command line ──────────────────────────────────────────────────────────────
 
 if (import.meta.main) {
   writeFileSync(TARGET, renderColorCss())

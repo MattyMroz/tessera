@@ -54,5 +54,7 @@
     --ts-type-weight-medium: 500;
     --ts-type-weight-semibold: 600;
     --ts-type-tracking-caps: 0.04em;
+    --ts-type-line-offset: round(0.2em, 1px);
+    --ts-type-line-width: max(1px, round(0.07em, 1px));
   }
 }

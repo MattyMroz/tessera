@@ -1,4 +1,5 @@
 import { GROUPS, type Page } from '../site/doc'
+import { PILLARS } from '../site/pillars/pillars'
 import type { SidebarGroup } from '../site/sidebar'
 import * as accordionDemos from './accordion/demos'
 import { doc as accordion } from './accordion/doc'
@@ -94,8 +95,47 @@ import * as tooltipDemos from './tooltip/demos'
 import { doc as tooltip } from './tooltip/doc'
 import * as treeDemos from './tree/demos'
 import { doc as tree } from './tree/doc'
+import * as actionButtonDemos from './action-button/demos'
+import { doc as actionButton } from './action-button/doc'
+import * as calendarDemos from './calendar/demos'
+import { doc as calendar } from './calendar/doc'
+import * as choiceCardDemos from './choice-card/demos'
+import { doc as choiceCard } from './choice-card/doc'
+import * as colorPickerDemos from './color-picker/demos'
+import { doc as colorPicker } from './color-picker/doc'
+import * as commandDemos from './command/demos'
+import { doc as command } from './command/doc'
+import * as dateFieldDemos from './date-field/demos'
+import { doc as dateField } from './date-field/doc'
+import * as dropzoneDemos from './dropzone/demos'
+import { doc as dropzone } from './dropzone/doc'
+import * as itemDemos from './item/demos'
+import { doc as item } from './item/doc'
+import * as leavesDemos from './leaves/demos'
+import { doc as leaves } from './leaves/doc'
+import * as linkDemos from './link/demos'
+import { doc as link } from './link/doc'
+import * as otpFieldDemos from './otp-field/demos'
+import { doc as otpField } from './otp-field/doc'
+import * as previewCardDemos from './preview-card/demos'
+import { doc as previewCard } from './preview-card/doc'
+import * as sheetDemos from './sheet/demos'
+import { doc as sheet } from './sheet/doc'
+import * as stepperDemos from './stepper/demos'
+import { doc as stepper } from './stepper/doc'
+import * as tagFieldDemos from './tag-field/demos'
+import { doc as tagField } from './tag-field/doc'
+import * as carouselDemos from './carousel/demos'
+import { doc as carousel } from './carousel/doc'
+import * as meterDemos from './meter/demos'
+import { doc as meter } from './meter/doc'
+import * as navigationMenuDemos from './navigation-menu/demos'
+import { doc as navigationMenu } from './navigation-menu/doc'
+import * as ratingDemos from './rating/demos'
+import { doc as rating } from './rating/doc'
 
-export const PAGES: readonly Page[] = [
+const ALL_PAGES: readonly Page[] = [
+
   { doc: button, demos: buttonDemos },
   { doc: buttonGroup, demos: buttonGroupDemos },
   { doc: toggle, demos: toggleDemos },
@@ -143,14 +183,34 @@ export const PAGES: readonly Page[] = [
   { doc: accordion, demos: accordionDemos },
   { doc: scrollArea, demos: scrollAreaDemos },
   { doc: splitter, demos: splitterDemos },
+  { doc: choiceCard, demos: choiceCardDemos },
+  { doc: otpField, demos: otpFieldDemos },
+  { doc: tagField, demos: tagFieldDemos },
+  { doc: dropzone, demos: dropzoneDemos },
+  { doc: calendar, demos: calendarDemos },
+  { doc: dateField, demos: dateFieldDemos },
+  { doc: colorPicker, demos: colorPickerDemos },
+  { doc: sheet, demos: sheetDemos },
+  { doc: previewCard, demos: previewCardDemos },
+  { doc: command, demos: commandDemos },
+  { doc: stepper, demos: stepperDemos },
+  { doc: link, demos: linkDemos },
+  { doc: actionButton, demos: actionButtonDemos },
+  { doc: item, demos: itemDemos },
+  { doc: leaves, demos: leavesDemos },
+  { doc: meter, demos: meterDemos },
+  { doc: rating, demos: ratingDemos },
+  { doc: navigationMenu, demos: navigationMenuDemos },
+  { doc: carousel, demos: carouselDemos },
 ]
+
+export const PAGES: readonly Page[] = ALL_PAGES.filter(({ doc }) => doc.summary !== '')
 
 const GUIDES: SidebarGroup = {
   label: 'Get started',
   items: [
     { href: '/docs', title: 'Introduction' },
     { href: '/docs/installation', title: 'Installation' },
-    { href: '/docs/pillars', title: 'Pillars' },
     { href: '/docs/theming', title: 'Theming' },
     { href: '/docs/sliding', title: 'Sliding' },
     { href: '/docs/mcp', title: 'AI and MCP' },
@@ -160,8 +220,17 @@ const GUIDES: SidebarGroup = {
   ],
 }
 
+const PILLAR_PAGES: SidebarGroup = {
+  label: 'Pillars',
+  items: [
+    { href: '/docs/pillars', title: 'Nine pillars' },
+    ...PILLARS.filter(({ ready }) => ready).map(({ name, title }) => ({ href: `/docs/pillars/${name}`, title })),
+  ],
+}
+
 export const SIDEBAR: readonly SidebarGroup[] = [
   GUIDES,
+  PILLAR_PAGES,
   ...GROUPS.map((group) => ({
     label: group,
     items: PAGES.filter(({ doc }) => doc.group === group).map(({ doc }) => ({ href: `/components/${doc.name}`, title: doc.title })),

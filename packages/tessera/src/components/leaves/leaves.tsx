@@ -1,0 +1,377 @@
+'use client'
+
+import ArrowDown from 'lucide-react/icons/arrow-down'
+import ArrowLeft from 'lucide-react/icons/arrow-left'
+import ArrowLeftRight from 'lucide-react/icons/arrow-left-right'
+import ArrowRight from 'lucide-react/icons/arrow-right'
+import ArrowUp from 'lucide-react/icons/arrow-up'
+import Ellipsis from 'lucide-react/icons/ellipsis'
+import PanelTop from 'lucide-react/icons/panel-top'
+import X from 'lucide-react/icons/x'
+import { useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react'
+import { composeRefs } from '../../parts/compose-refs'
+import type { Unstyled } from '../../parts/unstyled'
+import { usePill } from '../../sliding/pill'
+import { Pill } from '../../sliding/pill-element'
+import type { Size } from '../../sliding/targets'
+import { Button } from '../button/button'
+import { ContextMenu, ContextMenuArea, ContextMenuContent } from '../context-menu/context-menu'
+import { Menu, MenuContent, MenuItem, MenuSeparator, MenuSubmenu, MenuSubmenuContent, MenuSubmenuTrigger, MenuTrigger } from '../menu/menu'
+import { Tab, Tabs, TabsList } from '../tabs/tabs'
+import { Tooltip, TooltipBar } from '../tooltip/tooltip'
+import { edgesOf, LEAST_PANE } from './leaves-arrange'
+import { createLeaves, type LeavesControl } from './leaves-drive'
+import { towards } from './leaves-drop'
+import { closePane, dropPane, leafOf, leavesOf, openPane, type DropTarget, type LeafNode, type LeavesAxis, type LeavesLayout, type LeavesSide } from './leaves-layout'
+
+export { closePane, dropPane, openPane, panesOf, repairLayout } from './leaves-layout'
+export type { DropTarget, LayoutNode, LeafBar, LeafNode, LeavesAxis, LeavesLayout, LeavesSide, PaneHome, SplitNode } from './leaves-layout'
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+export const LEAVES_LOOKS = ['islands', 'joined', 'drawers'] as const
+
+export type LeavesLook = (typeof LEAVES_LOOKS)[number]
+
+export type LeavesPane = {
+  readonly title: string
+  readonly icon: ReactNode
+  readonly min?: Size
+  readonly closable?: boolean
+  readonly dirty?: boolean
+  readonly children: ReactNode
+}
+
+export type LeavesPanes = Readonly<Record<string, LeavesPane>>
+
+export type LeavesPlace =
+  | { readonly kind: 'into' | 'swap'; readonly near: string }
+  | { readonly kind: 'beside'; readonly near: string; readonly side: LeavesSide }
+  | { readonly kind: 'edge'; readonly side: LeavesSide }
+
+export type LeavesLabels = {
+  readonly tabs: string
+  readonly menu: string
+  readonly moveLeft: string
+  readonly moveRight: string
+  readonly moveUp: string
+  readonly moveDown: string
+  readonly join: string
+  readonly swap: string
+  readonly close: string
+  readonly asTab: string
+  readonly asSwap: string
+  readonly moved: (title: string, place: LeavesPlace) => string
+  readonly closed: (title: string) => string
+}
+
+export type LeavesProps = Unstyled<ComponentProps<'div'>, 'children'> & {
+  readonly layout: LeavesLayout
+  readonly onLayoutChange: (layout: LeavesLayout) => void
+  readonly panes: LeavesPanes
+  readonly look?: LeavesLook
+  readonly labels: LeavesLabels
+}
+
+type Desk = {
+  readonly layout: LeavesLayout
+  readonly panes: LeavesPanes
+  readonly labels: LeavesLabels
+  readonly control: LeavesControl
+  readonly uid: string
+}
+
+type LeafProps = { readonly desk: Desk; readonly leaf: LeafNode; readonly folded: LeavesAxis | undefined; readonly floating: boolean }
+
+const SPOT = "[data-slot='spot']"
+const WAY = "[data-slot='way']"
+const MOVES = [
+  { side: 'left', label: 'moveLeft', icon: <ArrowLeft /> },
+  { side: 'right', label: 'moveRight', icon: <ArrowRight /> },
+  { side: 'top', label: 'moveUp', icon: <ArrowUp /> },
+  { side: 'bottom', label: 'moveDown', icon: <ArrowDown /> },
+] as const
+
+// ── Desk ──────────────────────────────────────────────────────────────────────
+
+function paneOf(panes: LeavesPanes, id: string): LeavesPane {
+  const pane = panes[id]
+  if (!pane) throw new Error(`Tessera: the layout of <Leaves> holds the pane "${id}", which is not in its panes.`)
+  return pane
+}
+
+function placeOf({ layout, panes }: Desk, target: DropTarget): LeavesPlace {
+  if (target.kind === 'edge') return target
+  const near = leavesOf(layout.root).find(({ id }) => id === target.leaf)
+  const title = near ? paneOf(panes, near.active).title : ''
+  return target.kind === 'beside' ? { kind: target.kind, near: title, side: target.side } : { kind: target.kind, near: title }
+}
+
+function movePane(desk: Desk, pane: string, target: DropTarget): void {
+  const { layout, panes, labels, control } = desk
+  control.change(dropPane(layout, pane, target), labels.moved(paneOf(panes, pane).title, placeOf(desk, target)))
+}
+
+function shutPane({ layout, panes, labels, control }: Desk, pane: string): void {
+  control.change(closePane(layout, pane), labels.closed(paneOf(panes, pane).title))
+}
+
+// ── Menus ─────────────────────────────────────────────────────────────────────
+
+function PaneMoves({ desk, pane }: { readonly desk: Desk; readonly pane: string }) {
+  const { layout, panes, labels } = desk
+  const others = leavesOf(layout.root).filter((leaf) => !leaf.panes.includes(pane) && !leaf.panes.includes(layout.main))
+  const list = (targetOf: (leaf: LeafNode) => DropTarget) =>
+    others.map((leaf) => {
+      const { title, icon } = paneOf(panes, leaf.active)
+      return (
+        <MenuItem key={leaf.id} icon={icon} onClick={() => movePane(desk, pane, targetOf(leaf))}>
+          {title}
+        </MenuItem>
+      )
+    })
+  return (
+    <>
+      {MOVES.map(({ side, label, icon }) => {
+        const target = towards(layout, pane, side)
+        return (
+          <MenuItem key={side} icon={icon} disabled={!target} onClick={() => target && movePane(desk, pane, target)}>
+            {labels[label]}
+          </MenuItem>
+        )
+      })}
+      {others.length > 0 && (
+        <>
+          <MenuSeparator />
+          <MenuSubmenu>
+            <MenuSubmenuTrigger icon={<PanelTop />}>{labels.join}</MenuSubmenuTrigger>
+            <MenuSubmenuContent>{list((leaf) => ({ kind: 'into', leaf: leaf.id, index: leaf.panes.length }))}</MenuSubmenuContent>
+          </MenuSubmenu>
+          <MenuSubmenu>
+            <MenuSubmenuTrigger icon={<ArrowLeftRight />}>{labels.swap}</MenuSubmenuTrigger>
+            <MenuSubmenuContent>{list((leaf) => ({ kind: 'swap', leaf: leaf.id }))}</MenuSubmenuContent>
+          </MenuSubmenu>
+        </>
+      )}
+      {paneOf(panes, pane).closable && (
+        <>
+          <MenuSeparator />
+          <MenuItem icon={<X />} onClick={() => shutPane(desk, pane)}>
+            {labels.close}
+          </MenuItem>
+        </>
+      )}
+    </>
+  )
+}
+
+// ── Leaves ────────────────────────────────────────────────────────────────────
+
+function LeafBar({ desk, leaf }: { readonly desk: Desk; readonly leaf: LeafNode }) {
+  const { layout, panes, labels, control, uid } = desk
+  const { active } = leaf
+  return (
+    <div data-slot="bar">
+      <div data-slot="tabs">
+        <Tabs variant="track" defaultValue={active} value={active} onValueChange={(next) => control.change(openPane(layout, next))}>
+          <TabsList aria-label={labels.tabs}>
+            {leaf.panes.map((id) => {
+              const { title, icon } = paneOf(panes, id)
+              return (
+                <Tab key={id} value={id} icon={icon} aria-label={title} aria-controls={`${uid}${id}`} data-slot="tab" data-tab={id}>
+                  {title}
+                </Tab>
+              )
+            })}
+          </TabsList>
+        </Tabs>
+      </div>
+      <Menu>
+        <MenuTrigger icon={<Ellipsis />} aria-label={labels.menu} />
+        <MenuContent finalFocus={() => control.tabOf(active) ?? true}>
+          <PaneMoves desk={desk} pane={active} />
+        </MenuContent>
+      </Menu>
+    </div>
+  )
+}
+
+function Rail({ desk, leaf, folded, floating }: LeafProps & { readonly folded: LeavesAxis }) {
+  const { layout, panes, labels, control } = desk
+  const press = (id: string): void => {
+    control.change(openPane(layout, id))
+    control.float(floating && leaf.active === id ? null : leaf.id)
+  }
+  return (
+    <div data-slot="rail" data-leaf={leaf.id} data-active={leaf.active} data-axis={folded} data-recipe="surface" data-level="raised" data-surface="" data-content="controls" role="group" aria-label={labels.tabs}>
+      <TooltipBar orientation={folded === 'columns' ? 'vertical' : 'horizontal'}>
+        {leaf.panes.map((id) => {
+          const { title, icon } = paneOf(panes, id)
+          const chosen = leaf.active === id
+          return (
+            <Tooltip key={id} content={title}>
+              <Button icon={icon} aria-label={title} aria-expanded={floating && chosen} data-tab={id} data-active={chosen ? '' : undefined} onClick={() => press(id)} />
+            </Tooltip>
+          )
+        })}
+      </TooltipBar>
+    </div>
+  )
+}
+
+function Leaf({ desk, leaf, folded, floating }: LeafProps) {
+  return (
+    <>
+      <div
+        data-slot="leaf"
+        data-leaf={leaf.id}
+        data-active={leaf.active}
+        data-main={leaf.panes.includes(desk.layout.main) ? '' : undefined}
+        data-shown={folded === undefined || floating ? '' : undefined}
+        data-floating={floating ? '' : undefined}
+        data-recipe="surface"
+        data-level="raised"
+        data-surface=""
+        data-content="controls"
+      >
+        {leaf.bar !== 'hidden' && <LeafBar desk={desk} leaf={leaf} />}
+      </div>
+      {folded && <Rail desk={desk} leaf={leaf} folded={folded} floating={floating} />}
+    </>
+  )
+}
+
+function Carry({ control, panes }: { readonly control: LeavesControl; readonly panes: LeavesPanes }) {
+  const id = useSyncExternalStore(control.subscribe, control.carried, control.carried)
+  const pane = id === null ? undefined : panes[id]
+  return (
+    <div data-slot="carry" data-shown={pane ? '' : undefined} aria-hidden="true">
+      {pane && (
+        <span data-slot="chip" data-recipe="control" data-variant="raised">
+          <span data-slot="icon">{pane.icon}</span>
+          <span data-slot="label">{pane.title}</span>
+        </span>
+      )}
+    </div>
+  )
+}
+
+export function Leaves({ layout, onLayoutChange, panes, look, labels, onKeyDown, ref, ...props }: LeavesProps) {
+  const root = useRef<HTMLDivElement>(null)
+  const [control] = useState(createLeaves)
+  const [subject, setSubject] = useState<string | null>(null)
+  const uid = useId()
+  const { folded, floating } = useSyncExternalStore(control.subscribe, control.folds, control.folds)
+  const ghost = usePill({ axis: 'x', items: SPOT, follow: true })
+  const mark = usePill({ axis: 'x', items: SPOT, follow: true })
+  const { container: ways, pill: way, select: selectWay } = usePill({ axis: 'x', items: WAY, follow: true })
+  const desk: Desk = { layout, panes, labels, control, uid }
+  const leaves = leavesOf(layout.root)
+
+  useLayoutEffect(() => (root.current ? control.connect(root.current) : undefined), [control])
+
+  useLayoutEffect(() => {
+    control.show({
+      layout,
+      least: (id) => paneOf(panes, id).min ?? LEAST_PANE,
+      pills: { ghost: ghost.select, mark: mark.select, way: selectWay },
+      change: onLayoutChange,
+      drop: (pane, target) => movePane(desk, pane, target),
+    })
+  })
+
+  return (
+    <div
+      {...props}
+      ref={composeRefs(ref, root)}
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        control.press(event.nativeEvent)
+      }}
+      data-component="leaves"
+      data-recipe="leaves"
+      data-look={look ?? 'islands'}
+    >
+      <ContextMenu>
+        <ContextMenuArea
+          onContextMenu={(event) => {
+            const target = event.target instanceof Element ? event.target : null
+            const pane = target?.closest<HTMLElement>('[data-tab]')?.dataset.tab ?? target?.closest<HTMLElement>('[data-leaf]')?.dataset.active
+            if (pane === undefined || pane === layout.main) event.preventBaseUIHandler()
+            else setSubject(pane)
+          }}
+        >
+          {leaves.map((leaf) => (
+            <Leaf key={leaf.id} desk={desk} leaf={leaf} folded={folded.get(leaf.id)} floating={floating === leaf.id} />
+          ))}
+        </ContextMenuArea>
+        <ContextMenuContent>{subject !== null && leafOf(layout, subject) && <PaneMoves desk={desk} pane={subject} />}</ContextMenuContent>
+      </ContextMenu>
+      {Object.entries(panes).map(([id, { title, children }]) => {
+        const leaf = leafOf(layout, id)
+        if (!leaf) return null
+        const lifted = floating === leaf.id
+        const shown = leaf.active === id && (lifted || !folded.has(leaf.id))
+        return (
+          <div
+            key={id}
+            id={`${uid}${id}`}
+            role={leaf.bar === 'hidden' ? 'region' : 'tabpanel'}
+            aria-label={title}
+            tabIndex={0}
+            data-slot="pane"
+            data-pane={id}
+            data-main={id === layout.main ? '' : undefined}
+            data-shown={shown ? '' : undefined}
+            data-floating={lifted ? '' : undefined}
+            data-focus="inset"
+          >
+            <div data-slot="content">{children}</div>
+          </div>
+        )
+      })}
+      {edgesOf(layout.root, new Set(folded.keys())).map(({ split, index, axis }) => (
+        <div
+          key={`${split} ${index}`}
+          role="separator"
+          tabIndex={0}
+          aria-orientation={axis === 'columns' ? 'vertical' : 'horizontal'}
+          aria-label={labels.tabs}
+          data-slot="handle"
+          data-split={split}
+          data-index={index}
+          data-focus="outer"
+        >
+          <span data-slot="dash" aria-hidden="true" />
+        </div>
+      ))}
+      <div ref={composeRefs(ghost.container, mark.container)} data-slot="ghosts" aria-hidden="true">
+        <span data-slot="spot" />
+        <span data-slot="spot" />
+        <span data-slot="spot" data-mark="" />
+        <span data-slot="spot" data-mark="" />
+        <Pill variant="hover" fill pill={ghost.pill} />
+        <Pill variant="solid" pill={mark.pill} />
+      </div>
+      <div data-slot="offer" aria-hidden="true">
+        <div ref={ways} data-slot="ways" data-recipe="surface" data-level="sunken" data-surface="track">
+          <Pill variant="raised" pill={way} />
+          <span data-slot="way" data-recipe="control" data-variant="ghost">
+            <span data-slot="icon">
+              <PanelTop />
+            </span>
+            <span data-slot="label">{labels.asTab}</span>
+          </span>
+          <span data-slot="way" data-recipe="control" data-variant="ghost">
+            <span data-slot="icon">
+              <ArrowLeftRight />
+            </span>
+            <span data-slot="label">{labels.asSwap}</span>
+          </span>
+        </div>
+      </div>
+      <Carry control={control} panes={panes} />
+      <div data-slot="news" role="status" />
+    </div>
+  )
+}

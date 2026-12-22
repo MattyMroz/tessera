@@ -6,10 +6,17 @@ import { Swatch, SwatchGroup } from '@mattymroz/tessera/swatch'
 import { Text } from '@mattymroz/tessera/text'
 import { ACCENT_COLORS } from '@mattymroz/tessera/theme/accents'
 import { mangashift } from '@mattymroz/tessera/theme/mangashift'
-import { THEME_CONFIG, type Axis, type Choices } from '@mattymroz/tessera/theme/theme'
+import { isAccentColor, THEME_CONFIG, type Axis, type Choices } from '@mattymroz/tessera/theme/theme'
 import { useTheme } from '@mattymroz/tessera/theme/use-theme'
 import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
 import type { ReactNode } from 'react'
+import { OwnColor } from './pillars/color-own'
+
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const STILL = { 'data-size': 'lg', 'data-density': 'compact' } as const
+const HEX = /^#[\da-f]{6}$/i
+const remembered = { color: '#ff5c35' }
 
 // ── Choices ───────────────────────────────────────────────────────────────────
 
@@ -48,12 +55,19 @@ function isChoice<A extends Axis>(axis: A, value: string): value is Choices[A] {
   return AXES[axis].includes(value)
 }
 
+function accentName(accent: Choices['accent']): string {
+  if (accent === 'contrast') return 'Black and white'
+  return Object.hasOwn(ACCENT_COLORS, accent) ? valueName('accent', accent) : 'Your own'
+}
+
 function Choice({ name, note, children }: { readonly name: string; readonly note?: string | undefined; readonly children: ReactNode }) {
   return (
     <div className="flex max-w-full flex-col gap-inset">
-      <Text variant="label">{name}</Text>
+      <div className="flex items-center justify-between gap-group">
+        <Text variant="label">{name}</Text>
+        {note === undefined ? null : <Text variant="description">{note}</Text>}
+      </div>
       {children}
-      {note === undefined ? null : <Text variant="description">{note}</Text>}
     </div>
   )
 }
@@ -63,11 +77,17 @@ export function ThemeChoices({ full }: { readonly full?: boolean }) {
   const pick = (axis: Axis, value: string) => {
     if (isChoice(axis, value)) setChoice(axis, value)
   }
+  const pickColor = (color: string) => {
+    if (!isAccentColor(color)) return
+    remembered.color = color
+    setChoice('accent', color)
+  }
   const idle = (axis: Axis) => axis === 'sliding' && choices.motion === 'off'
+  const own = HEX.test(choices.accent) ? choices.accent : undefined
 
   return (
-    <div className="flex w-full min-w-0 max-w-84 flex-col gap-card">
-      <Choice name={`Accent: ${choices.accent === 'contrast' ? 'black and white' : choices.accent}`}>
+    <div {...STILL} className="flex w-full min-w-0 max-w-84 flex-col gap-card">
+      <Choice name="Accent" note={accentName(choices.accent)}>
         <div className="max-w-70">
           <SwatchGroup aria-label="Accent" value={choices.accent} onValueChange={(value) => pick('accent', value)}>
             {Object.entries(ACCENT_COLORS).map(([accent, color]) => (
@@ -75,6 +95,7 @@ export function ThemeChoices({ full }: { readonly full?: boolean }) {
             ))}
           </SwatchGroup>
         </div>
+        <OwnColor color={own ?? remembered.color} chosen={own !== undefined} onChoose={pickColor} />
       </Choice>
       {SCALES.map(({ axis, name }) => (
         <Slider
@@ -88,7 +109,7 @@ export function ThemeChoices({ full }: { readonly full?: boolean }) {
         />
       ))}
       {(full ? [...KINDS, ...RARE] : KINDS).map(({ axis, name }) => (
-        <Choice key={axis} name={name} note={idle(axis) ? 'Motion is off, so nothing slides.' : undefined}>
+        <Choice key={axis} name={name} note={idle(axis) ? 'Motion is off, so nothing slides' : undefined}>
           <ToggleGroup aria-label={name} value={choices[axis]} onValueChange={(value) => pick(axis, value)}>
             {AXES[axis].map((value) => (
               <ToggleGroupItem key={value} value={value} disabled={idle(axis)}>

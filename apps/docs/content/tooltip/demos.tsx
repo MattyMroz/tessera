@@ -2,6 +2,7 @@
 
 import { Button } from '@mattymroz/tessera/button'
 import { Text } from '@mattymroz/tessera/text'
+import { Toolbar, ToolbarButton } from '@mattymroz/tessera/toolbar'
 import { Tooltip, TooltipBar } from '@mattymroz/tessera/tooltip'
 import Bold from 'lucide-react/icons/bold'
 import Brush from 'lucide-react/icons/brush'
@@ -47,22 +48,30 @@ export function Preview() {
       <Tooltip content="Saved 5 minutes ago">
         <Button variant="raised">Save</Button>
       </Tooltip>
-      <div data-recipe="surface" data-level="raised" data-surface="" data-inset="inset" data-content="controls">
-        <TooltipBar>
-          {TOOLS.map(({ name, icon }) => (
-            <Tooltip key={name} content={name}>
-              <Button aria-label={name} icon={icon} />
-            </Tooltip>
-          ))}
-        </TooltipBar>
-      </div>
+      <Toolbar aria-label="Drawing">
+        {TOOLS.map(({ name, icon }) => (
+          <ToolbarButton key={name} label={name} icon={icon} />
+        ))}
+      </Toolbar>
     </>
+  )
+}
+
+export function Capsule() {
+  return (
+    <TooltipBar>
+      {FORMATS.map(({ name, icon }) => (
+        <Tooltip key={name} content={name}>
+          <Button variant="soft" aria-label={name} icon={icon} />
+        </Tooltip>
+      ))}
+    </TooltipBar>
   )
 }
 
 export function Grows() {
   return (
-    <TooltipBar appear="grow">
+    <TooltipBar variant="bubble">
       {FORMATS.map(({ name, icon }) => (
         <Tooltip key={name} content={name}>
           <Button variant="soft" aria-label={name} icon={icon} />
@@ -74,7 +83,7 @@ export function Grows() {
 
 export function Slides() {
   return (
-    <TooltipBar appear="slide">
+    <TooltipBar variant="bubble" appear="slide">
       {FORMATS.map(({ name, icon }) => (
         <Tooltip key={name} content={name}>
           <Button variant="soft" aria-label={name} icon={icon} />
@@ -84,17 +93,6 @@ export function Slides() {
   )
 }
 
-export function Fades() {
-  return (
-    <TooltipBar appear="fade">
-      {FORMATS.map(({ name, icon }) => (
-        <Tooltip key={name} content={name}>
-          <Button variant="soft" aria-label={name} icon={icon} />
-        </Tooltip>
-      ))}
-    </TooltipBar>
-  )
-}
 
 export function AtOnce() {
   return (
@@ -108,17 +106,6 @@ export function AtOnce() {
   )
 }
 
-export function Plain() {
-  return (
-    <TooltipBar arrow={false}>
-      {FORMATS.map(({ name, icon }) => (
-        <Tooltip key={name} content={name}>
-          <Button variant="soft" aria-label={name} icon={icon} />
-        </Tooltip>
-      ))}
-    </TooltipBar>
-  )
-}
 
 export function Shortcut() {
   return (

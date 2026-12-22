@@ -4,7 +4,9 @@ import type { ReactNode } from 'react'
 import type { Rect } from '../../sliding/targets'
 import { writeInstance } from '../../parts/instance'
 import { copyScope } from '../../parts/scope'
+import type { Slide } from '../../sliding/edges'
 import { readMotion } from '../../sliding/motion'
+import type { Choices } from '../../theme/theme'
 import { drawArrow } from './tip-arrow'
 import { movingFrom, springsTo, tipFrames, type TipCourse, type TipSpan } from './tip-course'
 
@@ -16,6 +18,8 @@ export const TOOLTIP_CLOSE_DELAY = 100
 
 export type TipSide = 'top' | 'bottom' | 'left' | 'right'
 
+export type TipLook = 'capsule' | 'bubble'
+
 export type TipSize = { readonly width: number; readonly height: number }
 
 export type TipPlace = { readonly side: TipSide; readonly x: number; readonly y: number; readonly arrow: number }
@@ -25,6 +29,8 @@ export type TipShown = { readonly content: ReactNode; readonly previous: ReactNo
 type Entry = 'appear' | 'instant' | 'move'
 
 const FLIP: Readonly<Record<TipSide, TipSide>> = { top: 'bottom', bottom: 'top', left: 'right', right: 'left' }
+const SIZED = '[data-size]'
+const SMALLER: Readonly<Record<Choices['size'], Choices['size']>> = { xs: 'xs', sm: 'xs', md: 'sm', lg: 'md', xl: 'lg' }
 const LABEL = "[data-slot='label']:not([data-leaving])"
 const LEAVING = "[data-slot='label'][data-leaving]"
 const ARROW = "[data-slot='arrow']"
@@ -99,6 +105,20 @@ function pixels(value: string): number {
   return Number.isFinite(amount) ? amount : 0
 }
 
+function isSize(value: string | null | undefined): value is Choices['size'] {
+  return value != null && Object.hasOwn(SMALLER, value)
+}
+
+function shrink(trigger: Element, element: HTMLElement): void {
+  const size = trigger.closest(SIZED)?.getAttribute('data-size')
+  if (isSize(size)) element.dataset.size = SMALLER[size]
+}
+
+function paceOf(element: HTMLElement, look: TipLook): Slide {
+  const { slide, followSlide } = readMotion(element)
+  return look === 'capsule' ? { ...slide, lead: slide.climb, trail: slide.climb } : followSlide
+}
+
 function spanOf(bubble: Rect, pointer: Element | null, offset: number, zoom: number): TipSpan {
   const left = bubble.left - offset * (1 - zoom)
   const root = left + offset
@@ -131,6 +151,7 @@ export type TipGroup = {
 }
 
 export type TipGroupOptions = {
+  readonly look: TipLook
   readonly side: () => TipSide
   readonly heldByGroup: boolean
 }
@@ -160,10 +181,10 @@ export function createTipGroup(options: TipGroupOptions): TipGroup {
   const onScroll = (): void => group.hide()
 
   const stretch = (element: HTMLElement, arrow: HTMLElement | null, from: TipSpan, to: TipSpan, top: number): TipCourse | undefined => {
-    const { followSlide } = readMotion(element)
-    if (followSlide.lead <= 0) return undefined
-    const springs = springsTo(movingFrom(from, course), to, followSlide)
-    const frames = tipFrames(springs, followSlide, top)
+    const slide = paceOf(element, options.look)
+    if (slide.lead <= 0) return undefined
+    const springs = springsTo(movingFrom(from, course), to, slide)
+    const frames = tipFrames(springs, slide, top)
     const timing = { duration: frames.duration, easing: 'linear' }
     const runs = [element.animate(frames.bubble, timing)]
     if (arrow) runs.push(arrow.animate(frames.arrow, timing))
@@ -272,7 +293,9 @@ export function createTipGroup(options: TipGroupOptions): TipGroup {
       const element = bubble
       const trigger = target
       if (!element || !trigger || current !== group) return
+      const capsule = options.look === 'capsule'
       copyScope(trigger, element)
+      if (capsule) shrink(trigger, element)
       if (!element.matches(':popover-open')) element.showPopover()
       const label = element.querySelector<HTMLElement>(LABEL)
       if (!label) return
@@ -282,8 +305,8 @@ export function createTipGroup(options: TipGroupOptions): TipGroup {
       if (!clip) return
       const zoom = scaleOf(element)
       const box = element.getBoundingClientRect()
-      const shown = clip.getBoundingClientRect().width / zoom
-      const chrome = box.width / zoom - shown
+      const chrome = pixels(style.paddingLeft) + pixels(style.paddingRight) + pixels(style.borderLeftWidth) + pixels(style.borderRightWidth)
+      const shown = box.width / zoom - chrome
       const gap = pixels(style.marginBottom)
       const height = pixels(style.height)
       const radius = pixels(style.borderTopLeftRadius)
@@ -326,8 +349,8 @@ export function createTipGroup(options: TipGroupOptions): TipGroup {
           direction: place.side === 'bottom' || place.side === 'left' ? 1 : -1,
         })
       }
-      writeInstance(label, { '--ts-i-tip-squish': entry === 'move' ? Math.min(1, shown / text) : 1 })
-      if (leaving) writeInstance(leaving, { '--ts-i-tip-squish': Math.min(1, text / out) })
+      writeInstance(label, { '--ts-i-tip-squish': entry === 'move' && !capsule ? Math.min(1, shown / text) : 1 })
+      if (leaving) writeInstance(leaving, { '--ts-i-tip-squish': capsule ? 1 : Math.min(1, text / out) })
       label.setAttribute(SQUISH, '')
       void element.offsetWidth
       label.removeAttribute(SQUISH)

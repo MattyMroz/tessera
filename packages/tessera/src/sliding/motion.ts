@@ -23,7 +23,12 @@ export function milliseconds(value: string): number {
 
 export function parseMotion(read: (name: string) => string): Motion {
   const damping = Number.parseFloat(read('--ts-motion-slide-damping')) || 1
-  const slide = (lead: string, trail: string): Slide => ({ lead: milliseconds(read(lead)), trail: milliseconds(read(trail)), damping })
+  const slide = (lead: string, trail: string, climb: string): Slide => ({
+    lead: milliseconds(read(lead)),
+    trail: milliseconds(read(trail)),
+    climb: milliseconds(read(climb)),
+    damping,
+  })
   return {
     pressHold: milliseconds(read('--ts-motion-press-hold')),
     follow: milliseconds(read('--ts-motion-duration-follow')),
@@ -31,8 +36,8 @@ export function parseMotion(read: (name: string) => string): Motion {
     choice: milliseconds(read('--ts-motion-duration-choice')),
     ease: read('--ts-motion-ease-hover').trim(),
     fill: milliseconds(read('--ts-motion-duration-fill')),
-    slide: slide('--ts-motion-duration-lead', '--ts-motion-duration-trail'),
-    followSlide: slide('--ts-motion-duration-follow-lead', '--ts-motion-duration-follow-trail'),
+    slide: slide('--ts-motion-duration-lead', '--ts-motion-duration-trail', '--ts-motion-duration-climb'),
+    followSlide: slide('--ts-motion-duration-follow-lead', '--ts-motion-duration-follow-trail', '--ts-motion-duration-follow-climb'),
   }
 }
 

@@ -59,6 +59,25 @@ import { ToastEdge } from './sections/toast'
 import { ToggleEdge } from './sections/toggle'
 import { ToggleGroupEdge } from './sections/toggle-group'
 import { ToolbarEdge } from './sections/toolbar'
+import { ActionButtonEdge } from './sections/action-button'
+import { CalendarEdge } from './sections/calendar'
+import { CarouselEdge } from './sections/carousel'
+import { ChoiceCardEdge } from './sections/choice-card'
+import { ColorPickerEdge } from './sections/color-picker'
+import { CommandEdge } from './sections/command'
+import { DateFieldEdge } from './sections/date-field'
+import { DropzoneEdge } from './sections/dropzone'
+import { ItemEdge } from './sections/item'
+import { LeavesEdge } from './sections/leaves'
+import { LinkEdge } from './sections/link'
+import { MeterEdge } from './sections/meter'
+import { NavigationMenuEdge } from './sections/navigation-menu'
+import { OtpFieldEdge } from './sections/otp-field'
+import { PreviewCardEdge } from './sections/preview-card'
+import { RatingEdge } from './sections/rating'
+import { SheetEdge } from './sections/sheet'
+import { StepperEdge } from './sections/stepper'
+import { TagFieldEdge } from './sections/tag-field'
 import { TooltipEdge } from './sections/tooltip'
 import { TreeEdge } from './sections/tree'
 
@@ -190,6 +209,25 @@ export default function Page() {
       <SpinnerEdge />
       <ScrollAreaEdge />
       <SplitterEdge />
+      <ChoiceCardEdge />
+      <OtpFieldEdge />
+      <TagFieldEdge />
+      <DropzoneEdge />
+      <CalendarEdge />
+      <DateFieldEdge />
+      <ColorPickerEdge />
+      <SheetEdge />
+      <PreviewCardEdge />
+      <CommandEdge />
+      <StepperEdge />
+      <LinkEdge />
+      <ActionButtonEdge />
+      <ItemEdge />
+      <LeavesEdge />
+      <MeterEdge />
+      <RatingEdge />
+      <NavigationMenuEdge />
+      <CarouselEdge />
 
       <Foundation title="Composition">
         <CompositionSample />

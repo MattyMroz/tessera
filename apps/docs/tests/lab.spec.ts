@@ -36,6 +36,7 @@ const OVERLAYS = '/lab/overlays'
 const SETTLE = 600
 const LONG_LIVED_LAYERS = 12
 const SLOW_FOLLOW = '600ms'
+const FOLLOW_TIMES = ['--ts-motion-duration-follow-lead', '--ts-motion-duration-follow-trail'] as const
 const LAYER_VIEWPORT = { width: 1280, height: 800 } as const
 const LAYER_RATIO = 1.5
 const BUSY_RATIOS: readonly number[] = [1, LAYER_RATIO]
@@ -118,7 +119,7 @@ const TREE_INDENT: readonly (readonly [number, number])[] = [
 const MOTION_NAMES: readonly string[] = [
   'duration-hover-out', 'duration-follow', 'duration-choice', 'duration-scene', 'duration-press-in', 'duration-press-out',
   'ease-hover', 'ease-standard', 'ease-out', 'ease-emphasized', 'ease-press-in', 'ease-press-out',
-  'choice-overshoot', 'press-scale', 'press-rest', 'press-hold', 'spin', 'sweep', 'pulse', 'loop',
+  'duration-lead', 'duration-trail', 'duration-climb', 'duration-follow-lead', 'duration-follow-trail', 'duration-follow-climb', 'press-scale', 'press-rest', 'press-hold', 'spin', 'sweep', 'pulse', 'loop',
 ]
 
 function radius(page: Page, testId: string): Promise<number> {
@@ -580,9 +581,9 @@ test.describe('at DPR 1.5', () => {
     const views = island(page).getByRole('radiogroup', { name: 'View', exact: true }).getByRole('radio')
     await views.nth(1).hover()
     await layers.now()
-    await page.evaluate((time) => document.documentElement.style.setProperty('--ts-motion-duration-follow', time), SLOW_FOLLOW)
+    await page.evaluate(({ names, time }) => names.forEach((name) => document.documentElement.style.setProperty(name, time)), { names: FOLLOW_TIMES, time: SLOW_FOLLOW })
     const chase = await layers.peak(() => views.last().hover())
-    await page.evaluate(() => document.documentElement.style.removeProperty('--ts-motion-duration-follow'))
+    await page.evaluate((names) => names.forEach((name) => document.documentElement.style.removeProperty(name)), FOLLOW_TIMES)
     expect(chase.layers.filter((layer) => layer.part === 'pill').length).toBeGreaterThan(0)
     expect(chase.count).toBeLessThanOrEqual(LONG_LIVED_LAYERS)
     const group = await layers.peak(() => views.last().click())
@@ -610,6 +611,7 @@ for (const ratio of BUSY_RATIOS) {
       test.skip(browserName !== 'chromium', 'WebKit has no CDP LayerTree, see docs/structure.md')
       await visit(page, EDGES)
       const icon = busyIcon(page)
+      await stopOtherLoops(icon)
       expect(await loopProperties(icon)).toEqual(['rotate'])
       const groups = region(page, 'Eight groups')
       await groups.scrollIntoViewIfNeeded()
@@ -631,6 +633,15 @@ for (const ratio of BUSY_RATIOS) {
       expect(await loopProperties(icon)).toEqual([])
       expectOnlyTheLoopLayer(spinning, await layers.now())
     })
+  })
+}
+
+function stopOtherLoops(icon: Locator): Promise<void> {
+  return icon.evaluate((own) => {
+    for (const animation of document.getAnimations()) {
+      const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null
+      if (target !== own && animation.effect?.getComputedTiming().iterations === Number.POSITIVE_INFINITY) animation.cancel()
+    }
   })
 }
 
@@ -883,6 +894,7 @@ test('gives a subtree with the motion on inside a subtree with the motion off th
   expect(nested).toEqual(alone)
   expect(Number.parseFloat(nested?.[MOTION_NAMES.indexOf('duration-follow')] ?? '0')).toBeGreaterThan(0)
   expect(Number.parseFloat(nested?.[MOTION_NAMES.indexOf('duration-hover-out')] ?? '0')).toBeGreaterThan(0)
+  expect(Number.parseFloat(nested?.[MOTION_NAMES.indexOf('duration-trail')] ?? '0')).toBeGreaterThan(0)
 })
 
 function covers(target: Locator): Promise<boolean> {

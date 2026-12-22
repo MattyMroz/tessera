@@ -6,6 +6,7 @@ import type { InstanceValues } from '../../parts/instance'
 import { useHost } from '../../parts/slot'
 import type { Unstyled } from '../../parts/unstyled'
 import { createSplitter, LEAST_PANEL, weightOf, type SplitterControl } from './splitter-drive'
+import { HALF } from './splitter-split'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -18,6 +19,7 @@ export type SplitterOrientation = 'horizontal' | 'vertical'
 export type SplitterProps = Unstyled<ComponentProps<'div'>, 'children'> & {
   readonly orientation?: SplitterOrientation
   readonly variant?: SplitterVariant
+  readonly snap?: readonly number[]
   readonly onSharesChange?: (shares: readonly number[]) => void
   readonly children: ReactNode
 }
@@ -41,19 +43,22 @@ const SplitterContext = createContext<Host | null>(null)
 
 // ── Parts ─────────────────────────────────────────────────────────────────────
 
-export function Splitter({ orientation: wanted, variant, onSharesChange, children, ref, ...props }: SplitterProps) {
+export function Splitter({ orientation: wanted, variant, snap, onSharesChange, children, ref, ...props }: SplitterProps) {
   const orientation = wanted ?? 'horizontal'
   const root = useRef<HTMLDivElement>(null)
-  const report = useRef(onSharesChange)
+  const latest = useRef({ snap, onSharesChange })
   const [control] = useState(createSplitter)
 
   useLayoutEffect(() => {
-    report.current = onSharesChange
+    latest.current = { snap, onSharesChange }
   })
 
   useLayoutEffect(() => {
     if (!root.current) return
-    return control.connect(root.current, (shares) => report.current?.(shares))
+    return control.connect(root.current, {
+      snap: () => latest.current.snap ?? HALF,
+      onShares: (shares) => latest.current.onSharesChange?.(shares),
+    })
   }, [control, orientation])
 
   return (

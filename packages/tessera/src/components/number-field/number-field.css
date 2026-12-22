@@ -11,9 +11,9 @@
   }
 
   [data-component='number-field'] [data-slot='arrows'] {
-    display: grid;
-    grid-template-columns: 1fr;
-    grid-template-rows: 1fr 1fr;
+    display: flex;
+    flex-direction: column;
+    flex-wrap: wrap-reverse;
     flex: none;
   }
 }

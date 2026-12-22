@@ -33,6 +33,7 @@ export const doc: ComponentDoc = {
   ],
   examples: [
     { demo: 'Sidebar', title: 'A side panel that closes', text: 'Push it below half of its smallest size, press Enter on the edge, or use the button. The page holds the state.' },
+    { demo: 'Magnets', title: 'Magnets', text: 'A dragged edge holds lightly at the half, or where snap says, and its bar gets thicker. Alt lets it pass.' },
     { demo: 'Columns', title: 'Three columns', text: 'An edge moves only the two panels beside it. Past the smallest size they resist, and a side panel closes.' },
     { demo: 'Remembered', title: 'Sizes that are kept', text: 'The page gets the new shares when the edge is released, so it can save them.' },
   ],
@@ -43,6 +44,7 @@ export const doc: ComponentDoc = {
       props: [
         { name: 'orientation', type: "'horizontal' | 'vertical'", default: "'horizontal'", text: 'Panels side by side, or one above the other.' },
         { name: 'variant', type: "'follow' | 'center' | 'line'", default: "'follow'", text: 'Where the bar stands. Line has no space between the panels.' },
+        { name: 'snap', type: 'readonly number[]', default: '[1 / 2]', text: 'Where a dragged edge holds lightly, as shares of its two panels. An empty list turns the magnets off.' },
         { name: 'onSharesChange', type: '(shares: readonly number[]) => void', text: 'Once, when an edge is released or moved with a key. One number for every panel, in the units of share.' },
       ],
     },
@@ -70,6 +72,7 @@ export const doc: ComponentDoc = {
     ['Home, End', 'The smallest and the largest size of the panel before the edge.'],
     ['Enter', 'Closes a collapsible panel or brings it back at its last size.'],
     ['Escape', 'During a drag, brings back the sizes from before it.'],
+    ['Alt', 'During a drag, turns the magnets off until it goes up.'],
   ],
   pillars: [
     'Space: the gap between cards is the handle, so the layout looks the same with a splitter and without it.',

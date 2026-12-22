@@ -5,7 +5,7 @@ import { covers, frameBefore } from './toolbar-ink'
 const SIZE = 28
 const MIDDLE = SIZE / 2
 const FRAME = 1000 / 60
-const SLIDE = { lead: 200, trail: 420, damping: 1 }
+const SLIDE = { lead: 200, trail: 420, climb: 320, damping: 1 }
 const WALLS = { start: Number.NEGATIVE_INFINITY, end: Number.POSITIVE_INFINITY }
 
 const boxAt = (at: number) => ({ x: at, y: at, width: SIZE, height: SIZE })

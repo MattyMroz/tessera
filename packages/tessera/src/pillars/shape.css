@@ -1,3 +1,27 @@
+@property --ts-shape-free-start-start {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --ts-shape-free-start-end {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --ts-shape-free-end-start {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
+@property --ts-shape-free-end-end {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
+
 @layer theme {
   :root {
     --ts-in-shape-radius: 1;
@@ -8,6 +32,7 @@
     --_ts-shape-squircle-gain: 0.6;
     --_ts-shape-min: 4px;
     --_ts-shape-loose-inset: 16px;
+    --_ts-shape-soft: 0.35px;
     --_ts-shape-square-ratio: calc(10 / 28);
     --ts-shape-corner: round;
     --ts-shape-control-corner: round;
@@ -74,9 +99,51 @@
       var(--ts-size-box) * 0.35
     );
     --ts-shape-mark-inset: calc(var(--ts-size-box) / 8 - var(--ts-shape-stroke));
+    --ts-shape-joint: min(var(--ts-shape-control), round(var(--ts-size-height) / 7, 0.5px));
+    --ts-shape-joint-ease: max(0px, (var(--_ts-shape-side-radius) - var(--ts-shape-joint)) / 4);
     --ts-shape-track: calc(var(--ts-size-track-block) / 2);
     --ts-shape-thumb: calc(var(--ts-size-thumb) / 2);
     --ts-shape-arrow-turn: 90deg;
+    --ts-shape-folder: min(var(--_ts-shape-side-radius), round(var(--ts-size-height) / 3, 1px));
+    --ts-shape-folder-inner: max(0px, var(--ts-shape-folder) - var(--ts-size-wrap));
+    --ts-shape-foot: calc(var(--ts-shape-folder) + var(--ts-shape-stroke));
+    --_ts-shape-foot-line:
+      transparent calc(var(--ts-shape-folder) - var(--ts-shape-stroke) - var(--_ts-shape-soft)),
+      var(--ts-color-opaque-separator) calc(var(--ts-shape-folder) - var(--ts-shape-stroke) + var(--_ts-shape-soft)) calc(var(--ts-shape-folder) - var(--_ts-shape-soft)),
+      currentColor calc(var(--ts-shape-folder) + var(--_ts-shape-soft));
+    --ts-shape-foot-start: radial-gradient(circle at 0 0, var(--_ts-shape-foot-line));
+    --ts-shape-foot-end: radial-gradient(circle at 100% 0, var(--_ts-shape-foot-line));
+  }
+
+  [data-cut] {
+    --ts-shape-cut: calc(var(--ts-size-box) / 2 + var(--ts-size-wrap));
+    --_ts-shape-cut-center: calc(var(--ts-shape-cut) * sqrt(2));
+    --_ts-shape-cut-reach: calc(var(--_ts-shape-cut-center) + var(--ts-shape-cut));
+    --ts-shape-cut-ear: calc(var(--_ts-shape-cut-center) - var(--ts-shape-cut));
+    --ts-shape-cut-inset: calc(var(--_ts-shape-cut-center) - var(--ts-size-box) / 2);
+    --_ts-shape-cut-ear-fill: #000 calc(var(--ts-shape-cut-ear) - var(--_ts-shape-soft)), transparent calc(var(--ts-shape-cut-ear) + var(--_ts-shape-soft));
+    --_ts-shape-cut-hole: transparent calc(var(--ts-shape-cut) - var(--_ts-shape-soft)), #000 calc(var(--ts-shape-cut) + var(--_ts-shape-soft));
+    --_ts-shape-cut-half: calc(var(--_ts-shape-cut-center) * 2) calc(var(--_ts-shape-cut-center) * 2) no-repeat;
+  }
+
+  [data-cut='start'] {
+    --ts-shape-cut-mask:
+      radial-gradient(circle at var(--ts-shape-cut-ear) var(--_ts-shape-cut-reach), var(--_ts-shape-cut-ear-fill)) add,
+      radial-gradient(circle at var(--_ts-shape-cut-reach) var(--ts-shape-cut-ear), var(--_ts-shape-cut-ear-fill)) add,
+      linear-gradient(#000 0 0) var(--_ts-shape-cut-reach) 0 no-repeat add,
+      linear-gradient(#000 0 0) 0 var(--_ts-shape-cut-reach) no-repeat add,
+      radial-gradient(circle at var(--_ts-shape-cut-center) var(--_ts-shape-cut-center), var(--_ts-shape-cut-hole)) intersect,
+      linear-gradient(135deg, transparent 50%, #000 0) 0 0 / var(--_ts-shape-cut-half);
+  }
+
+  [data-cut='end'] {
+    --ts-shape-cut-mask:
+      radial-gradient(circle at calc(100% - var(--ts-shape-cut-ear)) var(--_ts-shape-cut-reach), var(--_ts-shape-cut-ear-fill)) add,
+      radial-gradient(circle at calc(100% - var(--_ts-shape-cut-reach)) var(--ts-shape-cut-ear), var(--_ts-shape-cut-ear-fill)) add,
+      linear-gradient(#000 0 0) calc(-1 * var(--_ts-shape-cut-reach)) 0 no-repeat add,
+      linear-gradient(#000 0 0) 0 var(--_ts-shape-cut-reach) no-repeat add,
+      radial-gradient(circle at calc(100% - var(--_ts-shape-cut-center)) var(--_ts-shape-cut-center), var(--_ts-shape-cut-hole)) intersect,
+      linear-gradient(225deg, transparent 50%, #000 0) 100% 0 / var(--_ts-shape-cut-half);
   }
 
   @supports (corner-shape: superellipse(2)) {
@@ -98,15 +165,6 @@
     }
   }
 
-  :root {
-    --ts-shape-folder: 9px;
-    --ts-shape-foot-start: radial-gradient(circle at 0 0, transparent calc(var(--ts-shape-folder) - 0.4px), currentColor calc(var(--ts-shape-folder) + 0.4px));
-    --ts-shape-foot-end: radial-gradient(circle at 100% 0, transparent calc(var(--ts-shape-folder) - 0.4px), currentColor calc(var(--ts-shape-folder) + 0.4px));
-  }
-
-  [data-corners='none'] {
-    --ts-shape-folder: 0px;
-  }
 
   @media (prefers-contrast: more) {
     :root {
@@ -222,5 +280,25 @@
     --ts-shape-surface: var(--_ts-shape-fit);
     --ts-shape-corner: var(--ts-shape-control-corner);
     --ts-shape-control-radius: 0px;
+  }
+
+  [data-join='x'] > :not(:nth-child(1 of :not([aria-hidden='true']))) {
+    --ts-shape-free-start-start: 0;
+    --ts-shape-free-end-start: 0;
+  }
+
+  [data-join='x'] > :not(:nth-last-child(1 of :not([aria-hidden='true']))) {
+    --ts-shape-free-start-end: 0;
+    --ts-shape-free-end-end: 0;
+  }
+
+  [data-join='y'] > :not(:nth-child(1 of :not([aria-hidden='true']))) {
+    --ts-shape-free-start-start: 0;
+    --ts-shape-free-start-end: 0;
+  }
+
+  [data-join='y'] > :not(:nth-last-child(1 of :not([aria-hidden='true']))) {
+    --ts-shape-free-end-start: 0;
+    --ts-shape-free-end-end: 0;
   }
 }

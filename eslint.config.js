@@ -37,6 +37,11 @@ export default defineConfig([
     rules: { 'tessera/no-local-appearance': 'off', 'tessera/no-local-css': 'off' },
   },
   {
+    name: 'lab/pillar-pages-draw-pillar-outputs',
+    files: ['apps/docs/site/pillars/paint.tsx', 'apps/docs/site/pillars/color-*.tsx'],
+    rules: { 'tessera/no-local-appearance': 'off', 'tessera/no-local-css': 'off' },
+  },
+  {
     name: 'lab/first-frame-probe',
     files: ['apps/docs/tests/lab.spec.ts'],
     rules: {

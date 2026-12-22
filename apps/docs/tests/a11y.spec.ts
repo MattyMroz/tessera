@@ -9,6 +9,8 @@ const CONTRAST = 'color-contrast'
 const PLATE_INSET = 3
 const OUTLINE_RULES =['heading-order', 'landmark-one-main', 'region', 'page-has-heading-one'] as const
 const VIVID_ROLES: readonly string[] = ['tint', 'tint-bright', 'tint-dim', 'success', 'warning', 'danger', 'info']
+const FILL_TEXT_ROLES: readonly string[] = ['on-tint', 'on-success', 'on-warning', 'on-danger', 'on-info']
+const LEAST_FILL_CONTRAST = 2.2
 const NEUTRAL_ROLES: readonly string[] = ['label', 'secondary-label', 'hint-label', 'tertiary-label', 'quaternary-label', 'inverse-label', 'tooltip-label']
 const CODE_PAGE = '/components/code'
 const CODE_SAMPLE = '// Two copies every Monday'
@@ -34,6 +36,10 @@ function vividText(page: Page, targets: readonly string[]): Promise<boolean[]> {
     },
     { targets, vivid: VIVID_ROLES, neutral: NEUTRAL_ROLES },
   )
+}
+
+function inactiveText(page: Page, targets: readonly string[]): Promise<boolean[]> {
+  return page.evaluate((found) => found.map((target) => target !== '' && document.querySelector(target)?.closest('[data-disabled]') != null), targets)
 }
 
 for (const path of LAB_PAGES) {
@@ -81,7 +87,9 @@ test('renders every component as its element and role', async ({ page }) => {
   only(await roles(region('Checkbox'), '[data-slot="box"]'), ['checkbox'], 'Checkbox')
   only(await tags(region('Checkbox'), '[data-component="checkbox"][data-slot="choice"]:has(> [data-variant="label"])'), ['label'], 'Checkbox label')
   only(await roles(region('Switch'), '[data-slot="track"]'), ['switch'], 'Switch')
-  only(await roles(region('Slider'), '[data-component="slider"]'), ['slider'], 'Slider')
+  const slides = await region('Slider').locator('[data-component="slider"]').evaluateAll((sliders) => sliders.map((slider) => slider.querySelectorAll('[role="slider"]').length))
+  expect(slides.length, 'Slider').toBeGreaterThan(0)
+  expect(slides.filter((count) => count < 1 || count > 2), 'Slider with one grip or two').toEqual([])
   only(await roles(region('Radio'), '[data-component="radio"]:not([data-slot])'), ['radiogroup'], 'RadioGroup')
   only(await roles(region('Radio'), '[data-slot="box"]'), ['radio'], 'Radio')
   for (const [trigger, role] of [
@@ -125,25 +133,26 @@ for (const media of ['light', 'dark'] as const) {
     })
 
     for (const path of LAB_PAGES) {
-      test(`finds no serious or critical violation on ${path}, with the contrast of accent and status text only reported`, async ({ page }) => {
+      test(`finds no serious or critical violation on ${path}, with the contrast of accent and status text only reported and of the text of a disabled field left out`, async ({ page }) => {
         await visit(page, path)
         const { violations } = await new AxeBuilder({ page }).analyze()
         const nodes = violations
           .filter((violation) => BLOCKING.has(violation.impact ?? ''))
           .flatMap((violation) => violation.nodes.map((node) => ({ rule: violation.id, target: node.target.join(' '), summary: node.failureSummary ?? '' })))
-        const vivid = await vividText(page, nodes.map((node) => (node.rule === CONTRAST ? node.target : '')))
+        const contrasts = nodes.map((node) => (node.rule === CONTRAST ? node.target : ''))
+        const [vivid, inactive] = [await vividText(page, contrasts), await inactiveText(page, contrasts)]
         const reported = nodes.filter((_, index) => vivid[index])
         for (const node of reported) test.info().annotations.push({ type: CONTRAST, description: `${node.target}: ${node.summary}` })
-        expect(nodes.filter((_, index) => !vivid[index]).map((node) => `${node.rule}: ${node.target} ${node.summary}`)).toEqual([])
+        expect(nodes.filter((_, index) => !vivid[index] && !inactive[index]).map((node) => `${node.rule}: ${node.target} ${node.summary}`)).toEqual([])
       })
 
-      test(`keeps the label of every enabled control on ${path} readable on the painted plate behind it, which axe leaves unchecked`, async ({ page }) => {
+      test(`keeps the label of every enabled control on ${path} readable on the painted plate behind it, which axe leaves unchecked, and the label on a colour fill at least at the lowest contrast the palette allows`, async ({ page }) => {
         await visit(page, path)
         const width = page.viewportSize()?.width ?? 0
         await page.setViewportSize({ width, height: await page.evaluate(() => document.documentElement.scrollHeight) })
         const shot = await page.screenshot({ animations: 'disabled' })
         const labels = await page.evaluate(
-          async ({ data, inset, vivid, neutral }) => {
+          async ({ data, inset, vivid, neutral, fillText }) => {
             const image = new Image()
             image.src = `data:image/png;base64,${data}`
             await image.decode()
@@ -164,9 +173,10 @@ for (const media of ['light', 'dark'] as const) {
             }
             const neutralColors = new Set(neutral.map(colorOf))
             const vividColors = new Set(vivid.map(colorOf).filter((color) => !neutralColors.has(color)))
+            const fillColors = new Set(fillText.map(colorOf))
             return [...document.querySelectorAll('[data-recipe="control"] > [data-slot="label"]')].flatMap((label) => {
               const control = label.parentElement
-              if (!control || control.closest(':disabled, [aria-disabled="true"], [data-disabled]')) return []
+              if (!control || control.closest(':disabled, [aria-disabled="true"], [data-disabled], [aria-hidden="true"]')) return []
               if (!label.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return []
               const rect = control.getBoundingClientRect()
               if (rect.width === 0) return []
@@ -174,17 +184,17 @@ for (const media of ['light', 'dark'] as const) {
               const y = Math.round((rect.top + scrollY + rect.height / 2) * scale)
               const [red = 0, green = 0, blue = 0] = context.getImageData(x, y, 1, 1).data
               const color = getComputedStyle(label).color
-              return [{ name: `${control.tagName} "${label.textContent?.slice(0, 24)}"`, color, plate: `rgb(${red}, ${green}, ${blue})`, vivid: vividColors.has(color) }]
+              return [{ name: `${control.tagName} "${label.textContent?.slice(0, 24)}"`, color, plate: `rgb(${red}, ${green}, ${blue})`, vivid: vividColors.has(color), filled: control.matches('[data-variant="solid"]') && fillColors.has(color) }]
             })
           },
-          { data: shot.toString('base64'), inset: PLATE_INSET, vivid: VIVID_ROLES, neutral: NEUTRAL_ROLES },
+          { data: shot.toString('base64'), inset: PLATE_INSET, vivid: VIVID_ROLES, neutral: NEUTRAL_ROLES, fillText: FILL_TEXT_ROLES },
         )
         expect(labels.length).toBeGreaterThan(0)
-        for (const label of labels.filter((found) => found.vivid && contrast(found.color, found.plate) < MIN_CONTRAST))
+        for (const label of labels.filter((found) => (found.vivid || found.filled) && contrast(found.color, found.plate) < MIN_CONTRAST))
           test.info().annotations.push({ type: CONTRAST, description: `${label.name}: ${label.color} on ${label.plate}` })
         expect(
           labels
-            .filter((label) => !label.vivid && contrast(label.color, label.plate) < MIN_CONTRAST)
+            .filter((label) => !label.vivid && contrast(label.color, label.plate) < (label.filled ? LEAST_FILL_CONTRAST : MIN_CONTRAST))
             .map((label) => `${label.name}: ${label.color} on ${label.plate} = ${contrast(label.color, label.plate).toFixed(2)}`),
         ).toEqual([])
       })

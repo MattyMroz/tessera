@@ -1,13 +1,13 @@
 ---
 kind: plan
-status: draft
-baseline: 5955ab6
+status: in-progress
+baseline: 0da8600
 created: 2026-12-21
 ---
 
 # Plan: system liści (okna, zakładki, dokowanie)
 
-Propozycja do decyzji właściciela. Kod powstaje po akceptacji i po przyjęciu elementów podstawowych, z których liście się składają: Tabs, Splitter, ScrollArea, Menu, Tooltip.
+Zlecony przez właściciela 2026-12-22 (cel: „komplet wszystkich komponentów podstawowych do oceny właściciela […] + system liści”). Powstaje jako element `Leaves` w trzech wyglądach, właściciel wybiera na żywo.
 
 ## Cel
 
@@ -58,6 +58,24 @@ type DropTarget =
 - Jedna funkcja `drop(layout, pane, target)` liczy nowy układ, a `previewOf(layout, pane, target)` jego prostokąt. Obie korzystają z tego samego wyniku, więc podgląd nie może się różnić od skutku.
 - Aplikacja opisuje panele: nazwa, ikona, najmniejszy rozmiar, czy można zamknąć.
 
+## Jak to jest zbudowane
+
+Decyzje prowadzącego z 2026-12-22, każda z powodem.
+
+- **Płasko, nie w zagnieżdżeniu.** Funkcja `arrange(layout, panes, size)` liczy prostokąt każdego liścia i uchwytu w pikselach. Liście i treści paneli są rodzeństwem w jednym pojemniku i dostają miejsce z wartości instancji. Przeniesienie panelu zmienia liczby, nigdy rodzica w DOM, więc treść nie montuje się od nowa, a przewinięcie i obraz zostają. Odrzucone: zagnieżdżone `Splitter`, bo każdy podział zmienia rodzica i montuje treść od nowa.
+- **Podgląd to ten sam wynik.** `previewOf` woła `drop`, potem `arrange`, i bierze prostokąt liścia z przenoszonym panelem. Drugiego wzoru nie ma.
+- **Jeden render na decyzję.** Upuszczenie, zamknięcie i wybór zakładki to jeden render. W ruchu (ciągnięcie panelu, zmiana podziału) JS tylko zapisuje wartości instancji, zero renderów.
+- **Rozmiar zmienia się w jednej klatce.** Po upuszczeniu liście stają od razu na nowych miejscach, bez animowanej szerokości i wysokości. Jedzie tylko podgląd, silnikiem slidingu: w poziomie przednia krawędź przed tylną, w pionie sztywno.
+- **Ciasnota.** Liść, który nie ma swojego minimum, zwija się do paska ikon, zaczynając od najdalszego od panelu głównego; wraca, gdy miejsce się znajdzie. Układ zapisany przez użytkownika się przez to nie zmienia.
+- **Klawiatura.** F6 i Shift+F6 przechodzą między liśćmi, strzałki między zakładkami, menu liścia przenosi i zamyka panel, Escape przerywa ciągnięcie. Każde przeniesienie czyta czytnik ekranu.
+- **Pliki** w `packages/tessera/src/components/leaves/`: `leaves-layout.ts` (model i naprawa zapisu), `leaves-arrange.ts` (prostokąty i ciasnota), `leaves-drop.ts` (strefy), `leaves-drive.ts` (wskaźnik, pomiar, zapis wartości), `leaves.tsx` (React). Trzy pierwsze są czyste i mają testy jednostkowe.
+
+Tak używa tego aplikacja:
+
+```tsx
+<Leaves layout={layout} onLayoutChange={setLayout} panes={PANES} look="islands" labels={LABELS} />
+```
+
 ## Strefy upuszczania
 
 Kolejność sprawdzania pod kursorem:
@@ -78,12 +96,12 @@ Zasada właściciela z 16 października obowiązuje w każdym: wszystkie liście
 ## Kroki
 
 1. Model z testami: przeniesienie, podział, zamknięcie, naprawa zapisu. Bez wyglądu.
-2. Liście na ekranie: Splitter między nimi, Tabs w liściu, zwijanie do paska ikon, treść montowana raz.
+2. Liście na ekranie: uchwyty między nimi, zakładki w liściu, zwijanie do paska ikon, treść montowana raz.
 3. Przenoszenie z podglądem, w trzech wariantach wyglądu na żywo. Właściciel wybiera.
 4. Klawiatura, menu liścia, zapis i gotowe układy.
-5. Edytor MangaShift na tych liściach.
+5. Edytor MangaShift na tych liściach. Osobne słowo właściciela, bo to inne repozytorium.
 
-Każdy krok kończy się czymś, co można obejrzeć pod jednym adresem.
+Kroki 1 do 4 idą teraz, na pełnym oknie pod http://localhost:4450/leaves i na stronie elementu http://localhost:4450/components/leaves.
 
 ## Czego nie robimy
 

@@ -1,6 +1,9 @@
 import { TAP_SLOP } from '../../parts/range'
+import { magnet } from './splitter-magnet'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
+
+export const HALF: readonly number[] = [0.5]
 
 const SHUT_AT = 0.5
 const KEY_STEP = 8
@@ -14,7 +17,7 @@ export type Limit = { readonly min: number; readonly collapsible: boolean }
 
 export type Pair = { readonly room: number; readonly gap: number } & Readonly<Record<Side, Limit>>
 
-export type Split = { readonly before: number; readonly after: number; readonly shut: Side | null; readonly over: number }
+export type Split = { readonly before: number; readonly after: number; readonly shut: Side | null; readonly over: number; readonly held: boolean }
 
 export type Turn = 'forward' | 'back' | 'first' | 'last' | 'toggle'
 
@@ -24,28 +27,34 @@ function within(position: number, { room, before, after }: Pair): number {
   return Math.max(before.min, Math.min(room - after.min, position))
 }
 
-function dragged(position: number, pair: Pair): Split {
+function dragged(position: number, pair: Pair, held: boolean): Split {
   const before = within(position, pair)
-  return { before, after: pair.room - before, shut: null, over: position - before }
+  return { before, after: pair.room - before, shut: null, over: position - before, held }
+}
+
+function stopsIn(shares: readonly number[], pair: Pair): number[] {
+  return shares.map((share) => share * pair.room).filter((stop) => within(stop, pair) === stop)
 }
 
 export function openAt(position: number, pair: Pair): Split {
-  return dragged(within(position, pair), pair)
+  return dragged(within(position, pair), pair, false)
 }
 
 export function shutAt(side: Side, { room, gap }: Pair): Split {
   const whole = room + gap
-  return side === 'before' ? { before: 0, after: whole, shut: side, over: 0 } : { before: whole, after: 0, shut: side, over: 0 }
+  const [before, after] = side === 'before' ? [0, whole] : [whole, 0]
+  return { before, after, shut: side, over: 0, held: false }
 }
 
-export function dragTo(position: number, pair: Pair, shut: Side | null): Split {
+export function dragTo(position: number, pair: Pair, shut: Side | null, shares: readonly number[]): Split {
   const gives = (side: Side, size: number): boolean => {
     const { min, collapsible } = pair[side]
     return collapsible && size < min * SHUT_AT + (shut === side ? TAP_SLOP : 0)
   }
   if (gives('before', position)) return shutAt('before', pair)
   if (gives('after', pair.room - position)) return shutAt('after', pair)
-  return dragged(position, pair)
+  const pulled = magnet(position, stopsIn(shares, pair))
+  return dragged(pulled.position, pair, pulled.held)
 }
 
 export function reopened(side: Side, size: number, pair: Pair): Split {

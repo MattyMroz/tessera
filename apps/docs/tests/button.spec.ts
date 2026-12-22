@@ -447,7 +447,7 @@ test('renders a link as an anchor with its href and no type, with the pointer cu
 test('navigates a link with the anchor component of the framework without reloading the page', async ({ page }) => {
   await page.evaluate(() => document.documentElement.setAttribute('data-lab-before-navigation', ''))
   await page.getByRole('navigation', { name: 'Button links', exact: true }).getByRole('link', { name: 'Edges screen', exact: true }).click()
-  await expect(page).toHaveURL(/\/screens\/edges$/)
+  await expect(page).toHaveURL(EDGES)
   await expect(page.getByRole('heading', { name: 'Edges', level: 1 })).toBeVisible()
   await expect(page.locator('html')).toHaveAttribute('data-lab-before-navigation', '')
 })

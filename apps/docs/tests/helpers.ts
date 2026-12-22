@@ -24,7 +24,7 @@ export type RecordedAnimation = {
 }
 
 export type CommittedRender = {
-  readonly area: 'panel' | 'page' | 'detached'
+  readonly area: 'panel' | 'page' | 'message' | 'detached'
   readonly host: Element | null
 }
 
@@ -45,11 +45,14 @@ export const COMPOSITOR_PROPERTIES: readonly string[] = ['transform', 'opacity',
 const TRACE_CATEGORIES = 'blink.animations,devtools.timeline,disabled-by-default-devtools.timeline,disabled-by-default-devtools.timeline.frame'
 const FRAME_START = 'BeginMainThreadFrame'
 const RENDER_WORK: ReadonlySet<string> = new Set(['Layout', 'Paint'])
+const COMPOSITOR_SAW_NO_EFFECT = 1 << 17
 export const STRESS = '/lab/stress'
 export const MOTION_HOLD = 'data-motion-hold'
 const ROW = '[role^="menuitem"]'
 const MOVE_STEPS = 4
 const INDICATOR = '[data-recipe="indicator"]'
+const PILL_SAMPLE = 8
+const PILL_LANDED = 0.5
 const CHANNEL_MAX = 255
 const SRGB_KNEE = 0.04045
 const SRGB_SLOPE = 12.92
@@ -81,17 +84,64 @@ export async function hydrated(page: Page): Promise<void> {
   await expect(page.locator('html')).not.toHaveAttribute(MOTION_HOLD)
 }
 
-function installPillBox(): void {
-  window.pillBox = (pill) => {
-    const [frame, fill] = ['frame', 'fill'].map((slot) => pill.querySelector(`[data-slot="${slot}"]`)?.getBoundingClientRect())
-    if (!frame || !fill) throw new Error('no pill')
-    const [x, y] = [Math.max(frame.left, fill.left), Math.max(frame.top, fill.top)]
-    return { x, y, width: Math.min(frame.right, fill.right) - x, height: Math.min(frame.bottom, fill.bottom) - y }
-  }
+function paintedBox(pill: Element): PillBox {
+  const [frame, fill] = ['frame', 'fill'].map((slot) => pill.querySelector(`[data-slot="${slot}"]`)?.getBoundingClientRect())
+  if (!frame || !fill) throw new Error('no pill')
+  const [x, y] = [Math.max(frame.left, fill.left), Math.max(frame.top, fill.top)]
+  return { x, y, width: Math.min(frame.right, fill.right) - x, height: Math.min(frame.bottom, fill.bottom) - y }
 }
 
 export function pillBox(pill: Locator): Promise<PillBox> {
-  return pill.evaluate((element) => window.pillBox(element))
+  return pill.evaluate(paintedBox)
+}
+
+export type PillFrame = PillBox & { readonly opacity: number }
+
+export async function watchPill(pill: Locator): Promise<() => Promise<PillFrame[]>> {
+  await pill.evaluate((element, every) => {
+    const frames: PillFrame[] = []
+    const store = window as unknown as { __pillFrames: PillFrame[]; __watchingPill: boolean }
+    store.__pillFrames = frames
+    store.__watchingPill = true
+    const sample = (): void => {
+      if (!store.__watchingPill) return
+      frames.push({ ...window.pillBox(element), opacity: Number.parseFloat(getComputedStyle(element).opacity) })
+      setTimeout(sample, every)
+    }
+    sample()
+  }, PILL_SAMPLE)
+  return () =>
+    pill.evaluate(() => {
+      const store = window as unknown as { __pillFrames: PillFrame[]; __watchingPill: boolean }
+      store.__watchingPill = false
+      return store.__pillFrames
+    })
+}
+
+export type PillCourse = {
+  readonly aheadLands: number
+  readonly behindLands: number
+  readonly turnedBack: number
+  readonly passed: number
+  readonly stretched: number
+}
+
+export function courseOf(frames: readonly PillFrame[]): PillCourse {
+  const [first, last] = [frames[0], frames.at(-1)]
+  if (!first || !last) throw new Error('no pill frames')
+  const way = Math.sign(last.x - first.x)
+  const starts = frames.map((frame) => frame.x * way)
+  const ends = frames.map((frame) => (frame.x + frame.width) * way)
+  const [ahead, behind] = way > 0 ? [ends, starts] : [starts, ends]
+  const lands = (places: readonly number[]): number => places.findIndex((place) => Math.abs(place - (places.at(-1) ?? 0)) < PILL_LANDED)
+  const worst = (read: (places: readonly number[]) => number): number => Math.max(read(ahead), read(behind))
+  return {
+    aheadLands: lands(ahead),
+    behindLands: lands(behind),
+    turnedBack: worst((places) => Math.max(...places.slice(1).map((place, index) => (places[index] ?? place) - place))),
+    passed: worst((places) => Math.max(...places) - (places.at(-1) ?? 0)),
+    stretched: Math.max(...frames.map((frame) => frame.width)) - last.width,
+  }
 }
 
 export async function pillGap(pill: Locator, target: Locator): Promise<number> {
@@ -100,7 +150,7 @@ export async function pillGap(pill: Locator, target: Locator): Promise<number> {
 }
 
 export async function visit(page: Page, path: string): Promise<void> {
-  await page.addInitScript(installPillBox)
+  await page.addInitScript(`window.pillBox = ${paintedBox.toString()}`)
   await page.goto(path)
   await hydrated(page)
 }
@@ -298,7 +348,7 @@ export function failures(events: readonly TraceEvent[], allowed: readonly string
     const id = event.id2?.local ?? event.id ?? ''
     if (event.ph === 'b' && data?.displayName !== undefined) properties.set(id, data.displayName)
     const unsupported = data?.unsupportedProperties ?? []
-    const failed = Boolean(data?.compositeFailed) || unsupported.length > 0
+    const failed = ((data?.compositeFailed ?? 0) & ~COMPOSITOR_SAW_NO_EFFECT) !== 0 || unsupported.length > 0
     const excused = allowed.includes(properties.get(id) ?? '') || (unsupported.length > 0 && unsupported.every((name) => allowed.includes(name)))
     return failed && !excused
   })
@@ -426,15 +476,19 @@ export const INTERACTIVE_ELEMENTS = `:is(a[href], button, input, select, textare
 
 const FLAT = "[aria-haspopup='listbox'], [data-surface='joined'] > *, [data-slot='track'], [data-recipe='pagination'] [data-slot='page']"
 
+const FIELD_HOST = "[data-recipe='control']:is([data-variant='field'], [data-variant='inline'])"
+
 export const PRESS_GROUPS = {
   scale: `${BUTTON_KIND}:not(${BLOCKED}, ${ANCHOR}, ${FLAT})`,
   anchor: `${BUTTON_KIND}:is(${ANCHOR}):not(${BLOCKED}, ${FLAT})`,
   flat: `${BUTTON_KIND}:is(${FLAT}):not(${BLOCKED})`,
   pill: `:is(${PILL_KIND}):not(${BLOCKED})`,
-  field: "[data-variant='field'] > [data-slot='input']",
+  field: `${FIELD_HOST} > :is([data-slot='input'], [data-slot='icon']:is([role='button'], [aria-haspopup]))`,
   handle: "[role='separator'][tabindex]",
   still: `:is(${BUTTON_KIND}, ${PILL_KIND}):is(${BLOCKED})`,
-  owner: "a[href][data-recipe='surface'], [role='switch']:not([data-slot='track']), [role='slider'], [role='option'], [role='treeitem'], [role='menuitemcheckbox'], [role='menuitemradio'], [role='region'][tabindex]",
+  owner: "a[href][data-recipe='surface'], [role='switch']:not([data-slot='track']), [role='slider'], [role='option'], [role='treeitem'], [role='menuitemcheckbox'], [role='menuitemradio']",
+  area: ":is([role='region'], [role='tabpanel'], pre)[tabindex]",
+  toast: "[data-variant='toast'][tabindex]",
   lab: "a[href]:not([data-recipe]), [data-testid='field-sizing']",
 } as const
 
@@ -444,7 +498,7 @@ export type PressReport = { readonly counts: Readonly<Record<string, number>>; r
 
 export function pressReport(page: Page, only: readonly PressGroup[] = Object.keys(PRESS_GROUPS) as PressGroup[]): Promise<PressReport> {
   return page.evaluate(
-    ({ interactive, groups, only }) => {
+    ({ interactive, groups, only, field }) => {
       const probe = document.createElement('div')
       document.body.append(probe)
       const timing = (value: string): string => {
@@ -492,7 +546,7 @@ export function pressReport(page: Page, only: readonly PressGroup[] = Object.key
       const counts: Record<string, number> = {}
       for (const { found } of classified) if (found.length === 1 && found[0]) counts[found[0]] = (counts[found[0]] ?? 0) + 1
       const checked = classified.flatMap(({ element, found }) => (found.length === 1 && only.some((group) => group === found[0]) ? [{ element, group: found[0] ?? '' }] : []))
-      const hosts = checked.map(({ element, group }) => ({ element, group, host: group === 'field' ? element.closest("[data-variant='field']") ?? element : element }))
+      const hosts = checked.map(({ element, group }) => ({ element, group, host: group === 'field' ? element.closest(field) ?? element : element }))
       const ancestors = (element: Element): Element[] => {
         const found: Element[] = []
         for (let node = element.parentElement; node; node = node.parentElement) found.push(node)
@@ -500,6 +554,7 @@ export function pressReport(page: Page, only: readonly PressGroup[] = Object.key
       }
       const transformed = (element: Element): boolean => getComputedStyle(element).scale !== 'none' || getComputedStyle(element).transform !== 'none'
       const sampled = new Set(hosts.filter(({ host }) => host.hasAttribute('data-pressing')).map(({ host }) => host))
+      const stacked = new Map<Element, string>()
       const check = (all: boolean): void => {
         for (const { element, group, host } of hosts) {
           const pressed = all || sampled.has(host)
@@ -523,6 +578,10 @@ export function pressReport(page: Page, only: readonly PressGroup[] = Object.key
               if (seen.property !== 'scale' || seen.duration !== motion.duration || seen.easing !== motion.easing) problems.push(`${label}: ${part} transition ${seen.property} ${seen.duration}s`)
               if ((seen.layer === 'scale') !== pressed) problems.push(`${label}: ${part} will-change ${seen.layer}`)
             }
+          } else if (group === 'toast') {
+            const place = `${own.scale} ${own.transform}`
+            if (pressed && stacked.get(host) !== place) problems.push(`${label}: scaled from ${stacked.get(host)} to ${place}`)
+            stacked.set(host, place)
           } else if (group !== 'lab') {
             const moved = [own, plate, ...parts(host).map((slot) => look(slot))].filter((seen) => seen.scale !== 'none' || seen.transform !== 'none')
             if (moved.length > 0) problems.push(`${label}: scaled`)
@@ -538,7 +597,7 @@ export function pressReport(page: Page, only: readonly PressGroup[] = Object.key
       probe.remove()
       return { counts, problems }
     },
-    { interactive: INTERACTIVE_ELEMENTS, groups: PRESS_GROUPS, only },
+    { interactive: INTERACTIVE_ELEMENTS, groups: PRESS_GROUPS, only, field: FIELD_HOST },
   )
 }
 
@@ -654,10 +713,20 @@ export function timingReport(page: Page): Promise<TimingReport> {
       }
       probe.remove()
       const engine = Object.fromEntries(
-        ['duration-hover-out', 'duration-follow', 'duration-choice', 'duration-scene', 'duration-press-in', 'duration-press-out'].map((time) => [
-          time,
-          milliseconds(root.getPropertyValue(`--ts-motion-${time}`).trim()),
-        ]),
+        [
+          'duration-hover-out',
+          'duration-follow',
+          'duration-choice',
+          'duration-scene',
+          'duration-press-in',
+          'duration-press-out',
+          'duration-lead',
+          'duration-trail',
+          'duration-climb',
+          'duration-follow-lead',
+          'duration-follow-trail',
+          'duration-follow-climb',
+        ].map((time) => [time, milliseconds(root.getPropertyValue(`--ts-motion-${time}`).trim())]),
       )
       return { engine, counts, problems }
     },
@@ -767,6 +836,11 @@ export function installCommitProbe(): void {
     return null
   }
 
+  const hostAbove = (fiber: Fiber): Element | null => {
+    for (let node = fiber.return; node; node = node.return) if (node.stateNode instanceof Element) return node.stateNode
+    return null
+  }
+
   const isPanel = (node: unknown): boolean => node instanceof Element && node.localName === 'aside'
 
   const inPanel = (fiber: Fiber): boolean => {
@@ -778,7 +852,8 @@ export function installCommitProbe(): void {
     const previous = fiber.alternate
     if (COMPONENT_TAGS.has(fiber.tag) && (previous === null || (fiber.flags & PERFORMED_WORK) !== 0)) {
       const host = hostOf(fiber)
-      found.push({ area: inPanel(fiber) ? 'panel' : host === null ? 'detached' : 'page', host })
+      const measured = (host ?? hostAbove(fiber))?.closest('[data-component="toast"]') != null
+      found.push({ area: inPanel(fiber) ? 'panel' : measured ? 'message' : host === null ? 'detached' : 'page', host })
     }
     if (previous !== null && previous.child === fiber.child) return
     for (let next = fiber.child; next; next = next.sibling) collect(next, found)
@@ -964,7 +1039,7 @@ export function overflowProblems(frames: Locator): Promise<string[]> {
           if (clipped || text.nodeType !== Node.TEXT_NODE || !text.textContent?.trim()) continue
           const rect = rectOf(text)
           if (sidewaysOf(rect, outer)) problems.push(`${name}: the text of ${labelOf(parent)} spans ${span(rect, outer)}`)
-          else if (getComputedStyle(parent).display !== 'inline' && sidewaysOf(rect, box)) problems.push(`${name}: the text of ${labelOf(parent)} leaves it, ${span(rect, box)}`)
+          else if (!['inline', 'contents'].includes(getComputedStyle(parent).display) && sidewaysOf(rect, box)) problems.push(`${name}: the text of ${labelOf(parent)} leaves it, ${span(rect, box)}`)
         }
         for (const element of parent.children) {
           const boxless = getComputedStyle(element).display === 'contents'
@@ -1070,6 +1145,8 @@ export function opticalGaps(target: Locator): Promise<OpticalGaps> {
     }
     const shown = (element: Element): boolean =>
       element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !element.closest(SKIP)
+    const holdsText = (element: Element): boolean =>
+      [...element.childNodes].some((node) => (node instanceof Text ? node.data.trim() !== '' : node instanceof Element && getComputedStyle(node).display.startsWith('inline')))
     const field = (input: HTMLInputElement | HTMLTextAreaElement): void => {
       const rect = input.getBoundingClientRect()
       const style = getComputedStyle(input)
@@ -1110,7 +1187,10 @@ export function opticalGaps(target: Locator): Promise<OpticalGaps> {
           field(child)
           continue
         }
-        if (style.display !== 'inline' && style.display !== 'contents') across(rect.left, rect.right)
+        if (style.display !== 'inline' && style.display !== 'contents' && holdsText(child)) {
+          const inside = (side: 'Left' | 'Right'): number => Number.parseFloat(style[`padding${side}`]) + Number.parseFloat(style[`border${side}Width`])
+          across(rect.left + inside('Left'), rect.right - inside('Right'))
+        }
         walk(child)
       }
     }
