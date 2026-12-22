@@ -12,9 +12,12 @@ export type FileLimits = {
 
 export type SortedFiles = { readonly accepted: readonly File[]; readonly rejected: readonly FileRejection[] }
 
+export type FileName = { readonly start: string; readonly end: string; readonly extension: string }
+
 // ── Kinds ─────────────────────────────────────────────────────────────────────
 
 const ANY_OF = '/*'
+const LONGEST_EXTENSION = 4
 
 function kindsOf(accept: string | undefined): string[] {
   return (accept ?? '')
@@ -39,6 +42,11 @@ export function mayBeAccepted(types: readonly string[], accept: string | undefin
   return types.some((type) => type === '' || kinds.some((kind) => isOfKind(kind, type.toLowerCase(), '')))
 }
 
+export function kindNames(accept: string | undefined): string[] {
+  const names = kindsOf(accept).map((kind) => (kind.split(/[./]/).at(-1) ?? '').replace('jpeg', 'jpg'))
+  return [...new Set(names)].filter((name) => /^[a-z0-9]+$/.test(name) && name.length <= LONGEST_EXTENSION).map((name) => name.toUpperCase())
+}
+
 // ── Files ─────────────────────────────────────────────────────────────────────
 
 export function sortFiles(files: readonly File[], { accept, maxSize, maxFiles }: FileLimits): SortedFiles {
@@ -51,4 +59,16 @@ export function sortFiles(files: readonly File[], { accept, maxSize, maxFiles }:
     else accepted.push(file)
   }
   return { accepted, rejected }
+}
+
+// ── Names ─────────────────────────────────────────────────────────────────────
+
+const KEPT = 3
+const SHORT = 12
+
+export function splitName(name: string): FileName {
+  const dot = name.lastIndexOf('.')
+  const extension = dot > 0 && name.length - dot - 1 <= LONGEST_EXTENSION ? name.slice(dot + 1) : ''
+  const cut = extension === '' ? name.length - KEPT : dot - KEPT
+  return name.length <= SHORT || cut <= 0 ? { start: '', end: name, extension } : { start: name.slice(0, cut), end: name.slice(cut), extension }
 }

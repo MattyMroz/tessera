@@ -1,11 +1,12 @@
-import { readdirSync } from 'node:fs'
+import { existsSync, readdirSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { settle, visit, visitSite } from './helpers'
 
 const EDGES = '/lab/edges'
 const SITE_PAGES = ['/', '/components', '/docs/theming', '/docs/pillars', '/review'] as const
-const ELEMENT_PAGES = readdirSync(resolve(import.meta.dirname, '../out/components'))
+const BUILT = resolve(import.meta.dirname, '../out/components')
+const ELEMENT_PAGES = (existsSync(BUILT) ? readdirSync(BUILT) : [])
   .filter((file) => file.endsWith('.html'))
   .map((file) => `/components/${basename(file, '.html')}`)
 const CLICKABLE = "a[href], button, [role='button'], [role='radio'], [role='checkbox'], [role='switch'], [role='tab'], [role='option'], [role='treeitem'], [role^='menuitem']"

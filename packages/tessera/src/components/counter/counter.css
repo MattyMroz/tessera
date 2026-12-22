@@ -1,2 +1,10 @@
 @layer components {
+  [data-component='counter'] {
+    display: inline-block;
+  }
+
+  [data-component='counter'] [data-slot='digit'],
+  [data-component='counter'] [data-slot='coming'] {
+    display: inline-block;
+  }
 }

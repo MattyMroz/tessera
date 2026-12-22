@@ -41,7 +41,7 @@ type Look = {
 
 export type OtpFieldProps = Look & Unstyled<BaseOtp.Root.Props, 'children' | 'length' | 'mask' | 'dir'> & { readonly length?: number }
 
-type RowProps = Look & ComponentProps<'div'> & { readonly length: number; readonly code: string; readonly wrong: boolean }
+type RowProps = Look & Unstyled<ComponentProps<'div'>> & { readonly length: number; readonly code: string; readonly wrong: boolean }
 
 type CellProps = {
   readonly index: number

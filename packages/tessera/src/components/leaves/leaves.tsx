@@ -192,7 +192,7 @@ function LeafBar({ desk, leaf }: { readonly desk: Desk; readonly leaf: LeafNode 
   return (
     <div data-slot="bar">
       <div data-slot="tabs">
-        <Tabs variant="track" defaultValue={active} value={active} onValueChange={(next) => control.change(openPane(control.layout(), next))}>
+        <Tabs variant="track" value={active} onValueChange={(next) => control.change(openPane(control.layout(), next))}>
           <TabsList aria-label={labels.tabs}>
             {leaf.panes.map((id) => {
               const pane = paneOf(panes, id)

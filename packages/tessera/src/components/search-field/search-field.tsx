@@ -8,11 +8,10 @@ import { composeRefs } from '../../parts/compose-refs'
 import type { Unstyled } from '../../parts/unstyled'
 import type { Choices } from '../../theme/theme'
 import { Input } from '../input/input'
-import { Kbd } from '../kbd/kbd'
 import { capsOf, standardNames } from '../shortcut-field/shortcut-field-keys'
 import { useApple, useShortcut } from '../shortcut-field/shortcut-field-listen'
 import { Spinner } from '../spinner/spinner'
-import { FieldButton, keepFocus } from './field-button'
+import { FieldButton, FieldCap, keepFocus } from './field-button'
 import { eraseText } from './search-field-erase'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -48,11 +47,11 @@ function Lens({ loading }: { readonly loading: string | undefined }) {
 function Shortcut({ shortcut, apple }: { readonly shortcut: string; readonly apple: boolean }) {
   const caps = capsOf(shortcut, apple)
   return apple ? (
-    <Kbd aria-hidden="true" data-search-field="keys">
+    <FieldCap aria-hidden="true" data-slot="keys">
       {caps.join('')}
-    </Kbd>
+    </FieldCap>
   ) : (
-    <Kbd aria-hidden="true" keys={caps} data-search-field="keys" />
+    <FieldCap aria-hidden="true" keys={caps} data-slot="keys" />
   )
 }
 

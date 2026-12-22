@@ -1,46 +1,50 @@
 'use client'
 
-import { Swatch, SwatchGroup } from '@mattymroz/tessera/swatch'
 import { Text } from '@mattymroz/tessera/text'
-import { ACCENT_COLORS } from '@mattymroz/tessera/theme/accents'
 import { mangashift } from '@mattymroz/tessera/theme/mangashift'
-import { isAccentColor, type AccentColor, type Choices } from '@mattymroz/tessera/theme/theme'
+import { THEME_CONFIG, type AccentColor, type NamedAccent } from '@mattymroz/tessera/theme/theme'
 import { useTheme } from '@mattymroz/tessera/theme/use-theme'
-import { useState } from 'react'
-import { Scope } from './paint'
-import { OwnColor } from './color-own'
+import { useRef, useState } from 'react'
+import { AccentRow, FIRST_OWN, isNamedAccent } from './color-own'
 import { ReaderScene } from './color-scenes'
 import { ColorScope } from './color-scope'
+import { Scope } from './paint'
+
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const { accentInput, customAccent } = THEME_CONFIG
 
 const MODES = [
   { mode: 'light', title: 'Light' },
   { mode: 'dark', title: 'Dark' },
 ] as const
 
-const FIRST_OWN: AccentColor = '#ff5c35'
-
-function isNamed(accent: string): accent is keyof typeof ACCENT_COLORS {
-  return Object.hasOwn(ACCENT_COLORS, accent)
-}
+// ── Preview ───────────────────────────────────────────────────────────────────
 
 export function ColorPreview() {
   const { choices } = useTheme(mangashift)
-  const [picked, setPicked] = useState<Choices['accent']>()
+  const screens = useRef<HTMLDivElement>(null)
+  const [picked, setPicked] = useState<NamedAccent | typeof customAccent>()
   const [own, setOwn] = useState<AccentColor>(FIRST_OWN)
-  const accent = picked ?? choices.accent
+  const pageOwn = isNamedAccent(choices.accent) || choices.accent === customAccent ? undefined : choices.accent
 
-  const pickOwn = (color: string) => {
-    if (!isAccentColor(color)) return
-    setOwn(color)
-    setPicked(color)
+  const choose = (accent: NamedAccent | AccentColor) => {
+    if (isNamedAccent(accent)) return setPicked(accent)
+    setOwn(accent)
+    setPicked(customAccent)
   }
 
   return (
     <div className="flex flex-col gap-card">
-      <Scope className="@container overflow-clip" paint={{ borderRadius: '--ts-space-card', boxShadow: '--ts-depth-base-shadow' }}>
+      <Scope
+        ref={screens}
+        className="@container overflow-clip"
+        paint={{ borderRadius: '--ts-space-card', boxShadow: '--ts-depth-base-shadow' }}
+        values={picked === customAccent ? { [accentInput]: own } : undefined}
+      >
         <div className="grid @2xl:grid-cols-2">
           {MODES.map(({ mode, title }) => (
-            <ColorScope key={mode} mode={mode} accent={accent} data-recipe="surface" data-variant="page" className="@container">
+            <ColorScope key={mode} mode={mode} accent={picked} data-recipe="surface" data-variant="page" className="@container">
               <div className="flex flex-col gap-group p-card">
                 <Text variant="label">{title}</Text>
                 <ReaderScene name={title} />
@@ -49,13 +53,15 @@ export function ColorPreview() {
           ))}
         </div>
       </Scope>
-      <div className="flex flex-wrap items-center gap-card">
-        <SwatchGroup aria-label="Accent of the preview" value={accent} onValueChange={(value) => setPicked(isNamed(value) ? value : undefined)}>
-          {Object.entries(ACCENT_COLORS).map(([name, color]) => (
-            <Swatch key={name} value={name} color={color} aria-label={name} />
-          ))}
-        </SwatchGroup>
-        <OwnColor color={own} chosen={picked === own} onChoose={pickOwn} />
+      <div className="@container">
+        <AccentRow
+          wide
+          label="Accent of the preview"
+          accent={picked ?? choices.accent}
+          own={picked === undefined ? (pageOwn ?? own) : own}
+          painted={() => screens.current}
+          onChoose={choose}
+        />
       </div>
     </div>
   )

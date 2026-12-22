@@ -28,6 +28,7 @@ const DECIMAL = 10
 const PAGES: Readonly<Record<PartName, number>> = { year: 10, month: 3, day: 7, hour: 6, minute: 15, dayPeriod: 1 }
 const RIGHT_TO_LEFT_MARK = '\u200f'
 const NO_PERIOD = '––'
+const LIST_COMMA = /[,،、]/u
 const IDEOGRAPH = /\p{Script=Han}|\p{Script=Hangul}/u
 const OTHER_DIGIT = /(?![0-9])\p{Nd}/gu
 const ANY_DIGIT = /\p{Nd}/u
@@ -100,6 +101,10 @@ export function blankOf(name: PartName, locale: string): string {
   if (name === 'dayPeriod') return NO_PERIOD
   const [letter = ''] = partLabel(name, locale)
   return IDEOGRAPH.test(letter) ? letter : letter.repeat(digitsOf(name))
+}
+
+export function markOf(text: string): string {
+  return text.replace(LIST_COMMA, '')
 }
 
 export function roomOf(name: PartName, periods: Periods): string {

@@ -34,7 +34,6 @@ import { SWAP_IN, SWAP_OUT } from '../select/value-swap'
 import {
   blankOf,
   blankTime,
-  dayOf,
   draftOf,
   draftTime,
   endsOf,
@@ -44,6 +43,7 @@ import {
   isOff,
   latinDigits,
   limitsOf,
+  markOf,
   partLabel,
   patternOf,
   periodFrom,
@@ -97,11 +97,12 @@ type ControlProps = Pick<
 
 type DayRules = Pick<CalendarLook, 'locale' | 'min' | 'max' | 'isDisabled' | 'weekStart' | 'weekLabel' | 'today'>
 
-type VariantLook = { readonly variant?: 'field'; readonly placeholder?: undefined } | { readonly variant: 'button'; readonly placeholder: string }
+type FieldLook = { readonly variant?: 'field'; readonly placeholder?: undefined }
+
+type ButtonLook = { readonly variant: 'button'; readonly placeholder: string }
 
 type CommonProps = ControlProps &
   DayRules &
-  VariantLook &
   Pick<CalendarLook, 'size' | 'sliding' | 'ref'> & {
     readonly clearLabel?: string
     readonly onOpenChange?: (open: boolean) => void
@@ -111,16 +112,21 @@ type Clock = { readonly timeLabel?: undefined; readonly timeStep?: undefined } |
 
 type Shortcuts = { readonly presets?: undefined; readonly presetsLabel?: undefined } | { readonly presets: readonly DatePreset[]; readonly presetsLabel: string }
 
+type Opening =
+  | (FieldLook & { readonly calendar: false; readonly labels?: undefined })
+  | ((FieldLook | ButtonLook) & { readonly calendar?: true; readonly labels: DateFieldLabels })
+
 export type DateFieldProps = CommonProps &
-  Clock & {
-    readonly labels: DateFieldLabels
+  Clock &
+  Opening & {
     readonly value?: string
     readonly defaultValue?: string
     readonly onValueChange?: (value: string) => void
   }
 
 export type DateRangeFieldProps = CommonProps &
-  Shortcuts & {
+  Shortcuts &
+  (FieldLook | ButtonLook) & {
     readonly labels: DateRangeFieldLabels
     readonly value?: DateSpan | null
     readonly defaultValue?: DateSpan | null
@@ -293,7 +299,7 @@ function Parts({ label, pattern, locale, draft, today, id, required, invalid, di
         if (name === undefined) {
           return (
             <span key={index} data-slot="between" aria-hidden="true">
-              {text}
+              {markOf(text)}
             </span>
           )
         }
@@ -341,7 +347,7 @@ function partAt(field: HTMLElement, target: Element): HTMLElement | null {
 type TypedFieldProps = WiredProps & {
   readonly box: RefObject<HTMLDivElement | null>
   readonly popup: RefObject<HTMLDivElement | null>
-  readonly open: string
+  readonly open: string | undefined
   readonly onLeave?: () => void
   readonly children: (id: string | undefined, invalid: InputProps['aria-invalid']) => ReactNode
 }
@@ -397,9 +403,11 @@ function TypedField({ input, form, disabled, off, box, popup, open, onLeave, chi
         onFocus={() => box.current && partAt(box.current, box.current)?.focus()}
         data-slot="input"
       />
-      <span data-slot="icon">
-        <PopoverTrigger data-slot="button" aria-label={open} icon={<CalendarDays />} disabled={disabled || wired.readOnly} />
-      </span>
+      {open !== undefined && (
+        <span data-slot="icon">
+          <PopoverTrigger data-slot="button" aria-label={open} icon={<CalendarDays />} disabled={disabled || wired.readOnly} />
+        </span>
+      )}
     </div>
   )
 }
@@ -494,17 +502,25 @@ function DatePopup({ label, popup, anchor, children }: DatePopupProps) {
 type TimesProps = { readonly label: string; readonly step: number; readonly time: string; readonly locale: string; readonly onChoose: (time: string) => void }
 
 function Times({ label, step, time, locale, onChoose }: TimesProps) {
-  const times = timesOf(step, time)
-  const texts = Object.fromEntries(times.map((option) => [option, writeTime(option, locale)]))
+  const times = timesOf(step, time).map((option) => ({ option, text: writeTime(option, locale) }))
+  const room = times.map(({ text }) => text).join('\n')
+  const shown = (
+    <span data-slot="time">
+      {time !== '' && writeTime(time, locale)}
+      <span data-slot="room" aria-hidden="true">
+        {room}
+      </span>
+    </span>
+  )
   return (
     <Field>
       <FieldLabel>{label}</FieldLabel>
       <Select value={time === '' ? null : time} onValueChange={(next) => next !== null && onChoose(next)}>
-        <SelectTrigger variant="soft" placeholder={blankTime(locale)} labels={texts} />
+        <SelectTrigger variant="soft" placeholder={blankTime(locale)} labels={{ [time]: shown }} />
         <SelectContent>
-          {times.map((option) => (
+          {times.map(({ option, text }) => (
             <SelectItem key={option} value={option}>
-              {texts[option]}
+              {text}
             </SelectItem>
           ))}
         </SelectContent>
@@ -559,6 +575,7 @@ function Foot({ clearLabel, empty, onClear, children }: FootProps) {
 
 export function DateField({
   locale,
+  calendar,
   labels,
   value,
   defaultValue,
@@ -581,6 +598,7 @@ export function DateField({
   ...control
 }: DateFieldProps) {
   const timed = timeLabel !== undefined
+  const names = calendar === false ? undefined : labels
   const pattern = patternOf(locale, timed)
   const { periods } = pattern
   const [own, setOwn] = useState(defaultValue ?? '')
@@ -644,7 +662,7 @@ export function DateField({
                 chosen={chosen}
               />
             ) : (
-              <TypedField input={input} form={form} disabled={disabled} off={off} box={box} popup={popup} open={labels.open}>
+              <TypedField input={input} form={form} disabled={disabled} off={off} box={box} popup={popup} open={names?.open}>
                 {(id, invalid) => (
                   <Parts
                     pattern={pattern}
@@ -658,30 +676,32 @@ export function DateField({
                     readOnly={control.readOnly}
                     chosen={chosen}
                     onDraft={change}
-                    onOpen={() => toggle(true)}
+                    onOpen={() => names && toggle(true)}
                   />
                 )}
               </TypedField>
             )
           }
         />
-        <DatePopup label={labels.open} popup={popup} anchor={variant === 'button' ? undefined : box}>
-          <Calendar
-            locale={locale}
-            labels={labels}
-            min={min}
-            max={max}
-            isDisabled={isDisabled}
-            weekStart={weekStart}
-            weekLabel={weekLabel}
-            today={today}
-            value={dayOf(valueOf(shown, patternOf(locale, false)))}
-            onValueChange={chooseDay}
-          />
-          <Foot clearLabel={clearLabel} empty={isBlank(shown)} onClear={() => choose({}, true)}>
-            {timed && <Times label={timeLabel} step={step} time={draftTime(shown, periods)} locale={locale} onChoose={(time) => choose(withTime(shown, time, periods), false)} />}
-          </Foot>
-        </DatePopup>
+        {names && (
+          <DatePopup label={names.open} popup={popup} anchor={variant === 'button' ? undefined : box}>
+            <Calendar
+              locale={locale}
+              labels={names}
+              min={min}
+              max={max}
+              isDisabled={isDisabled}
+              weekStart={weekStart}
+              weekLabel={weekLabel}
+              today={today}
+              value={valueOf(shown, patternOf(locale, false))}
+              onValueChange={chooseDay}
+            />
+            <Foot clearLabel={clearLabel} empty={isBlank(shown)} onClear={() => choose({}, true)}>
+              {timed && <Times label={timeLabel} step={step} time={draftTime(shown, periods)} locale={locale} onChoose={(time) => choose(withTime(shown, time, periods), false)} />}
+            </Foot>
+          </DatePopup>
+        )}
       </Popover>
     </div>
   )

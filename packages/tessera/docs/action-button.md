@@ -38,7 +38,7 @@ The `<button>` of `Button` with `data-component="action-button"` and `data-actio
 
 ## Overflow
 
-Every label stays on one line and ends with an ellipsis when the place is too narrow; the marks and the clock stay whole.
+Every label stays on one line and ends with an ellipsis when the place is too narrow, and the pointer over a cut label shows it whole as the native `title`; the marks and the clock stay whole.
 
 ## Example
 

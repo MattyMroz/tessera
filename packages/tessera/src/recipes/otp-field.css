@@ -145,6 +145,11 @@
       transition-delay: var(--_turn);
     }
 
+    &[data-status='verified'][data-variant='cells'] [data-slot='cell']:has(> [data-slot='input']:focus-visible),
+    &[data-status='verified'][data-variant='field'] > [data-slot='part']:has([data-slot='input']:focus-visible) {
+      outline-color: var(--ts-color-success);
+    }
+
     &[data-status='verified'] [data-slot='cell'][data-filled] > [data-slot='digit'] {
       opacity: 0;
       transition: opacity var(--ts-motion-duration-press-in) var(--ts-motion-ease-out);

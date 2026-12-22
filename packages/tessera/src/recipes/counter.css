@@ -1,2 +1,28 @@
 @layer components {
+  [data-recipe='counter'] {
+    position: relative;
+    font-variant-numeric: tabular-nums;
+    white-space: pre;
+
+    & > [data-slot='text'] {
+      position: absolute;
+      inset: 0;
+      overflow: clip;
+      opacity: 0;
+    }
+
+    & > [data-slot='digits'] {
+      user-select: none;
+    }
+
+    & [data-slot='digit'] {
+      position: relative;
+    }
+
+    & [data-slot='leaving'] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+    }
+  }
 }

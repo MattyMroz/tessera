@@ -32,6 +32,10 @@
     flex: none;
   }
 
+  [data-component='date-field'] [data-slot='time'] {
+    display: inline-grid;
+  }
+
   [data-component='date-field'][data-variant='panel'] {
     display: flex;
     flex-direction: column;

@@ -365,6 +365,7 @@ test('shows the cursor of the platform on controls and rows, the default one on 
 test('holds a short click pressed until the press hold of the engine has passed', async ({ page }) => {
   const button = solid(page)
   const pressedAfterRelease = await button.evaluate((element) => {
+    element.getBoundingClientRect()
     element.dispatchEvent(new PointerEvent('pointerdown', { button: 0, bubbles: true }))
     window.dispatchEvent(new PointerEvent('pointerup', { button: 0 }))
     return element.hasAttribute('data-pressing')

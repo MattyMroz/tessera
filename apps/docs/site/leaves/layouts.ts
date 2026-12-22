@@ -28,9 +28,10 @@ export const LAYOUTS = {
   ),
   write: layout(split('window', 'columns', [0.18, 0.5, 0.32], [leaf('pages', ['pages']), canvas, leaf('notes', ['notes'])])),
   review: layout(
-    split('window', 'rows', [0.72, 0.28], [
-      split('top', 'columns', [0.76, 0.24], [canvas, leaf('notes', ['notes', 'properties', 'history'])]),
+    split('window', 'columns', [0.2, 0.56, 0.24], [
       leaf('pages', ['pages']),
+      split('middle', 'rows', [0.7, 0.3], [canvas, leaf('notes', ['notes'])]),
+      leaf('history', ['history', 'properties', 'layers']),
     ]),
   ),
 } as const

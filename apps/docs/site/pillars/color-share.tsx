@@ -5,11 +5,11 @@ import { Text } from '@mattymroz/tessera/text'
 import { mangashift } from '@mattymroz/tessera/theme/mangashift'
 import type { Choices } from '@mattymroz/tessera/theme/theme'
 import { useTheme } from '@mattymroz/tessera/theme/use-theme'
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useState } from 'react'
 import { Bullets } from '../page-parts'
 import { Bench } from './bench'
 import { ACCENT_USES, NOW, type Draft } from './color-drafts'
-import { accentShare, shownShare } from './color-measure'
+import { shownShare, useAccentShare } from './color-measure'
 import { LibraryScene, type Dose } from './color-scenes'
 import { ColorScope, usePageMode } from './color-scope'
 import { Scope } from './paint'
@@ -17,7 +17,6 @@ import { Steps } from './steps'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const SETTLED = 300
 const MOST = 0.1
 const COLORED: Choices['accent'] = 'violet'
 
@@ -38,37 +37,11 @@ const PLACES = [
   { title: 'Here it never goes', items: ['A header, a side panel or a whole card.', 'A stripe along the side of a row or a card.', 'A sentence or a description.', 'A row of icons.', 'A second button next to the main one.'] },
 ] as const
 
-// ── Reading ───────────────────────────────────────────────────────────────────
+// ── Share ─────────────────────────────────────────────────────────────────────
 
-export function useSampleAccent(): Choices['accent'] {
+export function useSampleAccent(): Choices['accent'] | undefined {
   const { choices } = useTheme(mangashift)
-  return choices.accent === 'contrast' ? COLORED : choices.accent
-}
-
-export function useAccentShare(host: RefObject<HTMLElement | null>): number | undefined {
-  const [share, setShare] = useState<number>()
-
-  useEffect(() => {
-    const element = host.current
-    if (!element) return
-    let timer = 0
-    const read = () => {
-      window.clearTimeout(timer)
-      timer = window.setTimeout(() => setShare(accentShare(element)), SETTLED)
-    }
-    const resized = new ResizeObserver(read)
-    const changed = new MutationObserver(read)
-    resized.observe(element)
-    changed.observe(element, { attributes: true, subtree: true })
-    changed.observe(document.documentElement, { attributes: true })
-    return () => {
-      window.clearTimeout(timer)
-      resized.disconnect()
-      changed.disconnect()
-    }
-  }, [host])
-
-  return share
+  return choices.accent === 'contrast' ? COLORED : undefined
 }
 
 export function ShareOfAccent({ share }: { readonly share: number | undefined }) {
@@ -90,8 +63,7 @@ export function ShareOfAccent({ share }: { readonly share: number | undefined })
 export function ColorShare() {
   const mode = usePageMode()
   const accent = useSampleAccent()
-  const host = useRef<HTMLDivElement>(null)
-  const share = useAccentShare(host)
+  const [probe, share] = useAccentShare()
   const [step, setStep] = useState(FIRST_SHOWN)
   const { draft, dose, gray } = PORTIONS[step] ?? PORTIONS[0]
 
@@ -100,10 +72,11 @@ export function ColorShare() {
       <Bench
         drawing={
           <Scope className="overflow-clip" paint={{ borderRadius: '--ts-space-card', boxShadow: '--ts-depth-base-shadow' }}>
-            <ColorScope ref={host} mode={mode} accent={gray ? 'contrast' : accent} values={draft.values} data-recipe="surface" data-variant="page">
+            <ColorScope mode={mode} accent={gray ? 'contrast' : accent} values={draft.values} data-recipe="surface" data-variant="page">
               <Scope values={draft.inner}>
                 <LibraryScene name="how much accent" dose={dose} />
               </Scope>
+              {probe}
             </ColorScope>
           </Scope>
         }

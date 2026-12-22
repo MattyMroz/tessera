@@ -474,8 +474,8 @@ async function countOf(page: Page, captured: readonly CapturedLayer[]): Promise<
 
 const BLOCKED = ":disabled, [data-disabled], [aria-disabled='true'], [aria-busy='true']"
 const ANCHOR = "[aria-haspopup], [aria-expanded], [data-popup-open], [data-tooltip-trigger]"
-const BUTTON_KIND = "[data-recipe='control']:is(button:not([role]), button[role='combobox'], button[role='gridcell'], [role='button'], [data-slot='box'], [data-slot='track'], a[href]:not([role])):not([data-variant='field'])"
-const PILL_KIND = ":has(> [data-recipe='indicator']) > [data-recipe='control']:is([role='radio'], [role='tab'], [role='menuitem']), [data-recipe='row'][role='menuitem'], [data-recipe='row']:is(a[href], button)"
+const BUTTON_KIND = "[data-recipe='control']:is(button:not([role]), button[role='combobox'], [role='button'], [data-slot='box'], [data-slot='track'], a[href]:not([role])):not([data-variant='field'])"
+const PILL_KIND = ":has(> [data-recipe='indicator']) > [data-recipe='control']:is([role='radio'], [role='tab'], [role='menuitem']), [data-recipe='control'][role='gridcell'], [data-recipe='row'][role='menuitem'], [data-recipe='row']:is(a[href], button)"
 
 export const FORM_PROXY = "input[aria-hidden='true'][tabindex='-1']"
 

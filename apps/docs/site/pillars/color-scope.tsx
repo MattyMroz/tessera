@@ -45,6 +45,6 @@ export function ColorScope({ mode, accent, values, ...div }: ColorScopeProps) {
   const { choices } = useTheme(mangashift)
   const chosen = accent ?? choices.accent
   const named = THEME_CONFIG.axes.accent.some((name) => name === chosen)
-  const style = { colorScheme: mode, ...NO_TRIAL, ...(!named && { [THEME_CONFIG.accentInput]: chosen }), ...values }
+  const style = { colorScheme: mode, ...NO_TRIAL, ...(accent !== undefined && !named && { [THEME_CONFIG.accentInput]: accent }), ...values }
   return <div {...div} data-mode={mode} data-accent={named ? chosen : THEME_CONFIG.customAccent} data-neutral={choices.neutral} style={style as CSSProperties} />
 }

@@ -1,2 +1,70 @@
 @layer components {
+  [data-component='dropzone'][data-variant='area'] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ts-space-card);
+  }
+
+  [data-component='dropzone'][data-variant='row'] {
+    display: flex;
+    align-items: center;
+    gap: var(--ts-space-card);
+  }
+
+  [data-component='dropzone'] > [data-slot='text'] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ts-space-inset);
+  }
+
+  [data-component='dropzone'][data-variant='row'] > [data-slot='text'] {
+    flex: 1 1 0;
+    align-items: flex-start;
+  }
+
+  [data-component='dropzone'][data-dropzone='files'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ts-space-card);
+  }
+
+  [data-component='dropzone'][data-layout='grid'] {
+    flex-flow: row wrap;
+  }
+
+  [data-component='dropzone'] > [data-slot='file'] {
+    display: flex;
+    align-items: center;
+    gap: var(--ts-space-group);
+  }
+
+  [data-component='dropzone'][data-layout='grid'] > [data-slot='file'] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  [data-component='dropzone'] > [data-slot='file'] > [data-slot='lines'] {
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+  }
+
+  [data-component='dropzone'] [data-slot='lines'] > [data-slot='name'] {
+    display: flex;
+    align-items: center;
+  }
+
+  [data-component='dropzone'] [data-slot='lines'] > [data-slot='state'] {
+    display: flex;
+    align-items: center;
+    gap: var(--ts-space-group);
+  }
+
+  [data-component='dropzone'] > [data-slot='file'] > [data-slot='tools'] {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+  }
 }

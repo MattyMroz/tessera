@@ -2,10 +2,9 @@
 
 import { Button } from '@mattymroz/tessera/button'
 import { Field, FieldLabel } from '@mattymroz/tessera/field'
+import { Item, ItemList } from '@mattymroz/tessera/item'
 import { NumberField } from '@mattymroz/tessera/number-field'
 import { ScrollArea } from '@mattymroz/tessera/scroll-area'
-import { Pill } from '@mattymroz/tessera/sliding/pill-element'
-import { usePill } from '@mattymroz/tessera/sliding/pill'
 import { Slider } from '@mattymroz/tessera/slider'
 import { Switch } from '@mattymroz/tessera/switch'
 import { Text } from '@mattymroz/tessera/text'
@@ -18,13 +17,11 @@ import FolderOpen from 'lucide-react/icons/folder-open'
 import ImageIcon from 'lucide-react/icons/image'
 import PanelTop from 'lucide-react/icons/panel-top'
 import Type from 'lucide-react/icons/type'
-import { useLayoutEffect, useRef, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { PAGES, useIssue } from './issue'
 import { PageArt } from './page-art'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
-
-const PAGE = 'button'
 
 const LAYERS = [
   {
@@ -92,48 +89,13 @@ function Form({ label, children }: { readonly label: string; readonly children: 
 
 export function PagesPane() {
   const { number, showPage } = useIssue()
-  const list = useRef<HTMLDivElement>(null)
-  const { container: chosenIn, pill: chosen, select: choose } = usePill({ axis: 'x', items: PAGE })
-  const { container: hoverIn, pill: hover, select: point } = usePill({ axis: 'x', items: PAGE, hover: true })
-
-  useLayoutEffect(() => {
-    const current = list.current?.querySelector<HTMLElement>('[aria-current="page"]') ?? null
-    choose(current, null)
-    point(null, current)
-  })
-
   return (
     <List label="Pages">
-      <div
-        ref={(node) => {
-          list.current = node
-          chosenIn(node)
-          hoverIn(node)
-        }}
-        className="grid grid-cols-[repeat(auto-fill,minmax(72px,1fr))] gap-inset"
-      >
-        <Pill variant="hover" pill={hover} />
-        <Pill variant="active" pill={chosen} />
+      <ItemList aria-label="Pages">
         {PAGES.map(({ id, title, kind }, index) => (
-          <button
-            key={id}
-            type="button"
-            aria-label={`Page ${index + 1}, ${title}`}
-            aria-current={number === index + 1 ? 'page' : undefined}
-            data-recipe="surface"
-            data-surface="bar"
-            data-focus="inset"
-            onClick={() => showPage(index + 1)}
-          >
-            <span className="flex flex-col items-center gap-inset p-group">
-              <PageArt kind={kind} />
-              <Text variant="description" numeric>
-                {index + 1}
-              </Text>
-            </span>
-          </button>
+          <Item key={id} media={<PageArt kind={kind} />} title={title} description={`Page ${index + 1}`} current={number === index + 1} onClick={() => showPage(index + 1)} />
         ))}
-      </div>
+      </ItemList>
     </List>
   )
 }

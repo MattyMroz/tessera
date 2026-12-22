@@ -117,7 +117,7 @@
     --ts-shape-track: calc(var(--ts-size-track-block) / 2);
     --ts-shape-thumb: calc(var(--ts-size-thumb) / 2);
     --ts-shape-arrow-turn: 90deg;
-    --ts-shape-folder: min(var(--_ts-shape-side-radius), round(var(--ts-size-height) / 3, 1px));
+    --ts-shape-folder: min(var(--_ts-shape-side-radius), round(var(--ts-size-height) * 5 / 14, 1px));
     --ts-shape-folder-inner: max(0px, var(--ts-shape-folder) - var(--ts-size-wrap));
     --ts-shape-foot: calc(var(--ts-shape-folder) + var(--ts-shape-stroke));
     --_ts-shape-foot-line:

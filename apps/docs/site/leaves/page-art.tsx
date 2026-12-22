@@ -76,7 +76,7 @@ const DRAWINGS: Readonly<Record<PageKind, ReactNode>> = {
 
 export function PageArt({ kind }: { readonly kind: PageKind }) {
   return (
-    <svg viewBox="0 0 60 80" fill="currentColor" aria-hidden="true" className="block w-full">
+    <svg viewBox="0 0 60 80" fill="currentColor" aria-hidden="true" className="block h-full">
       <rect width="60" height="80" rx="3" opacity="0.05" />
       {DRAWINGS[kind]}
     </svg>

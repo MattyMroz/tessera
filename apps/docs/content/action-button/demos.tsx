@@ -5,6 +5,7 @@ import { Card, CardActions, CardHeader } from '@mattymroz/tessera/card'
 import { Field, FieldLabel } from '@mattymroz/tessera/field'
 import { Input } from '@mattymroz/tessera/input'
 import { Item, ItemList } from '@mattymroz/tessera/item'
+import { OtpField } from '@mattymroz/tessera/otp-field'
 import { Text } from '@mattymroz/tessera/text'
 import { Tooltip } from '@mattymroz/tessera/tooltip'
 import Copy from 'lucide-react/icons/copy'
@@ -12,6 +13,7 @@ import Trash2 from 'lucide-react/icons/trash-2'
 import { useRef, useState } from 'react'
 
 const ADDRESS = 'https://trips.example/lisbon'
+const PIN = '1234'
 const DAYS = 7
 const KEYS = [
   { name: 'Production', value: 'live_8f2c71e9a641d0' },
@@ -178,26 +180,25 @@ export function Retry() {
 
 export function FromOutside() {
   const [state, setState] = useState<ActionState>('idle')
-  const invite = async () => {
+  const [pin, setPin] = useState('')
+  const unlock = async () => {
     setState('working')
     await wait(1400)
-    setState('done')
+    setState(pin === PIN ? 'done' : 'failed')
     await wait(1600)
     setState('idle')
   }
   return (
     <form
-      className="flex w-full max-w-80 gap-group"
+      className="flex flex-wrap items-center justify-center gap-group"
       onSubmit={(event) => {
         event.preventDefault()
-        void invite()
+        void unlock()
       }}
     >
-      <div className="grid flex-1">
-        <Input aria-label="E-mail to invite" type="email" required defaultValue="anna@example.com" />
-      </div>
-      <ActionButton type="submit" variant="solid" state={state} workingLabel="Sending" doneLabel="Sent" failedLabel="Try again">
-        Invite
+      <OtpField mask length={4} aria-label="PIN" cellLabel={(place, length) => `Digit ${place} of ${length}`} value={pin} onValueChange={setPin} />
+      <ActionButton type="submit" variant="solid" state={state} workingLabel="Checking" doneLabel="Unlocked" failedLabel="Wrong PIN">
+        Unlock
       </ActionButton>
     </form>
   )

@@ -2,6 +2,7 @@
 
 import { distance, linearOfBytes, type Linear } from '@mattymroz/tessera/theme/color-math'
 import { comparisonsOf, differenceOf, type ColorPair } from '@mattymroz/tessera/theme/color-spec'
+import type { Choices } from '@mattymroz/tessera/theme/theme'
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { ColorScope, type Mode } from './color-scope'
 
@@ -11,11 +12,14 @@ export type Difference = { readonly value: number; readonly on: string }
 
 export type Differences = ReadonlyMap<string, Difference>
 
-type Read<T> = (host: HTMLElement) => T
+type Read<T> = (probe: HTMLElement) => T
 
 // ── Paint ─────────────────────────────────────────────────────────────────────
 
+type Shelf = { readonly element: HTMLElement; readonly samples: Map<string, HTMLElement> }
+
 const PIXEL = [0, 0, 1, 1] as const
+const shelves = new WeakMap<HTMLElement, Shelf>()
 
 function brushOf(document: Document): CanvasRenderingContext2D {
   const canvas = document.createElement('canvas')
@@ -26,24 +30,30 @@ function brushOf(document: Document): CanvasRenderingContext2D {
   return brush
 }
 
-function computedIn(host: HTMLElement, layers: Iterable<string>): ReadonlyMap<string, string> {
-  const shelf = host.ownerDocument.createElement('div')
-  const probes = new Map<string, HTMLElement>()
-  shelf.hidden = true
-  for (const layer of layers) {
-    const probe = host.ownerDocument.createElement('i')
-    probe.style.backgroundColor = layer
-    shelf.append(probe)
-    probes.set(layer, probe)
-  }
-  host.append(shelf)
-  const colors = new Map(Array.from(probes, ([layer, probe]) => [layer, getComputedStyle(probe).backgroundColor]))
-  shelf.remove()
-  return colors
+function shelfIn(host: HTMLElement): Shelf {
+  const { element, samples } = shelves.get(host) ?? { element: host.ownerDocument.createElement('div'), samples: new Map<string, HTMLElement>() }
+  element.hidden = true
+  if (element.parentElement !== host) host.append(element)
+  const shelf = { element, samples }
+  shelves.set(host, shelf)
+  return shelf
+}
+
+function samplesIn(host: HTMLElement, layers: Iterable<string>): readonly (readonly [layer: string, sample: HTMLElement])[] {
+  const { element, samples } = shelfIn(host)
+  return Array.from(layers, (layer) => {
+    const sample = samples.get(layer) ?? host.ownerDocument.createElement('i')
+    if (!samples.has(layer)) {
+      sample.style.backgroundColor = layer
+      element.append(sample)
+      samples.set(layer, sample)
+    }
+    return [layer, sample] as const
+  })
 }
 
 export function paintsIn(host: HTMLElement, stacks: readonly (readonly string[])[]): readonly Linear[] {
-  const colors = computedIn(host, new Set(stacks.flat()))
+  const colors = new Map(samplesIn(host, new Set(stacks.flat())).map(([layer, sample]) => [layer, getComputedStyle(sample).backgroundColor]))
   const brush = brushOf(host.ownerDocument)
   return stacks.map((layers) => {
     for (const layer of layers.toReversed()) {
@@ -54,13 +64,12 @@ export function paintsIn(host: HTMLElement, stacks: readonly (readonly string[])
   })
 }
 
-export function differencesIn(host: HTMLElement, pairs: readonly ColorPair[]): Differences {
+export function differencesIn(probe: HTMLElement, pairs: readonly ColorPair[]): Differences {
   const comparisons = pairs.flatMap((pair) => comparisonsOf(pair).map((comparison) => ({ ...comparison, pair })))
-  const fronts = paintsIn(host, comparisons.map(({ front }) => front))
-  const grounds = paintsIn(host, comparisons.map(({ ground }) => ground))
+  const paints = paintsIn(probe, comparisons.flatMap(({ front, ground }) => [front, ground]))
   const lowest = new Map<string, Difference>()
   for (const [index, { pair, on }] of comparisons.entries()) {
-    const [front, ground] = [fronts[index], grounds[index]]
+    const [front, ground] = [paints[index * 2], paints[index * 2 + 1]]
     if (!front || !ground) continue
     const value = differenceOf(pair.kind, front, ground)
     if (value < (lowest.get(pair.name)?.value ?? Infinity)) lowest.set(pair.name, { value, on })
@@ -82,9 +91,9 @@ function areaOf({ left, top, right, bottom }: Box): number {
   return Math.max(0, right - left) * Math.max(0, bottom - top)
 }
 
-function strengthIn(host: HTMLElement): (color: string) => number {
-  const brush = brushOf(host.ownerDocument)
-  const [accent = [0, 0, 0]] = paintsIn(host, [['var(--ts-color-tint)']])
+function strengthIn(probe: HTMLElement): (color: string) => number {
+  const brush = brushOf(probe.ownerDocument)
+  const [accent = [0, 0, 0]] = paintsIn(probe, [['var(--ts-color-tint)']])
   const known = new Map<string, number>()
   return (color) => {
     const before = known.get(color)
@@ -99,8 +108,10 @@ function strengthIn(host: HTMLElement): (color: string) => number {
   }
 }
 
-export function accentShare(host: HTMLElement): number {
-  const strengthOf = strengthIn(host)
+export function accentShare(probe: HTMLElement): number {
+  const scene = probe.parentElement
+  if (!scene) return 0
+  const strengthOf = strengthIn(probe)
   const inked = (element: Element, seen: number, frame: Box): number => {
     const style = getComputedStyle(element)
     const own = seen * Number(style.opacity)
@@ -110,8 +121,8 @@ export function accentShare(host: HTMLElement): number {
     const inside = style.overflowX === 'visible' ? frame : box
     return Array.from(element.children).reduce((sum, child) => sum + inked(child, own, inside), areaOf(box) * plate * own)
   }
-  const frame = host.getBoundingClientRect()
-  return inked(host, 1, frame) / areaOf(frame)
+  const frame = scene.getBoundingClientRect()
+  return inked(scene, 1, frame) / areaOf(frame)
 }
 
 // ── Words ─────────────────────────────────────────────────────────────────────
@@ -133,14 +144,82 @@ export function shownShare(share: number): string {
 
 const WATCHED = { attributeFilter: ['data-mode', 'data-accent', 'data-neutral', 'style'] }
 
-function watchColors(hosts: readonly HTMLElement[], run: () => void): () => void {
-  const first = window.setTimeout(run)
-  const watcher = new MutationObserver(run)
-  for (const host of [document.documentElement, ...hosts]) watcher.observe(host, WATCHED)
-  return () => {
-    window.clearTimeout(first)
-    watcher.disconnect()
+type Queue = { readonly add: (run: () => void, wait?: number) => void; readonly drop: (run: () => void) => void }
+
+function queueOf(settled: number): Queue {
+  const waiting = new Set<() => void>()
+  const timer = { id: 0 }
+  return {
+    add: (run, wait = settled) => {
+      waiting.add(run)
+      window.clearTimeout(timer.id)
+      timer.id = window.setTimeout(() => {
+        const runs = [...waiting]
+        waiting.clear()
+        for (const next of runs) next()
+      }, wait)
+    },
+    drop: (run) => waiting.delete(run),
   }
+}
+
+const COLORS = queueOf(120)
+const MOVES = queueOf(300)
+
+function withAncestors(element: HTMLElement): readonly HTMLElement[] {
+  return element.parentElement ? [element, ...withAncestors(element.parentElement)] : [element]
+}
+
+function watchColors(probes: readonly HTMLElement[], run: () => void): () => void {
+  const watcher = new MutationObserver(() => COLORS.add(run))
+  for (const element of new Set(probes.flatMap(withAncestors))) watcher.observe(element, WATCHED)
+  COLORS.add(run, 0)
+  return () => {
+    watcher.disconnect()
+    COLORS.drop(run)
+  }
+}
+
+function watchScene(probe: HTMLElement, run: () => void): () => void {
+  const again = () => MOVES.add(run)
+  const watcher = new MutationObserver(again)
+  const resized = new ResizeObserver(again)
+  for (const element of withAncestors(probe)) watcher.observe(element, WATCHED)
+  if (probe.parentElement) {
+    watcher.observe(probe.parentElement, { attributes: true, subtree: true })
+    resized.observe(probe.parentElement)
+  }
+  return () => {
+    watcher.disconnect()
+    resized.disconnect()
+    MOVES.drop(run)
+  }
+}
+
+export function useColorProbe<T>(read: Read<T>): readonly [probe: ReactNode, reading: T | undefined] {
+  const probe = useRef<HTMLSpanElement>(null)
+  const [reading, setReading] = useState<T>()
+
+  useEffect(() => {
+    const element = probe.current
+    if (!element) return
+    return watchColors([element], () => setReading(read(element)))
+  }, [read])
+
+  return [<span key="probe" ref={probe} hidden />, reading]
+}
+
+export function useAccentShare(): readonly [probe: ReactNode, share: number | undefined] {
+  const probe = useRef<HTMLSpanElement>(null)
+  const [share, setShare] = useState<number>()
+
+  useEffect(() => {
+    const element = probe.current
+    if (!element) return
+    return watchScene(element, () => setShare(accentShare(element)))
+  }, [])
+
+  return [<span key="probe" ref={probe} hidden />, share]
 }
 
 export function useColorReading<T>(host: RefObject<HTMLElement | null>, read: Read<T>): T | undefined {
@@ -155,7 +234,7 @@ export function useColorReading<T>(host: RefObject<HTMLElement | null>, read: Re
   return reading
 }
 
-export function useBothModes<T>(read: Read<T>): readonly [probes: ReactNode, readings: Readonly<Record<Mode, T>> | undefined] {
+export function useBothModes<T>(read: Read<T>, accent?: Choices['accent']): readonly [probes: ReactNode, readings: Readonly<Record<Mode, T>> | undefined] {
   const light = useRef<HTMLDivElement>(null)
   const dark = useRef<HTMLDivElement>(null)
   const [readings, setReadings] = useState<Readonly<Record<Mode, T>>>()
@@ -168,8 +247,8 @@ export function useBothModes<T>(read: Read<T>): readonly [probes: ReactNode, rea
 
   const probes = (
     <>
-      <ColorScope ref={light} mode="light" hidden />
-      <ColorScope ref={dark} mode="dark" hidden />
+      <ColorScope ref={light} mode="light" accent={accent} hidden />
+      <ColorScope ref={dark} mode="dark" accent={accent} hidden />
     </>
   )
   return [probes, readings]

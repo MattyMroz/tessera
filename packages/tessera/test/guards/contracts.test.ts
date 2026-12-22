@@ -449,6 +449,7 @@ it('gives every component a section on the edges screen', () => {
 
 const TIME_CONSTANTS = [
   'HOLD_PACE',
+  'TOO_OFTEN',
   'SAMPLE_STEP',
   'SUBMENU_REST',
   'TOOLTIP_OPEN_DELAY',

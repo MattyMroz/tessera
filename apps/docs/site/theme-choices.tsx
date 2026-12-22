@@ -2,21 +2,18 @@
 
 import { Button } from '@mattymroz/tessera/button'
 import { Slider } from '@mattymroz/tessera/slider'
-import { Swatch, SwatchGroup } from '@mattymroz/tessera/swatch'
 import { Text } from '@mattymroz/tessera/text'
-import { ACCENT_COLORS } from '@mattymroz/tessera/theme/accents'
 import { mangashift } from '@mattymroz/tessera/theme/mangashift'
-import { isAccentColor, THEME_CONFIG, type Axis, type Choices } from '@mattymroz/tessera/theme/theme'
+import { THEME_CONFIG, type Axis, type Choices } from '@mattymroz/tessera/theme/theme'
 import { useTheme } from '@mattymroz/tessera/theme/use-theme'
 import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
 import { useEffect, type ReactNode } from 'react'
-import { OwnColor } from './pillars/color-own'
+import { AccentRow, FIRST_OWN, isNamedAccent } from './pillars/color-own'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const STILL = { 'data-size': 'lg', 'data-density': 'compact' } as const
-const HEX = /^#[\da-f]{6}$/i
-const remembered = { color: '#ff5c35' }
+const remembered: { color: string } = { color: FIRST_OWN }
 
 // ── Choices ───────────────────────────────────────────────────────────────────
 
@@ -57,7 +54,7 @@ function isChoice<A extends Axis>(axis: A, value: string): value is Choices[A] {
 
 function accentName(accent: Choices['accent']): string {
   if (accent === 'contrast') return 'Black and white'
-  return Object.hasOwn(ACCENT_COLORS, accent) ? valueName('accent', accent) : 'Your own'
+  return isNamedAccent(accent) ? valueName('accent', accent) : 'Your own'
 }
 
 function Choice({ name, note, children }: { readonly name: string; readonly note?: string | undefined; readonly children: ReactNode }) {
@@ -76,27 +73,21 @@ function Choice({ name, note, children }: { readonly name: string; readonly note
   )
 }
 
+const wholePage = () => document.documentElement
+
 export function AccentChoice() {
   const { choices, setChoice } = useTheme(mangashift)
-  const own = HEX.test(choices.accent) ? choices.accent : undefined
-  const pick = (accent: string) => {
-    if (isChoice('accent', accent) || isAccentColor(accent)) setChoice('accent', accent)
-  }
+  const { accent } = choices
+  const own = isNamedAccent(accent) || accent === THEME_CONFIG.customAccent ? undefined : accent
 
   useEffect(() => {
     if (own !== undefined) remembered.color = own
   }, [own])
 
   return (
-    <Choice name="Accent" note={accentName(choices.accent)}>
-      <div className="max-w-70">
-        <SwatchGroup aria-label="Accent" value={choices.accent} onValueChange={pick}>
-          {Object.entries(ACCENT_COLORS).map(([accent, color]) => (
-            <Swatch key={accent} value={accent} color={color} aria-label={accent} />
-          ))}
-        </SwatchGroup>
-      </div>
-      <OwnColor color={own ?? remembered.color} chosen={own !== undefined} onChoose={pick} />
+    <Choice name="Accent" note={accentName(accent)}>
+      <AccentRow label="Accent" accent={accent} own={own ?? remembered.color} painted={wholePage} onChoose={(chosen) => setChoice('accent', chosen)} />
+      <Text variant="description">The last dot takes any color.</Text>
     </Choice>
   )
 }

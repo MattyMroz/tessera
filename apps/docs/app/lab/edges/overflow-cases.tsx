@@ -16,6 +16,7 @@ import { ColorPicker } from '@mattymroz/tessera/color-picker'
 import { Combobox, ComboboxContent, ComboboxInput } from '@mattymroz/tessera/combobox'
 import { Command } from '@mattymroz/tessera/command'
 import { ContextMenu, ContextMenuArea, ContextMenuContent } from '@mattymroz/tessera/context-menu'
+import { DateField } from '@mattymroz/tessera/date-field'
 import { Dialog, DialogPopup, DialogTitle, DialogTrigger } from '@mattymroz/tessera/dialog'
 import { EmptyState } from '@mattymroz/tessera/empty-state'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@mattymroz/tessera/field'
@@ -30,6 +31,7 @@ import { Menubar, MenubarMenu } from '@mattymroz/tessera/menubar'
 import { LevelField, Meter } from '@mattymroz/tessera/meter'
 import { Nav, NavItem } from '@mattymroz/tessera/nav'
 import { NumberField } from '@mattymroz/tessera/number-field'
+import { OtpField } from '@mattymroz/tessera/otp-field'
 import { Pagination } from '@mattymroz/tessera/pagination'
 import { Popover, PopoverPopup, PopoverTitle, PopoverTrigger } from '@mattymroz/tessera/popover'
 import { PreviewCard, PreviewCardHeader } from '@mattymroz/tessera/preview-card'
@@ -38,6 +40,7 @@ import { ProgressRing } from '@mattymroz/tessera/progress-ring'
 import { Radio, RadioGroup } from '@mattymroz/tessera/radio'
 import { Rating } from '@mattymroz/tessera/rating'
 import { ScrollArea } from '@mattymroz/tessera/scroll-area'
+import { SearchField } from '@mattymroz/tessera/search-field'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@mattymroz/tessera/select'
 import { Separator } from '@mattymroz/tessera/separator'
 import { Sheet, SheetActions, SheetClose, SheetDescription, SheetPopup, SheetTitle, SheetTrigger } from '@mattymroz/tessera/sheet'
@@ -134,7 +137,25 @@ const INPUTS: readonly OverflowCase[] = [
   ],
   ['input', (text) => <Input aria-label="Long value" defaultValue={text} start={<Link />} />],
   ['textarea', (text) => <Textarea aria-label="Long notes" defaultValue={text} limit={40} resizable resizeLabel="Drag to resize" />],
+  [
+    'search-field',
+    (text) => (
+      <>
+        <SearchField aria-label="Long search" placeholder={text} clearLabel="Clear" shortcut="ctrl+9" />
+        <SearchField variant="button" aria-label="Long search with a button" defaultValue={text} clearLabel="Clear" searchLabel="Search" />
+      </>
+    ),
+  ],
   ['number-field', (text) => <NumberField aria-label="Long number" start={text} unit={text} defaultValue={123456789012} />],
+  [
+    'otp-field',
+    (text) => (
+      <>
+        <OtpField aria-label={text} cellLabel={(place, length) => `Digit ${place} of ${length}`} groups={[3, 3]} defaultValue="4817" />
+        <OtpField aria-label={`${text} again`} variant="field" cellLabel={(place, length) => `Digit ${place} of ${length}`} length={8} defaultValue="4817" />
+      </>
+    ),
+  ],
   [
     'select',
     (text) => (
@@ -239,6 +260,15 @@ const INPUTS: readonly OverflowCase[] = [
     ),
   ],
   ['calendar', (text) => <Calendar locale="en-US" labels={{ previous: text, next: text, choose: text }} weekLabel={text} defaultValue="2026-12-24" today="2026-12-22" />],
+  [
+    'date-field',
+    (text) => (
+      <>
+        <DateField aria-label="Long date" locale="en-US" labels={{ open: text, previous: text, next: text, choose: text }} timeLabel={text} defaultValue="2026-12-24T22:48" />
+        <DateField variant="button" aria-label="Long button" placeholder={text} locale="en-US" labels={{ open: text, previous: text, next: text, choose: text }} />
+      </>
+    ),
+  ],
 ]
 
 const NAVIGATION: readonly OverflowCase[] = [

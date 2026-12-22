@@ -1,2 +1,77 @@
 @layer components {
+  [data-recipe='status-dot'] {
+    --_tint: var(--ts-color-label);
+    --_dot: calc(var(--ts-size-rail) + var(--ts-size-rail));
+    max-inline-size: 100%;
+    color: var(--ts-color-label);
+    font-family: var(--ts-type-family-sans);
+    font-size: var(--ts-size-text);
+    line-height: var(--ts-size-leading);
+    white-space: nowrap;
+
+    & > [data-slot='sign'] {
+      position: relative;
+      inline-size: var(--_dot);
+      block-size: var(--_dot);
+    }
+
+    & > [data-slot='sign']::before {
+      content: '';
+      box-sizing: border-box;
+      block-size: 100%;
+      border-radius: var(--ts-shape-control-radius);
+      background: var(--_tint);
+    }
+
+    &[data-variant='ring'] > [data-slot='sign']::before {
+      border: var(--ts-space-segment) solid var(--_tint);
+      background: transparent;
+    }
+
+    &[data-variant='minus'] > [data-slot='sign']::before {
+      block-size: var(--ts-size-rail);
+    }
+
+    &[data-variant='live'] > [data-slot='sign']::after {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--ts-space-segment));
+      border-radius: 100%;
+      background: color-mix(in oklab, var(--_tint) calc(var(--ts-state-tint-border) * 100%), transparent);
+      animation: var(--ts-motion-pulse) var(--ts-motion-loop) linear infinite;
+    }
+
+    & > [data-slot='label'] {
+      min-inline-size: 0;
+      padding-block: var(--ts-size-cap-pad);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-box: trim-both cap alphabetic;
+    }
+
+    &[data-tone='accent'] {
+      --_tint: var(--ts-color-tint);
+    }
+
+    &[data-tone='success'] {
+      --_tint: var(--ts-color-success);
+    }
+
+    &[data-tone='warning'] {
+      --_tint: var(--ts-color-warning);
+    }
+
+    &[data-tone='danger'] {
+      --_tint: var(--ts-color-danger);
+    }
+
+    &[data-tone='info'] {
+      --_tint: var(--ts-color-info);
+    }
+
+    @media (forced-colors: active) {
+      --_tint: canvastext;
+      forced-color-adjust: none;
+    }
+  }
 }

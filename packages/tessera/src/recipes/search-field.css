@@ -57,6 +57,42 @@
     }
   }
 
+  [data-search-field='cap'] {
+    --_rim: var(--ts-size-rail);
+    --_cap: calc(var(--ts-size-step) - var(--_rim) - var(--_rim));
+
+    [data-variant='field'] > [data-slot='icon']:last-child > & {
+      --_side-start: var(--ts-size-gap);
+      --_side-end: var(--ts-size-gap);
+      flex: none;
+      align-self: center;
+      min-width: var(--_cap);
+      height: var(--_cap);
+      margin-inline-end: 0;
+      border-radius: calc(var(--ts-shape-control-radius) - var(--_rim));
+      font-size: max(var(--ts-type-mini-size), min(var(--ts-type-small-size), calc(var(--ts-size-text) - var(--ts-shape-stroke))));
+    }
+
+    & > [data-slot='label'] > [data-slot='sign'] {
+      margin-inline: var(--ts-size-wrap);
+    }
+  }
+
+  [data-search-field='cap'][data-slot='keys'] {
+    display: none;
+
+    @media (hover: hover) {
+      :has(> [data-slot='input']) > [data-slot='icon'] > & {
+        display: inline-flex;
+        transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover);
+      }
+
+      :is(:focus-within, :has(> [data-slot='input']:not(:placeholder-shown))) > [data-slot='icon'] > & {
+        opacity: 0;
+      }
+    }
+  }
+
   [data-search-field='button'][data-slot='clear'] {
     :has(> [data-slot='input']) > [data-slot='icon'] > & {
       transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover), scale var(--ts-motion-duration-press-out) var(--ts-motion-ease-press-out);
@@ -73,7 +109,7 @@
     }
 
     @media (hover: hover) {
-      :has(> [data-slot='input']) > :has(> [data-search-field='keys']) > & {
+      :has(> [data-slot='input']) > :has(> [data-slot='keys']) > & {
         margin-inline-start: calc(var(--_rim) - var(--ts-size-height));
       }
     }
@@ -83,39 +119,6 @@
     --_ink: var(--ts-state-ink);
     --_base: color-mix(in oklab, var(--_ink) calc(var(--_press) * 100%), transparent);
     color: var(--ts-color-secondary-label);
-  }
-
-  [data-search-field='keys'] {
-    --_rim: var(--ts-size-rail);
-    --_cap: calc(var(--ts-size-step) - var(--_rim) - var(--_rim));
-
-    [data-variant='field'] > [data-slot='icon']:last-child > & {
-      --_side-start: var(--ts-size-gap);
-      --_side-end: var(--ts-size-gap);
-      display: none;
-      flex: none;
-      align-self: center;
-      min-width: var(--_cap);
-      height: var(--_cap);
-      margin-inline-end: 0;
-      border-radius: calc(var(--ts-shape-control-radius) - var(--_rim));
-      font-size: max(var(--ts-type-mini-size), min(var(--ts-type-small-size), calc(var(--ts-size-text) - var(--ts-shape-stroke))));
-    }
-
-    & > [data-slot='label'] > [data-slot='sign'] {
-      margin-inline: var(--ts-size-wrap);
-    }
-
-    @media (hover: hover) {
-      [data-variant='field'] > [data-slot='icon']:last-child > & {
-        display: inline-flex;
-        transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover);
-      }
-
-      :is(:focus-within, :has(> [data-slot='input']:not(:placeholder-shown))) > [data-slot='icon'] > & {
-        opacity: 0;
-      }
-    }
   }
 
   [data-search-field='lens'] {

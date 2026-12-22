@@ -1,2 +1,100 @@
 @layer components {
+  [data-recipe='chip-group'] {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+
+    & [data-slot='chips'] {
+      gap: calc(var(--ts-space-inset) + var(--ts-space-segment));
+    }
+
+    & [data-slot='chip'][aria-pressed='true'] {
+      @media (hover: hover) {
+        &:hover:not(:disabled) {
+          --_wash: var(--_ink);
+          --_step: var(--_hover);
+        }
+      }
+
+      &[data-pressing]:not(:disabled) {
+        --_wash: var(--_ink);
+        --_step: var(--_press);
+      }
+
+      &[data-variant='soft'] {
+        --_base: color-mix(in oklab, var(--ts-state-selected-fill-color) calc(var(--ts-state-selected-fill) * 100%), transparent);
+        --_hover: var(--ts-state-rest);
+        --_press: var(--ts-state-hover);
+
+        &:not(:hover, [data-pressing]) {
+          --_wash: var(--_base);
+        }
+      }
+    }
+
+    & [data-slot='chip'] > [data-slot='trail'] {
+      flex: none;
+      color: var(--ts-color-secondary-label);
+      font-weight: var(--ts-type-weight-regular);
+      font-variant-numeric: tabular-nums;
+    }
+
+    & [data-slot='chip'][data-variant='solid'] > [data-slot='trail'] {
+      color: inherit;
+    }
+
+    & [data-slot='chip']:has(> [data-slot='sign']) {
+      --_side-start: var(--ts-shape-control-side-icon);
+    }
+
+    & [data-slot='sign'] > svg {
+      grid-area: 1 / 1;
+      display: block;
+      inline-size: var(--ts-size-icon);
+      block-size: var(--ts-size-icon);
+      stroke-width: var(--ts-size-icon-stroke);
+      transition: opacity var(--ts-motion-duration-press-in) var(--ts-motion-ease-out), scale var(--ts-motion-duration-choice) var(--ts-motion-ease-draw);
+    }
+
+    & [data-slot='sign'] > svg:first-child {
+      color: var(--ts-color-secondary-label);
+    }
+
+    & [aria-pressed='true'] > [data-slot='sign'] > svg:first-child,
+    & [aria-pressed='false'] > [data-slot='sign'] > svg:last-child {
+      opacity: 0;
+      scale: 0;
+    }
+
+    & [data-slot='more'] {
+      color: var(--ts-color-secondary-label);
+    }
+
+    @media (hover: hover) {
+      & [data-slot='more']:hover {
+        color: var(--ts-color-label);
+      }
+    }
+
+    & [data-slot='more'] > [data-slot='icon'] > svg {
+      transition: rotate var(--ts-motion-duration-scene) var(--ts-motion-ease-standard);
+    }
+
+    & [data-slot='more'][aria-expanded='true'] > [data-slot='icon'] > svg {
+      rotate: var(--ts-motion-flip);
+    }
+
+    &[data-layout='line'] {
+      margin-inline: calc(-1 * var(--ts-space-inset));
+      margin-block: calc(-1 * var(--ts-space-inset)) calc(-1 * var(--ts-space-card-small));
+    }
+
+    &[data-layout='line'] [data-slot='chips'] {
+      padding-inline: var(--ts-space-inset);
+      padding-block: var(--ts-space-inset) var(--ts-space-card-small);
+    }
+
+    &[data-layout='line'] [data-slot='chip'] {
+      flex: none;
+    }
+  }
 }

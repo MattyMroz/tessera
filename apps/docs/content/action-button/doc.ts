@@ -40,7 +40,7 @@ export const doc: ComponentDoc = {
   ],
   examples: [
     { demo: 'Retry', title: 'A failure', text: 'When the action throws, the button shows it and a press tries again. onFail gets the error, so the page can say more.' },
-    { demo: 'FromOutside', title: 'State from your page', text: 'With state your page leads the button, here from the submit of a form.' },
+    { demo: 'FromOutside', title: 'State from your page', text: 'With state your page leads the button, here from the submit of a form. The PIN is 1234.' },
     { demo: 'Icons', title: 'Only a mark', text: 'Without children the button is square. aria-label names it and a tooltip shows the name.' },
     { demo: 'Sizes', title: 'Sizes', text: 'The same five sizes as Button. Hold the red ones.' },
   ],

@@ -37,7 +37,7 @@ Every other prop of `Input` reaches the `<input>`: `name`, `placeholder`, `disab
 
 ## Overflow
 
-A long text and a long placeholder end with an ellipsis before the cross. The field is never wider than its parent.
+A long text and a long placeholder end with an ellipsis before the cross. The field is never wider than its parent. The shortcut does not shrink: a field narrower than 120 px has room for two keys at most, and a longer shortcut there is better left out.
 
 ## Example
 

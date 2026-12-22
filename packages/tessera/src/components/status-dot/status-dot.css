@@ -1,2 +1,13 @@
 @layer components {
+  [data-component='status-dot'] {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--ts-size-gap);
+  }
+
+  [data-component='status-dot'] > [data-slot='sign'] {
+    display: grid;
+    align-items: center;
+    flex: none;
+  }
 }
