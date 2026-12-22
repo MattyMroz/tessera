@@ -64,7 +64,15 @@ Nadal wiążące: „Nie rób podwójnych […] tych elementów”; „Dobrze, a
 - NOT CHECKED po ostatnich zmianach: pliki `TIMED` (`LAB_PART=chromium-timed`), `jump.spec.ts`, WebKit.
 - RYZYKO, szybkość: `bun run perf` -> wszystko 1,2 do 2,5 raza wolniej niż ostatni zapis (T3 98 ms zamiast 48, T5 1068 zamiast 515), ale pomiar „not comparable” (inna wersja Chromium) i niestabilny (rozrzut do 129 %, pamięć komputera zajęta w około 90 %). Przed scaleniem: zmierzyć jeszcze raz na spokojnym komputerze razem ze stanem `5955ab6` w tym samym czasie; gdy różnica zostanie, szukać w koszcie stylów (CSS urósł o 40 elementów, selektory `:has`).
 
-### Stan po naprawie (najnowszy, wygrywa z listą niżej)
+### Stan końcowy nocy (najnowszy, wygrywa ze wszystkim niżej)
+
+HEAD `854db6c`. Wszystkie znane czerwone testy przechodzą; w tle biegł ostatni pełny przebieg na ostatecznej wersji, wynik w `<scratchpad>/end-1.log`, `end-2.log`, `end-3.log`.
+
+- Pierwsze kliknięcie na stronie przeliczało style całego dokumentu (atrybut `data-input` na `<html>`); teraz `<html>` ma `data-modality`, którego nie czyta żaden styl, i pilnuje tego test w `contracts.test.ts`.
+- Zmiana motywu jest nadal około dwa razy wolniejsza niż dawniej, bo strona ładuje style wszystkich 87 elementów. Próba na `/lab/components`: wszystkie style 61,7 ms, tylko używane 38,3 ms. PROPOZYCJA dla właściciela (zmienia sposób podłączania biblioteki, więc czeka na jego słowo): osobny plik stylów na element, `base.css` plus `<element>.css`, żeby aplikacja ładowała tylko to, czego używa; `tessera.css` zostaje jako całość.
+- Podgląd właściciela działa jako osobny proces na 4450; po każdej budowie paczki sprawdzić, czy nie zwraca 500.
+
+### Stan po naprawie (starszy)
 
 27 dawnych czerwonych przechodzi, commit `9d961a0`. Pełny przebieg na budowie: 563 zielone, 116 zielonych w `TIMED`, 4 w `jump`; czerwone 5:
 
@@ -120,5 +128,5 @@ Hooki ze standardu `agents` (wzór `C:/Users/MattyMroz/Desktop/PROJECTS/agents/s
 
 ## Następny krok
 
-1. [REKOMENDACJA] Po słowie właściciela: naprawić cztery grupy czerwonych testów (lista wyżej, świeży kontekst jest tani) i zmierzyć szybkość na spokojnym komputerze.
-2. Zbierać jego oceny elementów i wybory wersji; poprawki wracają do filaru albo przepisu.
+1. [REKOMENDACJA] Zbierać oceny właściciela i jego wybory wersji; poprawki wracają do filaru albo przepisu.
+2. Po jego słowie: osobny plik stylów na element, hooki ze standardu `agents`, WebKit, niezależna recenzja, pull request.

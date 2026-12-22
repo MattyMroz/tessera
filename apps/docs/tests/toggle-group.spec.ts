@@ -149,10 +149,10 @@ test('re-renders at most the tab stop and the newly chosen option on the first c
 test('shows the focus ring on the option a typed letter moves to after a click', async ({ page }) => {
   const range = group(page, 'Range (md)')
   await range.getByRole('radio', { name: 'Week' }).click()
-  await expect(page.locator('html')).toHaveAttribute('data-input', 'pointer')
+  await expect(page.locator('html')).toHaveAttribute('data-modality', 'pointer')
   await page.keyboard.press('m')
   await expectChosen(range, 'Month')
-  await expect(page.locator('html')).toHaveAttribute('data-input', 'keyboard')
+  await expect(page.locator('html')).toHaveAttribute('data-modality', 'keyboard')
   expect(await range.getByRole('radio', { name: 'Month' }).evaluate((element) => getComputedStyle(element).outlineStyle)).toBe('solid')
 })
 

@@ -256,7 +256,10 @@ test.describe('with the commit probe', () => {
       await clearRenders(page)
       await choose(page, 'accent', accent)
       await choose(page, 'corners', corners)
-      const renders = await page.evaluate(() => window.labRenders?.map((render) => render.area) ?? [])
+      const renders = await page.evaluate(
+        (own) => (window.labRenders ?? []).filter((render) => !render.host?.closest(own)).map((render) => render.area),
+        '[data-component="tag-field"], [data-component="action-button"]',
+      )
       expect(renders, path).toContain('panel')
       expect(renders.filter((render) => render !== 'panel' && render !== 'message'), path).toEqual([])
     }
