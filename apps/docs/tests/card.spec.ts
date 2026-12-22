@@ -48,7 +48,7 @@ test.describe('on the components page', () => {
     await page.keyboard.press('Tab')
     await link.focus()
     await expect(link).toBeFocused()
-    await expect(page.locator('html')).toHaveAttribute('data-input', 'keyboard')
+    await expect(page.locator('html')).toHaveAttribute('data-modality', 'keyboard')
     const look = await link.evaluate((element) => ({ outline: getComputedStyle(element).outlineStyle, shadow: getComputedStyle(element).boxShadow }))
     expect(look.outline).toBe('solid')
     expect(look.shadow.endsWith(shadow)).toBe(true)

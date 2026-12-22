@@ -64,7 +64,18 @@ Nadal wiążące: „Nie rób podwójnych […] tych elementów”; „Dobrze, a
 - NOT CHECKED po ostatnich zmianach: pliki `TIMED` (`LAB_PART=chromium-timed`), `jump.spec.ts`, WebKit.
 - RYZYKO, szybkość: `bun run perf` -> wszystko 1,2 do 2,5 raza wolniej niż ostatni zapis (T3 98 ms zamiast 48, T5 1068 zamiast 515), ale pomiar „not comparable” (inna wersja Chromium) i niestabilny (rozrzut do 129 %, pamięć komputera zajęta w około 90 %). Przed scaleniem: zmierzyć jeszcze raz na spokojnym komputerze razem ze stanem `5955ab6` w tym samym czasie; gdy różnica zostanie, szukać w koszcie stylów (CSS urósł o 40 elementów, selektory `:has`).
 
-### Naprawa 27 czerwonych: zostało 8 (hook celu kazał ją dokończyć i zmierzyć szybkość od nowa)
+### Stan po naprawie (najnowszy, wygrywa z listą niżej)
+
+27 dawnych czerwonych przechodzi, commit `9d961a0`. Pełny przebieg na budowie: 563 zielone, 116 zielonych w `TIMED`, 4 w `jump`; czerwone 5:
+
+- `edges.spec`, popupy z długim tekstem (jasny, ciemny): przekroczony limit 30 s, bo elementów jest 87; podzielić pętlę na części jak `POPUP_PARTS`.
+- `menu.spec`: po najechaniu i kliknięciu podmenu strzałka w lewo go nie zamyka, gdy fokus stoi na wierszu; dopisać w `MenuSubmenuTrigger` (`menu.tsx`) zamknięcie z klawiatury.
+- `switch.spec`, „paints the thumb”: pomiar pikseli myli się po zmianie barw tła albo kciuk naprawdę stoi do 2,5 piksela obok środka przy 125 i 150 %; obejrzeć na powiększeniu.
+- `button.spec`, „holds a short click”: przeliczenie stylów po wciśnięciu trwa na `/lab/components` ponad 50 ms, więc wciśnięcie gaśnie od razu. To PRAWDZIWY spadek szybkości (potwierdza `bun run perf`), nie błąd testu. Podejrzane selektory `:has()` czytające `[data-pressing]`, `[aria-haspopup]`, `[data-tooltip-trigger]` w `item.css`, `surface.css`, `sidebar`, `field.css`; zmierzyć `SelectorStats` skryptem `<scratchpad>/selector-cost.mjs`.
+
+Podgląd właściciela po każdej budowie paczki zwraca 500: zatrzymać proces na 4450, usunąć `apps/docs/.next/dev` i uruchomić `Start-Process … bun x next dev -p 4450`.
+
+### Naprawa 27 czerwonych: zostało 8 (starszy opis)
 
 Commit `f28e652` ma poprawki do 13 czerwonych; późniejszy plan `batch-16` (testy: linia komórki kodu z jej wysokości, gwiazdki Rating i elementy do 2 px jako niewidoczne) jest niezacommitowany. Pętla: poprawka → `bun run build` → w `apps/docs` `LAB_PORT=4460 bunx playwright test --project=chromium --workers=6 --retries=0 --last-failed` (serwer: `bun tests/serve.ts 4460` w tle). Wynik ostatniego przebiegu: `<scratchpad>/pw-6.txt`. Zostało:
 

@@ -197,11 +197,25 @@ export function MenuSubmenu({ onOpenChange, defaultOpen, ...props }: MenuSubmenu
 
 export type MenuSubmenuTriggerProps = Unstyled<BaseMenu.SubmenuTrigger.Props, 'children' | 'delay' | 'closeDelay' | 'openOnHover'> & Omit<RowContent, 'trail'>
 
-export function MenuSubmenuTrigger({ icon, children, ref, ...props }: MenuSubmenuTriggerProps) {
+export function MenuSubmenuTrigger({ icon, children, ref, onKeyDown, ...props }: MenuSubmenuTriggerProps) {
   const hold = useHost(SubmenuTriggerContext, 'MenuSubmenu', 'MenuSubmenuTrigger')
+  const submenus = useHost(SubmenusContext, 'MenuContent', 'MenuSubmenuTrigger').open
   const { register } = useHost(ScopeContext, 'MenuSubmenu', 'MenuSubmenuTrigger')
   return (
-    <BaseMenu.SubmenuTrigger {...props} ref={composeRefs(ref, hold, register)} openOnHover={false} data-recipe="row">
+    <BaseMenu.SubmenuTrigger
+      {...props}
+      ref={composeRefs(ref, hold, register)}
+      onKeyDown={(event) => {
+        onKeyDown?.(event)
+        const back = event.currentTarget.matches(':dir(rtl)') ? 'ArrowRight' : 'ArrowLeft'
+        if (event.key !== back || event.currentTarget.getAttribute('aria-expanded') !== 'true') return
+        event.preventDefault()
+        event.stopPropagation()
+        submenus.close(event.currentTarget)
+      }}
+      openOnHover={false}
+      data-recipe="row"
+    >
       <Row
         icon={icon}
         trail={

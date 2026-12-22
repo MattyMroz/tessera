@@ -9,6 +9,7 @@ export type ModalityRoot = Pick<Document, 'addEventListener'> & {
 
 export const INPUT_CONFIG = {
   attribute: 'data-input',
+  pageAttribute: 'data-modality',
   focusTarget: '[data-focus]',
   keys: ['Tab', 'Enter', 'Escape', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'PageUp', 'PageDown'],
   textField: 'input, textarea, select, [contenteditable]:not([contenteditable="false"])',
@@ -31,7 +32,7 @@ export function trackInputModality(root: ModalityRoot, config: InputConfig, isNa
   const mark = (modality: InputModality): void => {
     last = modality
     const element = root.documentElement
-    if (element.getAttribute(config.attribute) !== modality) element.setAttribute(config.attribute, modality)
+    if (element.getAttribute(config.pageAttribute) !== modality) element.setAttribute(config.pageAttribute, modality)
     stamp(root.activeElement)
   }
   root.addEventListener('focusin', (event) => stamp(event.target), { capture: true })

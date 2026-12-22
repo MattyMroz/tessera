@@ -84,18 +84,18 @@ describe('trackInputModality', () => {
   it('marks the document with the last input that moved the focus', () => {
     const root = new FakeDocument()
     trackInputModality(root, INPUT_CONFIG, navigates)
-    expect(root.attributes.has(INPUT_CONFIG.attribute)).toBe(false)
+    expect(root.attributes.has(INPUT_CONFIG.pageAttribute)).toBe(false)
 
     root.dispatchEvent(new Event('pointerdown'))
-    expect(root.attributes.get(INPUT_CONFIG.attribute)).toBe('pointer')
+    expect(root.attributes.get(INPUT_CONFIG.pageAttribute)).toBe('pointer')
     root.dispatchEvent(key('Tab'))
-    expect(root.attributes.get(INPUT_CONFIG.attribute)).toBe('keyboard')
+    expect(root.attributes.get(INPUT_CONFIG.pageAttribute)).toBe('keyboard')
     root.dispatchEvent(new Event('pointerdown'))
     root.dispatchEvent(key('a', { target: new FakeElement('input') }))
     root.dispatchEvent(key(' ', { target: new FakeElement('input') }))
-    expect(root.attributes.get(INPUT_CONFIG.attribute)).toBe('pointer')
+    expect(root.attributes.get(INPUT_CONFIG.pageAttribute)).toBe('pointer')
     root.dispatchEvent(key('a', { target: new FakeElement('button') }))
-    expect(root.attributes.get(INPUT_CONFIG.attribute)).toBe('keyboard')
+    expect(root.attributes.get(INPUT_CONFIG.pageAttribute)).toBe('keyboard')
   })
 
   it('marks only the focused control with the input that moved the focus, so the focus ring never restyles the page', () => {
@@ -129,6 +129,6 @@ describe('trackInputModality', () => {
     const detached = new Function(`return [${String(trackInputModality)}, ${String(navigates)}]`)()
     detached[0](root, INPUT_CONFIG, detached[1])
     root.dispatchEvent(key('ArrowDown'))
-    expect(root.attributes.get(INPUT_CONFIG.attribute)).toBe('keyboard')
+    expect(root.attributes.get(INPUT_CONFIG.pageAttribute)).toBe('keyboard')
   })
 })

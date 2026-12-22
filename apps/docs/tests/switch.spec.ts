@@ -119,12 +119,12 @@ test('keeps the thumb three quarters of the track with one inset on every side a
   }
 })
 
-test('paints the thumb in the middle of its end of the track at every browser zoom', async ({ browser, browserName }) => {
+test('paints the thumb in the middle of its end of the track at every browser zoom', async ({ playwright, baseURL, browserName }) => {
   test.skip(browserName !== 'chromium', 'WebKit paints the edges of the thumb and the track up to one device pixel apart at fractional zooms; docs/decisions/e3-choices.md, Switch in WebKit')
   const misses: string[] = []
   for (const zoom of ZOOMS) {
-    const context = await browser.newContext({ viewport: VIEWPORT, deviceScaleFactor: zoom })
-    const page = await context.newPage()
+    const zoomed = await playwright.chromium.launch({ args: [`--force-device-scale-factor=${zoom}`] })
+    const page = await zoomed.newPage({ baseURL: baseURL ?? '', viewport: VIEWPORT, deviceScaleFactor: zoom })
     await visit(page, '/lab/components')
     await page.mouse.move(0, 0)
     await track(page, `${SIZES[0]} off`).scrollIntoViewIfNeeded()
@@ -142,7 +142,7 @@ test('paints the thumb in the middle of its end of the track at every browser zo
       const offset = offsets[index] ?? { x: Number.NaN, y: Number.NaN }
       if (!(Math.hypot(offset.x, offset.y) <= PAINT_TOLERANCE)) misses.push(`${zoom}x ${name}: ${offset.x.toFixed(2)}, ${offset.y.toFixed(2)}`)
     })
-    await context.close()
+    await zoomed.close()
   }
   expect(misses).toEqual([])
 })

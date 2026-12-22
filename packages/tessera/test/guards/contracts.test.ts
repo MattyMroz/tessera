@@ -5,6 +5,7 @@ import { colorRoles, renderAccents, renderColorCss } from '../../scripts/colors'
 import { ACCENTS, DEFAULT_NEUTRAL, MODES, NEUTRALS } from '../../scripts/palette'
 import type { ComponentDoc } from '../../../../apps/docs/site/doc'
 import { THEME_CONFIG, type Choices } from '../../src/theme/theme'
+import { INPUT_CONFIG } from '../../src/behavior/input-modality'
 import { APPEARANCE_PROPS } from '../../src/parts/unstyled'
 import { componentSourceProblems, hostContextProblems } from './component-source'
 import { containerWidthProblems, ENGINES, instanceRegistryProblems, subtreeAxisProblems, toneProblems } from './css-layers'
@@ -334,6 +335,12 @@ it('gives every time output of the motion engine a consumer and keeps every time
   expect(outputs.filter((name) => !used(name))).toEqual([])
   expect(outputs.length).toBeGreaterThan(0)
   expect(stylesheets(src).filter((file) => file !== 'pillars/motion.css' && CSS_TIME_LITERAL.test(readFileSync(resolve(src, file), 'utf8')))).toEqual([])
+})
+
+it('reads the modality of the page in no style, because a change on the root would restyle the whole document', () => {
+  const styles = stylesheets(src).map((file) => readFileSync(resolve(src, file), 'utf8'))
+  expect(styles.length).toBeGreaterThan(0)
+  expect(styles.filter((css) => css.includes(INPUT_CONFIG.pageAttribute))).toEqual([])
 })
 
 it('names the sampling step of the choice flight as the one time constant in lib', () => {

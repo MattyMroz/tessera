@@ -277,11 +277,11 @@ it('follows the system color scheme from the boot script while the saved mode is
 it('marks the input that moved the focus from the boot script', () => {
   const { root, document } = bootPage({}, {})
   document.dispatchEvent(new Event('pointerdown'))
-  expect(root.attributes.get('data-input')).toBe('pointer')
+  expect(root.attributes.get('data-modality')).toBe('pointer')
   const tab = new Event('keydown')
   Object.defineProperty(tab, 'key', { value: 'Tab' })
   document.dispatchEvent(tab)
-  expect(root.attributes.get('data-input')).toBe('keyboard')
+  expect(root.attributes.get('data-modality')).toBe('keyboard')
 })
 
 it('escapes every < of the embedded data in the boot script', () => {

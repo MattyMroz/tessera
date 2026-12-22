@@ -416,6 +416,7 @@ for (const edge of OVERFLOW_EDGES) {
     })
 
     test('keeps every popup with long strings in the window and its content inside it without a sideways scroll', async ({ page }) => {
+      test.slow()
       await open(page)
       const problems: string[] = []
       const openers = region(page, 'Overflow').locator(OVERFLOW_OPEN)
