@@ -6,7 +6,7 @@ import { Slider } from '@mattymroz/tessera/slider'
 import { useRef, useState } from 'react'
 import { Blueprint, Formula, Label, Ruler, Term } from '../blueprint'
 import { Scope } from '../paint'
-import { cornerOf, pixelsOf, shown, type Corner } from '../shape/corners'
+import { pixelsOf, shown } from '../shape/corners'
 import { Stage } from '../stage'
 import { useReading } from '../use-reading'
 
@@ -19,22 +19,30 @@ const TILES = ['Library', 'Notes', 'Voices', 'Archive', 'Photos', 'Drafts']
 
 // ── Reading ───────────────────────────────────────────────────────────────────
 
-type Grid = { readonly width: number; readonly columns: number; readonly gap: number; readonly least: number; readonly most: number; readonly tiles: readonly Corner[] }
+type Tile = { readonly x: number; readonly y: number; readonly width: number; readonly height: number }
+
+type Grid = { readonly width: number; readonly columns: number; readonly gap: number; readonly least: number; readonly most: number; readonly tiles: readonly Tile[] }
 
 function readGrid(host: HTMLElement): Grid | undefined {
-  const grid = host.querySelector('[data-recipe="bento"]')
+  const grid = host.querySelector<HTMLElement>('[data-recipe="bento"]')
   if (!grid) return undefined
+  const [origin, frame] = [host.getBoundingClientRect(), grid.getBoundingClientRect()]
   const tracks = getComputedStyle(grid)
     .gridTemplateColumns.split(' ')
     .map(Number.parseFloat)
     .filter((width) => width > 0)
   return {
-    width: grid.getBoundingClientRect().width,
+    width: frame.width,
     columns: tracks.length,
     gap: pixelsOf(grid, 'column-gap'),
     least: pixelsOf(grid, '--_ts-layout-tile'),
     most: pixelsOf(grid, '--_ts-layout-most'),
-    tiles: Array.from(grid.querySelectorAll('[data-slot="tile"]'), (tile) => cornerOf(tile, host)).slice(0, 2),
+    tiles: tracks.slice(0, 2).map((width, index) => ({
+      x: frame.left - origin.left + index * (width + pixelsOf(grid, 'column-gap')),
+      y: frame.top - origin.top,
+      width,
+      height: Number.parseFloat(getComputedStyle(grid).gridTemplateRows),
+    })),
   }
 }
 

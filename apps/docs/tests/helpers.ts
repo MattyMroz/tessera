@@ -50,7 +50,7 @@ export const STRESS = '/lab/stress'
 export const MOTION_HOLD = 'data-motion-hold'
 const ROW = '[role^="menuitem"]'
 const MOVE_STEPS = 4
-const INDICATOR = '[data-recipe="indicator"]'
+const DRIVEN_PILL = '[data-recipe="indicator"]:not([data-slot])'
 const PILL_SAMPLE = 8
 const PILL_LANDED = 0.5
 const CHANNEL_MAX = 255
@@ -79,8 +79,8 @@ export const TONE_ROLES: Readonly<Record<Tone, readonly [string, string]>> = {
 
 export async function hydrated(page: Page): Promise<void> {
   const main = page.locator('main')
-  const scope = (await main.locator(INDICATOR).count()) > 0 ? main : page.getByRole('complementary', { name: 'Theme' })
-  await scope.locator(`${INDICATOR}[data-visible="true"]`).first().waitFor({ state: 'attached' })
+  const scope = (await main.locator(DRIVEN_PILL).count()) > 0 ? main : page.getByRole('complementary', { name: 'Theme' })
+  await scope.locator(`${DRIVEN_PILL}[data-visible="true"]`).first().waitFor({ state: 'attached' })
   await expect(page.locator('html')).not.toHaveAttribute(MOTION_HOLD)
 }
 
@@ -158,7 +158,7 @@ export async function visit(page: Page, path: string): Promise<void> {
 export async function visitSite(page: Page, path: string): Promise<void> {
   await page.addInitScript(`window.pillBox = ${paintedBox.toString()}`)
   await page.goto(path)
-  await page.locator(`header ${INDICATOR}[data-visible="true"]`).first().waitFor({ state: 'attached' })
+  await page.locator(`header ${DRIVEN_PILL}[data-visible="true"]`).first().waitFor({ state: 'attached' })
   await page.evaluate(() => document.fonts.ready.then(() => undefined))
 }
 
@@ -484,19 +484,21 @@ export const INTERACTIVE_ELEMENTS = `:is(a[href], button, input, select, textare
 const FLAT = "[aria-haspopup='listbox'], [data-surface='joined'] > *, [data-slot='track'], [data-recipe='pagination'] [data-slot='page']"
 
 const FIELD_HOST = "[data-recipe='control']:is([data-variant='field'], [data-variant='inline'])"
+const TYPED_PART = "[data-component='otp-field'] [data-slot='input'], [data-component='date-field'] [data-slot='input'], [data-component='command'] [data-slot='input'], [data-component='tag-field'] [data-slot='chevron']"
 const LEVEL_LANE = "[data-recipe='meter'] > [role='slider']"
+const FINISHES_PRESS = "[data-action-button='working']"
 
 export const PRESS_GROUPS = {
   scale: `${BUTTON_KIND}:not(${BLOCKED}, ${ANCHOR}, ${FLAT})`,
   anchor: `${BUTTON_KIND}:is(${ANCHOR}):not(${BLOCKED}, ${FLAT})`,
   flat: `${BUTTON_KIND}:is(${FLAT}):not(${BLOCKED})`,
   pill: `:is(${PILL_KIND}):not(${BLOCKED})`,
-  field: `${FIELD_HOST} > :is([data-slot='input'], [data-slot='icon']:is([role='button'], [aria-haspopup]))`,
+  field: `${FIELD_HOST} > :is([data-slot='input'], [data-slot='icon']:is([role='button'], [aria-haspopup])), ${TYPED_PART}`,
   handle: "[role='separator'][tabindex]",
   still: `:is(${BUTTON_KIND}, ${PILL_KIND}):is(${BLOCKED})`,
-  shared: `[data-slot='target'], ${LEVEL_LANE}`,
+  shared: `[data-slot='target'], [data-slot='hit'], ${LEVEL_LANE}`,
   owner: `a[href][data-recipe='surface'], [role='switch']:not([data-slot='track']), [role='slider']:not(${LEVEL_LANE}), [role='option'], [role='treeitem'], [role='menuitemcheckbox'], [role='menuitemradio']`,
-  area: ":is([role='region'], [role='tabpanel'], pre)[tabindex]",
+  area: ":is([role='region'], [role='tabpanel'], [role='listbox'], [data-slot='tag'], [data-component='image-compare'][role='button'], pre)[tabindex]",
   toast: "[data-variant='toast'][tabindex]",
   link: "a[href][data-recipe='link']",
   lab: "a[href]:not([data-recipe], [data-slot='target']), [data-testid='field-sizing']",
@@ -508,7 +510,7 @@ export type PressReport = { readonly counts: Readonly<Record<string, number>>; r
 
 export function pressReport(page: Page, only: readonly PressGroup[] = Object.keys(PRESS_GROUPS) as PressGroup[]): Promise<PressReport> {
   return page.evaluate(
-    ({ interactive, groups, only, field }) => {
+    ({ interactive, groups, only, field, finishes }) => {
       const probe = document.createElement('div')
       document.body.append(probe)
       const timing = (value: string): string => {
@@ -593,7 +595,8 @@ export function pressReport(page: Page, only: readonly PressGroup[] = Object.key
             if (pressed && stacked.get(host) !== place) problems.push(`${label}: scaled from ${stacked.get(host)} to ${place}`)
             stacked.set(host, place)
           } else if (group !== 'lab' && group !== 'shared') {
-            const moved = [own, plate, ...parts(host).map((slot) => look(slot))].filter((seen) => seen.scale !== 'none' || seen.transform !== 'none')
+            const settled = group === 'still' ? ['none', values.rest, ...(host.matches(finishes) ? [values.pressed] : [])] : ['none']
+            const moved = [own, plate, ...parts(host).map((slot) => look(slot))].filter((seen) => !settled.includes(seen.scale) || seen.transform !== 'none')
             if (moved.length > 0) problems.push(`${label}: scaled`)
           }
         }
@@ -607,7 +610,7 @@ export function pressReport(page: Page, only: readonly PressGroup[] = Object.key
       probe.remove()
       return { counts, problems }
     },
-    { interactive: INTERACTIVE_ELEMENTS, groups: PRESS_GROUPS, only, field: FIELD_HOST },
+    { interactive: INTERACTIVE_ELEMENTS, groups: PRESS_GROUPS, only, field: FIELD_HOST, finishes: FINISHES_PRESS },
   )
 }
 

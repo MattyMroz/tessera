@@ -47,7 +47,7 @@ type TagProps = { readonly value: string; readonly label: string; readonly remov
 
 type EventOf<Name extends 'onKeyDown' | 'onPaste' | 'onBlur'> = Parameters<NonNullable<InputProps[Name]>>[0]
 
-type ChipKey = Parameters<NonNullable<BaseCombobox.Chips.Props['onKeyDown']>>[0]
+type ChipKey = Parameters<NonNullable<Unstyled<BaseCombobox.Chips.Props>['onKeyDown']>>[0]
 
 const READ_OPTION = { getValue: ({ value }: TagOption) => value, getLabel: ({ label }: TagOption) => label }
 const PLAIN_TEXT = 'text/plain'

@@ -42,9 +42,7 @@ function Count({ count, total, label }: Pick<SelectionBarProps, 'count' | 'total
           {text}
         </span>
       ))}
-      <span data-slot="now">
-        <Counter value={count} format={label} />
-      </span>
+      <Counter value={count} format={label} data-slot="now" />
     </span>
   )
 }

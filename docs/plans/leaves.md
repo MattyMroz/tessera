@@ -83,7 +83,7 @@ Kolejność sprawdzania pod kursorem:
 1. Pasek zakładek: miejsce między zakładkami.
 2. Krawędź okna: 24 px.
 3. Bok liścia: jedna czwarta krótszego boku. Granice stref są proste, jak w VS Code, a nie po przekątnej, bo na małych liściach przekątna zostawia za mało miejsca.
-4. Środek liścia: panel dołącza jako zakładka. Panel główny nie przyjmuje zakładek.
+4. Środek liścia: lewa połowa dołącza panel jako zakładkę, prawa zamienia panele miejscami. Panel główny bez paska zakładek nie przyjmuje.
 
 ## Wygląd: trzy warianty do wyboru
 
@@ -101,7 +101,7 @@ Zasada właściciela z 16 października obowiązuje w każdym: wszystkie liście
 4. Klawiatura, menu liścia, zapis i gotowe układy.
 5. Edytor MangaShift na tych liściach. Osobne słowo właściciela, bo to inne repozytorium.
 
-Kroki 1 do 4 idą teraz, na pełnym oknie pod http://localhost:4450/leaves i na stronie elementu http://localhost:4450/components/leaves.
+Kroki 1 do 4 są gotowe do oceny, na pełnym oknie pod http://localhost:4450/leaves i na stronie elementu http://localhost:4450/components/leaves. Czym budowa różni się od tego planu i dlaczego: [decyzje](../decisions/library.md), „Liście”.
 
 ## Czego nie robimy
 

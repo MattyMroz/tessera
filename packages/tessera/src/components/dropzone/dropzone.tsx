@@ -177,7 +177,7 @@ export function Dropzone({
           {title}
         </Words>
         {rejected.length > 0 ? (
-          <span id={note} role="alert" data-slot="note" data-recipe="text" data-variant="error">
+          <span key={news.turn} id={note} role="alert" data-slot="note" data-recipe="text" data-variant="error">
             {rejectionLabel(rejected)}
           </span>
         ) : (
@@ -198,8 +198,6 @@ export function Dropzone({
         ref={input}
         type="file"
         hidden
-        tabIndex={-1}
-        aria-hidden="true"
         accept={accept}
         multiple={maxFiles !== 1}
         onChange={({ currentTarget }) => {

@@ -3,8 +3,8 @@
     --_wide: calc(var(--ts-size-height) + var(--ts-space-group));
     --_tall: calc(var(--ts-size-height) + var(--ts-space-card));
     --_round: min(var(--ts-space-group), var(--ts-shape-control));
-    --_lift: calc(var(--ts-state-rest) - var(--ts-state-indicator-track));
-    --_paper: color-mix(in oklab, var(--ts-state-ink) calc((var(--_lift) + var(--_lift)) * 100%), var(--ts-color-chip));
+    --_dark: calc(var(--ts-state-rest) - var(--ts-state-indicator-track));
+    --_paper: color-mix(in oklab, var(--ts-state-ink) calc((var(--_dark) + var(--_dark)) * 100%), var(--ts-color-chip));
     font-family: var(--ts-type-family-sans);
   }
 
@@ -278,8 +278,12 @@
       overflow: hidden;
       border-radius: min(var(--ts-space-inset), var(--ts-shape-control));
       corner-shape: var(--ts-shape-control-corner);
-      background: var(--_paper);
       box-shadow: var(--ts-depth-raised-shadow);
+    }
+
+    & [data-slot='thumb']:not(:has(> [data-slot='picture'])),
+    & [data-slot='thumb'] > [data-slot='picture'] {
+      background: var(--_paper);
     }
 
     & [data-slot='thumb'] > svg {

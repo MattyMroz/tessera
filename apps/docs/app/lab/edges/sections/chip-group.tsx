@@ -27,6 +27,12 @@ export function ChipGroupEdge() {
           <ChipGroup aria-label={`Size ${size} with checks`} variant="check" size={size} options={SHORT} defaultValue={['icon']} />
         </div>
       ))}
+      <div className="w-full p-2">
+        <ChipGroup aria-label="One hundred in a line" layout="line" options={MANY} defaultValue={['2']} />
+      </div>
+      <div className="w-full p-2">
+        <ChipGroup aria-label="Long names in a line" layout="line" options={WIDE} />
+      </div>
       <div className="w-full">
         <ChipGroup aria-label="Long names" options={WIDE} defaultValue={['long']} />
       </div>
@@ -35,12 +41,6 @@ export function ChipGroupEdge() {
       </div>
       <div className="w-full">
         <ChipGroup aria-label="One hundred folded" options={MANY} defaultValue={['60', '61']} max={5} moreLabel={(hidden) => `${hidden} more`} lessLabel="Show less" />
-      </div>
-      <div className="w-full">
-        <ChipGroup aria-label="One hundred in a line" layout="line" options={MANY} defaultValue={['2']} />
-      </div>
-      <div className="w-full">
-        <ChipGroup aria-label="Long names in a line" layout="line" options={WIDE} />
       </div>
     </Edge>
   )

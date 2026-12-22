@@ -1,2 +1,76 @@
 @layer components {
+  [data-component='carousel'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ts-space-inset);
+  }
+
+  [data-component='carousel'] > [data-slot='head'] {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--ts-space-inset) var(--ts-space-card);
+  }
+
+  [data-component='carousel'] > [data-slot='head'] > [data-slot='tools'] {
+    display: flex;
+    align-items: center;
+    gap: var(--ts-space-group);
+  }
+
+  [data-component='carousel'] > [data-slot='lane'] {
+    display: flex;
+    align-items: stretch;
+    gap: var(--ts-space-card);
+  }
+
+  [data-component='carousel'] [data-slot='slide'] {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+  }
+
+  [data-component='carousel'] > [data-slot='foot'] {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: var(--ts-space-group);
+  }
+
+  [data-component='carousel'] > [data-slot='foot'] > [data-slot='arrow'] {
+    flex: none;
+  }
+
+  [data-component='carousel'] [data-slot='dots'],
+  [data-component='carousel'] [data-slot='strip'] {
+    display: flex;
+  }
+
+  [data-component='carousel'] [data-slot='strip'] {
+    gap: var(--ts-space-segment);
+  }
+
+  [data-component='carousel'] [data-slot='dot'],
+  [data-component='carousel'] [data-slot='seat'] {
+    display: grid;
+    place-content: center;
+  }
+
+  [data-component='carousel'] [data-slot='dot'] {
+    grid-template-columns: 100%;
+  }
+
+  [data-component='carousel'] [data-slot='count'] {
+    display: grid;
+    justify-items: center;
+  }
+
+  [data-component='carousel'] [data-slot='thumb'] {
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--ts-space-inset);
+  }
 }

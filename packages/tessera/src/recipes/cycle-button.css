@@ -84,10 +84,10 @@
     position: absolute;
     inline-size: var(--ts-shape-stroke);
     block-size: var(--ts-shape-stroke);
-    margin-inline-start: calc(-1 * var(--ts-shape-stroke));
-    overflow: clip;
+    overflow: hidden;
     opacity: 0;
     white-space: nowrap;
+    text-overflow: ellipsis;
     pointer-events: none;
   }
 }

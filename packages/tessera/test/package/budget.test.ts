@@ -12,6 +12,7 @@ const COMPONENT_BYTES_RAISED: Readonly<Record<string, number>> = {
   'components/action-button/action-button.js': 4352,
   'components/tooltip/tooltip.js': 4096,
   'components/slider/slider.js': 7680,
+  'components/leaves/leaves.js': 17_920,
   'components/number-field/number-field.js': 5632,
   'components/splitter/splitter.js': 5632,
   'components/toolbar/toolbar.js': 4352,

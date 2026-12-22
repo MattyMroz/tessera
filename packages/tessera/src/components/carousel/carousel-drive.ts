@@ -1,129 +1,197 @@
+import { followDrags } from '../../behavior/drag'
 import { TAP_SLOP } from '../../parts/range'
 import { readMotion } from '../../sliding/motion'
-import { landingOf, nearestPlace, placesOf } from './carousel-values'
+import { SUBMENU_REST } from '../menu/submenu-pointer'
+import { landingOf, nearestPlace, pageFrom, placesOf, stopsOf, type Span, type Way } from './carousel-values'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const PRIMARY_BUTTON = 0
 const SLIDE = ":scope > [data-slot='slide']"
 const HELD = 'data-held'
 const RTL = ':dir(rtl)'
+const OWN_DRAG = "input, textarea, select, [contenteditable], [role='slider'], [role='scrollbar']"
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-export type CarouselAlign = 'start' | 'center'
-
-export type CarouselOptions = {
-  readonly align: CarouselAlign
+export type CarouselRules = {
+  readonly centered: boolean
+  readonly first: number
+  readonly onStops: (stops: readonly number[]) => void
   readonly onPlace: (index: number) => void
 }
 
-export type CarouselDrive = { go(index: number): void; disconnect(): void }
+export type CarouselDrive = {
+  go(index: number): void
+  step(way: Way): void
+  disconnect(): void
+}
 
-type Grip = { readonly pointer: number; readonly x: number; readonly from: number; readonly index: number; last: number; at: number; velocity: number; moved: boolean }
+// ── Scrolling ─────────────────────────────────────────────────────────────────
+
+function wayOf(lane: Element): Way {
+  return lane.matches(RTL) ? -1 : 1
+}
+
+function scrollTo(lane: Element, place: number, still = false): void {
+  const smooth = !still && readMotion(lane).choice > 0
+  lane.scrollTo({ left: place * wayOf(lane), behavior: smooth ? 'smooth' : 'instant' })
+}
+
+export function slideUnder(lane: HTMLElement, x: number): number {
+  return [...lane.querySelectorAll(SLIDE)].findIndex((slide) => {
+    const { left, right } = slide.getBoundingClientRect()
+    return x >= left && x <= right
+  })
+}
+
+export function revealThumb(strip: HTMLElement, thumb: HTMLElement): void {
+  const frame = strip.getBoundingClientRect()
+  const box = thumb.getBoundingClientRect()
+  const past = box.left + box.width / 2 - frame.left - frame.width / 2
+  scrollTo(strip, (strip.scrollLeft + past) * wayOf(strip))
+}
 
 // ── Driver ────────────────────────────────────────────────────────────────────
 
-export function driveCarousel(lane: HTMLElement, { align, onPlace }: CarouselOptions): CarouselDrive {
-  let places: number[] = []
-  let current = 0
-  let grip: Grip | undefined
+export function driveCarousel(lane: HTMLElement, { centered, first, onStops, onPlace }: CarouselRules): CarouselDrive {
+  let spans: readonly Span[] = []
+  let places: readonly number[] = []
+  let stops: readonly number[] = []
+  let current = first
+  let goal: number | undefined
+  let dragged = false
 
-  const way = (): number => (lane.matches(RTL) ? -1 : 1)
-  const offset = (): number => lane.scrollLeft * way()
+  const offset = (): number => lane.scrollLeft * wayOf(lane)
 
   const measure = (): void => {
     const frame = lane.getBoundingClientRect()
-    const sign = way()
+    const way = wayOf(lane)
     const at = offset()
-    const starts = [...lane.querySelectorAll(SLIDE)].map((slide) => {
+    spans = [...lane.querySelectorAll(SLIDE)].map((slide) => {
       const box = slide.getBoundingClientRect()
-      if (align === 'center') return at + sign * (box.left + box.width / 2 - frame.left - frame.width / 2)
-      return at + (sign > 0 ? box.left - frame.left : frame.right - box.right)
+      const middle = way * (box.left + box.width / 2 - frame.left - frame.width / 2)
+      const edge = way > 0 ? box.left - frame.left : frame.right - box.right
+      return { start: at + (centered ? middle : edge), size: box.width }
     })
-    places = placesOf(starts, lane.scrollWidth - lane.clientWidth)
+    places = placesOf(
+      spans.map(({ start }) => start),
+      lane.scrollWidth - lane.clientWidth,
+    )
+    const next = stopsOf(places)
+    if (next.length === stops.length && next.every((stop, index) => stop === stops[index])) return
+    stops = next
+    onStops(next)
   }
 
-  const show = (): void => {
-    const next = nearestPlace(places, offset())
-    if (next === current) return
-    current = next
-    onPlace(next)
+  const show = (index: number): void => {
+    if (index === current) return
+    current = index
+    onPlace(index)
+  }
+
+  const settle = (): void => {
+    goal = undefined
+    lane.removeAttribute(HELD)
+    show(nearestPlace(places, offset()))
   }
 
   const go = (index: number): void => {
     const place = places[index]
     if (place === undefined) return
-    lane.scrollTo({ left: place * way(), behavior: readMotion(lane).choice > 0 ? 'smooth' : 'instant' })
-  }
-
-  const settle = (): void => {
-    if (!grip) lane.removeAttribute(HELD)
-  }
-
-  const move = (event: PointerEvent): void => {
-    if (!grip || event.pointerId !== grip.pointer) return
-    if (!grip.moved && Math.abs(event.clientX - grip.x) <= TAP_SLOP) return
-    if (!grip.moved) {
-      grip.moved = true
-      lane.setAttribute(HELD, '')
-      lane.setPointerCapture(event.pointerId)
+    const stop = nearestPlace(places, place)
+    show(stop)
+    if (Math.abs(place - offset()) < 1) {
+      settle()
+      return
     }
-    const elapsed = Math.max(1, event.timeStamp - grip.at)
-    grip.velocity = (way() * (grip.last - event.clientX)) / elapsed
-    grip.last = event.clientX
-    grip.at = event.timeStamp
-    lane.scrollLeft = (grip.from + way() * (grip.x - event.clientX)) * way()
+    goal = stop
+    scrollTo(lane, place)
   }
 
-  const stop = (event: MouseEvent): void => {
+  const onScroll = (): void => {
+    if (goal === undefined) show(nearestPlace(places, offset()))
+  }
+
+  const letGo = (): void => {
+    goal = undefined
+  }
+
+  const onClick = (event: MouseEvent): void => {
+    const byKeyboard = event.detail === 0
+    if (!dragged || byKeyboard) return
+    dragged = false
     event.preventDefault()
     event.stopPropagation()
   }
 
-  const up = (event: PointerEvent): void => {
-    const held = grip
-    if (!held || event.pointerId !== held.pointer) return
-    grip = undefined
-    lane.removeEventListener('pointermove', move)
-    lane.removeEventListener('pointerup', up)
-    lane.removeEventListener('pointercancel', up)
-    if (!held.moved) return
-    lane.addEventListener('click', stop, { capture: true, once: true })
-    requestAnimationFrame(() => lane.removeEventListener('click', stop, { capture: true }))
-    go(landingOf(places, held.index, offset(), held.velocity, readMotion(lane).choice))
-  }
-
-  const down = (event: PointerEvent): void => {
-    if (event.button !== PRIMARY_BUTTON || event.pointerType !== 'mouse' || grip) return
-    grip = { pointer: event.pointerId, x: event.clientX, from: offset(), index: current, last: event.clientX, at: event.timeStamp, velocity: 0, moved: false }
-    lane.addEventListener('pointermove', move)
-    lane.addEventListener('pointerup', up)
-    lane.addEventListener('pointercancel', up)
-  }
+  const stopDrags = followDrags(lane, (press) => {
+    dragged = false
+    const target = press.target instanceof Element ? press.target : null
+    if (press.pointerType !== 'mouse' || target?.closest(OWN_DRAG) || lane.scrollWidth <= lane.clientWidth) return undefined
+    const from = offset()
+    const index = goal ?? current
+    const way = wayOf(lane)
+    let velocity = 0
+    let lastX = press.clientX
+    let lastAt = press.timeStamp
+    const clickThrough = (): void => {
+      if (!dragged && lane.hasPointerCapture(press.pointerId)) lane.releasePointerCapture(press.pointerId)
+    }
+    queueMicrotask(clickThrough)
+    return {
+      move(event) {
+        if (!dragged && Math.abs(event.clientX - press.clientX) <= TAP_SLOP) return
+        if (!dragged) {
+          dragged = true
+          letGo()
+          lane.setAttribute(HELD, '')
+          lane.setPointerCapture(event.pointerId)
+        }
+        velocity = (way * (lastX - event.clientX)) / Math.max(1, event.timeStamp - lastAt)
+        lastX = event.clientX
+        lastAt = event.timeStamp
+        lane.scrollLeft = way * from + press.clientX - event.clientX
+      },
+      end() {
+        if (!dragged) return
+        const speed = performance.now() - lastAt > SUBMENU_REST ? 0 : velocity
+        go(landingOf(places, index, offset(), speed, readMotion(lane).choice))
+      },
+    }
+  })
 
   const resizes = new ResizeObserver(() => {
+    const at = current
     measure()
-    show()
+    const place = places[at]
+    if (place !== undefined && goal === undefined && !lane.hasAttribute(HELD)) scrollTo(lane, place, true)
   })
   resizes.observe(lane)
-  lane.querySelectorAll(SLIDE).forEach((slide) => resizes.observe(slide))
+  for (const slide of lane.querySelectorAll(SLIDE)) resizes.observe(slide)
   measure()
-  show()
-  lane.addEventListener('scroll', show, { passive: true })
+  if (first > 0) scrollTo(lane, places[first] ?? 0, true)
+  lane.addEventListener('scroll', onScroll, { passive: true })
   lane.addEventListener('scrollend', settle)
-  lane.addEventListener('pointerdown', down)
+  lane.addEventListener('wheel', letGo, { passive: true })
+  lane.addEventListener('touchstart', letGo, { passive: true })
+  lane.addEventListener('click', onClick, { capture: true })
 
   return {
     go,
+    step(way) {
+      const from = goal ?? current
+      const last = stops.at(-1) ?? 0
+      const next = centered ? from + way : pageFrom(spans, from, way, lane.clientWidth)
+      go(Math.min(last, Math.max(0, next)))
+    },
     disconnect() {
+      stopDrags()
       resizes.disconnect()
-      lane.removeEventListener('scroll', show)
+      lane.removeEventListener('scroll', onScroll)
       lane.removeEventListener('scrollend', settle)
-      lane.removeEventListener('pointerdown', down)
-      lane.removeEventListener('pointermove', move)
-      lane.removeEventListener('pointerup', up)
-      lane.removeEventListener('pointercancel', up)
+      lane.removeEventListener('wheel', letGo)
+      lane.removeEventListener('touchstart', letGo)
+      lane.removeEventListener('click', onClick, { capture: true })
     },
   }
 }

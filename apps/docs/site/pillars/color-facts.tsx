@@ -39,8 +39,8 @@ export const ROLE_GROUPS: readonly RoleGroup[] = [
     text: 'Two grays for words and two only for marks.',
     roles: [
       { name: 'label', look: 'ink', used: 'text', pair: 'Text', job: 'Words, and icons that mean something.', why: 'Almost black, almost white. Pure black on pure white is 21:1 and tires the eyes.' },
-      { name: 'secondary-label', look: 'ink', used: 'nav', pair: 'Description', job: 'Descriptions, rows of a list, an icon in a field.', why: 'The quietest gray that still reads on every plane.' },
-      { name: 'hint-label', look: 'ink', used: 'code', pair: 'Comment in code', job: 'Comments and signs in code.', why: 'Quieter than the code around it, and still easy to read.' },
+      { name: 'secondary-label', look: 'ink', used: 'nav', pair: 'Description', job: 'Descriptions, rows of a list, an icon in a field.', why: 'About a quarter quieter than the text, and by the same share in both modes.' },
+      { name: 'hint-label', look: 'ink', used: 'code', pair: 'Comment in code', job: 'Comments and signs in code, the days of another month.', why: 'One step quieter than a description, and still easy to read.' },
       { name: 'tertiary-label', look: 'ink', used: 'slider', pair: 'Grip, arrow between links', job: 'Grips, arrows and dots. Never words.', why: 'Strong enough to find, too pale to read.' },
       { name: 'quaternary-label', look: 'ink', used: 'scroll-area', pair: 'Scrollbar, line of a tree', job: 'Scrollbars and the lines of a tree. Never words.', why: 'There when you look for it, gone when you read.' },
       { name: 'inverse-label', look: 'ink', used: 'button', on: 'inverse-background', pair: 'Label of a solid neutral button', job: 'Words on the main button in black and white.', why: 'The color of the page, so the button looks cut out of it.' },

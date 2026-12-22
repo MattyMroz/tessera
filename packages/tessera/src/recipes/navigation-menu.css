@@ -38,6 +38,11 @@
   [data-recipe='navigation-menu'][data-slot='hanger'] {
     inline-size: max-content;
 
+    &[data-side='top'] {
+      inline-size: var(--positioner-width);
+      block-size: var(--positioner-height);
+    }
+
     & > [data-slot='panel'] {
       --_pad: calc(var(--ts-shape-inset) - var(--ts-shape-stroke));
       --_overhang: calc(var(--ts-shape-inset) + var(--ts-space-card-small) - var(--ts-shape-control-side));

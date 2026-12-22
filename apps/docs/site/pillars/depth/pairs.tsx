@@ -2,6 +2,7 @@ import { Button } from '@mattymroz/tessera/button'
 import { Card, CardActions, CardHeader } from '@mattymroz/tessera/card'
 import { Heading } from '@mattymroz/tessera/heading'
 import { Text } from '@mattymroz/tessera/text'
+import ChevronDown from 'lucide-react/icons/chevron-down'
 import Copy from 'lucide-react/icons/copy'
 import Pencil from 'lucide-react/icons/pencil'
 import { ListSample } from '../list-sample'
@@ -15,7 +16,7 @@ const ACTIONS = [
   { name: 'Duplicate', icon: <Copy /> },
 ]
 
-const FLAT = { '--ts-depth-overlay-shadow': 'none', '--ts-depth-overlay-bg': 'var(--ts-depth-raised-bg)' }
+const FLAT = { '--ts-depth-overlay-shadow': 'none', '--_ts-depth-overlay-fill': 'var(--ts-depth-raised-bg)' }
 
 function Report() {
   return (
@@ -50,14 +51,16 @@ function OutlinedReport() {
 
 function MenuOnCard({ values }: { readonly values?: PillarOverrides }) {
   return (
-    <div className="relative w-64 max-w-full pb-8">
+    <div className="w-64 max-w-full">
       <Card>
         <CardHeader level={4} title="Chapter 12" description="24 pages, translated" />
         <CardActions>
-          <Button variant="soft">Open</Button>
+          <Button variant="soft" iconEnd={<ChevronDown />}>
+            Actions
+          </Button>
         </CardActions>
       </Card>
-      <Scope values={values} className="absolute top-12 left-8 w-40">
+      <Scope values={values} className="relative -mt-4 mr-5 ml-auto w-40">
         <ListSample label="Actions" rows={ACTIONS} />
       </Scope>
     </div>

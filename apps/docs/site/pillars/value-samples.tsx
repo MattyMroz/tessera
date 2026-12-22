@@ -53,7 +53,22 @@ export const scale: Draw = tile('scale', 'scale', { background: '--ts-color-quat
 
 export const turn: Draw = tile('rotate', 'rotate', { background: '--ts-color-quaternary-label' })
 
-export const layer: Draw = (name) => <Painted {...read(name, 'z-index')} className="block" paint={{ zIndex: name }} />
+const PILE = [2, 1, 0]
+
+export const pile: Draw = (name) => (
+  <span {...read(name, name)} className="relative mt-3 block h-7 w-16">
+    {PILE.map((place) => (
+      <Painted
+        key={place}
+        className="absolute inset-0 block"
+        values={{ '--_less': `calc(1 - ${place} * var(${name}))`, '--_up': `0 calc(${-place} * var(--ts-space-inset))` }}
+        paint={{ scale: '--_less', translate: '--_up', background: '--ts-depth-overlay-bg', boxShadow: '--ts-depth-overlay-shadow', borderRadius: '--ts-shape-box' }}
+      />
+    ))}
+  </span>
+)
+
+export const layer: Draw =(name) => <Painted {...read(name, 'z-index')} className="block" paint={{ zIndex: name }} />
 
 export const cursor: Draw = tile('cursor', 'cursor', { background: '--ts-color-quaternary-label' })
 

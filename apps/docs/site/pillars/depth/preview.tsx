@@ -19,7 +19,7 @@ import { LEVELS, type LevelName } from './levels'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const STATES = ['Draft', 'Done', 'Live']
+const STATES = ['Draft', 'Live']
 const ACTIONS = [
   { name: 'Rename', icon: <Pencil />, trail: 'F2' },
   { name: 'Duplicate', icon: <Copy />, trail: 'Ctrl+D' },
@@ -66,7 +66,7 @@ function Chapter() {
   return (
     <Card>
       <CardHeader level={3} title="Chapter 12" description="24 pages, translated" />
-      <ToggleGroup aria-label="State of the chapter" defaultValue="Done">
+      <ToggleGroup aria-label="State of the chapter" defaultValue="Live">
         {STATES.map((state) => (
           <ToggleGroupItem key={state} value={state}>
             {state}

@@ -5,9 +5,7 @@ import {
   dayAfter,
   daysInMonth,
   isOutside,
-  lastDayOf,
   monthNames,
-  monthsApart,
   nearestDay,
   readDay,
   shiftMonth,
@@ -80,15 +78,14 @@ describe('days', () => {
 })
 
 describe('months', () => {
-  it('knows the length and the last day of a month', () => {
+  it('knows the length of a month, also in a leap year', () => {
     expect([1, 2, 4, 12].map((month) => daysInMonth(2026, month))).toEqual([31, 28, 30, 31])
-    expect(lastDayOf('2024-02')).toBe('2024-02-29')
+    expect(daysInMonth(2024, 2)).toBe(29)
   })
 
-  it('shifts and measures months', () => {
+  it('shifts months over the turn of a year', () => {
     expect(shiftMonth('2026-12', 1)).toBe('2027-01')
     expect(shiftMonth('2026-01', -13)).toBe('2024-12')
-    expect(monthsApart('2026-11', '2027-02')).toBe(3)
   })
 
   it.each(['2026-02', '2026-12', '2027-05', '2021-02'])('draws %s in 6 weeks of 7 days that follow each other', (month) => {
@@ -97,7 +94,7 @@ describe('months', () => {
     expect(weeks).toHaveLength(6)
     expect(days).toHaveLength(42)
     expect(days.every((day, index) => index === 0 || day === addDays(days[index - 1] ?? '', 1))).toBe(true)
-    expect(days.filter((day) => day.startsWith(month))).toHaveLength(Number(lastDayOf(month).slice(-2)))
+    expect(days.filter((day) => day.startsWith(month))).toHaveLength(daysInMonth(Number(month.slice(0, 4)), Number(month.slice(-2))))
   })
 
   it('starts the first row on the first day of the week', () => {

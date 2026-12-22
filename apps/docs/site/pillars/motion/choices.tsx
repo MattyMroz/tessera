@@ -163,7 +163,7 @@ function TempoChoice() {
 
 // ── Sliding ───────────────────────────────────────────────────────────────────
 
-const RANGES = ['Day', 'Week', 'Month', 'Year']
+const RANGES = ['Day', 'Week', 'Month']
 
 function Slides({ sliding }: { readonly sliding: Choices['sliding'] }) {
   return (

@@ -42,6 +42,7 @@ export const doc: ComponentDoc = {
   examples: [
     { demo: 'AnyText', title: 'Any text', text: 'Without a list every text becomes a tag. Paste “rain, snow, night” and the first two are added, while the old “night” flashes.' },
     { demo: 'AddNew', title: 'A list that grows', text: 'With addLabel a text that is not on the list gets a row of its own that adds it.' },
+    { demo: 'WithFiles', title: 'In a form', text: 'The label is above the field, not beside it, so the tags have the whole width to grow into.' },
     { demo: 'States', title: 'Read only, disabled and invalid', text: 'Tags that cannot be removed have no cross.' },
   ],
   parts: [

@@ -14,7 +14,7 @@ import { ListSample } from '../list-sample'
 import { Versions } from '../versions'
 import type { Size } from './sizes'
 
-const RANGES = ['Day', 'Week', 'Month']
+const RANGES = ['Day', 'Week']
 const ACTIONS = [
   { name: 'Rename', icon: <Pencil />, trail: 'F2' },
   { name: 'Duplicate', icon: <Copy />, trail: 'Ctrl+D' },

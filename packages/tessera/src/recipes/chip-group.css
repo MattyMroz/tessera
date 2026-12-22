@@ -84,6 +84,7 @@
     }
 
     &[data-layout='line'] {
+      max-inline-size: none;
       margin-inline: calc(-1 * var(--ts-space-inset));
       margin-block: calc(-1 * var(--ts-space-inset)) calc(-1 * var(--ts-space-card-small));
     }

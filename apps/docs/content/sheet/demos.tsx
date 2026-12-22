@@ -2,8 +2,11 @@
 
 import { Button } from '@mattymroz/tessera/button'
 import { Checkbox, CheckboxGroup } from '@mattymroz/tessera/checkbox'
+import { Command } from '@mattymroz/tessera/command'
 import { Field, FieldDescription, FieldLabel } from '@mattymroz/tessera/field'
 import { Input } from '@mattymroz/tessera/input'
+import { Link } from '@mattymroz/tessera/link'
+import { PreviewCard, PreviewCardHeader } from '@mattymroz/tessera/preview-card'
 import { Radio, RadioGroup } from '@mattymroz/tessera/radio'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@mattymroz/tessera/select'
 import {
@@ -19,6 +22,7 @@ import {
 } from '@mattymroz/tessera/sheet'
 import { Slider } from '@mattymroz/tessera/slider'
 import { Switch } from '@mattymroz/tessera/switch'
+import { TagField } from '@mattymroz/tessera/tag-field'
 import { Text } from '@mattymroz/tessera/text'
 import { Textarea } from '@mattymroz/tessera/textarea'
 import { Tree } from '@mattymroz/tessera/tree'
@@ -33,6 +37,10 @@ const CHAPTERS = [
   { id: '4', label: 'Nobody at the station', pages: 27, note: 'Translated, not lettered yet.' },
 ]
 const SPEAKERS = Array.from({ length: 32 }, (_, index) => `Speaker ${index + 1}`)
+const PLACES = Array.from({ length: 48 }, (_, index) => {
+  const name = CHAPTERS[index % CHAPTERS.length]?.label ?? ''
+  return { id: `${index + 1}`, label: `Chapter ${index + 1}`, hint: name, words: name }
+})
 const percent = (value: number) => `${value}%`
 
 export function Preview() {
@@ -47,6 +55,10 @@ export function Preview() {
             <Field>
               <FieldLabel>Name</FieldLabel>
               <Input defaultValue="Winter" />
+            </Field>
+            <Field>
+              <FieldLabel>Labels</FieldLabel>
+              <TagField placeholder="Add" removeLabel={(tag) => `Remove ${tag}`} defaultValue={['drama', 'snow']} />
             </Field>
             <Field>
               <FieldLabel>Translate to</FieldLabel>
@@ -172,7 +184,12 @@ export function Inspect() {
       <Sheet modal={false} open={open} onOpenChange={setOpen}>
         <SheetPopup initialFocus={false}>
           <SheetTitle>{chapter?.label}</SheetTitle>
-          <SheetDescription>{chapter?.pages} pages</SheetDescription>
+          <SheetDescription>
+            {chapter?.pages} pages, translated by{' '}
+            <PreviewCard content={<PreviewCardHeader title="Ada Lovelace" description="Translator, Japanese to Polish" />}>
+              <Link href="#ada">Ada Lovelace</Link>
+            </PreviewCard>
+          </SheetDescription>
           <Text as="p">{chapter?.note}</Text>
           <SheetDismiss aria-label="Close" />
         </SheetPopup>
@@ -201,6 +218,31 @@ export function Filters() {
           <Button onClick={() => setStages(STAGES)}>Reset</Button>
           <SheetClose variant="solid">Show chapters</SheetClose>
         </SheetActions>
+      </SheetPopup>
+    </Sheet>
+  )
+}
+
+export function Search() {
+  const [open, setOpen] = useState(false)
+  const [place, setPlace] = useState('Chapter 1')
+  return (
+    <Sheet side="left" open={open} onOpenChange={setOpen}>
+      <SheetTrigger variant="outline">{place}</SheetTrigger>
+      <SheetPopup initialFocus>
+        <SheetTitle>Go to a chapter</SheetTitle>
+        <Command
+          aria-label="Chapters"
+          placeholder="Name or number"
+          empty="No such chapter"
+          groups={[{ options: PLACES }]}
+          rows={12}
+          onSelect={({ label }) => {
+            setPlace(label)
+            setOpen(false)
+          }}
+        />
+        <SheetDismiss aria-label="Close" />
       </SheetPopup>
     </Sheet>
   )

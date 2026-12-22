@@ -3,17 +3,19 @@ import Plus from 'lucide-react/icons/plus'
 import type { ComponentType } from 'react'
 import { Painted, type PillarValue } from './paint'
 import type { PillarName } from './pillars'
+import { FROZEN, STEPS } from './state/steps'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
 const ROLES = ['label', 'secondary-label', 'success', 'warning', 'danger', 'info'] as const
 const DISTANCES = ['inset', 'group', 'card-small', 'card', 'dialog'] as const
 const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const
-const LEVELS = ['sunken', 'base', 'raised', 'overlay', 'modal'] as const
-const STATES = [
-  { title: 'Rest', state: {} },
-  { title: 'Hover', state: { 'data-popup-open': '' } },
-  { title: 'Press', state: { 'data-pressing': '' } },
+const LEVELS_OVER_TRAY = ['base', 'raised', 'overlay', 'modal'] as const
+const FLIGHT = [
+  { at: '0%', long: '24%', seen: 0.25 },
+  { at: '10%', long: '58%', seen: 0.35 },
+  { at: '42%', long: '50%', seen: 0.5 },
+  { at: '76%', long: '24%', seen: 1 },
 ] as const
 
 // ── Samples ───────────────────────────────────────────────────────────────────
@@ -81,12 +83,22 @@ function ShapeSample() {
   return (
     <span className="relative block" data-size="xl">
       <Painted className="block" paint={{ filter: '--ts-depth-raised-drop' }}>
-        <Painted data-cut="start" className="block h-18 w-36" paint={{ mask: '--ts-shape-cut-mask', background: '--ts-depth-raised-bg' }} />
+        <Painted data-cut="start" className="block h-20 w-40" paint={{ mask: '--ts-shape-cut-mask', background: '--ts-depth-raised-bg', borderRadius: '--ts-shape-folder' }} />
       </Painted>
-      <Painted data-cut="start" className="absolute" paint={{ top: '--ts-shape-cut-inset', left: '--ts-shape-cut-inset' }}>
-        <span data-recipe="control" data-slot="box" role="img" aria-label="Chosen" data-variant="solid">
-          <Check />
-        </span>
+      <Painted
+        data-cut="start"
+        className="absolute grid place-items-center"
+        paint={{
+          top: '--ts-shape-cut-inset',
+          left: '--ts-shape-cut-inset',
+          width: '--ts-size-box',
+          height: '--ts-size-box',
+          borderRadius: '--ts-shape-track',
+          background: '--ts-color-label',
+          color: '--ts-color-inverse-label',
+        }}
+      >
+        <Check className="size-3" />
       </Painted>
     </span>
   )
@@ -95,10 +107,10 @@ function ShapeSample() {
 function DepthSample() {
   return (
     <span className="flex">
-      {LEVELS.map((level, index) => (
+      {LEVELS_OVER_TRAY.map((level, index) => (
         <Painted
           key={level}
-          className={index === 0 ? 'block size-12' : '-ml-4 mt-2 block size-12'}
+          className={index === 0 ? 'block size-14' : '-ml-6 block size-14'}
           paint={{ background: `--ts-depth-${level}-bg`, boxShadow: `--ts-depth-${level}-shadow`, borderRadius: '--ts-shape-control' }}
         />
       ))}
@@ -108,11 +120,11 @@ function DepthSample() {
 
 function StateSample() {
   return (
-    <span className="flex gap-inset">
-      {STATES.map(({ title, state }) => (
-        <span key={title} data-recipe="control" data-variant="soft" data-hug="" {...state}>
+    <span className="flex gap-group">
+      {STEPS.map(({ name, title }) => (
+        <Painted key={name} data-recipe="control" data-variant="soft" data-size="sm" values={FROZEN[name]}>
           <span data-slot="label">{title}</span>
-        </span>
+        </Painted>
       ))}
     </span>
   )
@@ -134,11 +146,14 @@ function FocusSample() {
 
 function MotionSample() {
   return (
-    <span className="flex items-center gap-inset">
-      {[0, 1, 2].map((step) => (
-        <span key={step} data-recipe="control" data-variant="raised" data-disabled={step < 2 ? '' : undefined}>
-          <span data-slot="label">{'Day'}</span>
-        </span>
+    <span className="relative block h-9 w-full max-w-72">
+      {FLIGHT.map(({ at, long, seen }) => (
+        <Painted
+          key={at}
+          className="absolute inset-y-0 block"
+          values={{ '--_at': at, '--_long': long, '--_seen': seen }}
+          paint={{ left: '--_at', width: '--_long', opacity: '--_seen', background: '--ts-depth-raised-bg', boxShadow: '--ts-depth-raised-shadow', borderRadius: '--ts-shape-surface' }}
+        />
       ))}
     </span>
   )

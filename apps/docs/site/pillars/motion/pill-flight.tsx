@@ -13,7 +13,9 @@ import { timeOf } from './times'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const RANGES = ['Day', 'Week', 'Month', 'Year']
+const FIRST = '1'
+const LAST = '4'
+const COLUMNS = [FIRST, '2', '3', LAST]
 const FIRST_FLIGHT = 700
 const PIXELS_PER_MILLISECOND = 0.5
 const LINES = [0, 100, 200, 300, 400]
@@ -96,12 +98,12 @@ function Trail({ duration, top, start, end }: Flight) {
 export function PillFlight() {
   const board = useRef<HTMLDivElement>(null)
   const [kind, setKind] = useState<Kind>('stretch')
-  const [value, setValue] = useState('Day')
+  const [value, setValue] = useState(FIRST)
   const [flight, setFlight] = useState<Flight>()
   const times = useReading(board, readTimes)
 
   useEffect(() => {
-    const first = setTimeout(() => setValue('Year'), FIRST_FLIGHT)
+    const first = setTimeout(() => setValue(LAST), FIRST_FLIGHT)
     return () => clearTimeout(first)
   }, [])
 
@@ -114,14 +116,16 @@ export function PillFlight() {
     <Bench
       drawing={
         <DrawingBoard ref={board}>
-          <div data-sliding={kind} className="flex justify-center px-14 pt-8">
-            <ToggleGroup aria-label="Range" value={value} onValueChange={setValue}>
-              {RANGES.map((range) => (
-                <ToggleGroupItem key={range} value={range}>
-                  {range}
-                </ToggleGroupItem>
-              ))}
-            </ToggleGroup>
+          <div data-sliding={kind} className="flex justify-center px-10 pt-8">
+            <div className="grid w-72 max-w-full">
+              <ToggleGroup aria-label="Columns" value={value} onValueChange={setValue}>
+                {COLUMNS.map((column) => (
+                  <ToggleGroupItem key={column} value={column}>
+                    {column}
+                  </ToggleGroupItem>
+                ))}
+              </ToggleGroup>
+            </div>
           </div>
           {flight && <Trail {...flight} />}
         </DrawingBoard>
@@ -134,7 +138,7 @@ export function PillFlight() {
         onValueChange={(name) => {
           if (!isKind(name)) return
           setKind(name)
-          setValue(value === 'Year' ? 'Day' : 'Year')
+          setValue(value === LAST ? FIRST : LAST)
         }}
       />
       <SwapText texts={TEXTS} shown={kind} />

@@ -112,15 +112,17 @@ export function Preview() {
 
 export function UnderItem() {
   return (
-    <NavigationMenu aria-label="Main" menuLabel="Menu" closeLabel="Close the menu">
-      <NavigationMenuItem label="Product">
-        <Tools />
-      </NavigationMenuItem>
-      <NavigationMenuItem label="Learn">
-        <Lessons />
-      </NavigationMenuItem>
-      <NavigationMenuItem label="Pricing" href={HERE} />
-    </NavigationMenu>
+    <div className="flex w-72 max-w-full">
+      <NavigationMenu aria-label="Main" menuLabel="Menu" closeLabel="Close the menu">
+        <NavigationMenuItem label="Product">
+          <Tools />
+        </NavigationMenuItem>
+        <NavigationMenuItem label="Learn">
+          <Lessons />
+        </NavigationMenuItem>
+        <NavigationMenuItem label="Pricing" href={HERE} />
+      </NavigationMenu>
+    </div>
   )
 }
 
@@ -156,19 +158,21 @@ export function Wide() {
 
 export function Current() {
   return (
-    <NavigationMenu aria-label="Harbour" menuLabel="Menu" closeLabel="Close the menu">
-      <NavigationMenuItem label="Product">
-        <Tools />
-      </NavigationMenuItem>
-      <NavigationMenuItem label="Learn" current>
-        <NavigationMenuGroup aria-label="Learn">
-          <NavigationMenuLink href={HERE} title="First chapter" />
-          <NavigationMenuLink href={HERE} title="Handbook" current />
-          <NavigationMenuLink href={HERE} title="Forum" badge={<Badge>3 new</Badge>} />
-        </NavigationMenuGroup>
-      </NavigationMenuItem>
-      <NavigationMenuItem label="Pricing" href={HERE} />
-    </NavigationMenu>
+    <div className="flex w-72 max-w-full">
+      <NavigationMenu aria-label="Harbour" menuLabel="Menu" closeLabel="Close the menu">
+        <NavigationMenuItem label="Product">
+          <Tools />
+        </NavigationMenuItem>
+        <NavigationMenuItem label="Learn" current>
+          <NavigationMenuGroup aria-label="Learn">
+            <NavigationMenuLink href={HERE} title="First chapter" />
+            <NavigationMenuLink href={HERE} title="Handbook" current />
+            <NavigationMenuLink href={HERE} title="Forum" badge={<Badge>3 new</Badge>} />
+          </NavigationMenuGroup>
+        </NavigationMenuItem>
+        <NavigationMenuItem label="Pricing" href={HERE} />
+      </NavigationMenu>
+    </div>
   )
 }
 

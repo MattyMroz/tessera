@@ -219,6 +219,10 @@ it('rejects a vendor variable from the list that no recipe reads', () => {
   expect(found('recipes')).toEqual([
     ['--available-height', 'unused vendor variable'],
     ['--available-width', 'unused vendor variable'],
+    ['--drawer-swipe-progress', 'unused vendor variable'],
+    ['--drawer-swipe-strength', 'unused vendor variable'],
+    ['--positioner-width', 'unused vendor variable'],
+    ['--positioner-height', 'unused vendor variable'],
     ['--toast-index', 'unused vendor variable'],
     ['--toast-height', 'unused vendor variable'],
     ['--toast-frontmost-height', 'unused vendor variable'],

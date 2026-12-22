@@ -25,8 +25,12 @@
   [data-component='selection-bar'] [data-slot='count'],
   [data-component='selection-bar'] [data-slot='tools'] {
     display: grid;
-    flex: 0 1 auto;
+    flex: none;
     grid-template-columns: 100%;
+  }
+
+  [data-component='selection-bar'] [data-slot='tools'] {
+    flex-shrink: 1;
   }
 
   [data-component='selection-bar'] [data-slot='count'] > [data-slot='sizer'],

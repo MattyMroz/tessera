@@ -1,2 +1,20 @@
 @layer components {
+  [data-component='shortcut-field'] {
+    display: grid;
+  }
+
+  [data-component='shortcut-field'][data-variant='inline'] {
+    display: inline-grid;
+  }
+
+  [data-component='shortcut-field'] > [data-slot='field'] > [data-slot='input'] {
+    display: flex;
+    align-items: center;
+  }
+
+  [data-component='shortcut-field'] [data-slot='caps'] {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
 }

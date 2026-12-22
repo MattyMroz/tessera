@@ -39,7 +39,7 @@ Both components take:
 
 ## Rendered attributes
 
-`<div data-component="date-field" data-recipe="date-field" data-variant="field|button" data-size>`. A field is `<div role="group" data-slot="field" data-recipe="control" data-variant="field">` with the parts in a `data-slot="viewport"`, the hidden input and the button. Every date is a `data-slot="parts"`, in a range with `role="group"` and a name, and every part is `<input role="spinbutton">` in a `data-slot="part"`. A button is one `Button` with the hidden input beside it (`data-slot="proxy"`). The popup holds `data-variant="panel"` with `data-slot="choices"` and `data-slot="foot"`.
+`<div data-component="date-field" data-recipe="date-field" data-variant="field|button" data-kind="day|time|range" data-size>`. A field is `<div role="group" data-slot="field" data-recipe="control" data-variant="field">` with the parts in a `data-slot="viewport"`, the hidden input and the button. Every date is a `data-slot="parts"`, in a range with `role="group"` and a name, and every part is `<input role="spinbutton">` in a `data-slot="part"`. A button is one `Button` with the hidden input beside it (`data-slot="proxy"`). The popup holds `data-variant="panel"` with `data-slot="choices"` and `data-slot="foot"`.
 
 ## Keyboard
 
@@ -47,7 +47,7 @@ Left and right go between the parts, in a date read from the right the other way
 
 ## Overflow
 
-Never wider than its parent. When there is too little room the parts scroll to the focused one and fade at the end; a button ends with an ellipsis. In a container narrower than 400 px the popup is one column: the periods, one month, the times.
+Never wider than its parent. A single date without a time gives way last: beside a label it is the label that wraps. When there is still too little room the parts scroll to the focused one and fade at the end; a button ends with an ellipsis. In a container narrower than 400 px the popup is one column: the periods, one month, the times.
 
 ## Example
 

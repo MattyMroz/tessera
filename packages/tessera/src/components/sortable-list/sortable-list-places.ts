@@ -1,0 +1,72 @@
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const EDGE = 48
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+export type Place = { readonly top: number; readonly height: number }
+
+// ── Places ────────────────────────────────────────────────────────────────────
+
+const NOWHERE: Place = { top: 0, height: 0 }
+
+function at(places: readonly Place[], index: number): Place {
+  return places[index] ?? NOWHERE
+}
+
+function bottomOf({ top, height }: Place): number {
+  return top + height
+}
+
+function middleOf({ top, height }: Place): number {
+  return top + height / 2
+}
+
+function gapOf(places: readonly Place[]): number {
+  return places.length > 1 ? at(places, 1).top - bottomOf(at(places, 0)) : 0
+}
+
+export function placeAt(places: readonly Place[], from: number, offset: number): number {
+  const own = at(places, from)
+  const top = own.top + offset
+  const passed = places.filter((place, index) => index > from && bottomOf({ top, height: own.height }) > middleOf(place)).length
+  const jumped = places.filter((place, index) => index < from && top < middleOf(place)).length
+  return from + passed - jumped
+}
+
+export function wayTo(places: readonly Place[], from: number, to: number): number {
+  return to > from ? bottomOf(at(places, to)) - bottomOf(at(places, from)) : at(places, to).top - at(places, from).top
+}
+
+export function shiftOf(places: readonly Place[], index: number, from: number, to: number): number {
+  if (index === from) return wayTo(places, from, to)
+  const step = at(places, from).height + gapOf(places)
+  if (index > from && index <= to) return -step
+  return index < from && index >= to ? step : 0
+}
+
+export function placeShift(places: readonly Place[], place: number, from: number, to: number): number {
+  const inside = places.map((_, index) => index)
+  const standing = moved(inside, from, to)[place]
+  return standing === undefined ? 0 : at(places, standing).top + shiftOf(places, standing, from, to) - at(places, place).top
+}
+
+export function within(places: readonly Place[], from: number, offset: number): number {
+  return Math.min(wayTo(places, from, places.length - 1), Math.max(wayTo(places, from, 0), offset))
+}
+
+// ── Order ─────────────────────────────────────────────────────────────────────
+
+export function moved<T>(items: readonly T[], from: number, to: number): T[] {
+  const rest = items.filter((_, index) => index !== from)
+  return [...rest.slice(0, to), ...items.slice(from, from + 1), ...rest.slice(to)]
+}
+
+// ── Scrolling ─────────────────────────────────────────────────────────────────
+
+export function pullAt(pointer: number, top: number, bottom: number): number {
+  const edge = Math.min(EDGE, (bottom - top) / 2)
+  if (edge <= 0) return 0
+  if (pointer < top + edge) return -Math.min(1, (top + edge - pointer) / edge)
+  return pointer > bottom - edge ? Math.min(1, (pointer - bottom + edge) / edge) : 0
+}

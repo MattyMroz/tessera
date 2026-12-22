@@ -1,4 +1,8 @@
 @layer components {
+  [data-component='card'] > [data-component='dropzone'] {
+    grid-column: 1 / -1;
+  }
+
   [data-component='dropzone'][data-variant='area'] {
     display: flex;
     flex-direction: column;
@@ -35,6 +39,10 @@
   [data-component='dropzone'][data-layout='grid'] {
     flex-direction: row;
     flex-wrap: wrap;
+  }
+
+  [data-component='dropzone'][data-dropzone='files']:empty {
+    display: none;
   }
 
   [data-component='dropzone'] > [data-slot='file'] {

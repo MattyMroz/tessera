@@ -1,2 +1,135 @@
 @layer components {
+  [data-recipe='shortcut-field'] {
+    --_rim: var(--ts-size-rail);
+    min-inline-size: 0;
+    max-inline-size: 100%;
+
+    & > [data-slot='field'][data-recipe='control'] {
+      height: auto;
+      min-height: var(--ts-size-height);
+      cursor: var(--ts-state-cursor);
+      touch-action: auto;
+    }
+
+    &[data-variant='inline'] > [data-slot='field'][data-recipe='control'] {
+      --_side-start: calc(var(--_rim) - var(--ts-shape-stroke));
+      --_side-end: calc(var(--_rim) - var(--ts-shape-stroke));
+      min-width: var(--ts-size-height);
+      max-inline-size: none;
+      margin-block: 0;
+      margin-inline: calc(-1 * var(--_rim));
+      border-radius: var(--ts-shape-control-radius);
+      font-weight: var(--ts-type-weight-regular);
+    }
+
+    & > [data-slot='field'][data-recording] {
+      outline: var(--ts-shape-stroke) solid var(--ts-focus-field-color);
+      outline-offset: calc(-1 * var(--ts-shape-stroke));
+    }
+
+    &[data-variant='field'] > [data-slot='field'][data-recording] {
+      box-shadow: 0 0 0 var(--ts-focus-halo) var(--ts-focus-halo-color);
+    }
+
+    & > [data-slot='field'] > [data-slot='input'] {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+      height: auto;
+      align-self: stretch;
+      text-align: start;
+      cursor: inherit;
+      user-select: none;
+    }
+
+    &[data-variant='field'] > [data-slot='field'] > [data-slot='input'] {
+      inline-size: calc(var(--ts-size-label-min) + var(--ts-size-label-min) + var(--ts-size-label-min));
+      margin-inline-start: calc(-1 * var(--ts-shape-control-side) - var(--ts-shape-stroke));
+    }
+
+    & > [data-slot='field'] > [data-slot='input']::after {
+      content: '';
+      position: absolute;
+      inset: calc(-1 * var(--ts-shape-stroke));
+    }
+
+    & > [data-slot='field'] > [data-slot='icon'] {
+      position: relative;
+      z-index: 1;
+      margin-block: calc(-1 * var(--ts-shape-stroke));
+    }
+
+    &[data-variant='inline'] > [data-slot='field']:not([data-recording]) > [data-slot='icon'] {
+      display: none;
+    }
+
+    & > [data-slot='field'] > [data-slot='input'] > [data-slot='caps'] {
+      gap: var(--_rim);
+      min-inline-size: 0;
+      padding-block: calc(var(--_rim) - var(--ts-shape-stroke));
+    }
+
+    &[data-variant='field'] > [data-slot='field'] > [data-slot='input'] > [data-slot='caps'] {
+      padding-inline: var(--_rim);
+    }
+
+    & > [data-slot='field'] > [data-slot='input'] > [data-slot='caps'] > [data-slot='cap'] {
+      flex: 0 1 auto;
+      max-inline-size: 100%;
+    }
+
+    & > [data-slot='field'] > [data-slot='input'] > [data-slot='prompt'] {
+      min-inline-size: 0;
+      padding-inline: calc(var(--ts-shape-control-side) + var(--ts-shape-stroke)) 0;
+      overflow: hidden;
+      color: var(--ts-color-secondary-label);
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    &[data-variant='inline'] > [data-slot='field'] > [data-slot='input'] > [data-slot='prompt'] {
+      padding-inline: var(--ts-size-gap);
+    }
+
+    & [data-slot='pulse'] {
+      display: none;
+      flex: none;
+      place-items: center;
+      inline-size: var(--ts-size-height);
+      block-size: var(--ts-size-height);
+      pointer-events: none;
+    }
+
+    &[data-variant='inline'] [data-slot='pulse'] {
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    & > [data-slot='field'][data-recording] [data-slot='pulse'] {
+      display: grid;
+    }
+
+    & > [data-slot='field'] > [data-slot='icon'] > [data-slot='clear'][data-empty] {
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    & > [data-slot='field'][data-recording] > [data-slot='icon'] > [data-slot='clear'] {
+      margin-inline-start: calc(-1 * var(--ts-size-height));
+    }
+
+    & > [data-slot='field'] > [data-slot='spoken'],
+    & > [data-slot='field'] > [data-slot='proxy'] {
+      position: absolute;
+      inline-size: var(--ts-shape-stroke);
+      block-size: var(--ts-shape-stroke);
+      margin: 0;
+      padding: 0;
+      border: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
 }

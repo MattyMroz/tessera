@@ -146,9 +146,9 @@ export const COLOR_PAIRS: readonly ColorPair[] = [
   { name: 'Chosen pill beside its card', kind: 'step', front: PILL, on: BUTTONS_STAND_ON, mode: 'dark' },
   { name: 'Hover in a track', kind: 'faint', front: wash(INK, 'indicator-track'), on: planes('track') },
   { name: 'Hover beside a chosen row', kind: 'faint', front: wash(INK, 'indicator-track'), on: BUTTONS_STAND_ON },
-  { name: 'Island', kind: 'plane', front: PLANES.island, on: planes('page'), mode: 'dark' },
-  { name: 'Card', kind: 'plane', front: PLANES.card, on: planes('page', 'island'), mode: 'dark' },
-  { name: 'Window', kind: 'plane', front: PLANES.window, on: planes('page', 'island', 'card'), mode: 'dark' },
+  { name: 'Island', kind: 'plane', front: PLANES.island, on: planes('page', 'stage'), mode: 'dark' },
+  { name: 'Card', kind: 'plane', front: PLANES.card, on: planes('page', 'stage', 'island'), mode: 'dark' },
+  { name: 'Window', kind: 'plane', front: PLANES.window, on: planes('page', 'stage', 'island', 'card'), mode: 'dark' },
 
   ...STATUS_PAIRS,
 ]
@@ -197,6 +197,8 @@ const WHITE_ON_COLOR = 'White looks better on color than black. Black steps in o
 const ONE_ACCENT = 'An accent is one color in both modes, never darkened for a white page or lightened for a black one.'
 const LIVE_STATUS = 'A status keeps its life. A word or an icon beside the color always says the same.'
 const FAINT_WHITE = 'Hover lays a little white over the color, and on a light color a little white changes little. The press also shrinks the button.'
+const CLOSE_GROUND = 'A little of a color changes little when the ground is close to it: yellow on white, slate and zinc on a dark window.'
+const DARK_WORD = 'Red and blue are dark colors by nature, and a dark window gives them little to stand out from.'
 
 export const COLOR_EXCEPTIONS: Readonly<Record<string, ColorException>> = {
   'Label of a solid accent button': {
@@ -221,26 +223,26 @@ export const COLOR_EXCEPTIONS: Readonly<Record<string, ColorException>> = {
   'Accent word on its soft fill': {
     because: ONE_ACCENT,
     light: { red: 3.16, orange: 2.46, amber: 1.87, yellow: 1.69, lime: 1.72, green: 1.92, emerald: 2.12, teal: 2.09, cyan: 2.04, sky: 2.32, blue: 3.18, indigo: 3.84, violet: 3.69, purple: 3.45, fuchsia: 2.94, pink: 2.99, rose: 3.1, slate: 4.01, zinc: 4.07 },
-    dark: { red: 3.17, orange: 4.01, sky: 4.23, blue: 3.12, indigo: 2.6, violet: 2.71, purple: 2.9, fuchsia: 3.4, pink: 3.34, rose: 3.25, slate: 2.48, zinc: 2.45 },
+    dark: { red: 3.13, orange: 3.95, sky: 4.17, blue: 3.08, indigo: 2.57, violet: 2.67, purple: 2.86, fuchsia: 3.35, pink: 3.3, rose: 3.2, slate: 2.45, zinc: 2.42 },
   },
   'Accent fill: button, checked box, bar': {
     because: ONE_ACCENT,
     light: { orange: 2.67, amber: 1.98, yellow: 1.77, lime: 1.81, green: 2.05, emerald: 2.28, teal: 2.24, cyan: 2.19, sky: 2.51 },
-    dark: { indigo: 2.79, violet: 2.9, slate: 2.68, zinc: 2.65 },
+    dark: { indigo: 2.75, violet: 2.86, slate: 2.64, zinc: 2.61 },
   },
   'Keyboard ring': {
     because: ONE_ACCENT,
     light: { orange: 2.67, amber: 1.98, yellow: 1.77, lime: 1.81, green: 2.05, emerald: 2.28, teal: 2.24, cyan: 2.19, sky: 2.51 },
-    dark: { indigo: 2.79, violet: 2.9, slate: 2.68, zinc: 2.65 },
+    dark: { indigo: 2.75, violet: 2.86, slate: 2.64, zinc: 2.61 },
   },
   'Word in color: success': { because: LIVE_STATUS, light: 3.71 },
   'Word in color: warning': { because: LIVE_STATUS, light: 3.32 },
-  'Word in color: danger': { because: LIVE_STATUS, light: 4.02, dark: 3.62 },
+  'Word in color: danger': { because: LIVE_STATUS, light: 4.02, dark: 3.57 },
   'Word in color: info': { because: LIVE_STATUS, light: 4.41 },
   'Word on its soft fill: success': { because: LIVE_STATUS, light: 3.38 },
   'Word on its soft fill: warning': { because: LIVE_STATUS, light: 3.03 },
-  'Word on its soft fill: danger': { because: LIVE_STATUS, light: 3.61, dark: 3.33 },
-  'Word on its soft fill: info': { because: LIVE_STATUS, light: 3.99, dark: 4.08 },
+  'Word on its soft fill: danger': { because: LIVE_STATUS, light: 3.61, dark: 3.29 },
+  'Word on its soft fill: info': { because: LIVE_STATUS, light: 3.99, dark: 4.03 },
   'Label of a solid button: success': { because: WHITE_ON_COLOR, light: 3.34, dark: 2.03 },
   'Label of a solid button: warning': { because: WHITE_ON_COLOR, light: 3.07, dark: 1.95 },
   'Label of a solid button: danger': { because: WHITE_ON_COLOR, light: 3.72, dark: 2.91 },
@@ -253,15 +255,9 @@ export const COLOR_EXCEPTIONS: Readonly<Record<string, ColorException>> = {
     dark: { green: 0.026, teal: 0.026, cyan: 0.025 },
   },
   'Press of a solid accent button': { because: FAINT_WHITE, open: true, light: { green: 0.026, teal: 0.026, cyan: 0.025 } },
-  'Hover of a soft accent button': {
-    because: 'A little more of a color changes little when the ground is close to it: yellow on white, slate and zinc on a dark window.',
-    open: true,
-    light: { amber: 0.026, yellow: 0.025 },
-    dark: { slate: 0.02, zinc: 0.019 },
-  },
+  'Hover of a soft accent button': { because: CLOSE_GROUND, open: true, light: { amber: 0.026, yellow: 0.025 }, dark: { slate: 0.019, zinc: 0.019 } },
+  'Soft accent button': { because: CLOSE_GROUND, open: true, dark: { zinc: 0.019 } },
 }
-
-const DARK_WORD = 'Red and blue are dark colors by nature, and a dark window gives them little to stand out from.'
 
 export const READING_EXCEPTIONS: Readonly<Record<string, ColorException>> = {
   Description: { because: 'A description is quieter than the text on purpose, and by the same share in both modes.', light: 68, dark: 68 },
@@ -273,18 +269,18 @@ export const READING_EXCEPTIONS: Readonly<Record<string, ColorException>> = {
   'Accent word on its soft fill': {
     because: ONE_ACCENT,
     light: { red: 51, orange: 43, amber: 32, yellow: 27, lime: 28, green: 33, emerald: 37, teal: 37, cyan: 36, sky: 41, blue: 53, indigo: 59, violet: 57, purple: 55, fuchsia: 48, pink: 49, rose: 49 },
-    dark: { red: 31, orange: 40, amber: 52, yellow: 57, lime: 56, green: 51, emerald: 46, teal: 47, cyan: 48, sky: 42, blue: 29, indigo: 23, violet: 24, purple: 27, fuchsia: 33, pink: 33, rose: 32, slate: 21, zinc: 21 },
+    dark: { red: 31, orange: 39, amber: 51, yellow: 57, lime: 56, green: 50, emerald: 46, teal: 46, cyan: 47, sky: 42, blue: 29, indigo: 23, violet: 24, purple: 27, fuchsia: 33, pink: 32, rose: 32, slate: 21, zinc: 20 },
   },
   'Word in color: success': { because: LIVE_STATUS, dark: 50 },
-  'Word in color: warning': { because: LIVE_STATUS, light: 57, dark: 53 },
-  'Word on its soft fill: success': { because: LIVE_STATUS, light: 55, dark: 48 },
-  'Word on its soft fill: warning': { because: LIVE_STATUS, light: 51, dark: 50 },
+  'Word in color: warning': { because: LIVE_STATUS, light: 57, dark: 52 },
+  'Word on its soft fill: success': { because: LIVE_STATUS, light: 55, dark: 47 },
+  'Word on its soft fill: warning': { because: LIVE_STATUS, light: 51, dark: 49 },
   'Label of a solid button: success': { because: WHITE_ON_COLOR, dark: 43 },
   'Label of a solid button: warning': { because: WHITE_ON_COLOR, dark: 41 },
   'Label of a solid button: info': { because: WHITE_ON_COLOR, dark: 50 },
 
   'Description of a chosen item': { because: 'A description stays gray in a chosen item, and a dark window under it is light already.', open: true, dark: { contrast: 57 } },
-  'Word in color: danger': { because: DARK_WORD, open: true, dark: 34 },
+  'Word in color: danger': { because: DARK_WORD, open: true, dark: 33 },
   'Word in color: info': { because: DARK_WORD, open: true, dark: 42 },
   'Word on its soft fill: danger': { because: DARK_WORD, open: true, light: 56, dark: 32 },
   'Word on its soft fill: info': { because: DARK_WORD, open: true, dark: 40 },

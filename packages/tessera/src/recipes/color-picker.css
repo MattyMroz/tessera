@@ -33,6 +33,10 @@
       opacity: 1;
     }
 
+    & > [data-slot='field'] > [data-slot='icon']:last-child > [data-slot='button']:not(:hover) > [data-slot='icon'] {
+      color: var(--ts-color-secondary-label);
+    }
+
     &[data-variant='chip'] {
       --_paint: var(--ts-i-color);
       position: relative;

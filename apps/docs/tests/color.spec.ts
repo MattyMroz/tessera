@@ -116,3 +116,5 @@ test('gives the samples the colors of a dark page before any script of the page 
   const label = await valueIn(page.locator('html[data-mode="dark"]'), '--ts-color-label')
   for (const sample of ['#rule', '#share', '#accents li']) {
     expect(await valueIn(page.locator(`${sample} [data-recipe="text"]`).first(), '--ts-color-label'), sample).toBe(label)
+  }
+})

@@ -41,7 +41,6 @@ const ITEMS = "[data-slot='items']"
 const ITEM = "[data-slot='item']"
 const OPENER = `${ITEM}[aria-expanded]`
 const LINK = 'a[href], button'
-const ALWAYS_BELOW = { side: 'none', align: 'shift' } as const
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -372,7 +371,6 @@ export function NavigationMenu({ 'aria-label': label, menuLabel, closeLabel, pan
           ref={setHanger}
           anchor={shown?.anchor}
           align={panel === 'wide' ? 'center' : 'start'}
-          collisionAvoidance={ALWAYS_BELOW}
           collisionPadding={WINDOW_MARGIN}
           data-component="navigation-menu"
           data-recipe="navigation-menu"

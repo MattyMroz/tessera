@@ -107,17 +107,8 @@ export function firstDayOf(month: string): string {
   return `${month}-01`
 }
 
-export function lastDayOf(month: string): string {
-  return addDays(addMonths(firstDayOf(month), 1), -1)
-}
-
 export function shiftMonth(month: string, count: number): string {
   return monthOf(addMonths(firstDayOf(month), count))
-}
-
-export function monthsApart(from: string, to: string): number {
-  const [start, end] = [parts(firstDayOf(from)), parts(firstDayOf(to))]
-  return (end.year - start.year) * MONTHS + end.month - start.month
 }
 
 export function weeksOf(month: string, weekStart: number): readonly (readonly string[])[] {

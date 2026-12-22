@@ -41,7 +41,8 @@ function placeOf(positioner: HTMLElement): FlightPositioner {
   return {
     style: {
       get transform() {
-        return `${positioner.style.left} ${positioner.style.top}`.trim()
+        const { left, right, top, bottom } = positioner.style
+        return `${left} ${right} ${top} ${bottom}`.trim()
       },
     },
     hasAttribute: (name) => positioner.hasAttribute(name),

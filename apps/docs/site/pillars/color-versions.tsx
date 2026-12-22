@@ -156,7 +156,7 @@ const USES: readonly Version[] = [
 export function ColorVersions() {
   return (
     <div className="flex flex-col gap-16">
-      <Versions name="pillar-color-light" question="Which white" text="Gray belongs on controls, not on large planes. All four are free of yellow." versions={WHITES} />
+      <Versions name="pillar-color-light" question="Which white" text="Gray belongs on controls, not on large planes. All four are free of yellow. A version shown on the whole site stays until you press its button again or reload." versions={WHITES} />
       <Versions name="pillar-color-dark" question="How black" text="The former dark mode was too dark, so the library has C now. The others stand here to compare." versions={BLACKS} />
       <Versions name="pillar-color-dark-pill" question="The chosen one in the dark" text="A segment in a track and the fill of a slider." versions={DARK_PILLS} />
       <Versions name="pillar-color-accent" question="Where the accent goes" text="While your accent is black and white, the samples use violet." versions={USES} />

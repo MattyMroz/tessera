@@ -92,9 +92,9 @@ export const LIGHT_NEUTRAL = {
 
 export const DARK_LADDER = {
   background: 0.209,
-  'secondary-background': 0.243,
+  'secondary-background': 0.235,
   'tertiary-background': 0.26,
-  'raised-background': 0.277,
+  'raised-background': 0.281,
   'opaque-separator': 0.375,
   chip: 0.343,
   'quaternary-label': 0.412,
@@ -124,5 +124,5 @@ export const BLACKS = {
 
 export const ALPHA = {
   light: { separator: 0.26, 'control-border': 0.82, glow: 0.22, scrim: 0.18 },
-  dark: { separator: 0.2, 'control-border': 0.82, glow: 0.45, scrim: 0.4 },
+  dark: { separator: 0.2, 'control-border': 0.84, glow: 0.45, scrim: 0.4 },
 } as const satisfies Record<Mode, Record<'separator' | 'control-border' | 'glow' | 'scrim', number>>

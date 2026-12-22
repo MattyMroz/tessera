@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { capsOf, heldBy, isShortcut, settleShortcut, shortcutOf, standardNames, worksWhileTyping, type KeyPress } from './shortcut-field-keys'
+import { capsOf, heldBy, isShortcut, portableShortcut, settleShortcut, shortcutOf, spokenKeys, standardNames, worksWhileTyping, type KeyPress } from './shortcut-field-keys'
 
 function press(key: string, code: string, held = ''): KeyPress {
   return { key, code, ctrlKey: held.includes('c'), altKey: held.includes('a'), shiftKey: held.includes('s'), metaKey: held.includes('m') }
@@ -28,6 +28,14 @@ describe('recording', () => {
     ['a letter of a screen keyboard without a place', press('k', '', 'c'), 'ctrl+k'],
   ])('reads %s', (_, event, expected) => {
     expect(shortcutOf(event)).toBe(expected)
+  })
+
+  it('keeps one value for the main modifier of every computer', () => {
+    expect(portableShortcut('ctrl+shift+s', false)).toBe('mod+shift+s')
+    expect(portableShortcut('shift+meta+s', true)).toBe('mod+shift+s')
+    expect(portableShortcut('ctrl+s', true)).toBe('ctrl+s')
+    expect(portableShortcut('alt+f4', false)).toBe('alt+f4')
+    expect(settleShortcut(portableShortcut('ctrl+alt+shift+meta+k', true), true)).toBe('ctrl+alt+shift+meta+k')
   })
 
   it('waits while only modifiers are held and knows which', () => {
@@ -95,5 +103,12 @@ describe('caps', () => {
     expect(standardNames('mod+k', false)).toBe('Control+K')
     expect(standardNames('alt+arrowup', false)).toBe('Alt+ArrowUp')
     expect(standardNames('/', false)).toBe('/')
+  })
+
+  it('says the keys in words', () => {
+    expect(spokenKeys('ctrl+shift+k', false)).toBe('Control Shift K')
+    expect(spokenKeys('mod+alt+k', true)).toBe('Option Command K')
+    expect(spokenKeys('ctrl+space', false, { ctrl: 'Strg', space: 'Leertaste' })).toBe('Strg Leertaste')
+    expect(spokenKeys('', false)).toBe('')
   })
 })

@@ -20,6 +20,7 @@ import { ContextMenu, ContextMenuArea, ContextMenuContent } from '@mattymroz/tes
 import { CycleButton } from '@mattymroz/tessera/cycle-button'
 import { DateField } from '@mattymroz/tessera/date-field'
 import { Dialog, DialogPopup, DialogTitle, DialogTrigger } from '@mattymroz/tessera/dialog'
+import { Dropzone, DropzoneFile, DropzoneFiles } from '@mattymroz/tessera/dropzone'
 import { EmptyState } from '@mattymroz/tessera/empty-state'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@mattymroz/tessera/field'
 import { Heading } from '@mattymroz/tessera/heading'
@@ -33,6 +34,7 @@ import { Menu, MenuContent, MenuItem, MenuTrigger } from '@mattymroz/tessera/men
 import { Menubar, MenubarMenu } from '@mattymroz/tessera/menubar'
 import { LevelField, Meter } from '@mattymroz/tessera/meter'
 import { Nav, NavItem } from '@mattymroz/tessera/nav'
+import { NavigationMenu, NavigationMenuGroup, NavigationMenuItem, NavigationMenuLink } from '@mattymroz/tessera/navigation-menu'
 import { NumberField } from '@mattymroz/tessera/number-field'
 import { OtpField } from '@mattymroz/tessera/otp-field'
 import { Pagination } from '@mattymroz/tessera/pagination'
@@ -46,6 +48,7 @@ import { Rating } from '@mattymroz/tessera/rating'
 import { ScrollArea } from '@mattymroz/tessera/scroll-area'
 import { SearchField } from '@mattymroz/tessera/search-field'
 import { Select, SelectContent, SelectItem, SelectTrigger } from '@mattymroz/tessera/select'
+import { SelectionBar } from '@mattymroz/tessera/selection-bar'
 import { Separator } from '@mattymroz/tessera/separator'
 import { Sheet, SheetActions, SheetClose, SheetDescription, SheetPopup, SheetTitle, SheetTrigger } from '@mattymroz/tessera/sheet'
 import { Skeleton, SkeletonText } from '@mattymroz/tessera/skeleton'
@@ -110,6 +113,14 @@ const ACTIONS: readonly OverflowCase[] = [
       <TextLink href="#long" variant="draw" external="opens in a new tab">
         {text}
       </TextLink>
+    ),
+  ],
+  [
+    'selection-bar',
+    (text) => (
+      <SelectionBar variant="raised" aria-label={`Chosen ${text.slice(0, 6)}`} count={3} total={128} label={(count) => `${count} ${text}`} clearLabel="Clear" onClear={() => undefined}>
+        <ToolbarButton label={text} showLabel icon={<Plus />} />
+      </SelectionBar>
     ),
   ],
   [
@@ -228,6 +239,26 @@ const INPUTS: readonly OverflowCase[] = [
     ),
   ],
   [
+    'dropzone',
+    (text) => (
+      <>
+        <Dropzone
+          variant="row"
+          title={text}
+          description={text}
+          browseLabel={text}
+          dropLabel={() => text}
+          addedLabel={() => text}
+          rejectionLabel={() => text}
+          onFiles={() => undefined}
+        />
+        <DropzoneFiles aria-label={`Files ${text.slice(0, 6)}`}>
+          <DropzoneFile name={text} detail={text} progress={0.5} onRemove={() => undefined} removeLabel={text} />
+        </DropzoneFiles>
+      </>
+    ),
+  ],
+  [
     'chip-group',
     (text) => (
       <>
@@ -333,6 +364,19 @@ const NAVIGATION: readonly OverflowCase[] = [
         </NavItem>
         <NavItem href="#long">{text}</NavItem>
       </Nav>
+    ),
+  ],
+  [
+    'navigation-menu',
+    (text) => (
+      <NavigationMenu aria-label={`Panels ${text.slice(0, 6)}`} menuLabel={text} closeLabel={text} actions={<Button>{text}</Button>}>
+        <NavigationMenuItem label={text}>
+          <NavigationMenuGroup label={text}>
+            <NavigationMenuLink href="#long" title={text} description={text} />
+          </NavigationMenuGroup>
+        </NavigationMenuItem>
+        <NavigationMenuItem label={text} href="#long" />
+      </NavigationMenu>
     ),
   ],
   [

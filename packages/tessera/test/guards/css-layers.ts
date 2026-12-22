@@ -168,7 +168,8 @@ const VENDOR_VARIABLES: Readonly<Record<string, string>> = {
   '--anchor-width': 'a popup with data-width="trigger" is at least as wide as its trigger',
   '--drawer-swipe-progress': 'Base UI measures how far a drawer is pulled, so the scrim fades with the hand',
   '--drawer-swipe-strength': 'Base UI measures how fast a drawer is let go, so a quick pull closes it sooner',
-
+  '--positioner-width': 'Base UI measures the panel of a navigation menu, so the window above the bar is as wide as its panel',
+  '--positioner-height': 'Base UI measures the panel of a navigation menu, so the window above the bar grows upwards',
   '--toast-index': 'Base UI counts the toasts in front of a toast, so the pile steps back one by one',
   '--toast-height': 'Base UI measures a toast, so an open pile gives each one its own height',
   '--toast-frontmost-height': 'Base UI measures the front toast, so the ones behind it are as tall',

@@ -24,7 +24,7 @@ import { CORNER_TITLES, CURVE_TITLES } from './titles'
 
 const { corners: CORNERS, curve: CURVES } = THEME_CONFIG.axes
 
-const STATES = ['Draft', 'Review', 'Live']
+const STATES = ['Draft', 'Live']
 
 const ACTIONS = [
   { name: 'Rename', icon: <Pencil />, trail: 'F2' },
@@ -40,7 +40,7 @@ function Scene() {
       <Card>
         <CardHeader level={2} title="Chapter 12" description="24 pages, translated" />
         <Input aria-label="Title" start={<Search />} defaultValue="Winter light" />
-        <ToggleGroup aria-label="State of the chapter" defaultValue="Review">
+        <ToggleGroup aria-label="State of the chapter" defaultValue="Live">
           {STATES.map((state) => (
             <ToggleGroupItem key={state} value={state}>
               {state}

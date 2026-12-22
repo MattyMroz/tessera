@@ -11,7 +11,7 @@ export function LinkCard({ href, title, text, children }: LinkCardProps) {
   const body = (
     <>
       <CardHeader level={2} title={title} description={text} />
-      <div aria-hidden="true" className="mt-auto flex h-32 items-center justify-center">
+      <div aria-hidden="true" data-recipe="surface" data-level="sunken" data-surface="" data-inset="inset" className="mt-auto flex h-36 items-center justify-center overflow-hidden">
         {children}
       </div>
     </>

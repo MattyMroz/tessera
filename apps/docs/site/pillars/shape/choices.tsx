@@ -11,7 +11,7 @@ import { CORNER_TITLES, CURVE_TITLES } from './titles'
 
 // ── Sample ────────────────────────────────────────────────────────────────────
 
-const RANGES = ['Day', 'Week', 'Month']
+const RANGES = ['Day', 'Week']
 
 function Sample({ corners, curve }: { readonly corners?: Choices['corners']; readonly curve?: Choices['curve'] }) {
   return (

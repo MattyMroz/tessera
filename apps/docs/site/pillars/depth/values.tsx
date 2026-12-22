@@ -1,4 +1,4 @@
-import { color, drop, glass, layer, shadow } from '../value-samples'
+import { color, drop, glass, layer, pile, shadow } from '../value-samples'
 import type { ValueTableProps } from '../value-table'
 
 export const DEPTH_VALUES: Omit<ValueTableProps, 'pillar'> = {
@@ -40,6 +40,7 @@ export const DEPTH_VALUES: Omit<ValueTableProps, 'pillar'> = {
     {
       title: 'Layers',
       values: {
+        '--ts-depth-pile-step': { draw: pile, text: 'How much narrower each toast in a pile is than the one in front of it.', used: 'toast' },
         '--ts-depth-layer-popup': { draw: layer, text: 'Menus, popovers and windows.', used: 'menu' },
         '--ts-depth-layer-toast': { draw: layer, text: 'A toast stays above a window.', used: 'toast' },
         '--ts-depth-layer-tooltip': { draw: layer, text: 'The top layer, kept for a tooltip.', used: '' },

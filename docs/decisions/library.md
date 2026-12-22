@@ -27,13 +27,26 @@ Dziennik przebudowy Tessery w bibliotekę elementów ze stroną dokumentacji. �
 - **Swatch:** nowy element, bo właściciel pytał, gdzie zmienia się kolory.
 - **Lista elementów:** 66, czyli części Base UI, lista shadcn i podstawowe grupy uiarc.dev razem ze wzorami z linków właściciela; dalsze dochodzą, bo spodziewał się „80, 90”.
 
+## Liście (układ całej aplikacji)
+
+Zbudowane 2026-12-22 według [planu](../plans/leaves.md). Warunek właściciela: „żeby aplikacja mogła na tych liściach bazować i ja mógłbym zmieniać układ całej aplikacji”.
+
+- **Cała aplikacja stoi w jednym `Leaves`, środek też.** Panel główny rusza się jak każdy inny, tylko nie da się go zamknąć. Plan trzymał go w miejscu; odrzucone, bo wtedy właściciel nie zmieniałby układu całej aplikacji. Płótno bez paska ma u góry kreskę do ciągnięcia i menu.
+- **Na środku liścia są dwa miejsca:** lewa połowa dodaje panel jako zakładkę, prawa zamienia oba panele miejscami. Przełącznik nad ręką mówi, co się stanie.
+- **Układ pamięta więcej niż plan:** kto oddał miejsce (`from`), skąd wraca zamknięty panel (`closed`) i czy wymienia wszystkie panele (`complete`). Bez `complete` gotowy układ z mniejszą liczbą paneli po odświeżeniu otwierał resztę.
+- **Panel przy boku środka dostaje swój zwykły rozmiar, nie połowę,** bo środek jest obszarem pracy.
+- **Niezapisana zmiana to kropka na ikonie,** nie znak z `Tabs`, bo widać ją także w zwiniętym liściu.
+- **Opór za granicą widać na kresce uchwytu, nie na wyspie,** bo wyspa jest przodkiem kotwicy menu, a kotwicy nie wolno przesuwać.
+- **Trzy wyglądy do wyboru właściciela:** wyspy (polecane), sklejone, szuflady.
+
 ## Kolory
 
-- **Ciemny tryb jaśniejszy, drabinka jak w edytorze kodu.** Właściciel 2026-12-22, dwa razy: „jest taki za ciemny”. Strona #181818, obszar pracy i wyspa #202020, karta #282828, okno #323232, tor #0e0e0e: każdy stopień jest o 9 do 15 % jaśniejszy dla oka, więc nic nie świeci i nic nie znika. Okno stoi o 0,04 jasności nad kartą, tak jak wymaga decyzja o krawędzi nakładek (`e3-size-scale.md`, punkt 7). Było: strona #080808, wyspa #131313, karta #282828, okno #333333 i tor #121212, którego nie było widać na wyspie. Odrzucone: głębsza czerń (uwaga właściciela), węgiel #121212 (za mała zmiana), grafit #1c1c1c (bliżej szarości niż czerni). Dawne wartości stoją na `/docs/pillars/color` jako „As it was”.
+- **Ciemny tryb jaśniejszy, drabinka jak w edytorze kodu.** Właściciel 2026-12-22, dwa razy: „jest taki za ciemny”. Tor #0e0e0e, strona #181818, obszar pracy #1e1e1e, wyspa #232323, karta #292929, okno #333333: każdy stopień jest o 6 do 15 % jaśniejszy dla oka, więc nic nie świeci i nic nie znika. Wyspa i obszar pracy miały przez chwilę ten sam kolor, więc karta `base` na scenie ginęła; test porównuje teraz wyspę także z obszarem pracy. Okno stoi o 0,04 jasności nad kartą, tak jak wymaga decyzja o krawędzi nakładek (`e3-size-scale.md`, punkt 7). Było: strona #080808, wyspa #131313, karta #282828, okno #333333 i tor #121212, którego nie było widać na wyspie. Odrzucone: głębsza czerń (uwaga właściciela), węgiel #121212 (za mała zmiana), grafit #1c1c1c (bliżej szarości niż czerni). Dawne wartości stoją na `/docs/pillars/color` jako „As it was”.
 - **Jasny tryb „mleko”.** Strona #fafafb, obszar pracy #f6f6f8, karty i wyspy czysto białe, więc karta wychodzi do przodu bez samego cienia. Było #fdfdfe i #f9f9fb, prawie ta sama biel co karta. Właściciel: „poprawny biały, który nie daje po oczach, ale nie jest zżółkły”.
 - **Wybrane ma w ciemnym trybie jeden ton.** Pigułka w torze ma kolor wybranego wiersza na stronie (#3d3d3d, `--ts-state-selected-pill`). Wcześniej miała dokładnie kolor karty i trzymał ją tylko cień. Biała pigułka czeka w wyborze na stronie koloru, bo jest mocna jak główny przycisk.
-- **Opisy w jasnym trybie** mają #60606a zamiast #64646d, bo licznik na wybranym wierszu miał kontrast 4,44:1 zamiast 4,5:1.
-- **Kolory pilnuje specyfikacja par** (`src/theme/color-spec.ts`, 68 par, 160 motywów, `test/guards/colors.test.ts`). Bardzo słabe wypełnienia mierzy kontrast, nie OKLab, bo przy czerni OKLab zawyża kroki i przepuścił hover, którego nikt nie widział.
+- **Opis jest o ćwierć cichszy od tekstu, w obu trybach tak samo.** W ciemnym #c9c9c9 zamiast #b9b9b9 (według APCA było Lc 64 na stronie, jest 73), a komentarze w kodzie #b7b7b7 zamiast #a2a2a2 (na torze było 52, jest 63). W jasnym #60606a zamiast #64646d. Odrzucone: pełne Lc 75 dla opisów na każdej płaszczyźnie, bo w ciemnym opis zrównałby się z tekstem. Licznik w wybranym wierszu ma kolor napisu, bo szary miał na nim 3,98:1.
+- **Kolory pilnuje specyfikacja par** (`src/theme/color-spec.ts`, 68 par, 160 motywów, `test/guards/colors.test.ts`). Bardzo słabe wypełnienia mierzy kontrast, nie OKLab, bo przy czerni OKLab zawyża kroki i przepuścił hover, którego nikt nie widział. Napisy mierzą dwa wzory: WCAG (4,5:1), bo pytają o niego audyty i prawo, i APCA (Lc 75 dla tekstu do czytania, Lc 60 dla reszty), bo w ciemnym trybie WCAG przepuszcza szary, który czyta się źle. Oba mają własną listę wyjątków z powodem.
+- **Własny akcent wybiera ColorPicker** na końcu rzędu próbek, taki sam w panelu, na Theming i na stronie koloru. W czasie przeciągania zmienia się tylko jedna zmienna CSS, najwyżej 20 razy na sekundę, a wybór zapisuje się raz, na końcu: ruch kosztuje jedną trzecią tego, co dawniej (20,8 zamiast 60,9 ms przeliczania stylu). Odrzucone: systemowe okienko przeglądarki, bo wygląda inaczej w każdym systemie.
 - **Statusy spokojniejsze,** osobny zestaw dla jasnego i ciemnego trybu. Właściciel: czerwony „wypala oczy”, Badge „radioaktywne”.
 - **Napis na kolorowym wypełnieniu biały,** ciemny tylko na amber, yellow i lime (próg kontrastu 2,2 w `scripts/palette.ts`). Wcześniejszy wybór właściciela: „białe lepiej wygląda”. Koszt: na zielonym kontrast wynosi 2,2:1, na pomarańczowym 2,9:1.
 - **Kod:** cztery kolory o jednej jasności i jednym nasyceniu, różni je tylko odcień, więc żadne słowo nie krzyczy.

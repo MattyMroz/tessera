@@ -3,7 +3,7 @@ import { DocPage, DocSection } from '../../../../site/page-parts'
 import { CARD_SAMPLES } from '../../../../site/pillars/card-samples'
 import { LinkCard } from '../../../../site/pillars/link-card'
 import { pillarsReadBy } from '../../../../site/pillars/pillar-source'
-import { pillarOf, PILLARS } from '../../../../site/pillars/pillars'
+import { pillarOf, PILLARS, type PillarName } from '../../../../site/pillars/pillars'
 
 export const metadata: Metadata = { title: 'Pillars' }
 
@@ -11,6 +11,8 @@ const SECTIONS = [
   { id: 'all', title: 'All pillars' },
   { id: 'order', title: 'Who reads whom' },
 ]
+
+const WIDE: ReadonlySet<PillarName> = new Set(['color', 'motion'])
 
 const WORDS = new Intl.ListFormat('en', { type: 'conjunction' })
 
@@ -29,9 +31,11 @@ export default function PillarsPage() {
           {PILLARS.map(({ name, title, text, ready }) => {
             const Sample = CARD_SAMPLES[name]
             return (
-              <LinkCard key={name} href={ready ? `/docs/pillars/${name}` : undefined} title={title} text={text}>
-                <Sample />
-              </LinkCard>
+              <div key={name} className={WIDE.has(name) ? 'grid grid-cols-1 @md:col-span-2' : 'grid grid-cols-1'}>
+                <LinkCard href={ready ? `/docs/pillars/${name}` : undefined} title={title} text={text}>
+                  <Sample />
+                </LinkCard>
+              </div>
             )
           })}
         </div>

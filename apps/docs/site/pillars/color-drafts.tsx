@@ -48,9 +48,9 @@ export const DARK = {
       ...FORMER_PILL,
     },
   ),
-  charcoal: ladder({ page: '#121212', stage: '#191919', card: '#202020' }, { '--ts-color-opaque-separator': '#2f2f2f' }),
+  charcoal: ladder({ page: '#121212', stage: '#171717', card: '#212121' }, { '--ts-color-opaque-separator': '#343434' }),
   graphite: ladder(
-    { page: '#1e1e1e', stage: '#262626', card: '#2f2f2f' },
+    { page: '#1e1e1e', stage: '#242424', card: '#303030' },
     { '--ts-color-opaque-separator': '#3e3e3e', '--ts-color-control-border': 'rgb(158 158 158 / 0.84)', '--ts-color-secondary-label': '#c4c4c4' },
   ),
 } as const satisfies Record<string, Draft>

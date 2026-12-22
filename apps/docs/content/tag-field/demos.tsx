@@ -1,8 +1,12 @@
 'use client'
 
+import { Button } from '@mattymroz/tessera/button'
+import { Card, CardActions, CardHeader } from '@mattymroz/tessera/card'
+import { Dropzone } from '@mattymroz/tessera/dropzone'
 import { Field, FieldDescription, FieldLabel } from '@mattymroz/tessera/field'
 import { TagField } from '@mattymroz/tessera/tag-field'
 import Hash from 'lucide-react/icons/hash'
+import { useState } from 'react'
 
 const GENRES = [
   'Adventure',
@@ -92,6 +96,38 @@ export function AddNew() {
         removeLabel={(tag) => `Remove ${tag}`}
         defaultValue={['drama']}
       />
+    </div>
+  )
+}
+
+export function WithFiles() {
+  const [cover, setCover] = useState<File>()
+  return (
+    <div className="w-96 max-w-full">
+      <Card>
+        <CardHeader level={3} title="New title" />
+        <div className="@container flex flex-col gap-card">
+          <Dropzone
+            variant="row"
+            title={cover ? 'Drop another cover here' : 'Drop the cover here'}
+            description={cover?.name ?? 'PNG or JPG'}
+            browseLabel="Choose"
+            dropLabel={(_, fits) => (fits ? 'Release to use it' : 'Only a picture fits here')}
+            addedLabel={() => 'The cover is added'}
+            rejectionLabel={([first]) => `${first?.name ?? ''} is not a picture`}
+            accept="image/png,image/jpeg"
+            maxFiles={1}
+            onFiles={([file]) => setCover(file)}
+          />
+          <Field>
+            <FieldLabel>Genres</FieldLabel>
+            <TagField options={GENRES} empty="No such genre" placeholder="Add a genre" removeLabel={(tag) => `Remove ${tag}`} defaultValue={['drama']} />
+          </Field>
+        </div>
+        <CardActions>
+          <Button variant="solid">Create</Button>
+        </CardActions>
+      </Card>
     </div>
   )
 }

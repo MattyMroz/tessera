@@ -1,7 +1,7 @@
 ---
 kind: session
 status: in-progress
-updated: 2026-12-22T02:33:00Z
+updated: 2026-12-22T02:47:00Z
 transcript: C:/Users/MattyMroz/.claude/projects/c--Users-MattyMroz-Desktop-PROJECTS-tessera/830dd584-267c-4e2e-827d-0940b9bed8c1.jsonl
 ---
 
@@ -36,7 +36,7 @@ Skutek: (1) wszystkie elementy podstawowe gotowe do oceny; (2) system liści dzi
 
 ### Wytworzone w sesji
 
-Commity lokalne na `feat/slider`, niewysłane: do `47da931` (poprzednie zapisy), `11ab43d` (liście, Picture, Bento, nowe drabinki), `1ed72e5` (Tabs z „×”, dwie reguły lintera, krawędź zdjęć), `a41d250` (Counter, Stat, Status dot), `9c00ac4` (Description list, Expandable text, Banner, Image compare, linia teczki przy powiększeniu), `5a0a57f` (dokument Image compare, źródła z liczbami, `data-press`), `a756e46` (strona główna: `site/showcase/overview.tsx`, Bento z nowymi elementami; usunięte `/docs/sliding`), `bf60088` (dziesiąty filar `pillars/layout.css`), `d220d1d` (grupa more-a, strażnicy czasu i pomiaru). Od `d220d1d` niezapisane jest tylko to, co wykonawcy zmienili później.
+Commity lokalne na `feat/slider`, niewysłane: do `47da931` (poprzednie zapisy), `11ab43d` (liście, Picture, Bento, nowe drabinki), `1ed72e5` (Tabs z „×”, dwie reguły lintera, krawędź zdjęć), `a41d250` (Counter, Stat, Status dot), `9c00ac4` (Description list, Expandable text, Banner, Image compare, linia teczki przy powiększeniu), `5a0a57f` (dokument Image compare, źródła z liczbami, `data-press`), `a756e46` (strona główna: `site/showcase/overview.tsx`, Bento z nowymi elementami; usunięte `/docs/sliding`), `bf60088` (dziesiąty filar `pillars/layout.css`), `d220d1d` (grupa more-a, strażnicy czasu i pomiaru), `1922ba5` (`AGENTS.md` zgodny z dzisiejszą pracą, kopiowanie kodu przez `ActionButton`, kliknięcie nie zamyka otwartego podmenu). Od `1922ba5` niezapisane jest tylko to, co wykonawcy zmienili później.
 
 Po 01:40 doszło, wszystko w commitach:
 
@@ -119,7 +119,7 @@ Skończyli i odebrani dziś: `a1ec3511cda0aeee6` (Number field, Toast, Combobox,
 - Maszyna ma zajęte 91 % pamięci (VS Code 9 GB, Edge 4 GB): następnego wykonawcę puścić dopiero, gdy któryś skończy.
 - Do sprawdzenia: w logu strony raz pojawiło się „Hydration failed because the server rendered text didn't match the client”; znaleźć stronę przez `health.mjs`.
 - NOT STARTED:
-  1. Hooki i worktree ze standardu `agents` (zgoda właściciela), osobnym krokiem.
+  1. Hooki ze standardu `agents` (zgoda właściciela), osobnym commitem, gdy wykonawcy skończą: wzór `C:/Users/MattyMroz/Desktop/PROJECTS/agents/standard/gates/assets/pre-commit-config.yaml`; skopiować do `.hooks/` `commit_message.py` (zastępuje `conventional-pre-commit` i `ai_trailers.py`, z `--scopes=` jak dziś), `ship_push.py`, `weakening_guard.py`, `no_secret_tokens.py`, `no_broken_encoding.py`, `no_test_prose.py`, dodać `commit-message-push`, `ship-push`, `test-weakening`, `no-secret-tokens-push`; hooki TypeScriptu zostają.
   2. description-list, expandable-text, image-compare, banner, sidebar: zbudować samemu albo zlecić w worktree, gdy zwolni się pamięć.
   3. Pokaz nowych elementów obok innych na stronie głównej (kontrakt „shows %s beside other elements”), próbnik koloru podpięty do własnego akcentu.
   4. `AGENTS.md` skillem `agents-md`: nagłówki części pliku jako wyjątek od „zero komentarzy”, commity po kroku, praca wielu wykonawców, worktree, Tooltip (kapsuła), nowe drabinki; sprzeczności z raportu dokumentów (spec U26 „prywatne”, F16/F21, Q5, U10, W19, U30, F11, Q12/F15, „Accepted” wobec „Good”, `--ts-motion-choice-overshoot` w `lab/motion-lab.tsx` i `lab/foundation/page.tsx`, brakujący skill `intent`).

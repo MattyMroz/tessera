@@ -161,8 +161,30 @@ type PartsProps = {
 
 type PartProps = Omit<InputProps, 'ref' | 'children'> & { readonly name: PartName; readonly text: string; readonly blank: string; readonly room: string; readonly chosen: number }
 
+type ShellProps = ControlProps &
+  Pick<CommonProps, 'size' | 'sliding' | 'ref' | 'clearLabel'> &
+  (FieldLook | ButtonLook) & {
+    readonly kind: 'day' | 'time' | 'range'
+    readonly days: DayRules
+    readonly title: string | undefined
+    readonly form: FormProps
+    readonly current: string
+    readonly off: boolean
+    readonly text: string
+    readonly rooms: () => readonly string[]
+    readonly chosen: number
+    readonly open: boolean
+    readonly empty: boolean
+    readonly parts: (wiring: Omit<PartsProps, 'label' | 'pattern' | 'draft' | 'onDraft'>) => ReactNode
+    readonly onToggle: (open: boolean) => void
+    readonly onClear: () => void
+    readonly onLeave?: () => void
+    readonly children: ReactNode
+  }
+
 const PART = "[role='spinbutton']"
 const STOP = "[data-slot='day'][tabindex='0']"
+const PLAIN_TEXT: FormProps = { type: 'text' }
 
 // ── Rolls ─────────────────────────────────────────────────────────────────────
 
@@ -230,7 +252,7 @@ function Parts({ label, pattern, locale, draft, today, id, required, invalid, di
   const { container, pill } = usePill({ axis: 'x', items: PART, focus: true })
   const [goal, setGoal] = useState<{ readonly part: HTMLElement | undefined } | null>(null)
   const buffer = useRef('')
-  const { pieces, periods, direction } = pattern
+  const { pieces, names, periods, direction } = pattern
 
   useLayoutEffect(() => goal?.part?.focus(), [goal])
 
@@ -306,7 +328,7 @@ function Parts({ label, pattern, locale, draft, today, id, required, invalid, di
         return (
           <Part
             key={name}
-            id={index === 0 ? id : undefined}
+            id={name === names[0] ? id : undefined}
             name={name}
             text={writePart(name, draft[name], periods)}
             blank={blankOf(name, locale)}
@@ -347,7 +369,7 @@ type TypedFieldProps = WiredProps & {
   readonly box: RefObject<HTMLDivElement | null>
   readonly popup: RefObject<HTMLDivElement | null>
   readonly open: string | undefined
-  readonly onLeave?: () => void
+  readonly onLeave: (() => void) | undefined
   readonly children: (id: string | undefined, invalid: InputProps['aria-invalid']) => ReactNode
 }
 
@@ -549,15 +571,74 @@ function Presets({ label, presets, chosen, onChoose }: PresetsProps) {
   )
 }
 
-type FootProps = { readonly clearLabel: string | undefined; readonly empty: boolean; readonly onClear: () => void }
+// ── Shell ─────────────────────────────────────────────────────────────────────
 
-function Foot({ clearLabel, empty, onClear }: FootProps) {
-  if (clearLabel === undefined) return null
+function DateShell({
+  kind,
+  days,
+  title,
+  form,
+  current,
+  off,
+  text,
+  rooms,
+  chosen,
+  open,
+  empty,
+  parts,
+  onToggle,
+  onClear,
+  onLeave,
+  children,
+  variant,
+  placeholder,
+  clearLabel,
+  size,
+  sliding,
+  ref,
+  ...control
+}: ShellProps) {
+  const box = useRef<HTMLDivElement>(null)
+  const popup = useRef<HTMLDivElement>(null)
+  const { required, readOnly } = control
+  const { locale, today } = days
   return (
-    <div data-slot="foot">
-      <Button disabled={empty} onClick={onClear}>
-        {clearLabel}
-      </Button>
+    <div
+      ref={ref}
+      data-component="date-field"
+      data-recipe="date-field"
+      data-variant={variant ?? 'field'}
+      data-kind={kind}
+      data-size={size}
+      data-sliding={sliding}
+    >
+      <Popover open={open} onOpenChange={(next) => onToggle(next)}>
+        <BaseField.Control
+          {...control}
+          value={current}
+          render={(input, { disabled }) =>
+            variant === 'button' ? (
+              <ButtonField input={input} form={form} disabled={disabled} off={off} text={text} placeholder={placeholder} rooms={rooms()} chosen={chosen} />
+            ) : (
+              <TypedField input={input} form={form} disabled={disabled} off={off} box={box} popup={popup} open={title} onLeave={onLeave}>
+                {(id, invalid) => parts({ id, invalid, disabled, required, readOnly, locale, today, chosen, onOpen: () => title !== undefined && onToggle(true) })}
+              </TypedField>
+            )
+          }
+        />
+        {title !== undefined && (
+          <DatePopup label={title} popup={popup} anchor={variant === 'button' ? undefined : box}>
+            <div data-slot="choices">{children}</div>
+            {clearLabel !== undefined && (
+              <div data-slot="foot">
+                <Button disabled={empty} onClick={onClear}>
+                  {clearLabel}
+                </Button>
+              </div>
+            )}
+          </DatePopup>
+        )}
+      </Popover>
     </div>
   )
 }
@@ -565,7 +646,6 @@ function Foot({ clearLabel, empty, onClear }: FootProps) {
 // ── Date fields ───────────────────────────────────────────────────────────────
 
 export function DateField({
-  locale,
   calendar,
   labels,
   value,
@@ -573,23 +653,19 @@ export function DateField({
   onValueChange,
   timeLabel,
   timeStep,
-  clearLabel,
+  onOpenChange,
+  locale,
   min,
   max,
   isDisabled,
   weekStart,
   weekLabel,
   today,
-  size,
-  sliding,
-  ref,
-  variant,
-  placeholder,
-  onOpenChange,
-  ...control
+  ...look
 }: DateFieldProps) {
   const timed = timeLabel !== undefined
   const names = calendar === false ? undefined : labels
+  const days: DayRules = { locale, min, max, isDisabled, weekStart, weekLabel, today }
   const pattern = patternOf(locale, timed)
   const { periods } = pattern
   const [own, setOwn] = useState(defaultValue ?? '')
@@ -597,12 +673,9 @@ export function DateField({
   const [draft, setDraft] = useState<Draft>(() => draftOf(current, periods))
   const [chosen, setChosen] = useState(0)
   const [open, setOpen] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
-  const popup = useRef<HTMLDivElement>(null)
   const shown = valueOf(draft, pattern) === current ? draft : draftOf(current, periods)
   const day = valueOf(shown, patternOf(locale, false))
   const step = timeStep ?? QUARTER
-  const off = isOff(current, { min, max }, isDisabled)
   const form: FormProps = timed
     ? { type: 'datetime-local', min: min === undefined ? undefined : `${min}T00:00`, max: max === undefined ? undefined : `${max}T23:59` }
     : { type: 'date', min, max }
@@ -629,108 +702,55 @@ export function DateField({
   }
 
   return (
-    <div
-      ref={ref}
-      data-component="date-field"
-      data-recipe="date-field"
-      data-variant={variant ?? 'field'}
-      data-size={size}
-      data-sliding={sliding}
+    <DateShell
+      {...look}
+      kind={timed ? 'time' : 'day'}
+      days={days}
+      title={names?.open}
+      form={form}
+      current={current}
+      off={isOff(current, days, isDisabled)}
+      text={current === '' ? '' : writeValue(current, locale)}
+      rooms={() => widestValues(locale, timed)}
+      chosen={chosen}
+      open={open}
+      empty={isBlank(shown)}
+      parts={(wiring) => <Parts {...wiring} pattern={pattern} draft={shown} onDraft={change} />}
+      onToggle={toggle}
+      onClear={() => choose({}, true)}
     >
-      <Popover open={open} onOpenChange={toggle}>
-        <BaseField.Control
-          {...control}
-          value={current}
-          render={(input, { disabled }) =>
-            variant === 'button' ? (
-              <ButtonField
-                input={input}
-                form={form}
-                disabled={disabled}
-                off={off}
-                text={current === '' ? '' : writeValue(current, locale)}
-                placeholder={placeholder}
-                rooms={widestValues(locale, timed)}
-                chosen={chosen}
-              />
-            ) : (
-              <TypedField input={input} form={form} disabled={disabled} off={off} box={box} popup={popup} open={names?.open}>
-                {(id, invalid) => (
-                  <Parts
-                    pattern={pattern}
-                    locale={locale}
-                    draft={shown}
-                    today={today}
-                    id={id}
-                    required={control.required}
-                    invalid={invalid}
-                    disabled={disabled}
-                    readOnly={control.readOnly}
-                    chosen={chosen}
-                    onDraft={change}
-                    onOpen={() => names && toggle(true)}
-                  />
-                )}
-              </TypedField>
-            )
-          }
+      {names && <Calendar {...days} labels={names} value={day} onValueChange={chooseDay} />}
+      {timed && (
+        <Times
+          label={timeLabel}
+          step={step}
+          time={draftTime(shown, periods)}
+          locale={locale}
+          onChoose={(time) => choose(withTime(shown, time, periods), day !== '')}
         />
-        {names && (
-          <DatePopup label={names.open} popup={popup} anchor={variant === 'button' ? undefined : box}>
-            <div data-slot="choices">
-              <Calendar
-                locale={locale}
-                labels={names}
-                min={min}
-                max={max}
-                isDisabled={isDisabled}
-                weekStart={weekStart}
-                weekLabel={weekLabel}
-                today={today}
-                value={day}
-                onValueChange={chooseDay}
-              />
-              {timed && (
-                <Times
-                  label={timeLabel}
-                  step={step}
-                  time={draftTime(shown, periods)}
-                  locale={locale}
-                  onChoose={(time) => choose(withTime(shown, time, periods), day !== '')}
-                />
-              )}
-            </div>
-            <Foot clearLabel={clearLabel} empty={isBlank(shown)} onClear={() => choose({}, true)} />
-          </DatePopup>
-        )}
-      </Popover>
-    </div>
+      )}
+    </DateShell>
   )
 }
 
 export function DateRangeField({
-  locale,
   labels,
   value,
   defaultValue,
   onValueChange,
   presets,
   presetsLabel,
-  clearLabel,
+  onOpenChange,
+  locale,
   min,
   max,
   isDisabled,
   weekStart,
   weekLabel,
   today,
-  size,
-  sliding,
-  ref,
-  variant,
-  placeholder,
-  onOpenChange,
-  ...control
+  ...look
 }: DateRangeFieldProps) {
+  const days: DayRules = { locale, min, max, isDisabled, weekStart, weekLabel, today }
   const pattern = patternOf(locale, false)
   const [own, setOwn] = useState(defaultValue ?? null)
   const current = value === undefined ? own : value
@@ -738,13 +758,9 @@ export function DateRangeField({
   const [start, setStart] = useState<string | null>(null)
   const [chosen, setChosen] = useState(0)
   const [open, setOpen] = useState(false)
-  const box = useRef<HTMLDivElement>(null)
-  const popup = useRef<HTMLDivElement>(null)
   const kept = sameSpan(spanIn(ends, pattern), current) ? ends : endsOf(current)
   const [from, to]: Ends = start === null ? kept : [draftOf(start, null), {}]
-  const bounds = { min, max }
   const reversed = current === null && spanIn(inOrder(kept, pattern), pattern) !== null
-  const off = reversed || (current !== null && current.some((day) => isOff(day, bounds, isDisabled)))
 
   const toggle = (next: boolean): void => {
     setOpen(next)
@@ -767,94 +783,36 @@ export function DateRangeField({
     setChosen(chosen + 1)
     setStart(day)
   }
-  const partsOf = (label: string, draft: Draft, id: string | undefined, invalid: InputProps['aria-invalid'], disabled: boolean, onDraft: (next: Draft) => void): ReactNode => (
-    <Parts
-      label={label}
-      pattern={pattern}
-      locale={locale}
-      draft={draft}
-      today={today}
-      id={id}
-      required={control.required}
-      invalid={invalid}
-      disabled={disabled}
-      readOnly={control.readOnly}
-      chosen={chosen}
-      onDraft={onDraft}
-      onOpen={() => toggle(true)}
-    />
-  )
 
   return (
-    <div
-      ref={ref}
-      data-component="date-field"
-      data-recipe="date-field"
-      data-variant={variant ?? 'field'}
-      data-size={size}
-      data-sliding={sliding}
+    <DateShell
+      {...look}
+      kind="range"
+      days={days}
+      title={labels.open}
+      form={PLAIN_TEXT}
+      current={current?.join('/') ?? ''}
+      off={reversed || (current?.some((day) => isOff(day, days, isDisabled)) ?? false)}
+      text={current ? writeRange(current, locale) : ''}
+      rooms={() => widestSpans(locale)}
+      chosen={chosen}
+      open={open}
+      empty={isBlank(from) && isBlank(to)}
+      parts={(wiring) => (
+        <>
+          <Parts {...wiring} label={labels.from} pattern={pattern} draft={from} onDraft={(next) => change([next, to])} />
+          <span data-slot="between" aria-hidden="true">
+            {rangeMark(locale)}
+          </span>
+          <Parts {...wiring} id={undefined} label={labels.to} pattern={pattern} draft={to} onDraft={(next) => change([from, next])} />
+        </>
+      )}
+      onToggle={toggle}
+      onClear={() => choose(null)}
+      onLeave={() => reversed && change(inOrder(kept, pattern))}
     >
-      <Popover open={open} onOpenChange={toggle}>
-        <BaseField.Control
-          {...control}
-          value={current?.join('/') ?? ''}
-          render={(input, { disabled }) =>
-            variant === 'button' ? (
-              <ButtonField
-                input={input}
-                form={{ type: 'text' }}
-                disabled={disabled}
-                off={off}
-                text={current ? writeRange(current, locale) : ''}
-                placeholder={placeholder}
-                rooms={widestSpans(locale)}
-                chosen={chosen}
-              />
-            ) : (
-              <TypedField
-                input={input}
-                form={{ type: 'text' }}
-                disabled={disabled}
-                off={off}
-                box={box}
-                popup={popup}
-                open={labels.open}
-                onLeave={() => reversed && change(inOrder(kept, pattern))}
-              >
-                {(id, invalid) => (
-                  <>
-                    {partsOf(labels.from, from, id, invalid, disabled, (next) => change([next, to]))}
-                    <span data-slot="between" aria-hidden="true">
-                      {rangeMark(locale)}
-                    </span>
-                    {partsOf(labels.to, to, undefined, invalid, disabled, (next) => change([from, next]))}
-                  </>
-                )}
-              </TypedField>
-            )
-          }
-        />
-        <DatePopup label={labels.open} popup={popup} anchor={variant === 'button' ? undefined : box}>
-          <div data-slot="choices">
-            {presets && <Presets label={presetsLabel} presets={presets} chosen={current} onChoose={choose} />}
-            <CalendarRange
-              months={RANGE_MONTHS}
-              locale={locale}
-              labels={labels}
-              min={min}
-              max={max}
-              isDisabled={isDisabled}
-              weekStart={weekStart}
-              weekLabel={weekLabel}
-              today={today}
-              value={current}
-              onValueChange={choose}
-              onStartChange={begin}
-            />
-          </div>
-          <Foot clearLabel={clearLabel} empty={isBlank(from) && isBlank(to)} onClear={() => choose(null)} />
-        </DatePopup>
-      </Popover>
-    </div>
+      {presets && <Presets label={presetsLabel} presets={presets} chosen={current} onChoose={choose} />}
+      <CalendarRange {...days} months={RANGE_MONTHS} labels={labels} value={current} onValueChange={choose} onStartChange={begin} />
+    </DateShell>
   )
 }

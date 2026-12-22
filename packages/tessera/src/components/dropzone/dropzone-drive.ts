@@ -120,6 +120,7 @@ const BROWSE = `${ZONE} > [data-slot='browse']`
 const RISE = '--ts-motion-appear-shift'
 const STEPS = 5
 const MOST_WAITING = 8
+const MOST_MOVING = 24
 
 export function driveList(list: HTMLElement | null): (() => void) | undefined {
   if (!list) return undefined
@@ -129,7 +130,7 @@ export function driveList(list: HTMLElement | null): (() => void) | undefined {
     const { choice, hoverOut, ease } = readMotion(list)
     if (choice <= 0) return
     const rise = getComputedStyle(list).getPropertyValue(RISE)
-    rows.forEach((row, index) =>
+    rows.slice(0, MOST_MOVING).forEach((row, index) =>
       row.animate([{ opacity: 0, translate: `0 ${rise}` }, { opacity: 1, translate: '0 0' }], {
         duration: choice,
         delay: (Math.min(index, MOST_WAITING) * hoverOut) / STEPS,

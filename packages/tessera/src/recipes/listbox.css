@@ -35,13 +35,11 @@
       color: inherit;
     }
 
-    & [data-slot='option'] > [data-slot='label'] {
-      min-inline-size: min(var(--ts-type-measure-min), 100%);
-    }
-
     & [data-slot='option'] > [data-slot='trail']:not(:has(> [data-slot='icon'], > [data-recipe='control'])) {
       flex: 0 1 auto;
+      box-sizing: border-box;
       min-inline-size: 0;
+      max-inline-size: calc(100% - var(--ts-type-measure-min));
       overflow: hidden;
       text-overflow: ellipsis;
     }

@@ -48,6 +48,7 @@ const CAPS: Readonly<Record<string, string>> = {
   numpaddecimal: 'Num .',
 }
 const APPLE_CAPS: Readonly<Record<string, string>> = { ctrl: '⌃', alt: '⌥', shift: '⇧', meta: '⌘', enter: '↩', backspace: '⌫', delete: '⌦', tab: '⇥', escape: '⎋' }
+const APPLE_NAMES: Readonly<Record<string, string>> = { alt: 'Option', meta: 'Command' }
 const STANDARD_NAMES: Readonly<Record<string, string>> = {
   ctrl: 'Control',
   arrowup: 'ArrowUp',
@@ -104,6 +105,12 @@ export function settleShortcut(shortcut: string, apple: boolean): string {
   return [...MODIFIERS.filter((name) => held.includes(name)), ...held.filter((part) => !isModifier(part)), ...parts.slice(-1)].join(JOINT)
 }
 
+export function portableShortcut(shortcut: string, apple: boolean): string {
+  const main: Modifier = apple ? 'meta' : 'ctrl'
+  const parts = shortcut.split(JOINT)
+  return parts.includes(main) ? [EITHER, ...parts.filter((part) => part !== main)].join(JOINT) : shortcut
+}
+
 export function isShortcut(press: KeyPress, shortcut: string, apple: boolean): boolean {
   return shortcutOf(press) === settleShortcut(shortcut, apple)
 }
@@ -124,16 +131,22 @@ export function capOf(part: string, apple: boolean, names?: CapNames): string {
   return part.startsWith(NUMPAD) ? `Num ${capitalized(part.slice(NUMPAD.length))}` : capitalized(part)
 }
 
+export function partsOf(shortcut: string, apple: boolean): string[] {
+  return shortcut === '' ? [] : settleShortcut(shortcut, apple).split(JOINT)
+}
+
 export function capsOf(shortcut: string, apple: boolean, names?: CapNames): string[] {
-  if (shortcut === '') return []
-  return settleShortcut(shortcut, apple)
-    .split(JOINT)
-    .map((part) => capOf(part, apple, names))
+  return partsOf(shortcut, apple).map((part) => capOf(part, apple, names))
 }
 
 export function standardNames(shortcut: string, apple: boolean): string {
-  return settleShortcut(shortcut, apple)
-    .split(JOINT)
+  return partsOf(shortcut, apple)
     .map((part) => STANDARD_NAMES[part] ?? capitalized(part))
     .join(JOINT)
+}
+
+export function spokenKeys(shortcut: string, apple: boolean, names?: CapNames): string {
+  return partsOf(shortcut, apple)
+    .map((part) => names?.[part] ?? (apple ? APPLE_NAMES[part] : undefined) ?? STANDARD_NAMES[part] ?? capitalized(part))
+    .join(' ')
 }

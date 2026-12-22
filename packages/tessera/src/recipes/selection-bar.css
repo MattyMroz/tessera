@@ -28,7 +28,8 @@
     }
 
     & [data-slot='count'] {
-      min-inline-size: min(var(--ts-type-measure-min), 100%);
+      box-sizing: border-box;
+      max-inline-size: calc(100% - var(--ts-size-height) - var(--ts-size-height) - var(--ts-size-height));
       font-family: var(--ts-type-family-sans);
       font-size: var(--ts-size-text);
       line-height: var(--ts-size-leading);
@@ -70,9 +71,10 @@
       position: absolute;
       inline-size: var(--ts-shape-stroke);
       block-size: var(--ts-shape-stroke);
-      overflow: clip;
+      overflow: hidden;
       opacity: 0;
       white-space: nowrap;
+      text-overflow: ellipsis;
       pointer-events: none;
     }
   }

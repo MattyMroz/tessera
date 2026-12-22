@@ -3,7 +3,8 @@
     --_rim: calc(var(--ts-size-wrap) - var(--ts-shape-stroke));
     --_line: calc(var(--ts-size-height) - var(--ts-size-wrap) - var(--ts-size-wrap));
     --_mark: calc(var(--ts-size-icon) - var(--ts-size-wrap));
-    --_chip: var(--ts-color-chip);
+    --_dark: calc(var(--ts-state-rest) - var(--ts-state-indicator-track));
+    --_chip: color-mix(in oklab, var(--ts-state-ink) calc((var(--_dark) + var(--_dark)) * 100%), var(--ts-color-chip));
     --_lift: var(--ts-depth-raised-shadow);
     min-inline-size: 0;
     max-inline-size: 100%;

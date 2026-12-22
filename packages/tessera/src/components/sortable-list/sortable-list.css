@@ -1,2 +1,40 @@
 @layer components {
+  [data-component='sortable-list'] > [data-slot='rows'] {
+    display: flex;
+    flex-direction: column;
+    gap: var(--ts-space-segment);
+  }
+
+  [data-component='sortable-list'] [data-slot='row'] {
+    display: flex;
+    align-items: center;
+    gap: var(--ts-space-group);
+  }
+
+  [data-component='sortable-list'] [data-slot='tile'] {
+    display: flex;
+    flex: 1 1 0;
+    align-items: center;
+    gap: var(--ts-space-inset);
+  }
+
+  [data-component='sortable-list'] [data-slot='handle'] {
+    flex: none;
+  }
+
+  [data-component='sortable-list'] [data-slot='content'] {
+    flex: 1 1 0;
+  }
+
+  [data-component='sortable-list'] [data-slot='number'] {
+    display: grid;
+    flex: none;
+    justify-items: end;
+  }
+
+  [data-component='sortable-list'] [data-slot='number'] > [data-slot='sizer'],
+  [data-component='sortable-list'] [data-slot='number'] > [data-slot='now'] {
+    grid-column: 1;
+    grid-row: 1;
+  }
 }

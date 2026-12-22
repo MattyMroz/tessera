@@ -58,20 +58,20 @@
     }
   }
 
-  [data-search-field='cap'] {
+  [data-search-field='cap'][data-recipe='control'] {
     --_rim: var(--ts-size-rail);
     --_cap: calc(var(--ts-size-step) - var(--_rim) - var(--_rim));
+    --_side-start: var(--ts-size-gap);
+    --_side-end: var(--ts-size-gap);
+    flex: none;
+    align-self: center;
+    min-width: var(--_cap);
+    height: var(--_cap);
+    border-radius: calc(var(--ts-shape-control-radius) - var(--_rim));
+    font-size: max(var(--ts-type-mini-size), min(var(--ts-type-small-size), calc(var(--ts-size-text) - var(--ts-shape-stroke))));
 
     [data-variant='field'] > [data-slot='icon']:last-child > & {
-      --_side-start: var(--ts-size-gap);
-      --_side-end: var(--ts-size-gap);
-      flex: none;
-      align-self: center;
-      min-width: var(--_cap);
-      height: var(--_cap);
       margin-inline-end: 0;
-      border-radius: calc(var(--ts-shape-control-radius) - var(--_rim));
-      font-size: max(var(--ts-type-mini-size), min(var(--ts-type-small-size), calc(var(--ts-size-text) - var(--ts-shape-stroke))));
     }
 
     & > [data-slot='label'] > [data-slot='sign'] {

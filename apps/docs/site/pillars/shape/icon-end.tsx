@@ -19,7 +19,7 @@ import { centerOf, closedCurve, cornerOf, shown, type Corner } from './corners'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
-const ZOOM = 5
+const LARGEST = 'scale(clamp(1, tan(atan2(100cqi, 100px)), 5))'
 const SIZES = THEME_CONFIG.axes.size
 const START = SIZES.indexOf('lg')
 const ASIDE = 12
@@ -51,6 +51,7 @@ function Distances({ button, icon, label }: End) {
   const middle = { x: icon.x + icon.width / 2, y: icon.y + icon.height / 2 }
   const right = button.x + button.width
   const end = label.x + label.width
+  const { zoom } = button
   return (
     <Blueprint>
       <Ring d={closedCurve(center, button.radius, button.power)} hue="outer" />
@@ -59,15 +60,15 @@ function Distances({ button, icon, label }: End) {
       <Dot at={middle} hue="inner" />
       <Ruler from={{ x: button.x, y: middle.y }} to={{ x: icon.x, y: middle.y }} hue="gap" />
       <Label at={{ x: (button.x + icon.x) / 2, y: middle.y + ASIDE }} hue="gap">
-        {shown((icon.x - button.x) / ZOOM)}
+        {shown((icon.x - button.x) / zoom)}
       </Label>
       <Ruler from={{ x: middle.x, y: button.y }} to={{ x: middle.x, y: icon.y }} hue="gap" />
       <Label at={{ x: middle.x + ASIDE, y: (button.y + icon.y) / 2 }} hue="gap" anchor="start">
-        {shown((icon.y - button.y) / ZOOM)}
+        {shown((icon.y - button.y) / zoom)}
       </Label>
       <Ruler from={{ x: end, y: middle.y }} to={{ x: right, y: middle.y }} hue="size" />
       <Label at={{ x: (end + right) / 2, y: middle.y + ASIDE }} hue="size">
-        {shown((right - end) / ZOOM)}
+        {shown((right - end) / zoom)}
       </Label>
     </Blueprint>
   )
@@ -85,20 +86,18 @@ export function IconEnd() {
     <Bench
       drawing={
         <DrawingBoard ref={board}>
-          <Scope
-            zoom={ZOOM}
-            data-size={SIZES[step]}
-            data-corners="full"
-            values={place === 'circle' ? IN_CIRCLE : undefined}
-            className="absolute inset-0 flex items-center justify-center"
-          >
-            <span data-layer="button" data-recipe="control" data-variant="soft">
-              <span data-slot="icon">
-                <Download />
-              </span>
-              <span data-slot="label">Get</span>
-            </span>
-          </Scope>
+          <div className="@container absolute inset-0 grid place-items-center">
+            <div className="isolate" style={{ transform: LARGEST }}>
+              <Scope data-size={SIZES[step]} data-corners="full" values={place === 'circle' ? IN_CIRCLE : undefined}>
+                <span data-layer="button" data-recipe="control" data-variant="soft">
+                  <span data-slot="icon">
+                    <Download />
+                  </span>
+                  <span data-slot="label">Get</span>
+                </span>
+              </Scope>
+            </div>
+          </div>
           {reading && <Distances {...reading} />}
         </DrawingBoard>
       }
@@ -107,10 +106,10 @@ export function IconEnd() {
       <Slider label="Size" min={0} max={SIZES.length - 1} value={step} onValueChange={setStep} format={(value) => SIZES[value] ?? ''} />
       {reading && (
         <Formula name="From the edge to an icon in the circle">
-          {`(${shown(reading.button.height / ZOOM)} − `}
-          <Term hue="inner">{shown(reading.icon.width / ZOOM)}</Term>
+          {`(${shown(reading.button.height / reading.button.zoom)} − `}
+          <Term hue="inner">{shown(reading.icon.width / reading.button.zoom)}</Term>
           {') / 2 = '}
-          <Term hue="gap">{shown((reading.button.height - reading.icon.width) / 2 / ZOOM)}</Term>
+          <Term hue="gap">{shown((reading.button.height - reading.icon.width) / 2 / reading.button.zoom)}</Term>
         </Formula>
       )}
       <SwapText texts={TEXTS} shown={place} />

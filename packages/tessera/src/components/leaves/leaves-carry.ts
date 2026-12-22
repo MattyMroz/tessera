@@ -170,8 +170,10 @@ export function connectCarry({ root, view, pills, hold, drop }: CarryHost): Carr
       return
     }
     const { translate } = getComputedStyle(carry)
-    const { x, y } = boxOf(tab, homeOf())
-    put(carry, x, y)
+    const home = homeOf()
+    const goal = boxOf(tab, home)
+    const chip = boxOf(carry, home)
+    put(carry, whole(goal.x + (goal.width - chip.width) / 2), whole(goal.y + (goal.height - chip.height) / 2))
     landing = [
       carry.animate([{ translate }, {}], { duration: choice, easing: getComputedStyle(root).getPropertyValue('--ts-motion-ease-emphasized') }),
       carry.animate([{}, { opacity: 0 }], { duration: hoverOut, delay: Math.max(0, choice - hoverOut), fill: 'forwards' }),

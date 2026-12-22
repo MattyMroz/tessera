@@ -49,6 +49,7 @@ export const doc: ComponentDoc = {
   examples: [
     { demo: 'Inspect', title: 'Details beside a list', text: 'The list keeps the focus and the page stays alive. Another row only changes what the sheet shows, so nothing slides twice.' },
     { demo: 'Filters', title: 'Filters from the left', text: 'A list of checks and one slider. A drag on the slider moves the slider, not the sheet.' },
+    { demo: 'Search', title: 'A search from the left', text: 'A palette of commands in a sheet. initialFocus puts the cursor in its field, and the first Escape clears the text, the second closes the sheet.' },
     { demo: 'LongList', title: 'A long list from the bottom', text: 'Only the list scrolls. On a phone the finger scrolls it first and pulls the sheet down only from the top of the list.' },
   ],
   parts: [
