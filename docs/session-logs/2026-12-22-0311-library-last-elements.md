@@ -66,7 +66,7 @@ Nadal wiążące: „Nie rób podwójnych […] tych elementów”; „Dobrze, a
 
 ### Stan końcowy nocy (najnowszy, wygrywa ze wszystkim niżej)
 
-HEAD `854db6c`. Wszystkie znane czerwone testy przechodzą; w tle biegł ostatni pełny przebieg na ostatecznej wersji, wynik w `<scratchpad>/end-1.log`, `end-2.log`, `end-3.log`.
+Dowód na ostatecznej wersji biblioteki (commit `3f86f12`, potem tylko testy i budżet): `bun run build` kod 0, typy i linter kod 0, vitest 2183 z 2183, przeglądarka 567 z 567 (`chromium`), 120 z 120 (`chromium-timed`), 4 z 4 (`jump`), strony 87 z 87 elementów i 14 z 14 systemów i filarów odpowiadają. WebKit niesprawdzony na tej wersji. Skrypt całości: `<scratchpad>/final-proof.sh`.
 
 - Pierwsze kliknięcie na stronie przeliczało style całego dokumentu (atrybut `data-input` na `<html>`); teraz `<html>` ma `data-modality`, którego nie czyta żaden styl, i pilnuje tego test w `contracts.test.ts`.
 - Zmiana motywu jest nadal około dwa razy wolniejsza niż dawniej, bo strona ładuje style wszystkich 87 elementów. Próba na `/lab/components`: wszystkie style 61,7 ms, tylko używane 38,3 ms. PROPOZYCJA dla właściciela (zmienia sposób podłączania biblioteki, więc czeka na jego słowo): osobny plik stylów na element, `base.css` plus `<element>.css`, żeby aplikacja ładowała tylko to, czego używa; `tessera.css` zostaje jako całość.
