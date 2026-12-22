@@ -3,6 +3,7 @@
 import { Banner } from '@mattymroz/tessera/banner'
 import { Bento, BentoItem } from '@mattymroz/tessera/bento'
 import { Button } from '@mattymroz/tessera/button'
+import { Calendar } from '@mattymroz/tessera/calendar'
 import { Card, CardHeader } from '@mattymroz/tessera/card'
 import { ChoiceCard, ChoiceCardGroup } from '@mattymroz/tessera/choice-card'
 import { Counter } from '@mattymroz/tessera/counter'
@@ -10,6 +11,7 @@ import { DescriptionItem, DescriptionList } from '@mattymroz/tessera/description
 import { ExpandableText } from '@mattymroz/tessera/expandable-text'
 import { Heading } from '@mattymroz/tessera/heading'
 import { ImageCompare } from '@mattymroz/tessera/image-compare'
+import { Item, ItemList } from '@mattymroz/tessera/item'
 import { Meter } from '@mattymroz/tessera/meter'
 import { Picture } from '@mattymroz/tessera/picture'
 import { Rating } from '@mattymroz/tessera/rating'
@@ -33,6 +35,12 @@ const PAGES = {
 const STORY =
   'At four in the morning the street belongs to Marta and to two pigeons that know her by name. She opens the shutters by hand, because the motor broke in October and the sound of the chain wakes nobody any more. The first tray is always rye. It needs the hottest oven, and the oven is hottest when the room is still cold.'
 
+const CALENDAR = { previous: 'Previous month', next: 'Next month', choose: 'choose a month' }
+const RELEASES = [
+  { title: 'Chapter 12, Winter', description: 'Ready to read', day: 'Today' },
+  { title: 'Chapter 13, The letter', description: 'Waits for a voice', day: 'Friday' },
+  { title: 'Chapter 14', description: 'In translation', day: '5 January' },
+]
 const grouped = (value: number): string => value.toLocaleString('en')
 const stars = (value: number, count: number): string => `${value} of ${count}`
 
@@ -122,6 +130,21 @@ export function Overview() {
             </DescriptionList>
             <div className="mt-auto">
               <Button variant="solid">Open the chapter</Button>
+            </div>
+          </Card>
+        </BentoItem>
+        <BentoItem wide tall>
+          <Card>
+            <CardHeader level={3} title="What goes out, and when" />
+            <div className="flex flex-wrap items-start gap-card">
+              <Calendar locale="en-US" labels={CALENDAR} today="2026-12-22" defaultValue="2026-12-25" />
+              <div className="min-w-60 flex-1">
+                <ItemList aria-label="Releases">
+                  {RELEASES.map(({ title, description, day }) => (
+                    <Item key={title} title={title} description={description} trail={day} />
+                  ))}
+                </ItemList>
+              </div>
             </div>
           </Card>
         </BentoItem>

@@ -6,6 +6,7 @@
 @import '../pillars/motion.css';
 @import '../pillars/space.css';
 @import '../pillars/size.css';
+@import '../pillars/layout.css';
 @import '../pillars/shape.css';
 @import '../pillars/depth.css';
 @import '../pillars/state.css';

@@ -1,6 +1,6 @@
 @layer components {
   [data-recipe='splitter'] {
-    --_gap: var(--ts-space-group);
+    --_gap: var(--ts-layout-panel-gap);
     --_spill: calc(var(--ts-size-wrap) + var(--ts-size-box) - var(--ts-size-icon));
     --_thick: var(--ts-size-rail);
     --_long: min(var(--ts-size-track-inline), 100%);

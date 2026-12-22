@@ -4,7 +4,12 @@ import { readMotion } from '../../sliding/motion'
 
 const AWAY: Keyframe = { translate: '0 60%', opacity: 0 }
 const HERE: Keyframe = { translate: '0 0', opacity: 1 }
-const REACHABLE = '[tabindex="0"], a[href], button:not(:disabled), input:not(:disabled)'
+const WIDGET = '[role="listbox"], [role="grid"], [role="tree"], table, ul, ol'
+const STOP = '[tabindex="0"]'
+
+// ── Types ─────────────────────────────────────────────────────────────────────
+
+export type Origin = { readonly element: HTMLElement; readonly widget: HTMLElement | null }
 
 // ── Motion ────────────────────────────────────────────────────────────────────
 
@@ -25,9 +30,13 @@ export function moveBar(bar: HTMLElement, open: boolean, gone: () => void): void
 
 // ── Focus ─────────────────────────────────────────────────────────────────────
 
-export function giveFocusBack(bar: HTMLElement, before: HTMLElement | null): void {
-  if (!bar.contains(bar.ownerDocument.activeElement)) return
-  const around = bar.parentElement?.parentElement
-  const next = before?.isConnected ? before : [...(around?.querySelectorAll<HTMLElement>(REACHABLE) ?? [])].find((element) => !bar.contains(element))
+export function originOf(element: HTMLElement): Origin {
+  return { element, widget: element.closest<HTMLElement>(WIDGET) }
+}
+
+export function giveFocusBack(bar: HTMLElement, origin: Origin | null): void {
+  if (!origin || !bar.contains(bar.ownerDocument.activeElement)) return
+  const { element, widget } = origin
+  const next = element.isConnected ? element : (widget?.querySelector<HTMLElement>(STOP) ?? widget)
   next?.focus({ preventScroll: true })
 }

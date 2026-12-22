@@ -11,7 +11,7 @@
     corner-shape: var(--ts-shape-corner);
     background: color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-hover) * 100%), transparent);
     color: var(--ts-color-secondary-label);
-    aspect-ratio: var(--ts-size-ratio);
+    aspect-ratio: var(--ts-layout-ratio);
 
     &::after {
       content: '';

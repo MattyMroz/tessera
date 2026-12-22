@@ -67,6 +67,16 @@ function SizeSample() {
   )
 }
 
+function LayoutSample() {
+  return (
+    <span className="grid h-24 w-36 grid-cols-3 grid-rows-2 gap-inset">
+      {['col-span-2', '', '', 'col-span-2'].map((place, index) => (
+        <Painted key={index} className={`block ${place}`} paint={{ background: '--ts-color-quaternary-label', borderRadius: '--ts-shape-box' }} />
+      ))}
+    </span>
+  )
+}
+
 function ShapeSample() {
   return (
     <span className="relative block" data-size="xl">
@@ -139,6 +149,7 @@ export const CARD_SAMPLES: Readonly<Record<PillarName, ComponentType>> = {
   type: TypeSample,
   space: SpaceSample,
   size: SizeSample,
+  layout: LayoutSample,
   shape: ShapeSample,
   depth: DepthSample,
   state: StateSample,

@@ -59,7 +59,7 @@ function sumOf(parts: readonly MeterPart[]): number {
 
 function Bar({ share }: { readonly share: number }) {
   return (
-    <span data-slot="track">
+    <span role="presentation" data-slot="track">
       <span data-slot="used" style={{ '--ts-i-value': share } satisfies InstanceValues as CSSProperties} />
       <span data-slot="free" data-started={share > 0 ? '' : undefined} style={{ '--ts-i-value': share } satisfies InstanceValues as CSSProperties} />
     </span>

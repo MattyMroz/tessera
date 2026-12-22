@@ -18,7 +18,7 @@ Jedna strona, http://localhost:4450, na której jest każdy podstawowy element: 
 - Każdy z 66 elementów ma stronę z co najmniej dwoma wariantami i jedną rekomendacją, dokument w `packages/tessera/docs/`, sekcję na stronie skrajności i działa w jasnym i ciemnym trybie. Pilnuje tego `contracts.test.ts`.
 - Każdy wybór jednej rzeczy z kilku przesuwa pigułkę tym samym mechanizmem (`src/sliding/`).
 - System liści działa na pełnym oknie pod http://localhost:4450/leaves, w trzech wyglądach do wyboru.
-- Każdy z dziewięciu filarów ma stronę z regułą, żywym pokazem, wersjami do wyboru i wszystkimi wartościami.
+- Każdy z dziesięciu filarów ma stronę z regułą, żywym pokazem, wersjami do wyboru i wszystkimi wartościami.
 - Bramki lokalne i CI zielone, wydajność nie gorsza niż przed zmianą.
 - Właściciel obejrzał każdy element. Element jest przyjęty tylko na jego słowo.
 
@@ -26,17 +26,18 @@ Jedna strona, http://localhost:4450, na której jest każdy podstawowy element: 
 
 Filar to jeden plik CSS w `packages/tessera/src/pillars/`. Tylko filary mają liczby i kolory; element bierze z nich wartości i niczego nie wymyśla. Dlatego zmiana jednego filaru zmienia wszystkie elementy naraz.
 
-1. **Color:** nazwy ról (tekst, tło, akcent, status). Do wyboru: tryb jasny i ciemny, 20 akcentów i własny kolor aplikacji, 4 czernie. Generowany z `scripts/palette.ts`, pary kolorów pilnowane testem kontrastu.
-2. **Type:** kroje, wielkości tekstu, interlinie.
-3. **Space:** odstępy w kartach, oknach i grupach. Do wyboru: gęstość, 5 stopni.
-4. **Size:** wysokości kontrolek 16, 20, 24, 28 i 36 px razem z tekstem, ikoną i kreską.
-5. **Shape:** zaokrąglenia. Róg wewnętrzny to zewnętrzny minus odstęp. Do wyboru: 5 stopni i kształt łuku.
-6. **Depth:** pięć poziomów od zagłębionego do okna, tłem i cieniem, bez obrysów. Do wyboru: szkło i poświata.
-7. **State:** jedna drabinka spoczynek, hover, wciśnięcie dla wszystkich.
-8. **Focus:** jeden pierścień, tylko przy klawiaturze.
-9. **Motion:** wszystkie czasy i krzywe, wciśnięcie („squishy”) i sliding. Do wyboru: ruch włączony i wyłączony, cztery rodzaje slidingu.
+01. **Color:** nazwy ról (tekst, tło, akcent, status). Do wyboru: tryb jasny i ciemny, 20 akcentów i własny kolor aplikacji, 4 czernie. Generowany z `scripts/palette.ts`, pary kolorów pilnowane testem kontrastu.
+02. **Type:** kroje, wielkości tekstu, interlinie.
+03. **Space:** odstępy w kartach, oknach i grupach. Do wyboru: gęstość, 5 stopni.
+04. **Size:** wysokości kontrolek 16, 20, 24, 28 i 36 px razem z tekstem, ikoną i kreską.
+05. **Shape:** zaokrąglenia. Róg wewnętrzny to zewnętrzny minus odstęp. Do wyboru: 5 stopni i kształt łuku.
+06. **Depth:** pięć poziomów od zagłębionego do okna, tłem i cieniem, bez obrysów. Do wyboru: szkło i poświata.
+07. **State:** jedna drabinka spoczynek, hover, wciśnięcie dla wszystkich.
+08. **Focus:** jeden pierścień, tylko przy klawiaturze.
+09. **Motion:** wszystkie czasy i krzywe, wciśnięcie („squishy”) i sliding. Do wyboru: ruch włączony i wyłączony, cztery rodzaje slidingu.
+10. **Layout:** jak pudełka dzielą się miejscem: kafelki Bento, proporcje obrazu, odstęp między panelami i wyspami. Do wyboru: odstęp między wyspami. Liczby, których CSS nie przyjmie jako zmiennych (próg 400 px w warunku `@container`) i liczby zachowania (najmniejszy panel, magnesy), zostają w kodzie, a strona filaru czyta je z niego.
 
-Kolejność zależności: color, type, space i motion nie czytają nikogo, potem size, shape, depth, na końcu state i focus. Filar nie czyta tego, co stoi po nim.
+Kolejność zależności: color, type, space i motion nie czytają nikogo, potem size i layout, shape, depth, na końcu state i focus. Filar nie czyta tego, co stoi po nim.
 
 ## Sliding
 

@@ -1,7 +1,7 @@
 import type { Box } from '../../sliding/edges'
 import type { Point } from '../../sliding/targets'
 import { arrange, boxOf, type Arrangement, type Frame, type LeastSize } from './leaves-arrange'
-import { axisOf, dropPane, isBare, isFirst, leafOf, leavesOf, type DropTarget, type LeafNode, type LeavesLayout, type LeavesSide } from './leaves-layout'
+import { axisOf, dropPane, isBare, isFirst, leafOf, leavesOf, neighbourOf, type DropTarget, type LeafNode, type LeavesLayout, type LeavesSide } from './leaves-layout'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
 
@@ -102,6 +102,8 @@ export function towards(layout: LeavesLayout, pane: string, side: LeavesSide): D
   const own = leafOf(layout, pane)
   if (!own) return undefined
   if (own.panes.length > 1) return { kind: 'beside', leaf: own.id, side }
+  const passed = pane === layout.main || isBare(own) ? neighbourOf(layout.root, own.id, side) : undefined
+  if (passed) return { kind: 'beside', leaf: passed.id, side }
   const { leaves } = arrange(layout, () => NO_SIZE, MAP)
   const box = leaves.get(own.id)?.box
   if (!box) return undefined
@@ -120,6 +122,5 @@ export function towards(layout: LeavesLayout, pane: string, side: LeavesSide): D
     .filter((leaf) => reach(leaf) > 0)
     .sort((a, b) => reach(b) - reach(a))
   if (!near) return (level ? height < MAP.height : width < MAP.width) ? { kind: 'edge', side } : undefined
-  const passes = [own, near].some((leaf) => leaf.panes.includes(layout.main) || isBare(leaf))
-  return passes ? { kind: 'beside', leaf: near.id, side } : { kind: 'into', leaf: near.id, index: near.panes.length }
+  return near.panes.includes(layout.main) || isBare(near) ? { kind: 'beside', leaf: near.id, side } : { kind: 'into', leaf: near.id, index: near.panes.length }
 }

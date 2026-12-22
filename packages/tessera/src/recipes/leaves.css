@@ -1,7 +1,7 @@
 @layer components {
   [data-recipe='leaves'] {
-    --_gap: calc(var(--ts-space-inset) + var(--ts-space-segment));
-    --_rim: var(--ts-space-inset);
+    --_gap: var(--ts-layout-leaf-gap);
+    --_rim: var(--ts-layout-leaf-rim);
     --_dash: var(--ts-size-rail);
     --_long: var(--ts-size-height);
     --_bar: calc(var(--ts-size-height) + var(--_rim) + var(--_rim));

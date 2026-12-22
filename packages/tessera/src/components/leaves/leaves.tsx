@@ -23,7 +23,7 @@ import { Tooltip, TooltipBar } from '../tooltip/tooltip'
 import { edgesOf, LEAST_PANE } from './leaves-arrange'
 import { createLeaves, type LeavesControl } from './leaves-drive'
 import { towards } from './leaves-drop'
-import { barOf, closePane, completed, dropPane, isBare, leafOf, leavesOf, openPane, type DropTarget, type LeafNode, type LeavesAxis, type LeavesLayout, type LeavesSide } from './leaves-layout'
+import { barOf, closePane, completed, dropPane, firstLeafOf, isBare, leafOf, leavesOf, openPane, type DropTarget, type LeafNode, type LeavesAxis, type LeavesLayout, type LeavesSide } from './leaves-layout'
 
 export { closePane, dropPane, openPane, panesOf, repairLayout } from './leaves-layout'
 export type { DropTarget, LayoutNode, LeafBar, LeafNode, LeavesAxis, LeavesLayout, LeavesSide, PaneHome, SplitNode } from './leaves-layout'
@@ -115,7 +115,7 @@ function nameOf({ title, dirty }: LeavesPane, labels: LeavesLabels): string {
 
 function placeOf({ panes, control }: Desk, target: DropTarget): LeavesPlace {
   if (target.kind === 'edge') return target
-  const near = leavesOf(control.layout().root).find(({ id }) => id === target.leaf)
+  const near = firstLeafOf(control.layout(), target.leaf)
   const title = near ? paneOf(panes, near.active).title : ''
   return target.kind === 'beside' ? { kind: target.kind, near: title, side: target.side } : { kind: target.kind, near: title }
 }

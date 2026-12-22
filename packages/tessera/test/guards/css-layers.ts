@@ -6,7 +6,7 @@ import { TONES } from '../../src/parts/tone'
 
 const CONTAINER_WIDTHS = { narrow: 400 } as const
 
-export const ENGINE_GRAPH = [['color', 'type', 'motion', 'space'], ['size'], ['shape'], ['depth'], ['state', 'focus']] as const
+export const ENGINE_GRAPH = [['color', 'type', 'motion', 'space'], ['size', 'layout'], ['shape'], ['depth'], ['state', 'focus']] as const
 
 export const ENGINES = ENGINE_GRAPH.flat()
 

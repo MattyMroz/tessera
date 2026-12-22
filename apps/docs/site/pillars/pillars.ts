@@ -2,7 +2,7 @@ import type { Axis } from '@mattymroz/tessera/theme/theme'
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
-export const PILLAR_NAMES = ['color', 'type', 'space', 'size', 'shape', 'depth', 'state', 'focus', 'motion'] as const
+export const PILLAR_NAMES = ['color', 'type', 'space', 'size', 'layout', 'shape', 'depth', 'state', 'focus', 'motion'] as const
 
 export type PillarName = (typeof PILLAR_NAMES)[number]
 
@@ -40,6 +40,12 @@ const FACTS: Readonly<Record<PillarName, Omit<Pillar, 'name'>>> = {
     text: 'Five heights. Each one brings its own text, icon, gap and stroke.',
     axes: ['size'],
     ready: true,
+  },
+  layout: {
+    title: 'Layout',
+    text: 'How boxes share the room: as many columns as fit, and no panel under its least width.',
+    axes: ['density'],
+    ready: false,
   },
   shape: {
     title: 'Shape',

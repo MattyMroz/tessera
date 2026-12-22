@@ -41,10 +41,6 @@ const NO_TRIAL: PillarOverrides = {
   '--_draft-button-glow': 'initial',
 }
 
-export function AccentScope({ accent, ...div }: Omit<ColorScopeProps, 'mode' | 'values'>) {
-  return <ColorScope {...div} accent={accent} />
-}
-
 function isNamed(accent: Choices['accent']): boolean {
   return THEME_CONFIG.axes.accent.some((name) => name === accent)
 }

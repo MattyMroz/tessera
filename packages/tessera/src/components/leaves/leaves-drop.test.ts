@@ -167,6 +167,16 @@ describe('moving with the menu', () => {
     expect(towards(walk('canvas', ['left', 'left']), 'canvas', 'left')).toBeUndefined()
   })
 
+  it('moves the main pane over a whole column, not into it', () => {
+    const column = split('side', 'rows', [0.5, 0.5], [leaf('layers'), leaf('files')])
+    const middle = split('middle', 'rows', [0.7, 0.3], [leaf('canvas'), leaf('notes')])
+    const layout = { ...editor, root: split('all', 'columns', [0.3, 0.7], [column, middle]) }
+    expect(towards(layout, 'canvas', 'left')).toEqual({ kind: 'beside', leaf: 'side', side: 'left' })
+    const next = dropPane(layout, 'canvas', { kind: 'beside', leaf: 'side', side: 'left' })
+    expect(next.root).toMatchObject({ axis: 'columns', children: [{ id: 'canvas' }, { id: 'side' }, { id: 'notes' }] })
+    expect(towards(layout, 'canvas', 'bottom')).toEqual({ kind: 'beside', leaf: 'notes', side: 'bottom' })
+  })
+
   it('has nowhere to move a closed pane or the only one', () => {
     expect(towards(editor, 'files', 'left')).toBeUndefined()
     expect(towards({ ...editor, root: leaf('canvas') }, 'canvas', 'left')).toBeUndefined()

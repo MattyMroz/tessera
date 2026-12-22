@@ -35,7 +35,7 @@ The steps of a process, in a row or in a column, and `Timeline`, the same column
 ## Rendered attributes
 
 - `<nav>` or `<div role="group">` with `data-component="stepper" data-recipe="stepper" data-variant data-orientation data-long data-size data-sliding`, a `data-slot="lane"` with two pills and an `<ol data-slot="steps">`, and a `data-slot="summary"` in a row.
-- A step is `<li data-slot="step" data-state="done|current|error|upcoming" data-passed aria-current="step">`: a `data-slot="mark"` (`role="img"` named by the state) with its number, its number in the color on the pill and a check, a `data-slot="line"` with its `fill`, and the texts. A reached step has a `<button data-slot="target">` over it, named by its label and its state.
+- A step is `<li data-slot="step" data-state="done|current|error|upcoming" data-passed aria-current="step">`: a `data-slot="mark"` (`role="img"` named by the state) with its number, its number in the color on the pill and a check, a `data-slot="line"` with its `fill`, and the texts. A reached step has a `<button data-slot="target">` over it, named by its label and its state. It carries `data-press`, the mark of a part that draws its own press: `src/behavior/press.ts` sets `data-pressing` on it, and the recipe squeezes the mark.
 
 ## Behaviour
 

@@ -92,7 +92,7 @@ Każda reguła ma strażnika: maszynę albo jawną bramkę właściciela. Skrót
 ### Filary
 
 - Nowy filar to nowy plik `pillars/<filar>.css` o tym samym kształcie: wejścia `data-*` i `--ts-in-<filar>-*`, wyjścia `--ts-<filar>-*`, prywatne `--_ts-<filar>-*`. Reguły stoją w `@layer theme`, a `@keyframes`, `@property` i `@font-face` na szczycie pliku. Strażnik: contracts (pliki = `ENGINE_GRAPH`), css-layers.
-- Filar czyta tylko wyjścia filarów z wcześniejszych stopni: `color`, `type`, `motion`, `space` → `size` → `shape` → `depth` → `state`, `focus`. Strażnik: css-layers.
+- Filar czyta tylko wyjścia filarów z wcześniejszych stopni: `color`, `type`, `motion`, `space` → `size`, `layout` → `shape` → `depth` → `state`, `focus`. Strażnik: css-layers.
 - At-rule filaru: `@media (prefers-reduced-motion: reduce)`, `(pointer: coarse)`, `(prefers-contrast: more)`, `@supports (corner-shape: superellipse(2))`, a w filarze `shape` także `@media (min-resolution: …dppx)`, bo przeglądarka przycina obrys do pełnych pikseli ekranu i `--ts-shape-stroke` musi mieć tę samą grubość. Strażnik: css-layers.
 - `@keyframes` tylko w `pillars/motion.css`, tylko `ts-spin`, `ts-sweep`, `ts-pulse`, tylko z `transform`, `translate`, `rotate`, `scale`, `opacity`. Strażnik: css-layers.
 - `@property --ts-i-*` tylko w `pillars/size.css`, z `inherits: false`, dokładnie klucze `INSTANCE_KEYS` z `parts/instance.ts`. Strażnik: contracts.

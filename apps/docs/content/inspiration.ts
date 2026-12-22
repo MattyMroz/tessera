@@ -103,7 +103,7 @@ export const SOURCE_GROUPS: readonly SourceGroup[] = [
       { author: 'shadcn/ui', href: 'https://ui.shadcn.com', idea: 'The list of parts most products need.', elements: ['item'] },
       { author: 'Base UI', href: 'https://base-ui.com', idea: 'The behavior and the keyboard under the elements that open, choose and drag.', elements: ['dialog', 'select', 'combobox', 'sheet', 'preview-card'] },
       { author: 'designparser', href: 'https://designparser.de', idea: 'Rules of good screens, told in our own words in the design-rules skill.', elements: [] },
-      { author: 'Interfaces', href: 'https://interfaces.dev', idea: 'Small rules of a good interface, checked against the nine pillars. A thin edge on pictures and a lint rule against a second button come from here.', elements: ['picture'] },
+      { author: 'Interfaces', href: 'https://interfaces.dev', idea: 'Small rules of a good interface, checked against the pillars. A thin edge on pictures and a lint rule against a second button come from here.', elements: ['picture'] },
     ],
   },
 ]

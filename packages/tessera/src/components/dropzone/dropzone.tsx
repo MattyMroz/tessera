@@ -2,11 +2,11 @@
 
 import ArrowUp from 'lucide-react/icons/arrow-up'
 import Check from 'lucide-react/icons/check'
+import Paper from 'lucide-react/icons/file'
 import RotateCw from 'lucide-react/icons/rotate-cw'
 import X from 'lucide-react/icons/x'
 import { useCallback, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import type { Choices } from '../../theme/theme'
 import { Button } from '../button/button'
 import { Progress } from '../progress/progress'
 import { driveCurtain, driveList, driveZone, focusNeighbour, type FileDrag } from './dropzone-drive'
@@ -36,13 +36,11 @@ export type DropzoneProps = {
   readonly dashed?: boolean
   readonly page?: boolean
   readonly disabled?: boolean
-  readonly size?: Choices['size']
 }
 
 export type DropzoneFilesProps = {
   readonly 'aria-label': string
   readonly layout?: 'list' | 'grid'
-  readonly size?: Choices['size']
   readonly children: ReactNode
 }
 
@@ -84,7 +82,7 @@ function Sheets({ kinds }: { readonly kinds: readonly string[] }) {
 
 function Words({ children, drag, dropLabel }: { readonly children: ReactNode; readonly drag: Drag; readonly dropLabel: DropzoneProps['dropLabel'] }) {
   return (
-    <span data-slot="words" data-recipe="text" data-variant="label">
+    <span data-slot="words">
       <span data-slot="rest">{children}</span>
       <span data-slot="ready" aria-hidden="true">
         {dropLabel(drag.count, drag.fits)}
@@ -111,7 +109,6 @@ export function Dropzone({
   dashed,
   page,
   disabled,
-  size,
 }: DropzoneProps) {
   const [over, setOver] = useState(false)
   const [drag, setDrag] = useState(NOTHING)
@@ -173,7 +170,6 @@ export function Dropzone({
       data-disabled={disabled ? '' : undefined}
       data-surface=""
       data-inset="card"
-      data-size={size}
     >
       <Sheets kinds={kinds} />
       <div data-slot="text">
@@ -230,8 +226,8 @@ export function Dropzone({
 
 // ── Files ─────────────────────────────────────────────────────────────────────
 
-export function DropzoneFiles({ layout, size, ...props }: DropzoneFilesProps) {
-  return <ul {...props} ref={driveList} data-component="dropzone" data-dropzone="files" data-layout={layout ?? 'list'} data-size={size} />
+export function DropzoneFiles({ layout, ...props }: DropzoneFilesProps) {
+  return <ul {...props} ref={driveList} data-component="dropzone" data-dropzone="files" data-layout={layout ?? 'list'} />
 }
 
 function Thumb({ preview, extension }: { readonly preview: string | File | undefined; readonly extension: string }) {
@@ -258,6 +254,8 @@ function Thumb({ preview, extension }: { readonly preview: string | File | undef
           data-slot="picture"
           onError={() => setBroken(preview)}
         />
+      ) : extension === '' ? (
+        <Paper />
       ) : (
         <span data-slot="kind">{extension.toUpperCase()}</span>
       )}

@@ -53,7 +53,7 @@ const PANES: LeavesPanes = {
     children: (
       <div className="flex h-full flex-col justify-center p-card">
         <Card>
-          <CardHeader title="Winter fair" level={3} description="1080 × 1350 px" />
+          <CardHeader title="Winter fair" level={2} description="1080 × 1350 px" />
         </Card>
       </div>
     ),

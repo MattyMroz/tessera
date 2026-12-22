@@ -110,6 +110,18 @@ export function panesOf({ root }: LeavesLayout): readonly string[] {
   return leavesOf(root).flatMap(({ panes }) => panes)
 }
 
+export function neighbourOf(node: LayoutNode, id: string, side: LeavesSide): LayoutNode | undefined {
+  if (node.type === 'leaf') return undefined
+  const at = node.children.findIndex((child) => holds(child, id))
+  const child = node.children[at]
+  const inner = child && neighbourOf(child, id, side)
+  return inner ?? (node.axis === axisOf(side) ? node.children[isFirst(side) ? at - 1 : at + 1] : undefined)
+}
+
+export function firstLeafOf({ root }: LeavesLayout, id: string): LeafNode | undefined {
+  return nodesOf(root).filter((node) => node.id === id).flatMap(leavesOf)[0]
+}
+
 export function splitOf({ root }: LeavesLayout, id: string): SplitNode | undefined {
   return nodesOf(root).find((node): node is SplitNode => node.type === 'split' && node.id === id)
 }

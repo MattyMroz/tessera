@@ -36,7 +36,7 @@ A row for one thing: a picture, a title, a description, a mark and what can be d
 
 - `<div data-component="item" data-recipe="item" data-slot="list" data-variant data-size data-sliding>` with the pills of a plain list and a `<ul data-slot="rows">`, which carries `data-join="y"` in tiles.
 - A row is an `<li>` in a list and a `<div>` alone: `data-slot="row" data-variant="plain|tile|alone" data-target data-current data-disabled`, with `data-slot="icon"`, `media`, `body`, `text`, `title`, `badge`, `description`, `end`, `trail` and `actions`.
-- The title of a row that opens something is the link or the button: `<a data-slot="target" aria-describedby>`. Its `::after` covers the row, so the whole row is the target and a button at the end is a sibling, never a button inside a link.
+- The title of a row that opens something is the link or the button: `<a data-slot="target" aria-describedby>`. Its `::after` covers the row, so the whole row is the target and a button at the end is a sibling, never a button inside a link. It carries `data-press`, the mark of a part that draws its own press: `src/behavior/press.ts` sets `data-pressing` on it, and the recipe squeezes the row, not the link.
 
 ## Behaviour
 

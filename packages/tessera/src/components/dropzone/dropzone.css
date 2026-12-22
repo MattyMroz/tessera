@@ -9,6 +9,7 @@
 
   [data-component='dropzone'][data-variant='row'] {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: var(--ts-space-card);
   }

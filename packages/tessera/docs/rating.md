@@ -26,7 +26,7 @@ Every other `<div>` prop reaches the element. It takes no `className` and no `st
 ## Rendered attributes
 
 - `<div data-component="rating" data-recipe="rating" data-variant data-size>` with `<span data-slot="stars">` and, with `words`, `<span data-slot="words">`.
-- A star is `<span data-slot="star" data-on>`: a `glyph` with the layers `empty`, `kept` (the chosen value while a lower one is pointed at) and `full`, and one or two `hit` areas, the radios. Each layer is cut at `--ts-i-value`.
+- A star is `<span data-slot="star" data-on>`: a `glyph` with the layers `empty`, `kept` (the chosen value while a lower one is pointed at) and `full`, and one or two `hit` areas, the radios. Each layer is cut at `--ts-i-value`. A radio carries `data-press`, the mark of a part that draws its own press: `src/behavior/press.ts` sets `data-pressing` on it, and the recipe squeezes the stars.
 
 ## Behaviour
 
@@ -35,7 +35,7 @@ Every other `<div>` prop reaches the element. It takes no `className` and no `st
 - Pressing makes the stars smaller; letting go brings them back one after another, 50 ms apart. Without motion they stand still.
 - A finger can slide over the stars and choose where it is lifted. Moving it up or down scrolls the page and changes nothing.
 - The word has the room of the longest one from the start, so the row never changes width.
-- Pushed to the start edge, the first star lines up with the text above it: the row is as wide as what is visible, not as the hit areas.
+- The first and the last star have no room outside them, so the first star lines up with the text above it and nothing reaches past the element.
 - In forced colors an empty star is an outline and a full one is `Highlight`.
 
 ## Keyboard
