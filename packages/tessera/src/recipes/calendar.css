@@ -13,14 +13,18 @@
       visibility: hidden;
     }
 
-    & > [data-slot='months'] {
+    & > [data-slot='viewport'] {
       min-inline-size: 0;
       isolation: isolate;
+      overflow: auto hidden;
+      scrollbar-width: none;
     }
 
     & [data-slot='month'] {
       inline-size: var(--_week);
+      min-inline-size: min-content;
       max-inline-size: 100%;
+      margin-inline: auto;
     }
 
     &[data-weeks] [data-slot='month'] {
@@ -44,6 +48,13 @@
     }
 
     & [data-slot='weekday'],
+    & [data-slot='week'],
+    & [data-slot='cell'] {
+      box-sizing: border-box;
+      min-inline-size: calc(var(--ts-size-track-block) + var(--ts-space-inset) + var(--ts-space-inset));
+    }
+
+    & [data-slot='weekday'],
     & [data-slot='week'] {
       overflow: hidden;
       color: var(--ts-color-secondary-label);
@@ -56,21 +67,20 @@
     }
 
     & [data-slot='week'] {
-      color: var(--ts-color-tertiary-label);
+      color: var(--ts-color-hint-label);
       font-weight: var(--ts-type-weight-regular);
     }
 
     & [data-slot='cell'] {
       position: relative;
-      min-inline-size: 0;
       padding: var(--ts-space-inset);
     }
 
     & [data-slot='day'] {
+      contain: inline-size;
       inline-size: 100%;
       min-inline-size: 0;
       padding-inline: 0;
-      font-weight: var(--ts-type-weight-regular);
       font-variant-numeric: tabular-nums;
     }
 
@@ -85,7 +95,12 @@
     }
 
     & [data-slot='cell'][data-outside] > [data-slot='day'] {
-      color: var(--ts-color-tertiary-label);
+      color: var(--ts-color-hint-label);
+      font-weight: var(--ts-type-weight-regular);
+    }
+
+    & [data-slot='cell'][data-outside] > [data-slot='day'][aria-selected='true'] {
+      color: var(--ts-color-label);
     }
 
     & [data-slot='cell'] > [data-slot='day']:is([data-from], [data-to]) {

@@ -6,7 +6,6 @@
     user-select: none;
 
     & > [data-slot='stars'] {
-      margin-inline: calc(var(--ts-size-thumb-inset) * -1);
       touch-action: pan-y;
     }
 
@@ -14,14 +13,17 @@
       position: relative;
       inline-size: var(--ts-size-height);
       block-size: var(--ts-size-height);
-      border-radius: var(--ts-shape-control-radius);
-      corner-shape: var(--ts-shape-control-corner);
       scale: var(--ts-motion-press-rest);
     }
 
-    & [data-slot='star']:has(> [data-slot='hit']:focus-visible:not([data-input='pointer'])) {
+    &[data-variant='plain'] [data-slot='star']:first-child,
+    &[data-variant='plain'] [data-slot='star']:last-child {
+      inline-size: calc(var(--ts-size-half) + var(--ts-shape-track));
+    }
+
+    &[data-variant='plain'] [data-slot='star']:has(> [data-slot='hit']:focus-visible:not([data-input='pointer'])) > [data-slot='glyph'] {
       outline: var(--ts-focus-width) solid var(--ts-focus-color);
-      outline-offset: calc(-1 * var(--ts-shape-stroke));
+      outline-offset: var(--ts-shape-stroke);
     }
 
     & [data-slot='hit'] {
@@ -39,6 +41,8 @@
       position: absolute;
       inline-size: var(--_star);
       block-size: var(--_star);
+      border-radius: var(--ts-shape-control-radius);
+      corner-shape: var(--ts-shape-control-corner);
       scale: var(--ts-motion-press-rest);
       pointer-events: none;
     }
@@ -48,7 +52,7 @@
       transition-delay: calc(var(--ts-motion-duration-press-in) * var(--ts-i-start));
     }
 
-    & > [data-slot='stars']:active [data-slot='star'][data-on] > [data-slot='glyph'] {
+    & > [data-slot='stars']:has([data-pressing]) [data-slot='star'][data-on] > [data-slot='glyph'] {
       scale: var(--ts-motion-appear-scale);
       transition: scale var(--ts-motion-duration-press-in) var(--ts-motion-ease-press-in);
     }
@@ -113,16 +117,13 @@
       --_star: var(--ts-size-icon);
     }
 
-    &[data-variant='tiles'] > [data-slot='stars'] {
-      margin-inline: 0;
-    }
-
     &[data-variant='tiles'] [data-slot='star'] {
       --_free: calc(var(--ts-shape-control-radius) - var(--ts-shape-joint));
       --_start-start: calc(var(--ts-shape-joint) + var(--_free) * var(--ts-shape-free-start-start));
       --_start-end: calc(var(--ts-shape-joint) + var(--_free) * var(--ts-shape-free-start-end));
       --_end-start: calc(var(--ts-shape-joint) + var(--_free) * var(--ts-shape-free-end-start));
       --_end-end: calc(var(--ts-shape-joint) + var(--_free) * var(--ts-shape-free-end-end));
+      corner-shape: var(--ts-shape-control-corner);
       border-start-start-radius: var(--_start-start);
       border-start-end-radius: var(--_start-end);
       border-end-start-radius: var(--_end-start);
@@ -132,6 +133,7 @@
 
     &[data-variant='tiles'] [data-slot='star']:has(> [data-slot='hit']:focus-visible:not([data-input='pointer'])) {
       z-index: 1;
+      outline: var(--ts-focus-width) solid var(--ts-focus-color);
       outline-offset: var(--ts-focus-offset);
     }
 

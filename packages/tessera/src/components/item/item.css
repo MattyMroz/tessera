@@ -57,6 +57,11 @@
     flex: none;
   }
 
+  [data-component='item'] [data-slot='end'] {
+    flex-wrap: wrap;
+    gap: var(--ts-space-inset) var(--ts-space-group);
+  }
+
   [data-component='item'] [data-slot='actions'] {
     flex-wrap: wrap;
     gap: var(--ts-space-inset);

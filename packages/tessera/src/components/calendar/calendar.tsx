@@ -423,7 +423,7 @@ function Sheets({
     >
       <div
         ref={composeRefs(root, hover.container, from.container, to.container)}
-        data-slot="months"
+        data-slot="viewport"
         onPointerOver={onOver && pass}
         onPointerLeave={onOver && (() => onOver(null))}
       >

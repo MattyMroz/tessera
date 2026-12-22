@@ -7,7 +7,7 @@ import { useState } from 'react'
 import { Bench } from './bench'
 import { ROLE_GROUPS } from './color-facts'
 import { ReaderScene } from './color-scenes'
-import { ColorScope, usePageMode } from './color-scope'
+import { ColorScope } from './color-scope'
 import { Scope } from './paint'
 
 // ── Constants ─────────────────────────────────────────────────────────────────
@@ -30,7 +30,6 @@ function titleOf(name: string): string {
 // ── Bench ─────────────────────────────────────────────────────────────────────
 
 export function ColorNames() {
-  const mode = usePageMode()
   const [chosen, setChosen] = useState('secondary-label')
   const role = SHOWN.find(({ name }) => name === chosen)
   const variable = `--ts-color-${chosen}` as const
@@ -41,7 +40,7 @@ export function ColorNames() {
     <Bench
       drawing={
         <Scope className="overflow-clip" paint={{ borderRadius: '--ts-space-card', boxShadow: '--ts-depth-base-shadow' }}>
-          <ColorScope mode={mode} values={inside ? undefined : loud} data-recipe="surface" data-variant="page" className="@container">
+          <ColorScope values={inside ? undefined : loud} data-recipe="surface" data-variant="page" className="@container">
             <Scope values={inside ? loud : undefined} className="p-card">
               <ReaderScene name="names" />
             </Scope>

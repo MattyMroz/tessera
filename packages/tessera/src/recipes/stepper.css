@@ -206,8 +206,8 @@
       scale: var(--ts-motion-press-rest);
     }
 
-    & [data-slot='step']:not([aria-current]):has(> [data-slot='target']:active) [data-slot='mark']::before,
-    & [data-slot='step']:not([aria-current]):has(> [data-slot='target']:active) [data-slot='check'] {
+    & [data-slot='step']:not([aria-current]):has(> [data-slot='target'][data-pressing]) [data-slot='mark']::before,
+    & [data-slot='step']:not([aria-current]):has(> [data-slot='target'][data-pressing]) [data-slot='check'] {
       scale: var(--ts-motion-press-scale);
       transition: scale var(--ts-motion-duration-press-in) var(--ts-motion-ease-press-in);
       will-change: scale;

@@ -7,11 +7,14 @@
   }
 
   [data-recipe='dropzone'] {
+    --_air: calc(var(--ts-space-card) + var(--ts-space-card));
+    --_text: calc(var(--ts-size-leading) + var(--ts-space-inset) + var(--ts-type-detail-leading) + var(--ts-type-detail-leading));
     position: relative;
     isolation: isolate;
     box-sizing: border-box;
     min-inline-size: 0;
-    padding: calc(var(--ts-space-card) + var(--ts-space-card)) var(--ts-shape-inset);
+    min-block-size: calc(var(--_air) + var(--_tall) + var(--_text) + var(--ts-size-height) + var(--_air) + var(--_air));
+    padding: var(--_air) var(--ts-shape-inset);
     border-radius: var(--ts-shape-surface);
     corner-shape: var(--ts-shape-corner);
     background: color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-indicator-track) * 100%), transparent);
@@ -20,7 +23,7 @@
     cursor: var(--ts-state-cursor);
 
     &[data-variant='row'] {
-      min-block-size: calc(var(--ts-type-body-leading) + var(--ts-space-inset) + var(--ts-type-detail-leading) + var(--ts-type-detail-leading) + var(--ts-space-card-small) + var(--ts-space-card-small));
+      min-block-size: calc(var(--ts-space-card-small) + var(--_text) + var(--ts-space-card-small));
       padding: var(--ts-space-card-small);
       text-align: start;
     }
@@ -154,6 +157,14 @@
       translate: 0 calc(-1 * var(--ts-space-inset));
     }
 
+    &[data-variant='row'][data-over='fits'] [data-slot='sheet'][data-side='left'] {
+      translate: calc(-1 * var(--ts-space-group)) var(--ts-space-inset);
+    }
+
+    &[data-variant='row'][data-over='fits'] [data-slot='sheet'][data-side='right'] {
+      translate: var(--ts-space-group) var(--ts-space-inset);
+    }
+
     & [data-slot='sheet'] > svg {
       display: block;
       inline-size: var(--ts-size-icon);
@@ -171,6 +182,10 @@
 
     & [data-slot='sheet'] > [data-slot='kind'] {
       padding-inline: var(--ts-space-inset);
+    }
+
+    &[data-variant='row'] [data-slot='sheet'] > [data-slot='kind'] {
+      display: none;
     }
 
     & [data-slot='words'] {
@@ -193,10 +208,6 @@
     &[data-over] [data-slot='words'] > [data-slot='rest'] {
       opacity: 0;
       transition: none;
-    }
-
-    &[data-over='wrong'] [data-slot='words'] > [data-slot='ready'] {
-      color: var(--ts-color-danger);
     }
   }
 

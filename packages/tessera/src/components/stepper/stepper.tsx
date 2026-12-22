@@ -2,6 +2,7 @@
 
 import Check from 'lucide-react/icons/check'
 import { useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
+import { watchPresses } from '../../behavior/press'
 import { composeRefs } from '../../parts/compose-refs'
 import type { Tone } from '../../parts/tone'
 import type { Unstyled } from '../../parts/unstyled'
@@ -100,6 +101,7 @@ function Step({ step, at, state, stateLabel, current, passed, onOpen, onPoint }:
       </span>
       {onOpen !== undefined && (
         <button
+          ref={watchPresses}
           type="button"
           aria-labelledby={`${id}-label ${id}-state`}
           aria-describedby={step.description == null ? undefined : `${id}-description`}
@@ -111,6 +113,7 @@ function Step({ step, at, state, stateLabel, current, passed, onOpen, onPoint }:
           onPointerLeave={() => onPoint(null)}
           data-slot="target"
           data-focus="outer"
+          data-press=""
         />
       )}
     </li>

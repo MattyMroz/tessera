@@ -8,6 +8,7 @@ import { Controls } from './controls'
 import { Drawing } from './drawing'
 import { Editor } from './editor'
 import { Library } from './library'
+import { Overview } from './overview'
 import { Shape } from './shape'
 import { Team } from './team'
 import { Upload } from './upload'
@@ -24,6 +25,7 @@ export function Showcase() {
         </Text>
       </div>
       <Editor />
+      <Overview />
       <div className="grid grid-cols-1 items-start gap-card md:grid-cols-2 xl:grid-cols-3">
         <div className="flex min-w-0 flex-col gap-card">
           <Library />

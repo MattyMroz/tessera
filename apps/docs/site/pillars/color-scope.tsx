@@ -11,7 +11,7 @@ import type { PillarOverrides } from './paint'
 export type Mode = Exclude<Choices['mode'], 'system'>
 
 export type ColorScopeProps = Omit<ComponentProps<'div'>, 'style'> & {
-  readonly mode: Mode
+  readonly mode?: Mode | undefined
   readonly accent?: Choices['accent'] | undefined
   readonly values?: PillarOverrides | undefined
 }
@@ -42,13 +42,25 @@ const NO_TRIAL: PillarOverrides = {
 }
 
 export function AccentScope({ accent, ...div }: Omit<ColorScopeProps, 'mode' | 'values'>) {
-  return <ColorScope {...div} mode={usePageMode()} accent={accent} />
+  return <ColorScope {...div} accent={accent} />
+}
+
+function isNamed(accent: Choices['accent']): boolean {
+  return THEME_CONFIG.axes.accent.some((name) => name === accent)
 }
 
 export function ColorScope({ mode, accent, values, ...div }: ColorScopeProps) {
   const { choices } = useTheme(mangashift)
-  const chosen = accent ?? choices.accent
-  const named = THEME_CONFIG.axes.accent.some((name) => name === chosen)
-  const style = { colorScheme: mode, ...NO_TRIAL, ...(accent !== undefined && !named && { [THEME_CONFIG.accentInput]: accent }), ...values }
-  return <div {...div} data-mode={mode} data-accent={named ? chosen : THEME_CONFIG.customAccent} data-neutral={choices.neutral} style={style as CSSProperties} />
+  const ownColor = accent !== undefined && !isNamed(accent)
+  const chosen = accent ?? (mode === undefined ? undefined : choices.accent)
+  const style = { ...(mode !== undefined && { colorScheme: mode }), ...NO_TRIAL, ...(ownColor && { [THEME_CONFIG.accentInput]: accent }), ...values }
+  return (
+    <div
+      {...div}
+      data-mode={mode}
+      data-accent={chosen === undefined || isNamed(chosen) ? chosen : THEME_CONFIG.customAccent}
+      data-neutral={choices.neutral}
+      style={style as CSSProperties}
+    />
+  )
 }

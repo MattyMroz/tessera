@@ -2,7 +2,7 @@
 
 export type FileProblem = 'folder' | 'type' | 'size' | 'count'
 
-export type FileRejection = { readonly file: File; readonly problem: FileProblem }
+export type FileRejection = { readonly file: File; readonly name: string; readonly problem: FileProblem }
 
 export type FileLimits = {
   readonly accept?: string | undefined
@@ -54,24 +54,11 @@ export function isPicture(preview: string | File | undefined): boolean {
   return preview instanceof File ? isOfKind(PICTURES, preview.type, '') : preview !== undefined
 }
 
-// ── Files ─────────────────────────────────────────────────────────────────────
-
-export function sortFiles({ files, folders = [] }: GivenFiles, { accept, maxSize, maxFiles }: FileLimits): SortedFiles {
-  const accepted: File[] = []
-  const rejected: FileRejection[] = folders.map((file) => ({ file, problem: 'folder' }))
-  for (const file of files) {
-    if (!isAccepted(file, accept)) rejected.push({ file, problem: 'type' })
-    else if (maxSize !== undefined && file.size > maxSize) rejected.push({ file, problem: 'size' })
-    else if (maxFiles !== undefined && accepted.length >= maxFiles) rejected.push({ file, problem: 'count' })
-    else accepted.push(file)
-  }
-  return { accepted, rejected }
-}
-
 // ── Names ─────────────────────────────────────────────────────────────────────
 
 const KEPT = 3
 const SHORT = 12
+const LONGEST_NAME = 24
 const HUNDRED = 100
 
 export const percent = (share: number): string => `${Math.round(share * HUNDRED)}%`
@@ -79,6 +66,30 @@ export const percent = (share: number): string => `${Math.round(share * HUNDRED)
 export function splitName(name: string): FileName {
   const dot = name.lastIndexOf('.')
   const extension = dot > 0 && name.length - dot - 1 <= LONGEST_EXTENSION ? name.slice(dot + 1) : ''
-  const cut = extension === '' ? name.length - KEPT : dot - KEPT
-  return name.length <= SHORT || cut <= 0 ? { start: '', end: name, extension } : { start: name.slice(0, cut), end: name.slice(cut), extension }
+  const letters = Array.from(extension === '' ? name : name.slice(0, dot))
+  if (name.length <= SHORT || letters.length <= KEPT) return { start: '', end: name, extension }
+  return { start: letters.slice(0, -KEPT).join(''), end: `${letters.slice(-KEPT).join('')}${extension && `.${extension}`}`, extension }
+}
+
+export function shortName(name: string): string {
+  const { start, end } = splitName(name)
+  const letters = Array.from(start)
+  const room = LONGEST_NAME - Array.from(end).length
+  return letters.length <= room ? name : `${letters.slice(0, room - 1).join('')}…${end}`
+}
+
+// ── Files ─────────────────────────────────────────────────────────────────────
+
+const refuse = (file: File, problem: FileProblem): FileRejection => ({ file, name: shortName(file.name), problem })
+
+export function sortFiles({ files, folders = [] }: GivenFiles, { accept, maxSize, maxFiles }: FileLimits): SortedFiles {
+  const accepted: File[] = []
+  const rejected = folders.map((file) => refuse(file, 'folder'))
+  for (const file of files) {
+    if (!isAccepted(file, accept)) rejected.push(refuse(file, 'type'))
+    else if (maxSize !== undefined && file.size > maxSize) rejected.push(refuse(file, 'size'))
+    else if (maxFiles !== undefined && accepted.length >= maxFiles) rejected.push(refuse(file, 'count'))
+    else accepted.push(file)
+  }
+  return { accepted, rejected }
 }

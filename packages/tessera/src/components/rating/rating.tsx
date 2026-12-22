@@ -4,6 +4,7 @@ import { Radio as BaseRadio } from '@base-ui/react/radio'
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'
 import StarIcon from 'lucide-react/icons/star'
 import { useId, useRef, useState, type ComponentProps, type CSSProperties, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
+import { watchPresses } from '../../behavior/press'
 import type { InstanceValues } from '../../parts/instance'
 import type { Unstyled } from '../../parts/unstyled'
 import type { Choices } from '../../theme/theme'
@@ -213,12 +214,14 @@ export function Rating({
             {valuesOf(star, halves).map((at) => (
               <BaseRadio.Root
                 key={at}
+                ref={watchPresses}
                 value={at}
                 aria-label={valueLabel(at, count)}
                 onClick={(event) => clear(event, at)}
                 data-slot="hit"
                 data-value={at}
                 data-focus="inset"
+                data-press=""
               />
             ))}
           </Star>

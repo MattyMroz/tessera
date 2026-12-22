@@ -8,7 +8,7 @@ import { pillarOf, PILLARS } from '../../../../site/pillars/pillars'
 export const metadata: Metadata = { title: 'Pillars' }
 
 const SECTIONS = [
-  { id: 'nine', title: 'Nine pillars' },
+  { id: 'all', title: 'All pillars' },
   { id: 'order', title: 'Who reads whom' },
 ]
 
@@ -23,8 +23,8 @@ function sentences(): string {
 
 export default function PillarsPage() {
   return (
-    <DocPage title="Pillars" summary="Nine files hold every number and color in Tessera. An element never brings its own, so one change reaches all of them." sections={SECTIONS}>
-      <section id="nine" aria-label="Nine pillars" className="@container scroll-mt-24">
+    <DocPage title="Pillars" summary="A few files hold every number and color in Tessera. An element never brings its own, so one change reaches all of them." sections={SECTIONS}>
+      <section id="all" aria-label="All pillars" className="@container scroll-mt-24">
         <div className="grid grid-cols-1 gap-card @md:grid-cols-2 @2xl:grid-cols-3">
           {PILLARS.map(({ name, title, text, ready }) => {
             const Sample = CARD_SAMPLES[name]

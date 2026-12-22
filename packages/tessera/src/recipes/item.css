@@ -99,7 +99,7 @@
       }
     }
 
-    &:is([data-variant='tile'], [data-variant='alone'])[data-target]:has([data-slot='target']:active)::after {
+    &:is([data-variant='tile'], [data-variant='alone'])[data-target]:has([data-slot='target'][data-pressing])::after {
       background: color-mix(in oklab, var(--ts-state-ink) calc((var(--ts-state-press) - var(--ts-state-rest)) * 100%), transparent);
       opacity: 1;
     }
@@ -108,7 +108,7 @@
       scale: var(--ts-motion-press-rest);
       transition: scale var(--ts-motion-duration-press-out) var(--ts-motion-ease-press-out);
 
-      &:has([data-slot='target']:active) {
+      &:has([data-slot='target'][data-pressing]) {
         scale: var(--ts-motion-press-scale);
         transition: scale var(--ts-motion-duration-press-in) var(--ts-motion-ease-press-in);
         will-change: scale;

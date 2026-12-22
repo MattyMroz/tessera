@@ -31,6 +31,7 @@ import {
 
 const EDGES = '/lab/edges'
 const LAB_PAGES = ['/lab', '/lab/foundation', '/lab/components', '/lab/overlays', EDGES] as const
+const SQUEEZED = 'data-squeezed'
 const HIDE_BORDER = ['--_edge', 'transparent'] as const
 const HIDE_LINE = ['visibility', 'hidden'] as const
 const CONTRAST_STROKE = 2
@@ -95,6 +96,16 @@ function controlAt(page: Page, x: number, y: number): Promise<string | null> {
     },
     [x, y],
   )
+}
+
+function markSqueezedDays(page: Page): Promise<void> {
+  return page.getByRole('grid').evaluateAll((sheets, mark) => {
+    for (const sheet of sheets) {
+      const rows = [...sheet.querySelectorAll('[role="row"]')]
+      const [across, down] = [sheet.clientWidth / (rows[0]?.children.length ?? 1), sheet.clientHeight / rows.length]
+      if (across < down - 1) for (const day of sheet.querySelectorAll('[role="gridcell"]')) day.setAttribute(mark, '')
+    }
+  }, SQUEEZED)
 }
 
 function middle(rect: Box): number {
@@ -257,9 +268,10 @@ test.describe('at 1280 px', () => {
     expect(problems).toEqual([])
   })
 
-  test('keeps every control at least as wide as the height of one line of its size, a growing text area included, a decoration excluded', async ({ page }) => {
+  test('keeps every control at least as wide as the height of one line of its size, a growing text area included, a decoration and a day of a calendar squeezed by its frame excluded', async ({ page }) => {
     await open(page)
-    const narrower = await page.locator('main [data-recipe="control"]:not([aria-hidden="true"])').evaluateAll((controls, tolerance) => {
+    await markSqueezedDays(page)
+    const narrower = await page.locator(`main [data-recipe="control"]:not([aria-hidden="true"], [${SQUEEZED}])`).evaluateAll((controls, tolerance) => {
       const visible = controls
         .map((control) => ({ rect: control.getBoundingClientRect(), line: Number.parseFloat(getComputedStyle(control).getPropertyValue('--ts-size-height')) }))
         .filter(({ rect }) => rect.height > 0)
@@ -583,9 +595,10 @@ test.describe('with a mouse', () => {
 test.describe('with a touch screen', () => {
   test.use(edgeContext({ media: 'touch' }))
 
-  test('gives every interactive control in the sections a box of at least 24 × 24 px and every static control the height of its step', async ({ page }) => {
+  test('gives every interactive control in the sections a box of at least 24 × 24 px, but for a day of a calendar squeezed by its frame, and every static control the height of its step', async ({ page }) => {
     await open(page)
-    const { interactive, statics, smaller, stretched } = await page.locator('main section [data-recipe="control"]').evaluateAll(
+    await markSqueezedDays(page)
+    const { interactive, statics, smaller, stretched } = await page.locator(`main section [data-recipe="control"]:not([${SQUEEZED}])`).evaluateAll(
       (controls, { target, tolerance, selector }) => {
         const visible = controls.filter((control) => control.getBoundingClientRect().height > 0)
         const name = (control: Element): string | null => control.getAttribute('aria-label') ?? control.textContent

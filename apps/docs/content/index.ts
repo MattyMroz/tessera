@@ -277,7 +277,6 @@ const GUIDES: SidebarGroup = {
     { href: '/docs', title: 'Introduction' },
     { href: '/docs/installation', title: 'Installation' },
     { href: '/docs/theming', title: 'Theming' },
-    { href: '/docs/sliding', title: 'Sliding' },
     { href: '/docs/mcp', title: 'AI and MCP' },
     { href: '/docs/inspiration', title: 'Inspiration' },
     { href: '/docs/logo', title: 'Logo' },
@@ -289,7 +288,7 @@ const GUIDES: SidebarGroup = {
 const PILLAR_PAGES: SidebarGroup = {
   label: 'Pillars',
   items: [
-    { href: '/docs/pillars', title: 'Nine pillars' },
+    { href: '/docs/pillars', title: 'Pillars' },
     ...PILLARS.filter(({ ready }) => ready).map(({ name, title }) => ({ href: `/docs/pillars/${name}`, title })),
   ],
 }

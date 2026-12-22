@@ -12,6 +12,7 @@ import {
   type ReactNode,
   type RefCallback,
 } from 'react'
+import { watchPresses } from '../../behavior/press'
 import { titleWhenCut } from '../../behavior/title-when-cut'
 import { composeRefs } from '../../parts/compose-refs'
 import { TITLE_LINE_SIZE } from '../../parts/popup-slots'
@@ -107,6 +108,8 @@ function titled(node: HTMLElement | null): (() => void) | undefined {
   return node ? titleWhenCut(node) : undefined
 }
 
+const watchTarget = composeRefs<HTMLElement>(titled, watchPresses)
+
 function Title({ href, link, onClick, current, disabled, described, children }: Target & { readonly described: string | undefined; readonly children: ReactNode }) {
   const label = (
     <span data-slot="label" data-recipe="text" data-variant="label">
@@ -115,11 +118,12 @@ function Title({ href, link, onClick, current, disabled, described, children }: 
   )
   if (href === undefined && onClick === undefined) return label
   const look = {
-    ref: titled,
+    ref: watchTarget,
     'aria-current': current ? true : undefined,
     'aria-describedby': described,
     'data-slot': 'target',
     'data-focus': 'inset',
+    'data-press': '',
   } as const
   if (href === undefined) {
     return (

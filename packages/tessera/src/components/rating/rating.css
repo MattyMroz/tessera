@@ -27,6 +27,14 @@
     place-self: center;
   }
 
+  [data-component='rating'][data-variant='plain'] [data-slot='star']:last-child > [data-slot='glyph'] {
+    justify-self: end;
+  }
+
+  [data-component='rating'][data-variant='plain'] [data-slot='star']:first-child > [data-slot='glyph'] {
+    justify-self: start;
+  }
+
   [data-component='rating'] [data-slot='hit'] {
     grid-row: 1;
   }

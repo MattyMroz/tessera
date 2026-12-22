@@ -63,7 +63,7 @@ function readAccent(host: HTMLElement): AccentReading {
 
 // ── Tiles ─────────────────────────────────────────────────────────────────────
 
-type TileProps = { readonly accent: Choices['accent']; readonly title: string; readonly mode: Mode }
+type TileProps = { readonly accent: Choices['accent']; readonly title: string; readonly mode: Mode | undefined }
 
 function AccentTile({ accent, title, mode }: TileProps) {
   const host = useRef<HTMLDivElement>(null)
@@ -78,13 +78,13 @@ function AccentTile({ accent, title, mode }: TileProps) {
         <Button variant="solid" size="md" hug>
           Save
         </Button>
-        <Switch size="md" defaultChecked aria-label={`Switch, ${title}, ${mode}`} />
-        <Checkbox size="lg" defaultChecked aria-label={`Checkbox, ${title}, ${mode}`} />
+        <Switch size="md" defaultChecked aria-label={`Switch, ${title}`} />
+        <Checkbox size="lg" defaultChecked aria-label={`Checkbox, ${title}`} />
         <Badge size="sm" tone="accent">
           New
         </Badge>
       </div>
-      <Progress aria-label={`Progress, ${title}, ${mode}`} value={64} max={100} />
+      <Progress aria-label={`Progress, ${title}`} value={64} max={100} />
     </ColorScope>
   )
 }
@@ -133,13 +133,12 @@ function OwnAccent() {
 export function ColorAccents() {
   const pageMode = usePageMode()
   const [picked, setPicked] = useState<Mode>()
-  const mode = picked ?? pageMode
   return (
     <div className="@container flex flex-col gap-8">
       <OwnAccent />
       <div className="flex flex-col gap-4">
         <div className="flex">
-          <ToggleGroup aria-label="Mode of the twenty accents" value={mode} onValueChange={(value) => setPicked(value === 'dark' ? 'dark' : 'light')}>
+          <ToggleGroup aria-label="Mode of the twenty accents" value={picked ?? pageMode} onValueChange={(value) => setPicked(value === 'dark' ? 'dark' : 'light')}>
             {MODES.map((option) => (
               <ToggleGroupItem key={option.mode} value={option.mode}>
                 {option.title}
@@ -147,11 +146,11 @@ export function ColorAccents() {
             ))}
           </ToggleGroup>
         </div>
-        <ColorScope mode={mode} data-recipe="surface" data-variant="stage" className="block">
+        <ColorScope mode={picked} data-recipe="surface" data-variant="stage" className="block">
           <ul className="grid grid-cols-1 gap-3 @xs:grid-cols-2 @2xl:grid-cols-4">
             {NAMES.map((name) => (
               <li key={name} className="min-w-0">
-                <AccentTile accent={name} title={titleOf(name)} mode={mode} />
+                <AccentTile accent={name} title={titleOf(name)} mode={picked} />
               </li>
             ))}
           </ul>

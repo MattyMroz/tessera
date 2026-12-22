@@ -5,7 +5,7 @@ import { Input } from '@mattymroz/tessera/input'
 import { Nav, NavItem } from '@mattymroz/tessera/nav'
 import { Text } from '@mattymroz/tessera/text'
 import type { ReactNode } from 'react'
-import { AccentScope } from './color-scope'
+import { ColorScope } from './color-scope'
 import type { Pair } from './pairs'
 import { Painted, Scope } from './paint'
 
@@ -13,9 +13,9 @@ import { Painted, Scope } from './paint'
 
 function Violet({ children }: { readonly children: ReactNode }) {
   return (
-    <AccentScope accent="violet" className="flex w-full justify-center">
+    <ColorScope accent="violet" className="flex w-full justify-center">
       {children}
-    </AccentScope>
+    </ColorScope>
   )
 }
 

@@ -40,13 +40,13 @@ A day is the text `YYYY-MM-DD`, a month is `YYYY-MM`. There is no `Date` in the 
 - One day: the black plate flies to the chosen day, and the number changes its color in the moment in which the plate covers or uncovers it.
 - A range: the first press starts it, the second one ends it, in any order. While the end is awaited the days up to the pointer are covered. Escape gives up and brings the previous range back.
 - The days of a range are covered by one shape per week, from the middle of the first plate to the middle of the last one, so it has no joints at any zoom.
-- With one sheet the days of the neighbouring months are muted and can be chosen; the sheet turns to them. With two sheets they are left out, because one day would stand in two places.
+- With one sheet the days of the neighbouring months are lighter in weight and color, still readable (4.5:1), and can be chosen; the sheet turns to them. With two sheets they are left out, because one day would stand in two places.
 - Two sheets stand side by side, and one under another when the parent is too narrow. In a container narrower than 400 px only the first one is left, with both arrows.
 - Without a value, `defaultMonth` and `today` the month is known only in the browser, so the server sends the calendar hidden and in its full size.
 
 ## Rendered attributes
 
-`<div data-component="calendar" data-recipe="calendar" data-weeks data-pending data-size>`. Inside `data-slot="months"` one `data-slot="month"` for every sheet: the `data-slot="header"` with two `data-slot="step"` buttons around `data-slot="title"`, and `<div role="grid" data-slot="sheet" data-view="days|months|years">`. A day is `<button role="gridcell" data-slot="day" value="2026-12-24">` in a `data-slot="cell"`, which carries `data-today` and `data-outside`. The shape of a range is a `data-slot="band"` in the first covered cell of a week.
+`<div data-component="calendar" data-recipe="calendar" data-weeks data-pending data-size>`. Inside `data-slot="viewport"` one `data-slot="month"` for every sheet: the `data-slot="header"` with two `data-slot="step"` buttons around `data-slot="title"`, and `<div role="grid" data-slot="sheet" data-view="days|months|years">`. A day is `<button role="gridcell" data-slot="day" value="2026-12-24">` in a `data-slot="cell"`, which carries `data-today` and `data-outside`. The shape of a range is a `data-slot="band"` in the first covered cell of a week.
 
 ## Keyboard
 
@@ -54,7 +54,7 @@ One day is in the tab order: the last one used, then the chosen one, then today.
 
 ## Overflow
 
-Never wider than its parent: the columns narrow together, and a long name of a day or of the week column ends with an ellipsis.
+Never wider than its parent: the columns narrow together, and a long name of a day or of the week column ends with an ellipsis. A day never gets narrower than its two digits, nor than 24 px for a finger; with less room than that the sheet scrolls sideways.
 
 ## Example
 

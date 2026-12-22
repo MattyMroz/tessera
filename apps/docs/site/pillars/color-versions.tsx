@@ -6,7 +6,7 @@ import { useRef, type ReactNode } from 'react'
 import { ACCENT_USES, DARK, LIGHT, NOW, PILLS, type Draft } from './color-drafts'
 import { differencesIn, shownPoints, shownRatio, useAccentShare, useColorReading, type Differences } from './color-measure'
 import { ChoiceScene, LibraryScene, WorkScene } from './color-scenes'
-import { ColorScope, usePageMode, type Mode } from './color-scope'
+import { ColorScope, type Mode } from './color-scope'
 import { ShareOfAccent, useSampleAccent } from './color-share'
 import { TryOnSite } from './color-try'
 import { Scope } from './paint'
@@ -90,14 +90,13 @@ function Sample({ mode, draft, name, figures, scene: Scene }: SampleProps) {
 }
 
 function UseSample({ draft, name }: { readonly draft: Draft; readonly name: string }) {
-  const mode = usePageMode()
   const accent = useSampleAccent()
   const host = useRef<HTMLDivElement>(null)
   const share = useAccentShare(host)
   return (
     <div className="flex w-full flex-col items-stretch gap-4 self-start">
       <Screen>
-        <ColorScope ref={host} mode={mode} accent={accent} values={draft.values} data-recipe="surface" data-variant="page">
+        <ColorScope ref={host} accent={accent} values={draft.values} data-recipe="surface" data-variant="page">
           <Scope values={draft.inner}>
             <LibraryScene name={name} />
           </Scope>

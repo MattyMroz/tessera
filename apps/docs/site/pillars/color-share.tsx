@@ -11,7 +11,7 @@ import { Bench } from './bench'
 import { ACCENT_USES, NOW, type Draft } from './color-drafts'
 import { shownShare, useAccentShare } from './color-measure'
 import { LibraryScene, type Dose } from './color-scenes'
-import { ColorScope, usePageMode } from './color-scope'
+import { ColorScope } from './color-scope'
 import { Scope } from './paint'
 import { Steps } from './steps'
 
@@ -61,7 +61,6 @@ export function ShareOfAccent({ share }: { readonly share: number | undefined })
 // ── Lesson ────────────────────────────────────────────────────────────────────
 
 export function ColorShare() {
-  const mode = usePageMode()
   const accent = useSampleAccent()
   const host = useRef<HTMLDivElement>(null)
   const share = useAccentShare(host)
@@ -73,7 +72,7 @@ export function ColorShare() {
       <Bench
         drawing={
           <Scope className="overflow-clip" paint={{ borderRadius: '--ts-space-card', boxShadow: '--ts-depth-base-shadow' }}>
-            <ColorScope ref={host} mode={mode} accent={gray ? 'contrast' : accent} values={draft.values} data-recipe="surface" data-variant="page">
+            <ColorScope ref={host} accent={gray ? 'contrast' : accent} values={draft.values} data-recipe="surface" data-variant="page">
               <Scope values={draft.inner}>
                 <LibraryScene name="how much accent" dose={dose} />
               </Scope>

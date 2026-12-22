@@ -1,2 +1,35 @@
 @layer components {
+  [data-component='selection-bar'] {
+    display: grid;
+    grid-template-columns: 100%;
+    align-items: center;
+  }
+
+  [data-component='selection-bar'] > [data-slot='rest'],
+  [data-component='selection-bar'] > [data-slot='panel'] {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  [data-component='selection-bar'] > [data-slot='panel'] {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--ts-space-group);
+  }
+
+  [data-component='selection-bar'][data-variant='raised'] > [data-slot='panel'] {
+    justify-self: center;
+  }
+
+  [data-component='selection-bar'] [data-slot='count'] {
+    display: grid;
+    flex: none;
+  }
+
+  [data-component='selection-bar'] [data-slot='count'] > [data-slot='sizer'],
+  [data-component='selection-bar'] [data-slot='count'] > [data-slot='now'] {
+    grid-column: 1;
+    grid-row: 1;
+  }
 }

@@ -4,10 +4,9 @@
     justify-content: start;
   }
 
-  [data-component='calendar'] > [data-slot='months'] {
+  [data-component='calendar'] > [data-slot='viewport'] {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: var(--ts-space-card);
   }
 

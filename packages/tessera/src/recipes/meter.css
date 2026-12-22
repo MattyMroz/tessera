@@ -134,18 +134,22 @@
       cursor: default;
     }
 
-
     & [data-slot='entry'] > [data-slot='icon'] {
       width: var(--_dot);
     }
 
     & [data-slot='entry'] > [data-slot='trail'] {
+      flex: 0 1 auto;
+      min-inline-size: 0;
       padding-inline-start: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     &[data-variant='level'] > [data-slot='lane'] {
+      --_buttons: calc(var(--ts-size-height) + var(--ts-size-height) + var(--ts-space-group) + var(--ts-space-group));
       gap: var(--ts-size-wrap);
-      min-inline-size: calc(var(--ts-size-label-min) + var(--ts-size-height));
+      min-inline-size: min(calc(var(--ts-size-label-min) + var(--ts-size-height)), calc(100% - var(--_buttons)));
       block-size: var(--ts-size-height);
       border-radius: var(--ts-shape-control-radius);
       scale: var(--ts-motion-press-rest);
