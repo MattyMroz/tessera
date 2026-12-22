@@ -78,7 +78,7 @@ export function Preview() {
         <header className="flex h-10 items-center gap-card">
           <Brand />
           <NavigationMenu
-            aria-label="Main"
+            aria-label="Harbour"
             menuLabel="Menu"
             closeLabel="Close the menu"
             actions={
@@ -113,7 +113,7 @@ export function Preview() {
 export function UnderItem() {
   return (
     <div className="flex w-72 max-w-full">
-      <NavigationMenu aria-label="Main" menuLabel="Menu" closeLabel="Close the menu">
+      <NavigationMenu aria-label="Harbour" menuLabel="Menu" closeLabel="Close the menu">
         <NavigationMenuItem label="Product">
           <Tools />
         </NavigationMenuItem>
@@ -128,7 +128,7 @@ export function UnderItem() {
 
 export function Wide() {
   return (
-    <NavigationMenu aria-label="Main" menuLabel="Menu" closeLabel="Close the menu" panel="wide">
+    <NavigationMenu aria-label="Harbour" menuLabel="Menu" closeLabel="Close the menu" panel="wide">
       <NavigationMenuItem label="Product">
         <NavigationMenuGroup label="Make">
           <NavigationMenuLink href={HERE} title="Translate" />
@@ -182,7 +182,7 @@ export function Phone() {
       <Card>
         <div className="flex h-10 items-center gap-card">
           <Brand />
-          <NavigationMenu aria-label="Main" menuLabel="Menu" closeLabel="Close the menu" actions={<Button variant="solid">Start free</Button>}>
+          <NavigationMenu aria-label="Harbour" menuLabel="Menu" closeLabel="Close the menu" actions={<Button variant="solid">Start free</Button>}>
             <NavigationMenuItem label="Product" footer={<Link href={HERE}>All features</Link>}>
               <Tools />
             </NavigationMenuItem>

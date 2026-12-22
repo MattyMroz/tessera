@@ -54,7 +54,7 @@
     & [data-slot='slide'] {
       box-sizing: border-box;
       max-inline-size: 100%;
-      min-inline-size: 0;
+      min-inline-size: min(100%, var(--ts-type-measure-min));
       scroll-snap-align: start;
     }
 

@@ -21,6 +21,12 @@ function placesOf(icons: Locator): Promise<Place[]> {
   )
 }
 
+async function largestMove(icons: Locator, from: readonly Place[]): Promise<number> {
+  const places = await placesOf(icons)
+  if (places.length !== from.length) return Number.POSITIVE_INFINITY
+  return Math.max(...places.map(({ x, y }, index) => Math.max(Math.abs(x - (from[index]?.x ?? 0)), Math.abs(y - (from[index]?.y ?? 0)))))
+}
+
 function tip(page: Page): Locator {
   return page.locator("[role='tooltip'][data-open]")
 }
@@ -45,19 +51,11 @@ test('keeps every icon in its place when the column folds and when it unfolds', 
   const wide = await placesOf(icons)
   expect(wide.length).toBeGreaterThan(2)
   await fold(page)
-  const folded = await placesOf(icons)
+  await expect.poll(() => largestMove(icons, wide)).toBeLessThanOrEqual(TOLERANCE)
   await sidebar.getByRole('button', { name: /^Unfold/ }).click()
   await expect(sidebar).not.toHaveAttribute('data-folded')
   await page.mouse.move(0, 0)
-  await settle(page)
-  const again = await placesOf(icons)
-  for (const places of [folded, again]) {
-    expect(places).toHaveLength(wide.length)
-    for (const [index, { x, y }] of places.entries()) {
-      expect(Math.abs(x - (wide[index]?.x ?? 0))).toBeLessThanOrEqual(TOLERANCE)
-      expect(Math.abs(y - (wide[index]?.y ?? 0))).toBeLessThanOrEqual(TOLERANCE)
-    }
-  }
+  await expect.poll(() => largestMove(icons, wide)).toBeLessThanOrEqual(TOLERANCE)
 })
 
 test('tells the name of a folded row under the pointer and moves one bubble down the icons', async ({ page }) => {

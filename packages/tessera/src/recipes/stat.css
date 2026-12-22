@@ -43,7 +43,6 @@
       margin-inline-start: var(--ts-space-inset);
       color: var(--_tint);
       font-weight: var(--ts-type-weight-medium);
-      white-space: nowrap;
     }
 
     & [data-slot='change'][data-tone='accent'] {

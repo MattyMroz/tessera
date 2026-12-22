@@ -140,7 +140,9 @@ function Thumbs({ at, thumbs, placeLabel, onGo }: Omit<MarksProps, 'stops'> & { 
             data-current={index === at ? '' : undefined}
             data-press=""
           >
-            <span data-slot="picture">{thumb}</span>
+            <span data-slot="picture" aria-hidden="true">
+              {thumb}
+            </span>
             <span data-slot="number" aria-hidden="true">
               {index + 1}
             </span>

@@ -16,6 +16,7 @@ const MAY_TOUCH = {
   'tabs on the edge of one sheet or line': "[role='tab']",
   'rows of a menu or a list, one of them lit at a time': "[role^='menuitem'], [role='option']",
   'the two halves of the stepper of a number field': "[data-component='number-field'] [data-slot='step']",
+  'the dots of a carousel, whose hit areas fill the gaps between them': "[data-component='carousel'] [data-slot='dot']",
   'the two halves of a star': "[data-component='rating'] [data-slot='hit']",
 } as const
 const PAIRS = ['nav', 'swatch', 'toggle-group', 'toolbar', 'pagination', 'tree', 'item'] as const

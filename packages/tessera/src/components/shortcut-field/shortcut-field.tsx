@@ -58,9 +58,16 @@ export function useShortcutCaps(shortcut: string, keyNames?: CapNames): string[]
 
 function Caps({ parts, joined, fresh, apple, names }: { readonly parts: readonly string[]; readonly joined: boolean; readonly fresh: boolean; readonly apple: boolean; readonly names: CapNames | undefined }) {
   const labels = parts.map((part) => capOf(part, apple, names))
-  if (joined) return apple ? <FieldCap data-slot="cap">{labels.join('')}</FieldCap> : <FieldCap keys={labels} data-slot="cap" />
+  if (joined)
+    return apple ? (
+      <FieldCap aria-hidden="true" data-slot="cap">
+        {labels.join('')}
+      </FieldCap>
+    ) : (
+      <FieldCap aria-hidden="true" keys={labels} data-slot="cap" />
+    )
   return parts.map((part, index) => (
-    <FieldCap key={part} ref={fresh ? pop : undefined} data-slot="cap">
+    <FieldCap key={part} ref={fresh ? pop : undefined} aria-hidden="true" data-slot="cap">
       {labels[index]}
     </FieldCap>
   ))

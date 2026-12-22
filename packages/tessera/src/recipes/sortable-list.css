@@ -127,7 +127,7 @@
     @media (hover: hover) {
       &[data-variant='plain'] [data-slot='grip'] > [data-slot='handle'] {
         opacity: 0;
-        transition: opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover), scale var(--ts-motion-duration-press-out) var(--ts-motion-ease-press-out);
+        transition: scale var(--ts-motion-duration-press-out) var(--ts-motion-ease-press-out), opacity var(--ts-motion-duration-hover-out) var(--ts-motion-ease-hover);
       }
 
       &[data-variant='plain'] > [data-slot='rows'] > [data-slot='row']:is(:hover, :focus-within, [data-lifted]) [data-slot='grip'] > [data-slot='handle'] {

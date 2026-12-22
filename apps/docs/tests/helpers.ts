@@ -489,7 +489,7 @@ export const INTERACTIVE_ELEMENTS = `:is(a[href], button, input, select, textare
 const FLAT = "[aria-haspopup='listbox'], [data-surface='joined'] > *, [data-slot='track'], [data-recipe='pagination'] [data-slot='page']"
 
 const FIELD_HOST = "[data-recipe='control']:is([data-variant='field'], [data-variant='inline'])"
-const TYPED_PART = "[data-component='otp-field'] [data-slot='input'], [data-component='date-field'] [data-slot='input'], [data-component='command'] [data-slot='input'], [data-component='tag-field'] [data-slot='chevron']"
+const TYPED_PART = "[data-component='otp-field'] [data-slot='input'], [data-component='date-field'] [data-slot='input'], [data-component='command'] [data-slot='input'], [data-component='tag-field'] [data-slot='chevron'], [role='spinbutton']"
 const LEVEL_LANE = "[data-recipe='meter'] > [role='slider']"
 const FINISHES_PRESS = "[data-action-button='working']"
 
@@ -501,7 +501,7 @@ export const PRESS_GROUPS = {
   field: `${FIELD_HOST} > :is([data-slot='input'], [data-slot='icon']:is([role='button'], [aria-haspopup])), ${TYPED_PART}`,
   handle: "[role='separator'][tabindex]",
   still: `:is(${BUTTON_KIND}, ${PILL_KIND}):is(${BLOCKED})`,
-  shared: `[data-slot='target'], [data-slot='hit'], ${LEVEL_LANE}`,
+  shared: `[data-slot='target'], [data-slot='hit'], ${LEVEL_LANE}, [data-component='carousel'] :is([data-slot='dot'], [data-slot='thumb'])`,
   owner: `a[href][data-recipe='surface'], [role='switch']:not([data-slot='track']), [role='slider']:not(${LEVEL_LANE}), [role='option'], [role='treeitem'], [role='menuitemcheckbox'], [role='menuitemradio']`,
   area: ":is([role='region'], [role='tabpanel'], [role='listbox'], [data-slot='tag'], [data-component='image-compare'][role='button'], pre)[tabindex]",
   toast: "[data-variant='toast'][tabindex]",
@@ -1014,7 +1014,7 @@ export function overflowProblems(frames: Locator): Promise<string[]> {
     const SCROLLING = new Set(['auto', 'scroll'])
     const SCROLLERS = "[role='tablist'], [role='toolbar'], [data-component='pagination'], [data-slot='viewport'], [data-recipe='table'], pre"
     const UNSEEN = "[data-recipe='indicator'], [data-slot='turn'], [data-slot='light'], [role='presentation']"
-    const REACHING = "[data-slot='arrow'], [data-variant='inline']"
+    const REACHING = "[data-slot='arrow'], [data-variant='inline'], [data-component='splitter'] [data-slot='bar']"
     const problems: string[] = []
     if (elements.length === 0) problems.push('no frames')
     const nameOf = (frame: Element): string =>

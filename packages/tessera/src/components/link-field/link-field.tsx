@@ -103,7 +103,7 @@ function Site({ address, page, loading, open }: SiteProps & { readonly open: str
 function Page({ address, page, loading }: SiteProps) {
   const waiting = loading !== undefined && page === undefined
   return (
-    <a href={address.value} {...ANOTHER_TAB} tabIndex={-1} data-slot="page">
+    <a href={address.value} {...ANOTHER_TAB} aria-label={page?.title === undefined ? address.value : undefined} tabIndex={-1} data-slot="page">
       {(waiting || page?.image !== undefined) && <Picture src={page?.image} alt="" ratio="wide" />}
       {(waiting || page?.title !== undefined || page?.description !== undefined) && (
         <Skeleton loading={waiting} data-slot="lines">
