@@ -2,6 +2,8 @@
   [data-recipe='stat'] {
     margin: 0;
     min-inline-size: 0;
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
     font-family: var(--ts-type-family-sans);
     font-size: var(--ts-type-detail-size);
     line-height: var(--ts-type-detail-leading);

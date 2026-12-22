@@ -4,6 +4,10 @@ import type { ScreenAxis } from '../../sliding/edges'
 import { readMotion } from '../../sliding/motion'
 import { THEME_CONFIG } from '../../theme/theme'
 
+// ── Constants ─────────────────────────────────────────────────────────────────
+
+const REACHABLE = 'a[href], button, input, select, textarea, [tabindex]'
+
 // ── Types ─────────────────────────────────────────────────────────────────────
 
 export type ScrollAreaLook = { readonly always: boolean; readonly fades: ScreenAxis | null }
@@ -128,7 +132,7 @@ export function driveScrollArea(root: HTMLElement, { always, fades }: ScrollArea
       track.toggleAttribute(OVERFLOW, length > 0)
       writeInstance(thumb, { [alongOf(axis, '--ts-i-inline-size', '--ts-i-block-size')]: `${length}px` })
     })
-    viewport.tabIndex = next.some(({ length }) => length > 0) ? 0 : -1
+    viewport.tabIndex = next.some(({ length }) => length > 0) && !viewport.querySelector(REACHABLE) ? 0 : -1
     const scrolling = runs.length > 0
     unlink()
     if (scrolling) link()

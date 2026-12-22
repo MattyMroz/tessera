@@ -174,9 +174,9 @@
 
     & [data-slot='tag'] > [data-slot='remove'] {
       flex: none;
-      inline-size: var(--_line);
+      inline-size: max(var(--_line), var(--ts-size-box));
       min-inline-size: 0;
-      block-size: var(--_line);
+      block-size: max(var(--_line), var(--ts-size-box));
       color: var(--ts-color-secondary-label);
     }
 

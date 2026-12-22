@@ -3,8 +3,9 @@
 import { Button } from '@mattymroz/tessera/button'
 import { Card, CardHeader } from '@mattymroz/tessera/card'
 import { CycleButton, type CycleMode } from '@mattymroz/tessera/cycle-button'
-import { Item, ItemList } from '@mattymroz/tessera/item'
+import { Item } from '@mattymroz/tessera/item'
 import { Slider } from '@mattymroz/tessera/slider'
+import { SortableList, type SortableLabels } from '@mattymroz/tessera/sortable-list'
 import AlignLeft from 'lucide-react/icons/align-left'
 import ArrowRightToLine from 'lucide-react/icons/arrow-right-to-line'
 import Eye from 'lucide-react/icons/eye'
@@ -114,19 +115,28 @@ const SHOWN = [
   { value: 'hidden', label: 'Hidden', icon: <EyeOff /> },
 ] as const satisfies readonly CycleMode[]
 
+const LAYERS = [
+  { id: 'bubbles', name: 'Speech bubbles' },
+  { id: 'effects', name: 'Sound effects' },
+  { id: 'lines', name: 'Line art' },
+]
+
+const MOVES: SortableLabels = {
+  handle: (name) => `Move ${name}`,
+  hint: 'Space lifts the layer, the arrows move it, Space puts it down, Escape takes it back.',
+  lifted: (name, place, count) => `${name} lifted, place ${place} of ${count}.`,
+  moved: (name, place, count) => `${name}, place ${place} of ${count}.`,
+  dropped: (name, place, count) => `${name} put down, place ${place} of ${count}.`,
+  cancelled: (name, place) => `${name} is back in place ${place}.`,
+}
+
 export function Rows() {
-  const [names, setNames] = useState('shown')
+  const [layers, setLayers] = useState(LAYERS)
   return (
     <div className="w-80 max-w-full">
-      <ItemList variant="tiles" aria-label="Layers">
-        <Item title="Speech bubbles" actions={<CycleButton size="md" aria-label="Speech bubbles" modes={SHOWN} dots={false} />} />
-        <Item title="Sound effects" actions={<CycleButton size="md" aria-label="Sound effects" modes={SHOWN} dots={false} defaultValue="hidden" />} />
-        <Item
-          title="Names"
-          description={names === 'shown' ? 'Above every bubble' : 'Only under the pointer'}
-          actions={<CycleButton size="md" aria-label="Names" modes={SHOWN} dots={false} value={names} onValueChange={setNames} />}
-        />
-      </ItemList>
+      <SortableList aria-label="Layers" items={layers} onItemsChange={setLayers} labels={MOVES}>
+        {({ name }) => <Item title={name} actions={<CycleButton size="md" aria-label={name} modes={SHOWN} dots={false} />} />}
+      </SortableList>
     </div>
   )
 }

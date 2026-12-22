@@ -66,6 +66,10 @@
       text-box: trim-both cap alphabetic;
     }
 
+    & > [data-slot='label']:has([data-component='inline-edit']) {
+      overflow: visible;
+    }
+
     & > [data-slot='trail'] {
       display: inline-flex;
       align-items: center;

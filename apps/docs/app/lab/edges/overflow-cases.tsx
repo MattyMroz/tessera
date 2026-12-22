@@ -22,6 +22,7 @@ import { CycleButton } from '@mattymroz/tessera/cycle-button'
 import { DateField } from '@mattymroz/tessera/date-field'
 import { Dialog, DialogPopup, DialogTitle, DialogTrigger } from '@mattymroz/tessera/dialog'
 import { Dropzone, DropzoneFile, DropzoneFiles } from '@mattymroz/tessera/dropzone'
+import { DurationField } from '@mattymroz/tessera/duration-field'
 import { EmptyState } from '@mattymroz/tessera/empty-state'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@mattymroz/tessera/field'
 import { Heading } from '@mattymroz/tessera/heading'
@@ -30,6 +31,7 @@ import { Input } from '@mattymroz/tessera/input'
 import { Item, ItemList } from '@mattymroz/tessera/item'
 import { Kbd } from '@mattymroz/tessera/kbd'
 import { Link as TextLink } from '@mattymroz/tessera/link'
+import { LinkField } from '@mattymroz/tessera/link-field'
 import { Listbox } from '@mattymroz/tessera/listbox'
 import { Menu, MenuContent, MenuItem, MenuTrigger } from '@mattymroz/tessera/menu'
 import { Menubar, MenubarMenu } from '@mattymroz/tessera/menubar'
@@ -56,6 +58,7 @@ import { ShortcutField } from '@mattymroz/tessera/shortcut-field'
 import { Sidebar, SidebarBody, SidebarFold, SidebarFooter } from '@mattymroz/tessera/sidebar'
 import { Skeleton, SkeletonText } from '@mattymroz/tessera/skeleton'
 import { Slider } from '@mattymroz/tessera/slider'
+import { SortableList } from '@mattymroz/tessera/sortable-list'
 import { Spinner } from '@mattymroz/tessera/spinner'
 import { Splitter, SplitterHandle, SplitterPanel } from '@mattymroz/tessera/splitter'
 import { Stepper, Timeline, TimelineItem } from '@mattymroz/tessera/stepper'
@@ -79,6 +82,8 @@ import { LeavesOverflow } from './sections/leaves'
 import { ToastSample } from './toast-sample'
 
 export type OverflowCase = readonly [name: string, render: (text: string) => ReactNode]
+
+const LINK_LABELS = { paste: 'Paste', confirm: 'Add', wrong: 'Not an address', open: 'opens in a new tab', copy: 'Copy', copied: 'Copied', notCopied: 'Not copied', remove: 'Remove' }
 
 const ACTIONS: readonly OverflowCase[] = [
   ['button', (text) => <Button variant="outline" icon={<Plus />}>{text}</Button>],
@@ -124,6 +129,21 @@ const ACTIONS: readonly OverflowCase[] = [
       <SelectionBar variant="raised" aria-label={`Chosen ${text.slice(0, 6)}`} count={3} total={128} label={(count) => `${count} ${text}`} clearLabel="Clear" onClear={() => undefined}>
         <ToolbarButton label={text} showLabel icon={<Plus />} />
       </SelectionBar>
+    ),
+  ],
+  [
+    'sortable-list',
+    (text) => (
+      <SortableList
+        numbers
+        aria-label={`Order ${text.slice(0, 6)}`}
+        items={[
+          { id: 'first', name: text },
+          { id: 'second', name: 'Short' },
+        ]}
+        onItemsChange={() => undefined}
+        labels={{ handle: (name) => `Move ${name}`, hint: 'Space lifts the row', lifted: String, moved: String, dropped: String, cancelled: String }}
+      />
     ),
   ],
   [
@@ -204,6 +224,26 @@ const INPUTS: readonly OverflowCase[] = [
         <ShortcutField aria-label="Long key" placeholder="No shortcut" recordingLabel="Press the keys" clearLabel="Clear" keyNames={{ ctrl: text }} defaultValue="ctrl+alt+shift+k" />
         <ShortcutField caps="joined" aria-label="Long keys joined" placeholder="No shortcut" recordingLabel="Press the keys" clearLabel="Clear" keyNames={{ ctrl: text }} defaultValue="ctrl+alt+shift+k" />
         <ShortcutField variant="inline" aria-label="Long keys in a row" placeholder="No shortcut" recordingLabel="Press the keys" keyNames={{ ctrl: text }} defaultValue="ctrl+alt+shift+k" />
+      </>
+    ),
+  ],
+  [
+    'link-field',
+    (text) => (
+      <>
+        <LinkField aria-label="Long address" placeholder={text} labels={LINK_LABELS} defaultValue={`a-very-long-name-of-a-place.example/${encodeURIComponent(text)}`} />
+        <LinkField variant="pill" aria-label="Long pill" placeholder={text} labels={LINK_LABELS} />
+        <LinkField variant="card" aria-label="Long page" placeholder={text} labels={LINK_LABELS} defaultValue="example.com" page={{ title: text, description: text }} />
+      </>
+    ),
+  ],
+  [
+    'duration-field',
+    (text) => (
+      <>
+        <DurationField aria-label={text} locale="en" defaultValue={5400} />
+        <DurationField variant="stepper" stepLabels={['Less', 'More']} aria-label={`${text}, with buttons`} locale="en" defaultValue={5400} />
+        <DurationField aria-label={`${text}, with ready lengths`} locale="en" presetsLabel="Usual lengths" presets={[900, 1800]} defaultValue={5400} />
       </>
     ),
   ],

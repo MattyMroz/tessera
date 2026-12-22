@@ -50,7 +50,7 @@ export const doc: ComponentDoc = {
         { name: 'folded', type: 'boolean', text: 'Whether only the icons are in sight. Set it to keep the state yourself, for example to save it.' },
         { name: 'defaultFolded', type: 'boolean', default: 'false', text: 'The first state, when the column keeps it by itself.' },
         { name: 'onFoldedChange', type: '(folded: boolean) => void', text: 'Called by SidebarFold and by the shortcut.' },
-        { name: 'hotkey', type: 'string', text: "The shortcut that folds it, such as 'Mod+B'. Mod is Command on Apple and Control elsewhere." },
+        { name: 'shortcut', type: 'string', text: "The shortcut that folds it, such as 'mod+b'. Mod is Command on Apple and Control elsewhere." },
         { name: 'fill', type: 'boolean', default: 'false', text: 'Takes the width of the element around it, such as a panel of Splitter.' },
         { name: 'size', type: "'xs' | 'sm' | 'md' | 'lg' | 'xl'", default: 'inherited', text: 'Height of a row and size of an icon, and with them the width of the folded column.' },
       ],

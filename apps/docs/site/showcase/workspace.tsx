@@ -5,9 +5,12 @@ import { Button } from '@mattymroz/tessera/button'
 import { Card, CardHeader } from '@mattymroz/tessera/card'
 import { ChipGroup } from '@mattymroz/tessera/chip-group'
 import { CycleButton, type CycleMode } from '@mattymroz/tessera/cycle-button'
+import { DurationField } from '@mattymroz/tessera/duration-field'
 import { Field, FieldLabel } from '@mattymroz/tessera/field'
 import { Heading } from '@mattymroz/tessera/heading'
 import { InlineEdit } from '@mattymroz/tessera/inline-edit'
+import { Item } from '@mattymroz/tessera/item'
+import { LinkField } from '@mattymroz/tessera/link-field'
 import { Listbox } from '@mattymroz/tessera/listbox'
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@mattymroz/tessera/menu'
 import { Nav, NavGroup, NavItem } from '@mattymroz/tessera/nav'
@@ -16,6 +19,7 @@ import { SearchField } from '@mattymroz/tessera/search-field'
 import { SelectionBar } from '@mattymroz/tessera/selection-bar'
 import { ShortcutField } from '@mattymroz/tessera/shortcut-field'
 import { Sidebar, SidebarBody, SidebarFold, SidebarFooter, SidebarHeader } from '@mattymroz/tessera/sidebar'
+import { SortableList, type SortableLabels } from '@mattymroz/tessera/sortable-list'
 import { Spinner } from '@mattymroz/tessera/spinner'
 import { Text } from '@mattymroz/tessera/text'
 import { ToolbarButton } from '@mattymroz/tessera/toolbar'
@@ -73,6 +77,30 @@ const SORTS: Readonly<Record<string, (first: Book, second: Book) => number>> = {
   title: (first, second) => first.label.localeCompare(second.label),
   length: (first, second) => first.pages - second.pages,
 }
+const NEXT = [
+  { id: 'tide', name: 'Low tide', pages: 304 },
+  { id: 'tram', name: 'Tram number nine', pages: 96 },
+  { id: 'rain', name: 'Rain in four parts', pages: 72 },
+]
+const ORDER_LABELS: SortableLabels = {
+  handle: (name) => `Move ${name}`,
+  hint: 'Space lifts the row, the arrows move it, Space puts it down, Escape takes it back.',
+  lifted: (name, place, count) => `${name} lifted, place ${place} of ${count}.`,
+  moved: (name, place, count) => `${name}, place ${place} of ${count}.`,
+  dropped: (name, place, count) => `${name} put down, place ${place} of ${count}.`,
+  cancelled: (name, place) => `${name} is back in place ${place}.`,
+}
+const LINK_LABELS = {
+  paste: 'Paste',
+  confirm: 'Add the link',
+  wrong: 'Write an address of a page.',
+  open: 'opens in a new tab',
+  copy: 'Copy the address',
+  copied: 'Copied',
+  notCopied: 'Not copied',
+  remove: 'Remove the link',
+}
+const PAUSE = 90
 const booksOf = (count: number): string => (count === 1 ? '1 book' : `${count} books`)
 
 // ── Panels ────────────────────────────────────────────────────────────────────
@@ -182,12 +210,32 @@ function Voice() {
         <FieldLabel>Next page</FieldLabel>
         <ShortcutField placeholder="No shortcut" recordingLabel="Press the keys" clearLabel="Clear the shortcut" defaultValue="pagedown" />
       </Field>
+      <Field>
+        <FieldLabel>Pause after a chapter</FieldLabel>
+        <DurationField locale="en" units={['minute', 'second']} defaultValue={PAUSE} />
+      </Field>
+      <Field>
+        <FieldLabel>Shared as</FieldLabel>
+        <LinkField labels={LINK_LABELS} placeholder="Paste or type a link" defaultValue="https://night.example/winter" />
+      </Field>
       <Text variant="description">
         <span className="flex items-center gap-inset">
           <Spinner size="md" aria-hidden />
           Preparing chapter 13
         </span>
       </Text>
+    </Card>
+  )
+}
+
+function UpNext() {
+  const [books, setBooks] = useState(NEXT)
+  return (
+    <Card>
+      <CardHeader level={3} title="Up next" />
+      <SortableList aria-label="Up next" items={books} onItemsChange={setBooks} labels={ORDER_LABELS}>
+        {({ name, pages }) => <Item title={name} trail={pages} />}
+      </SortableList>
     </Card>
   )
 }
@@ -201,8 +249,9 @@ export function Workspace() {
         <Column />
         <div className="grid min-w-0 flex-1 grid-cols-1 items-start gap-group xl:grid-cols-[3fr_2fr]">
           <Shelf />
-          <div className="hidden xl:block">
+          <div className="hidden min-w-0 flex-col gap-group xl:flex">
             <Voice />
+            <UpNext />
           </div>
         </div>
       </div>

@@ -145,6 +145,7 @@
   :root,
   [data-size] {
     --ts-size-step: var(--_ts-size-step);
+    --ts-size-input-text: var(--ts-size-text);
     --ts-size-height: var(--ts-size-step);
     --ts-size-gap: round(var(--ts-size-step) / 4 - 2px, 0.5px);
     --ts-size-wrap: round(var(--ts-size-height) / 8, 0.5px);
@@ -178,6 +179,7 @@
       --ts-size-height: max(var(--ts-size-step), 24px);
       --ts-size-inline: max(var(--ts-size-leading) + var(--ts-size-gap), 24px);
       --ts-size-box: max(var(--ts-size-icon), 24px);
+      --ts-size-input-text: max(var(--ts-size-text), 16px);
       --ts-size-track-block: max(round(var(--ts-size-height) * 6 / 7, 1px), 24px);
     }
   }

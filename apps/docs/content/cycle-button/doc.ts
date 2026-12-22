@@ -38,7 +38,7 @@ export const doc: ComponentDoc = {
   ],
   examples: [
     { demo: 'Player', title: 'In a player', text: 'Speed on one side, repeat on the other. 1× takes the room of 1.25×, so the row stays where it is.' },
-    { demo: 'Rows', title: 'In rows', text: 'Two modes turn the same way every time. In the last row the page holds the mode and writes what it means.' },
+    { demo: 'Rows', title: 'In rows', text: 'Two modes turn the same way every time, and Hidden takes the room of the longer name. The layers can be put in another order by their handles.' },
   ],
   parts: [
     {

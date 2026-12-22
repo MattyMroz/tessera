@@ -14,6 +14,7 @@
     block-size: 100%;
     min-inline-size: 0;
     min-block-size: 0;
+    overflow: clip;
     gap: var(--_rim) var(--_gap);
     padding: var(--_gap);
     scroll-padding: var(--_bar);

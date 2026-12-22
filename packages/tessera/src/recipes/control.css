@@ -225,6 +225,7 @@
       background: transparent;
       color: inherit;
       font: inherit;
+      font-size: var(--ts-size-input-text);
       text-overflow: ellipsis;
       appearance: none;
     }

@@ -14,6 +14,7 @@ const COMPONENT_BYTES_RAISED: Readonly<Record<string, number>> = {
   'components/slider/slider.js': 7680,
   'components/leaves/leaves.js': 17_920,
   'components/number-field/number-field.js': 5632,
+  'components/sortable-list/sortable-list.js': 4608,
   'components/splitter/splitter.js': 5632,
   'components/toolbar/toolbar.js': 4352,
   'components/tree/tree.js': 3328,
@@ -28,6 +29,9 @@ const COMPONENT_BYTES_RAISED: Readonly<Record<string, number>> = {
   'components/calendar/calendar.js': 5632,
   'components/color-picker/color-picker.js': 11264,
   'components/date-field/date-field.js': 12288,
+  'components/duration-field/duration-field.js': 5120,
+  'components/link-field/link-field.js': 4864,
+  'components/shortcut-field/shortcut-field.js': 3584,
 }
 const V2_CSS_BYTES = 80_707
 const CSS_SHARE_OF_V2 = 0.7

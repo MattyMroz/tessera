@@ -107,8 +107,8 @@ function Page({ address, page, loading }: SiteProps) {
       {(waiting || page?.image !== undefined) && <Picture src={page?.image} alt="" ratio="wide" />}
       {(waiting || page?.title !== undefined || page?.description !== undefined) && (
         <Skeleton loading={waiting} data-slot="lines">
-          <SkeletonText>{page?.title !== undefined && <Text variant="label">{page.title}</Text>}</SkeletonText>
-          <SkeletonText>{page?.description !== undefined && <Text variant="description">{page.description}</Text>}</SkeletonText>
+          <SkeletonText>{page?.title === undefined ? undefined : <Text variant="label">{page.title}</Text>}</SkeletonText>
+          <SkeletonText>{page?.description === undefined ? undefined : <Text variant="description">{page.description}</Text>}</SkeletonText>
         </Skeleton>
       )}
     </a>
@@ -133,6 +133,7 @@ export function LinkField({
   onBlur,
   onFocus,
   onMouseDown,
+  readOnly,
   ref,
   ...props
 }: LinkFieldProps) {
@@ -209,7 +210,7 @@ export function LinkField({
   }
   const paste = (event: EventOf<'onPaste'>): void => {
     onPaste?.(event)
-    const { selectionStart, selectionEnd, value: written, readOnly } = event.currentTarget
+    const { selectionStart, selectionEnd, value: written } = event.currentTarget
     const whole = selectionStart === 0 && selectionEnd === written.length
     if (!event.defaultPrevented && !readOnly && whole && take(event.clipboardData.getData(PLAIN_TEXT))) event.preventDefault()
   }
@@ -217,7 +218,7 @@ export function LinkField({
     onDrop?.(event)
     const { dataTransfer, currentTarget: node } = event
     const dropped = firstAddress(dataTransfer.getData(ADDRESS_LIST)) || dataTransfer.getData(PLAIN_TEXT)
-    if (event.defaultPrevented || node.readOnly || node.disabled || !take(dropped)) return
+    if (event.defaultPrevented || readOnly || node.disabled || !take(dropped)) return
     event.preventDefault()
     node.focus()
   }
@@ -263,9 +264,9 @@ export function LinkField({
         data-search-field="button"
         data-link-field="copy"
       />
-      <FieldButton aria-label={labels.remove} icon={<X />} tabIndex={-1} onMouseDown={keepFocus} onClick={remove} data-link-field="remove" />
+      {!readOnly && <FieldButton aria-label={labels.remove} icon={<X />} tabIndex={-1} onMouseDown={keepFocus} onClick={remove} data-link-field="remove" />}
     </>
-  ) : text === '' ? (
+  ) : readOnly ? undefined : text === '' ? (
     <FieldButton tabIndex={-1} onMouseDown={keepFocus} onClick={() => void pasteIn()} data-link-field="paste">
       {labels.paste}
     </FieldButton>
@@ -294,6 +295,7 @@ export function LinkField({
         {...props}
         {...(size ? { size } : {})}
         {...(wrong ? { 'aria-invalid': true } : {})}
+        {...(readOnly ? { readOnly } : {})}
         ref={composeRefs(ref, input)}
         type="text"
         placeholder={placeholder}

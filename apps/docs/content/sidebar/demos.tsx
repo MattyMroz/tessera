@@ -185,7 +185,7 @@ export function Preview() {
   const [folded, setFolded] = useState(false)
   return (
     <div className="flex h-120 w-full gap-group">
-      <Sidebar aria-label="Night Press" hotkey="Mod+B" folded={folded} onFoldedChange={setFolded}>
+      <Sidebar aria-label="Night Press" shortcut="mod+b" folded={folded} onFoldedChange={setFolded}>
         <SidebarHeader>
           <House side={folded ? 'right' : 'bottom'} />
           <Button icon={<Search />} iconEnd={<Kbd size="sm" keys={['Ctrl', 'K']} />}>

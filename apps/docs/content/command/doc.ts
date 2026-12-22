@@ -45,7 +45,7 @@ export const doc: ComponentDoc = {
       title: 'Recent ones and pages',
       text: 'Recent commands stand first. “Open a chapter” opens a list of 48 in the same place, and Backspace in the empty field goes back.',
     },
-    { demo: 'Hotkey', title: 'A shortcut', text: 'useHotkey, from tessera/behavior/hotkey, calls a function for a shortcut. The palette listens to nothing by itself, so the app decides which keys to give away.' },
+    { demo: 'Hotkey', title: 'A shortcut', text: 'useShortcut, from Shortcut field, calls a function for a shortcut. The palette listens to nothing by itself, so the app decides which keys to give away.' },
     { demo: 'Remote', title: 'Search on a server', text: 'The spinner takes the place of the magnifier and the old results stay until the new ones come, so the list does not flash.' },
   ],
   parts: [
@@ -87,10 +87,10 @@ export const doc: ComponentDoc = {
       ],
     },
     {
-      name: 'useHotkey',
-      text: 'A hook from tessera/behavior/hotkey, not a part. Calls a function for a shortcut pressed anywhere on the page.',
+      name: 'useShortcut',
+      text: 'A hook from Shortcut field, not a part. Calls a function for a shortcut pressed anywhere on the page.',
       props: [
-        { name: 'hotkey', type: 'string', required: true, text: "The shortcut, such as 'Mod+K'. Mod is Command on Apple and Control elsewhere." },
+        { name: 'shortcut', type: 'string', required: true, text: "The shortcut, such as 'mod+k'. Mod is Command on Apple and Control elsewhere." },
         { name: 'onPress', type: '() => void', required: true, text: 'What it does, usually opens and closes the palette.' },
       ],
     },

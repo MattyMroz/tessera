@@ -4,7 +4,6 @@ import { Item } from '@mattymroz/tessera/item'
 import { ScrollArea } from '@mattymroz/tessera/scroll-area'
 import { SortableList, type SortableLabels } from '@mattymroz/tessera/sortable-list'
 import { useState } from 'react'
-import * as demos from '../../../../content/sortable-list/demos'
 import { Edge, LONG } from '../edge'
 
 const SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const
@@ -36,46 +35,31 @@ function Rows({ rows, label, ...look }: { readonly rows: readonly { readonly id:
   )
 }
 
-function Shelf() {
-  return (
-    <div data-testid="shelf" className="flex w-160 flex-wrap items-start justify-center gap-card">
-      {Object.entries(demos).map(([name, Demo]) => (
-        <div key={name} data-demo={name} className="flex w-full flex-wrap justify-center gap-card p-4">
-          <Demo />
-        </div>
-      ))}
-    </div>
-  )
-}
-
 export function SortableListEdge() {
   return (
-    <>
-      <Shelf />
-      <Edge data-edge-component="sortable-list" title="Sortable list">
-        {SIZES.map((size) => (
-          <div key={size} className="w-full">
-            <Rows label={`Rows ${size}`} size={size} rows={SHORT} />
-          </div>
-        ))}
-        <div className="w-full">
-          <Rows label="Long names with numbers" numbers rows={WIDE} />
+    <Edge data-edge-component="sortable-list" title="Sortable list">
+      {SIZES.map((size) => (
+        <div key={size} className="w-full">
+          <Rows label={`Rows ${size}`} size={size} rows={SHORT} />
         </div>
-        <div className="w-full">
-          <Rows label="Plain rows" variant="plain" rows={WIDE} />
-        </div>
-        <div className="w-full">
-          <Rows label="Disabled rows" disabled rows={SHORT} />
-        </div>
-        <div className="w-full">
-          <Rows label="One row" rows={SHORT.slice(0, 1)} />
-        </div>
-        <div className="w-full">
-          <ScrollArea aria-label="One hundred rows" maxHeight={200}>
-            <Rows label="One hundred rows" numbers rows={MANY} />
-          </ScrollArea>
-        </div>
-      </Edge>
-    </>
+      ))}
+      <div className="w-full">
+        <Rows label="Long names with numbers" numbers rows={WIDE} />
+      </div>
+      <div className="w-full">
+        <Rows label="Plain rows" variant="plain" rows={WIDE} />
+      </div>
+      <div className="w-full">
+        <Rows label="Disabled rows" disabled rows={SHORT} />
+      </div>
+      <div className="w-full">
+        <Rows label="One row" rows={SHORT.slice(0, 1)} />
+      </div>
+      <div className="w-full">
+        <ScrollArea aria-label="One hundred rows" maxHeight={200}>
+          <Rows label="One hundred rows" numbers rows={MANY} />
+        </ScrollArea>
+      </div>
+    </Edge>
   )
 }

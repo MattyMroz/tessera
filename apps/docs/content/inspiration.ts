@@ -40,7 +40,7 @@ export const SOURCE_GROUPS: readonly SourceGroup[] = [
       { author: 'Elia', href: `${X}/eliakuratli/status/2131676445084983698`, idea: 'One soft highlight glides along the whole bar.', elements: ['toolbar', 'button-group'] },
       { author: 'Anant Jain', href: `${X}/HeyAnantJ/status/2129296602762551708`, idea: 'A button that carries its work: save, saving, saved.', elements: ['action-button', 'button'] },
       { author: 'Pavel Grachev', href: `${X}/23grach/status/2118005504228069731`, idea: 'A small capsule names icon buttons and travels between them, the text in its full size.', elements: ['tooltip'] },
-      { author: 'Malay', href: `${X}/pmalay694/status/2129837716343017784`, idea: 'One pill turns through four modes like a drum.', elements: [] },
+      { author: 'Malay', href: `${X}/pmalay694/status/2129837716343017784`, idea: 'One pill turns through four modes like a drum.', elements: ['cycle-button'] },
     ],
   },
   {
@@ -74,7 +74,7 @@ export const SOURCE_GROUPS: readonly SourceGroup[] = [
       { author: 'Arthur Monnet', href: `${X}/ArthurMonnet/status/2127842584005362088`, idea: 'Release to dock: a pale ghost shows where the panel will settle.', elements: ['leaves'] },
       { author: 'Reza', href: `${X}/rezailmi/status/2117627221812875415`, idea: 'Islands with a gap, a handle that shows only under the pointer, and a pull past the end that springs back.', elements: ['splitter', 'leaves'] },
       { author: 'David Mráz', href: `${X}/davidm_ml/status/2131830099188371942`, idea: 'A grid of cards that rearranges itself at every width.', elements: [] },
-      { author: 'Roost', href: `${X}/roostmail/status/2128236962209538107`, idea: 'Counts at the side, a list, actions for many rows and a calm empty state.', elements: ['nav', 'empty-state'] },
+      { author: 'Roost', href: `${X}/roostmail/status/2128236962209538107`, idea: 'Counts at the side, a list, actions for many rows and a calm empty state.', elements: ['nav', 'empty-state', 'listbox', 'selection-bar'] },
       { author: 'Flo', href: `${X}/flohoeller/status/2128535042196709726`, idea: 'A run that forks and joins again on one time line.', elements: [] },
       { author: 'Malay', href: `${X}/pmalay694/status/2132749300694413405`, idea: 'A bar chart that is the slider of the hour.', elements: [] },
       { author: 'Malay', href: `${X}/pmalay694/status/2127416651717181849`, idea: 'A capsule with an address opens into a card with its code.', elements: [] },
@@ -98,7 +98,7 @@ export const SOURCE_GROUPS: readonly SourceGroup[] = [
     id: 'libraries',
     title: 'Libraries and rules',
     sources: [
-      { author: 'Arc UI', href: 'https://uiarc.dev/components', idea: 'Three columns, a page for every element, usage and props on each of them.', elements: ['calendar', 'carousel', 'rating', 'meter', 'stepper', 'navigation-menu'] },
+      { author: 'Arc UI', href: 'https://uiarc.dev/components', idea: 'Three columns, a page for every element, usage and props on each of them.', elements: ['calendar', 'carousel', 'rating', 'meter', 'stepper', 'navigation-menu', 'chip-group', 'selection-bar', 'sortable-list'] },
       { author: 'uibrik', href: 'https://uibrik.com', idea: 'Concentric plates of a color picker, a command menu and a field for tags.', elements: ['color-picker', 'command', 'tag-field'] },
       { author: 'shadcn/ui', href: 'https://ui.shadcn.com', idea: 'The list of parts most products need.', elements: ['item'] },
       { author: 'Base UI', href: 'https://base-ui.com', idea: 'The behavior and the keyboard under the elements that open, choose and drag.', elements: ['dialog', 'select', 'combobox', 'sheet', 'preview-card'] },

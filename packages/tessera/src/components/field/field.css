@@ -59,6 +59,10 @@
       align-items: center;
     }
 
+    [data-component='field']:has(> [data-component='link-field']:not([data-join])) {
+      align-items: center;
+    }
+
     [data-component='field']:has(> :is([data-component='radio'], [data-component='checkbox']):not([data-slot='choice'])) {
       grid-template-rows: auto 1fr;
       align-items: start;

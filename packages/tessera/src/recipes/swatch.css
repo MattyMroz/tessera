@@ -5,6 +5,8 @@
     height: 100%;
     border-radius: 100%;
     background: var(--ts-i-color);
+    box-sizing: border-box;
+    border: var(--ts-shape-stroke) solid color-mix(in oklab, var(--ts-state-ink) calc(var(--ts-state-press) * 100%), transparent);
     forced-color-adjust: none;
     scale: var(--ts-motion-press-rest);
     transition: scale var(--ts-motion-duration-choice) var(--ts-motion-ease-elastic);

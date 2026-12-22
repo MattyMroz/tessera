@@ -7,6 +7,16 @@
     min-inline-size: 0;
     max-inline-size: 100%;
 
+    &:not([data-variant='pill'])::before {
+      content: '';
+      inline-size: var(--_open);
+      max-inline-size: 100%;
+    }
+
+    &:not([data-variant='pill']) [data-slot='icon']:has(> [data-link-field='site']) {
+      inline-size: 0;
+    }
+
     &[data-variant='pill']:not([data-settled]):is(:focus-within, :has([data-slot='input']:not(:placeholder-shown))) {
       inline-size: var(--_open);
     }
@@ -42,11 +52,26 @@
       margin-inline-end: calc(var(--_rim) - var(--ts-space-segment));
     }
 
+    &:has([data-slot='input']:disabled) [data-link-field='copy'],
+    &:has([data-slot='input']:disabled) [data-link-field='remove'],
+    &:has([data-slot='input']:disabled) [data-link-field='paste'],
+    &:has([data-slot='input']:disabled) [data-link-field='site'] {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    &:has([data-slot='input']:disabled) [data-link-field='site']::before,
+    &:has([data-slot='input']:disabled) [data-link-field='site'] > [data-slot='icon'],
+    &:has([data-slot='input']:disabled) [data-link-field='site'] > [data-slot='label'] {
+      visibility: visible;
+    }
+
     & > [data-slot='page'] {
       position: relative;
       isolation: isolate;
       box-sizing: border-box;
       min-inline-size: 0;
+      margin-block-start: var(--ts-space-segment);
       padding: var(--_rim);
       border-start-start-radius: var(--ts-shape-joint);
       border-start-end-radius: var(--ts-shape-joint);
@@ -83,6 +108,7 @@
 
     & > [data-slot='page'] > [data-slot='media'] {
       border-radius: var(--_inner);
+      corner-shape: var(--ts-shape-control-corner);
     }
 
     & > [data-slot='page'] > [data-slot='lines'] {

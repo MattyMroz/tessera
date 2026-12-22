@@ -23,7 +23,7 @@ Every part outside `Sidebar` throws while rendering.
 | `folded`         | `boolean`                                                       | —          | controlled state                                                                                          |
 | `defaultFolded`  | `boolean`                                                       | `false`    | first state of an uncontrolled column                                                                     |
 | `onFoldedChange` | `(folded: boolean) => void`                                     | —          | called by `SidebarFold` and by the shortcut                                                               |
-| `hotkey`         | `string`                                                        | —          | shortcut that folds and unfolds, for example `'Mod+B'` (`behavior/hotkey`)                                |
+| `shortcut`       | `string`                                                        | —          | folds and unfolds, for example `'mod+b'` (`useShortcut` of `shortcut-field`)                              |
 | `fill`           | `boolean`                                                       | `false`    | width of the element around it instead of `--ts-layout-sidebar`, for a panel of `Splitter`                |
 | `size`           | `'xs' \| 'sm' \| 'md' \| 'lg' \| 'xl'`                          | inherited  | sets `data-size`: height of a row, size of an icon and the width of the folded column                     |
 
@@ -57,7 +57,7 @@ import { Button } from '@mattymroz/tessera/button'
 import { Nav, NavItem } from '@mattymroz/tessera/nav'
 import { Sidebar, SidebarBody, SidebarFold, SidebarFooter, SidebarHeader } from '@mattymroz/tessera/sidebar'
 
-<Sidebar aria-label="Workspace" hotkey="Mod+B" folded={folded} onFoldedChange={setFolded}>
+<Sidebar aria-label="Workspace" shortcut="mod+b" folded={folded} onFoldedChange={setFolded}>
   <SidebarHeader>
     <Button variant="solid" icon={<Plus />}>New page</Button>
   </SidebarHeader>

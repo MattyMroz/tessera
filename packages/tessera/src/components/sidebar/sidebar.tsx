@@ -2,13 +2,13 @@
 
 import PanelLeft from 'lucide-react/icons/panel-left'
 import { createContext, useId, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react'
-import { useHotkey } from '../../behavior/hotkey'
 import { composeRefs } from '../../parts/compose-refs'
 import { useHost } from '../../parts/slot'
 import type { Unstyled } from '../../parts/unstyled'
 import type { Choices } from '../../theme/theme'
 import { Button, type ButtonProps } from '../button/button'
 import { ScrollArea } from '../scroll-area/scroll-area'
+import { useShortcut } from '../shortcut-field/shortcut-field-listen'
 import { TipBubble } from '../tooltip/tip-bubble'
 import { createTipGroup } from '../tooltip/tip-group'
 import { fadeNamesIn, tellNames } from './sidebar-names'
@@ -25,7 +25,7 @@ export type SidebarProps = Unstyled<ComponentProps<'aside'>, 'children' | 'aria-
   readonly folded?: boolean
   readonly defaultFolded?: boolean
   readonly onFoldedChange?: (folded: boolean) => void
-  readonly hotkey?: string
+  readonly shortcut?: string
   readonly fill?: boolean
   readonly size?: Choices['size']
   readonly children: ReactNode
@@ -47,7 +47,7 @@ const SidebarContext = createContext<Host | null>(null)
 
 // ── Column ────────────────────────────────────────────────────────────────────
 
-export function Sidebar({ variant, folded, defaultFolded, onFoldedChange, hotkey, fill, size, id, children, ref, ...props }: SidebarProps) {
+export function Sidebar({ variant, folded, defaultFolded, onFoldedChange, shortcut, fill, size, id, children, ref, ...props }: SidebarProps) {
   const ownId = useId()
   const element = useRef<HTMLElement>(null)
   const [own, setOwn] = useState(defaultFolded ?? false)
@@ -62,7 +62,7 @@ export function Sidebar({ variant, folded, defaultFolded, onFoldedChange, hotkey
     onFoldedChange?.(!shut)
   }
 
-  useHotkey(hotkey, turn)
+  useShortcut(shortcut, turn)
 
   useLayoutEffect(() => {
     if (!element.current) return

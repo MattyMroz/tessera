@@ -1,7 +1,7 @@
 'use client'
 
 import { Button } from '@mattymroz/tessera/button'
-import { useHotkey } from '@mattymroz/tessera/behavior/hotkey'
+import { useShortcut } from '@mattymroz/tessera/shortcut-field'
 import { Command, CommandDialog, CommandHint, type CommandGroup, type CommandOption } from '@mattymroz/tessera/command'
 import { Kbd } from '@mattymroz/tessera/kbd'
 import { Text } from '@mattymroz/tessera/text'
@@ -184,7 +184,7 @@ export function Embedded() {
 export function Hotkey() {
   const [open, setOpen] = useState(false)
   const [last, setLast] = useState('none')
-  useHotkey('Mod+J', () => setOpen((shown) => !shown))
+  useShortcut('mod+j', () => setOpen((shown) => !shown))
   return (
     <div className="flex flex-col items-center gap-group">
       <Kbd size="xl" keys={['Ctrl', 'J']} />

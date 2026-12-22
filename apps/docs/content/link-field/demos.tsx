@@ -1,6 +1,7 @@
 'use client'
 
 import { Card } from '@mattymroz/tessera/card'
+import { DurationField } from '@mattymroz/tessera/duration-field'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@mattymroz/tessera/field'
 import { LinkField, type LinkPage } from '@mattymroz/tessera/link-field'
 import { PasswordField } from '@mattymroz/tessera/password-field'
@@ -37,6 +38,10 @@ export function Preview() {
         <Field>
           <FieldLabel>Password of the call</FieldLabel>
           <PasswordField showLabel="Show the password" capsLockLabel="Caps Lock is on" defaultValue="quiet-harbour" />
+        </Field>
+        <Field>
+          <FieldLabel>Length</FieldLabel>
+          <DurationField locale="en" defaultValue={2700} />
         </Field>
       </Card>
     </div>

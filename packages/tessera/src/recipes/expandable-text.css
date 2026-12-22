@@ -1,5 +1,7 @@
 @layer components {
   [data-recipe='expandable-text'] {
+    min-inline-size: 0;
+    max-inline-size: 100%;
     font-family: var(--ts-type-family-sans);
     font-size: var(--ts-type-body-size);
     line-height: var(--ts-type-body-leading);

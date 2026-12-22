@@ -1,2 +1,39 @@
 @layer components {
+  [data-component='duration-field'] {
+    display: flex;
+    flex-direction: column;
+    align-items: start;
+    gap: var(--ts-space-group);
+  }
+
+  [data-component='duration-field'] > [data-slot='field'] {
+    align-self: stretch;
+  }
+
+  [data-component='duration-field'][data-variant='stepper'] > [data-slot='field'] {
+    display: flex;
+    justify-content: space-between;
+  }
+
+  [data-component='duration-field'] [data-slot='viewport'],
+  [data-component='duration-field'] [data-slot='parts'] {
+    display: flex;
+    align-items: baseline;
+  }
+
+  [data-component='duration-field'] [data-slot='pair'] {
+    display: flex;
+    flex: none;
+    align-items: baseline;
+  }
+
+  [data-component='duration-field'] [data-slot='part'] {
+    display: inline-grid;
+    flex: none;
+  }
+
+  [data-component='duration-field'] [data-slot='end'] {
+    display: flex;
+    flex: none;
+  }
 }

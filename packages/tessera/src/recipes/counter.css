@@ -9,6 +9,7 @@
       inset: 0;
       overflow: clip;
       opacity: 0;
+      text-overflow: ellipsis;
     }
 
     & > [data-slot='digits'] {

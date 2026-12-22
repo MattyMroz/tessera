@@ -38,6 +38,7 @@ const MEASURING_FILES = [
   'components/select/select-align.ts',
   'components/selection-bar/selection-bar-drive.ts',
   'components/slider/slider-drive.ts',
+  'components/sortable-list/sortable-list-drive.ts',
   'components/splitter/splitter-drive.ts',
   'components/tabs/tabs-drive.ts',
   'components/tag-field/tag-field-drive.ts',

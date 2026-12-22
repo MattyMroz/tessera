@@ -26,7 +26,8 @@ Dziennik przebudowy Tessery w bibliotekę elementów ze stroną dokumentacji. �
 - **Okna i karty:** więcej miejsca między częściami (okno 20 px, karta 12 px przy najmniejszej gęstości).
 - **Swatch:** nowy element, bo właściciel pytał, gdzie zmienia się kolory.
 - **Kolumna boczna:** zwija się do ikon w jednej klatce, a żadna ikona nie zmienia miejsca, bo szyna ma szerokość jednej ikony z odstępem wiersza. Nazwy przechodzą do jednego dymka, który jedzie za kursorem. Wiersze to `Nav`, środek to `ScrollArea`, dymek to ten sam `TipBubble` co w `Tooltip`, więc nic nie powstało drugi raz. Odrzucone: animowana szerokość (shadcn robi to przez 200 ms), bo w każdej klatce przelicza układ całej strony.
-- **Skrót klawiszowy aplikacji** to jedno zachowanie, `useHotkey` w `behavior/hotkey.ts`; używają go paleta poleceń i kolumna boczna.
+- **Skrót klawiszowy aplikacji** to jedno zachowanie, `useShortcut` ze `shortcut-field`; używają go paleta poleceń i kolumna boczna. Rozpoznaje też cyfry pod Shiftem i inne układy klawiatury, więc drugi, prostszy mechanizm palety wypadł.
+- **Na dotyku tekst pola ma co najmniej 16 px,** bo iPhone powiększa całą stronę po wejściu w pole z mniejszym tekstem. Pod myszą nic się nie zmienia.
 - **Menu może otwierać się w bok** (`MenuContent side`), bo w szynie z ikonami zasłaniało ikony pod sobą.
 - **Lista elementów:** 66, czyli części Base UI, lista shadcn i podstawowe grupy uiarc.dev razem ze wzorami z linków właściciela; dalsze dochodzą, bo spodziewał się „80, 90”.
 
