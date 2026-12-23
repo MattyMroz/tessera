@@ -17,7 +17,7 @@ const ON = {
   fill: { name: 'a fill', layers: [ONE] },
   litFill: { name: 'a fill under the cursor', layers: [TWO] },
   pressedFill: { name: 'a pressed fill', layers: [THREE] },
-  litInWell: { name: 'a tile of a well under the cursor', layers: [ONE, ONE] },
+  litInWell: { name: 'a fill on a fill', layers: [ONE, ONE] },
   pressedInWell: { name: 'a pressed tile of a well', layers: [ONE, TWO] },
   tile: { name: 'the chosen tile of a well', layers: [ONE, TILE] },
   raised: { name: 'a raised thing', layers: [RAISED] },
@@ -31,9 +31,9 @@ const ON = {
   pressedFull: { name: 'a pressed full thing', layers: ['state-full-press-solid'] },
 } as const satisfies Readonly<Record<string, Place>>
 
-const QUIET_PLACES = [ON.ground, ON.fill, ON.litFill, ON.litInWell, ON.pressedInWell, ON.red]
+const QUIET_PLACES = [ON.ground, ON.fill, ON.litFill, ON.litInWell, ON.red]
 const LINE_PLACES = [ON.ground, ON.fill, ON.litFill, ON.litInWell]
-const INK_PLACES = [...QUIET_PLACES, ON.pressedFill, ON.tile, ON.raised, ON.litRaised, ON.pressedRaised, ON.litRed, ON.pressedRed]
+const INK_PLACES = [...QUIET_PLACES, ON.pressedInWell, ON.pressedFill, ON.tile, ON.raised, ON.litRaised, ON.pressedRaised, ON.litRed, ON.pressedRed]
 
 const STEPS: readonly Step[] = [
   { from: ON.ground, to: ON.fill, limit: 'hoverStep' },

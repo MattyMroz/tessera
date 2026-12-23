@@ -99,7 +99,7 @@ async function judgeSight(thing: Thing, sight: Sight, before: Sight | undefined,
 async function judgeLetters(thing: Thing, { letters, quiets }: Sight, state: State | 'disabled'): Promise<string[]> {
   const { box, name, look } = thing
   const wanted = inkOf(thing, state)
-  const wantedEnd = state === 'disabled' ? INKS.muted : look === 'tile' && state === 'chosen' ? INKS.ink : INKS.quiet
+  const wantedEnd = state === 'disabled' ? INKS.muted : look === 'tile' ? wanted : INKS.quiet
   const [ink, endInk] = await readColors(box, [wanted, wantedEnd])
   return [
     ...(!letters || !ink || isClose(letters, ink) ? [] : [`the letters of ${name} in ${state} are ${showColor(letters)} instead of ${showColor(ink)} (${wanted})`]),

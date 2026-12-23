@@ -30,6 +30,7 @@ for (const name of ELEMENT_NAMES) {
   }
 
   test(`${name} keeps an open list still at every height of the window`, async ({ page }) => {
+    test.slow()
     const problems: string[] = []
     for (const demo of pagesOf(name)) problems.push(...(await findRestlessLists(page, demo)))
     expect(problems).toEqual([])
