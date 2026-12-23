@@ -70,6 +70,11 @@
     flex: 1 1 var(--ts-layout-tile);
   }
 
+  [data-block='group'][data-axis='row'][data-gap='near']
+    > :is([data-look='bare'], [data-block='mark'][data-frame]):not(:nth-last-child(1 of [data-block])) {
+    margin-inline-end: calc(var(--ts-fit-stack) - var(--ts-fit-near));
+  }
+
   [data-block='group'][data-axis='row']:not([data-columns]) > :is([data-block='box'][data-look='field'], [data-block='field']),
   [data-block='group'][data-axis='column']:is([data-align='start'], [data-align='center'], [data-align='end'])
     > :is([data-block='box'][data-look='field'], [data-block='field']) {
