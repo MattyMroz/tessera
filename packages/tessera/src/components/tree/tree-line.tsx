@@ -23,7 +23,7 @@ type TreeLineProps = {
 
 export function TreeLine({ row, look, isChosen, isStop, actions, focus, onStroke, onChoose, onToggle }: TreeLineProps) {
   const { id, item, level, position, siblings, isOpen } = row
-  const name = useId()
+  const [title, end] = [useId(), useId()]
   const isOff = item.disabled === true
   const press = (event: MouseEvent<HTMLElement>): void => {
     if (isOff || comesFromControl(event)) return
@@ -34,7 +34,7 @@ export function TreeLine({ row, look, isChosen, isStop, actions, focus, onStroke
     <Row
       ref={(element: HTMLElement | null) => focus.attach(id, element)}
       role="treeitem"
-      aria-labelledby={`${name}title ${name}end`}
+      aria-labelledby={isFilled(item.end) ? `${title} ${end}` : title}
       aria-level={level + 1}
       aria-posinset={position}
       aria-setsize={siblings}
@@ -47,14 +47,14 @@ export function TreeLine({ row, look, isChosen, isStop, actions, focus, onStroke
       branches={level > 0 && Array.from({ length: level }, (_, index) => <span key={index} />)}
       toggle={look.hasToggles && <Toggle isBranch={isOpen !== undefined} onPress={isOff ? undefined : () => onToggle([id])} />}
       icon={(isOpen ? item.iconOpen : undefined) ?? item.icon ?? (look.hasIcons && <Mark look="icon" />)}
-      end={isFilled(item.end) && <span id={`${name}end`}> {item.end}</span>}
+      end={isFilled(item.end) && <span id={end}> {item.end}</span>}
       actions={isOff ? undefined : actions}
       onClick={press}
       onKeyDown={onStroke}
       onFocus={(event) => focus.enter(id, event)}
       onBlur={focus.leave}
     >
-      <span id={`${name}title`}>{item.title}</span>
+      <span id={title}>{item.title}</span>
     </Row>
   )
 }
