@@ -1,3 +1,4 @@
+import { isRightToLeft } from '../../behavior/direction'
 import { followDrags } from '../../behavior/drag'
 import { readPillar } from '../../behavior/pillar'
 import { close, dragTo, shareOf, toPercent, type PaneSide, type Place, type Room, type Way } from './splitter-share'
@@ -21,7 +22,7 @@ const SEPARATOR = "[role='separator']"
 const TWICE = 2
 
 export function readWay(split: HTMLElement, axis: Way['axis']): Way {
-  return { axis, isMirrored: getComputedStyle(split).direction === 'rtl' }
+  return { axis, isMirrored: isRightToLeft(split) }
 }
 
 export function readEdge(split: HTMLElement, axis: Way['axis'], closes: PaneSide | undefined): { readonly room: Room; readonly place: Place } {

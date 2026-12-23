@@ -27,6 +27,8 @@ type Edges = { readonly 'data-start': Edge; readonly 'data-finish': Edge }
 
 export const PRESSED = { 'data-press': '' } as const
 
+export const SIDEWAYS = { 'data-sideways': '' } as const
+
 export function edgesOf({ icon, iconEnd, cells, cellsEnd }: CellPlaces): Edges {
   return {
     'data-start': isFilled(cells) ? 'cells' : isFilled(icon) ? 'icon' : undefined,

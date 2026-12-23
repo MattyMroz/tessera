@@ -1,11 +1,12 @@
 'use client'
 
-import { useDirection } from '@base-ui/react/direction-provider'
 import ChevronLeft from 'lucide-react/icons/chevron-left'
 import ChevronRight from 'lucide-react/icons/chevron-right'
 import { Children, isValidElement, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { moveByKey, NOTHING_TYPED } from '../../behavior/collection'
+import { isRightToLeft } from '../../behavior/direction'
 import { Box } from '../../blocks/box/box'
+import { SIDEWAYS } from '../../blocks/cell/cell'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Group } from '../../blocks/group/group'
 import { Swap } from '../../blocks/swap/swap'
@@ -43,7 +44,6 @@ export function Carousel(props: CarouselProps) {
   const things = Children.toArray(children)
   const row = useRef<HTMLDivElement>(null)
   const { stops, near, go } = useTravel(row, things.length, { value, defaultValue, onValueChange })
-  const [Back, Ahead] = useDirection() === 'rtl' ? [ChevronRight, ChevronLeft] : [ChevronLeft, ChevronRight]
   const [stop, count] = [stops[near] ?? 0, (stops.at(-1) ?? 0) + 1]
   const pick = (next: number): void => go(findThing(stops, next))
   const walk = (event: KeyboardEvent<HTMLDivElement>): void => {
@@ -66,9 +66,9 @@ export function Carousel(props: CarouselProps) {
       {count > 1 && (
         <Group align="center">
           <Group columns={['hug', 'fill', 'hug']}>
-            <Button variant="soft" icon={<Back />} label={previousLabel} aria-disabled={stop === 0} onClick={() => stop > 0 && pick(stop - 1)} />
+            <Button variant="soft" icon={<ChevronLeft {...SIDEWAYS} />} label={previousLabel} aria-disabled={stop === 0} onClick={() => stop > 0 && pick(stop - 1)} />
             <PlaceInRow at={stop} count={count} placeLabel={placeLabel} onPick={pick} />
-            <Button variant="soft" icon={<Ahead />} label={nextLabel} aria-disabled={stop === count - 1} onClick={() => stop < count - 1 && pick(stop + 1)} />
+            <Button variant="soft" icon={<ChevronRight {...SIDEWAYS} />} label={nextLabel} aria-disabled={stop === count - 1} onClick={() => stop < count - 1 && pick(stop + 1)} />
           </Group>
         </Group>
       )}
@@ -81,7 +81,7 @@ export function Carousel(props: CarouselProps) {
 
 function findStop({ currentTarget, nativeEvent }: KeyboardEvent<HTMLDivElement>, at: number, count: number): number | undefined {
   const things = Array.from({ length: count }, () => ({ name: '', disabled: false }))
-  const mirrored = getComputedStyle(currentTarget).direction === 'rtl'
+  const mirrored = isRightToLeft(currentTarget)
   return moveByKey({ things, at, shape: { axis: 'row' }, mirrored, wraps: false, stroke: nativeEvent, ...NOTHING_TO_TYPE }).to
 }
 

@@ -5,6 +5,7 @@ import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'
 import Star from 'lucide-react/icons/star'
 import { useEffect, useEffectEvent, useRef, type ComponentProps } from 'react'
 import { useControlled } from '../../behavior/controlled'
+import { isRightToLeft } from '../../behavior/direction'
 import { useFormReset } from '../../behavior/form-reset'
 import { useOff } from '../../behavior/off-scope'
 import { valueByKey } from '../../behavior/slide/way'
@@ -79,7 +80,7 @@ function StarsToChoose(props: StarsToChooseProps) {
   useEffect(() => (row.current && !isOff ? followStars(row.current, () => readNow()) : undefined), [count, isOff])
 
   const answerKey: GroupKeys = (event) => {
-    const isMirrored = getComputedStyle(event.currentTarget).direction === 'rtl'
+    const isMirrored = isRightToLeft(event.currentTarget)
     const next = CLEARING.has(event.key) ? 0 : valueByKey(event.key, isMirrored, false, chosen, { min: 0, max: count, step })
     if (next === undefined || isOff) return
     event.preventDefault()

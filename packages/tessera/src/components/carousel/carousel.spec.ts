@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { open } from '../../../test/browser/open'
+import { addressOf, open } from '../../../test/browser/open'
+import { readTip } from '../../../test/browser/picture'
 
 const LAST = 5
 const REST = 200
@@ -89,6 +90,13 @@ for (const [dir, onward, back] of [
     await expectAt(page, LAST)
     await page.keyboard.press('Home')
     await expectAt(page, 0)
+  })
+
+  test(`carousel points its buttons where they go in ${dir}, before any script runs`, async ({ page }) => {
+    await page.route('/main.js', (route) => route.abort())
+    await page.goto(`${addressOf('carousel/Preview', { dir })}&server`)
+    expect(await readTip(page, named(page, 'Next').locator('svg'))).toBe(dir === 'rtl' ? 'left' : 'right')
+    expect(await readTip(page, named(page, 'Previous').locator('svg'))).toBe(dir === 'rtl' ? 'right' : 'left')
   })
 }
 

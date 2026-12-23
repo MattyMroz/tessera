@@ -159,14 +159,11 @@
   [data-block='row'][data-level] {
     --_step: calc(var(--ts-size-icon) + var(--ts-fit-gap));
     --_indent: calc(var(--ts-fit-side) + var(--ts-axis-level) * var(--_step));
+    --_shut: calc(90deg - var(--ts-layout-ahead));
     --_open: 90deg;
     --_idle: hidden;
     --_least: min(var(--ts-size-cell), 100% - 2 * (var(--ts-fit-side) + var(--_step)) - var(--ts-fit-stack));
     grid-template-columns: minmax(var(--ts-fit-side), var(--_indent)) max-content max-content minmax(var(--_least), 1fr) minmax(auto, max-content);
-  }
-
-  [dir='rtl'] [data-block='row'][data-level] {
-    --_shut: 180deg;
   }
 
   [data-block='row'] [data-slot='branches'] {
@@ -244,7 +241,7 @@
     cursor: var(--ts-state-cursor);
   }
 
-  :is([data-block='row'] :is([data-slot='end'], [data-slot='description'], [data-part='words'], [data-part='main']), [data-part='rowtitle'] > *) {
+  :is([data-block='row'] :is([data-slot='end'], [data-slot='description'], [data-part='words'], [data-part='main']), [data-part='rowtitle'] > [data-block='text']) {
     min-inline-size: 0;
     max-inline-size: 100%;
     overflow-x: clip;

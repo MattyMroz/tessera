@@ -1,5 +1,5 @@
 import { inflateSync } from 'node:zlib'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 import type { Color } from './pillar-values'
 
 export type Point = { readonly x: number; readonly y: number }
@@ -15,6 +15,7 @@ export type Picture = {
 
 type Rows = Omit<Picture, 'bytes'> & { readonly raw: Uint8Array }
 
+const PART_OF_CHEVRON = 1 / 8
 const SIGNATURE = 8
 const FRAME = 12
 const CHANNELS_OF_KIND: Readonly<Record<number, number>> = { 2: 3, 6: 4 }
@@ -27,6 +28,16 @@ export async function readPixels(page: Page, points: readonly Point[]): Promise<
   const scale = await page.evaluate(() => devicePixelRatio)
   const picture = await takePicture(page)
   return points.map(({ x, y }) => colorAt(picture, Math.floor(x * scale), Math.floor(y * scale)))
+}
+
+export async function readTip(page: Page, chevron: Locator): Promise<'left' | 'right' | undefined> {
+  const box = await chevron.boundingBox()
+  if (!box) throw new Error('No chevron is drawn')
+  const [middle, row, reach] = [box.x + box.width / 2, box.y + box.height / 2, box.width * PART_OF_CHEVRON]
+  const points = [{ x: box.x + 1, y: box.y + 1 }, { x: middle - reach, y: row }, { x: middle + reach, y: row }]
+  const [ground, left, right] = (await readPixels(page, points)).map(String)
+  if ((left === ground) === (right === ground)) return undefined
+  return left === ground ? 'right' : 'left'
 }
 
 export function colorAt({ width, height, channels, bytes }: Picture, x: number, y: number): Color {

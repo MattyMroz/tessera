@@ -20,7 +20,7 @@ export const MECHANISM: ReadonlySet<string> = new Set(['data-block', SLOT, PART,
 
 export const DIRECTION = 'dir'
 
-export const CONTENTS: ReadonlySet<string> = new Set(['data-start', 'data-finish', 'data-square', 'data-typed', 'data-described', 'data-labelled'])
+export const CONTENTS: ReadonlySet<string> = new Set(['data-start', 'data-finish', 'data-square', 'data-typed', 'data-described', 'data-labelled', 'data-sideways'])
 
 export const STATES: ReadonlySet<string> = new Set([
   'aria-pressed',

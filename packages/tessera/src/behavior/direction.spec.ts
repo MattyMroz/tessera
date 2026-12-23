@@ -1,6 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { open } from '../../test/browser/open'
-import { readPixels } from '../../test/browser/picture'
+import { readPixels, readTip } from '../../test/browser/picture'
 
 const PLACES = [
   { name: 'a page', demo: 'Whole', turns: false },
@@ -58,6 +58,7 @@ for (const dir of ['ltr', 'rtl'] as const) {
       await open(page, `directions/${demo}`, { dir })
       await button(page, 'Menu').press('Enter')
       await expect(page.getByRole('menuitem', { name: 'More' })).toBeFocused()
+      await expect.poll(() => readTip(page, page.getByRole('menuitem', { name: 'More' }).locator('svg'))).toBe(own === 'rtl' ? 'left' : 'right')
       await page.keyboard.press(back)
       await expect(page.getByRole('menu')).toHaveCount(1)
       await page.keyboard.press(ahead)

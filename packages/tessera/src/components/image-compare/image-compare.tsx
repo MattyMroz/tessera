@@ -3,9 +3,11 @@
 import ChevronsLeftRight from 'lucide-react/icons/chevrons-left-right'
 import { useEffect, useEffectEvent, useRef, type KeyboardEvent, type RefObject } from 'react'
 import { useControlled } from '../../behavior/controlled'
+import { isRightToLeft } from '../../behavior/direction'
 import { passFocusToGrip } from '../../behavior/slide/focus-grip'
 import { valueByKey } from '../../behavior/slide/way'
 import { Box } from '../../blocks/box/box'
+import { PRESSED } from '../../blocks/cell/cell'
 import { BARE, isFilled, type NativeProps } from '../../blocks/cell/native'
 import { Group } from '../../blocks/group/group'
 import { Media } from '../../blocks/media/media'
@@ -73,7 +75,7 @@ export function ImageCompare(props: ImageCompareProps) {
 function LineGrip({ label, share, start, onWrite }: LineGripProps) {
   const percent = Math.round(share * PERCENTS.max)
   const answerKey = (event: KeyboardEvent<HTMLElement>): void => {
-    const isMirrored = getComputedStyle(event.currentTarget).direction === 'rtl'
+    const isMirrored = isRightToLeft(event.currentTarget)
     const next = valueByKey(event.key, isMirrored, event.shiftKey, percent, PERCENTS)
     if (next === undefined) return
     event.preventDefault()
@@ -83,7 +85,7 @@ function LineGrip({ label, share, start, onWrite }: LineGripProps) {
     <Box
       look="raised"
       icon={<ChevronsLeftRight />}
-      data-press=""
+      {...PRESSED}
       role="slider"
       tabIndex={0}
       aria-label={label}

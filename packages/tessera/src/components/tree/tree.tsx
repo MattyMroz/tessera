@@ -3,6 +3,7 @@
 import { useRef, type KeyboardEvent, type ReactNode } from 'react'
 import { NOTHING_TYPED, type Typed } from '../../behavior/collection'
 import { useControlled } from '../../behavior/controlled'
+import { isRightToLeft } from '../../behavior/direction'
 import { readPillar } from '../../behavior/pillar'
 import { BARE, isFilled, type NativeProps } from '../../blocks/cell/native'
 import { Pill } from '../../blocks/pill/pill'
@@ -83,6 +84,6 @@ export function Tree(props: TreeProps) {
 function readMove(event: KeyboardEvent<HTMLElement>, rows: readonly TreeRow[], at: number, typed: Typed): TreeMove | undefined {
   const { target, currentTarget: row, nativeEvent: stroke, timeStamp: now } = event
   if (target !== row) return undefined
-  const mirrored = getComputedStyle(row).direction === 'rtl'
+  const mirrored = isRightToLeft(row)
   return moveInTree({ rows, at, mirrored, stroke, typed, now, typingPause: readPillar(row, '--ts-motion-typing') })
 }

@@ -1,3 +1,4 @@
+import { isRightToLeft } from '../../behavior/direction'
 import { followDrags, type DragStart } from '../../behavior/drag'
 import { readPillar } from '../../behavior/pillar'
 
@@ -25,7 +26,7 @@ function createDrag(frame: HTMLElement, isGrabbed: boolean, readNow: () => LineN
     const { left, right, width } = frame.getBoundingClientRect()
     if (width === 0) return undefined
     const { share: start } = readNow()
-    const isMirrored = getComputedStyle(frame).direction === 'rtl'
+    const isMirrored = isRightToLeft(frame)
     const away = isGrabbed ? press.clientX - (isMirrored ? right - start * width : left + start * width) : 0
     const slack = readPillar(frame, '--ts-size-slack')
     const landing = press.timeStamp + (isGrabbed ? 0 : readPillar(frame, PACE))

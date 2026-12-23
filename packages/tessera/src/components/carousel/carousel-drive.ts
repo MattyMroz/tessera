@@ -1,3 +1,4 @@
+import { isRightToLeft } from '../../behavior/direction'
 import { followDrags, type DragStart } from '../../behavior/drag'
 import { readPillar } from '../../behavior/pillar'
 import { areSamePlaces, chooseLanding, clampPlaces, findNearest, findThing, isSamePlace, numberStops } from './carousel-places'
@@ -62,7 +63,7 @@ export function driveCarousel(row: HTMLElement, rules: CarouselRules): CarouselD
 function openLane(row: HTMLElement): Lane {
   const scroller = row.closest<HTMLElement>(SCROLLER)
   if (!scroller) throw new Error('A carousel needs a view to scroll')
-  const readWay = (): 1 | -1 => (getComputedStyle(scroller).direction === 'rtl' ? -1 : 1)
+  const readWay = (): 1 | -1 => (isRightToLeft(scroller) ? -1 : 1)
   const readPlace = (): number => scroller.scrollLeft * readWay()
   let [room, length] = [0, 0]
   return {

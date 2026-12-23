@@ -1,3 +1,4 @@
+import { isRightToLeft } from '../direction'
 import { readPillar } from '../pillar'
 import { cutTo, isSeen, joinLines, type Box, type Shape } from './outline'
 
@@ -49,7 +50,7 @@ function readPieces(words: Element): readonly Box[] {
 
 function ruleLines(words: Element, { left, right, top }: Box, height: number): readonly Box[] {
   const count = Number(words.getAttribute('data-lines') ?? 1)
-  const isMirrored = getComputedStyle(words).direction === 'rtl'
+  const isMirrored = isRightToLeft(words)
   return Array.from({ length: count }, (_, index) => {
     const isShort = index > 0 && index === count - 1
     const width = (right - left) * (isShort ? LAST_LINE : 1)

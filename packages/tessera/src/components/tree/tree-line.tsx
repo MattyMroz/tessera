@@ -3,6 +3,7 @@
 import ChevronRight from 'lucide-react/icons/chevron-right'
 import { useId, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { comesFromControl } from '../../behavior/inner-controls'
+import { PRESSED } from '../../blocks/cell/cell'
 import { isFilled } from '../../blocks/cell/native'
 import { Mark } from '../../blocks/mark/mark'
 import { Row } from '../../blocks/row/row'
@@ -42,7 +43,7 @@ export function TreeLine({ row, look, isChosen, isStop, actions, focus, onStroke
       aria-selected={isChosen}
       aria-disabled={isOff ? true : undefined}
       tabIndex={isOff ? undefined : isStop ? 0 : -1}
-      data-press=""
+      {...PRESSED}
       level={level}
       branches={level > 0 && Array.from({ length: level }, (_, index) => <span key={index} />)}
       toggle={look.hasToggles && <Toggle isBranch={isOpen !== undefined} onPress={isOff ? undefined : () => onToggle([id])} />}
@@ -64,7 +65,7 @@ type ToggleProps = { readonly isBranch: boolean; readonly onPress: (() => void) 
 function Toggle({ isBranch, onPress }: ToggleProps) {
   if (!isBranch) return <Mark look="icon" />
   return (
-    <Mark look="icon" data-press={onPress && ''} onClick={onPress}>
+    <Mark look="icon" {...(onPress && PRESSED)} onClick={onPress}>
       <ChevronRight />
     </Mark>
   )

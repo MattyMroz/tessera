@@ -241,6 +241,10 @@
     stroke-width: var(--ts-size-stroke);
   }
 
+  [data-block='cell'] > :is([data-slot='icon'], [data-slot='iconEnd']) > svg[data-sideways] {
+    scale: var(--ts-layout-way) 1;
+  }
+
   [data-block='cell'] > :is([data-slot='icon'], [data-slot='iconEnd']) > svg > * {
     vector-effect: non-scaling-stroke;
   }

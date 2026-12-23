@@ -1,5 +1,6 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { FINGER, open } from '../../../test/browser/open'
+import { readTip } from '../../../test/browser/picture'
 
 const rowOf = (page: Page, name: string): Locator => page.getByRole('treeitem', { name })
 
@@ -60,6 +61,7 @@ test('tree goes by the arrows through open branches', async ({ page }) => {
 
 test('tree turns the arrows round from right to left', async ({ page }) => {
   await open(page, 'tree/Preview', { dir: 'rtl' })
+  expect(await readTip(page, chevronOf(page, 'Harbour lights').locator('svg'))).toBe('left')
   await rowOf(page, 'Harbour lights').focus()
   await page.keyboard.press('ArrowLeft')
   await expect(rowOf(page, 'Harbour lights')).toHaveAttribute('aria-expanded', 'true')
