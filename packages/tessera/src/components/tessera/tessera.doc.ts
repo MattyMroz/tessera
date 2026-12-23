@@ -13,7 +13,7 @@ export const doc: ElementDoc = {
       size: 'The step that every control starts from.',
       motion: 'Turns every movement on or off. A system that asks for less motion wins.',
       platform: 'An app keeps the arrow over its controls, a site shows the hand.',
-      link: 'The component that moves between the pages of the app, for example the Link of Next. It takes href and passes the rest on to its tag. Without it every address loads its page anew.',
+      link: 'The component that moves between the pages of the app, for example the Link of Next, given through a file that begins with use client. It takes href and passes the rest on to its tag. Without it every address loads its page anew.',
       children: 'The whole app.',
     },
   },
