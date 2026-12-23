@@ -15,6 +15,11 @@
     box-shadow: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-fill-edge);
   }
 
+  [data-block='track'][data-look='well'][aria-invalid='true'] {
+    background-color: var(--ts-state-danger-1);
+    box-shadow: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-error-edge);
+  }
+
   [data-block='track'][data-look='float'] {
     background-color: var(--ts-depth-popup);
     box-shadow: var(--ts-depth-popup-shadow);

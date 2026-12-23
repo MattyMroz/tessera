@@ -28,6 +28,7 @@ export const STATES: ReadonlySet<string> = new Set([
   'aria-haspopup',
   'aria-expanded',
   'aria-disabled',
+  'aria-invalid',
   'aria-busy',
   'data-chosen',
   'data-open',

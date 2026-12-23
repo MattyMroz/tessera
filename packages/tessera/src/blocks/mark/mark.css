@@ -106,6 +106,14 @@
     inline-size: var(--ts-size-switch);
   }
 
+  [data-block='mark'][data-frame][aria-invalid='true'] {
+    --_edge: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-danger);
+  }
+
+  [data-block='mark'][aria-invalid='true'] > [data-part='frame'] > [data-part='fill'] {
+    box-shadow: var(--_edge);
+  }
+
   [data-block='mark'] > [data-part='frame'],
   [data-block='mark'] > [data-part='frame'] > [data-part='fill'] {
     position: absolute;
