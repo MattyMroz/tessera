@@ -34,7 +34,8 @@ export function edgesOf({ icon, iconEnd, cells, cellsEnd }: CellPlaces): Edges {
 }
 
 export function Cell({ icon, children, input, end, iconEnd, cells, cellsEnd, cover, edge, ground, description }: CellProps) {
-  const inside = { 'data-place': 'in', 'data-ground': ground }
+  const under = { 'data-ground': ground }
+  const inside = { ...under, 'data-place': 'in' }
   return (
     <span data-block="cell">
       {isFilled(cells) && (
@@ -42,12 +43,24 @@ export function Cell({ icon, children, input, end, iconEnd, cells, cellsEnd, cov
           {cells}
         </span>
       )}
-      {isFilled(icon) && <span data-slot="icon">{icon}</span>}
-      {isFilled(children) && <span data-slot="label">{children}</span>}
+      {isFilled(icon) && (
+        <span data-slot="icon" {...under}>
+          {icon}
+        </span>
+      )}
+      {isFilled(children) && (
+        <span data-slot="label" {...under}>
+          {children}
+        </span>
+      )}
       {isFilled(description) && <span data-slot="description">{description}</span>}
       {input}
       {isFilled(end) && <span data-slot="end">{end}</span>}
-      {isFilled(iconEnd) && <span data-slot="iconEnd">{iconEnd}</span>}
+      {isFilled(iconEnd) && (
+        <span data-slot="iconEnd" {...under}>
+          {iconEnd}
+        </span>
+      )}
       {isFilled(cellsEnd) && (
         <span data-slot="cellsEnd" {...inside}>
           {cellsEnd}
