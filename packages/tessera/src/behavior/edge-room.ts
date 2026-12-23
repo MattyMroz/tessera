@@ -46,7 +46,7 @@ export function useEdgeRoom(ref: Ref<HTMLDivElement> | undefined, kind: EdgeKind
 }
 
 function standAtEdge(stander: Stander): () => void {
-  const { layer } = stander
+  const { layer, kind } = stander
   const page = layer.ownerDocument
   const listening = new AbortController()
   const sizes = new ResizeObserver(() => settle(page))
@@ -54,7 +54,7 @@ function standAtEdge(stander: Stander): () => void {
     sizes.disconnect()
     for (const thing of [layer, ...layer.children]) sizes.observe(thing, { box: 'border-box' })
     settle(page)
-    uncover(stander, page.activeElement)
+    if (kind === 'bar' || kind === 'float') uncover(stander, page.activeElement)
   }
   const changes = new MutationObserver(follow)
   const leave = standers.add(page, stander)
@@ -101,8 +101,9 @@ function uncover(stander: Stander, focused: EventTarget | null): void {
   if (!cover || !(focused instanceof HTMLElement) || !focused.matches(':focus-visible')) return
   const seen = focused.closest('label') ?? focused
   const { top, right, bottom, left } = seen.getBoundingClientRect()
+  const rest = Math.max(0, bottom - top - cover.height) / 2
   const isUnder = focused.closest(LAYER) === (layer.parentElement?.closest(LAYER) ?? null)
-  const isCovered = left < cover.right && right > cover.left && top < cover.bottom && bottom > cover.top
+  const isCovered = left < cover.right && right > cover.left && top + rest < cover.bottom && bottom - rest > cover.top
   if (isUnder && isCovered) seen.scrollIntoView({ block: 'center' })
 }
 
