@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { expect, test } from 'vitest'
 import { BUDGETS, findBreaches, type Budget } from './budgets'
-import { describeBreach } from './sentences'
+import { describeBreach, describeLoad } from './sentences'
 
 const SPECIFICATION = readFileSync(resolve(import.meta.dirname, '../../../../docs/specification.md'), 'utf8')
 
@@ -25,6 +25,11 @@ test('a size that the element explains moves the limit to the size it names, and
   const listBroken = (ownCode: number) => findBreaches('slider', { ownCode, hoverCommits: 1 }, { ownCode: 5 }).map(({ name, limit }) => [name, limit])
   expect(listBroken(4.7)).toEqual([['hoverCommits', 0]])
   expect(listBroken(5.1)).toEqual([['hoverCommits', 0], ['ownCode', 5]])
+})
+
+test('times measured beside other heavy work are called too high', () => {
+  expect(describeLoad(20)).toBe('the processor was 20 % busy')
+  expect(describeLoad(70)).toContain('too high')
 })
 
 test('a breach names the rule, the thing and both numbers', () => {

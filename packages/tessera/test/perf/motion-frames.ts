@@ -18,6 +18,8 @@ export type MotionReport = {
 
 type Span = { readonly property: string; readonly begin: number; readonly running: number; readonly end: number }
 
+type Work = { readonly name: string; readonly frame: number; readonly lasts: number }
+
 const FRAME = 'BeginMainThreadFrame'
 const SCRIPT_FRAME = 'FireAnimationFrame'
 const NEW_STYLE = 'UpdateLayoutTree'
@@ -26,19 +28,14 @@ const WORK: ReadonlySet<string> = new Set(['Layout', 'Paint'])
 const NAMED_EXCEPTIONS: ReadonlySet<string> = new Set(['background-color', 'color', 'stroke-dashoffset', 'filter'])
 const HAS_NO_EFFECT = 1 << 17
 const LONGEST_SCRIPT = 7
+const REPEATED = [0, 1, 2] as const
 const MICROSECONDS = 1000
 
 export function analyzeMotion(events: readonly TraceEvent[]): MotionReport {
   const frames = listFrames(events)
   const spans = listSpans(events)
-  const excused = spans.filter(({ property }) => NAMED_EXCEPTIONS.has(property))
-  const inner = findInnerFrames(frames, spans)
-  const work = events.flatMap(({ name, at, lasts }) => {
-    const frame = frames.findLast((begin) => begin <= at) ?? 0
-    const isExcused = excused.some(({ begin, end }) => at >= begin && at <= end)
-    return WORK.has(name) && inner.has(frame) && !isExcused ? [{ name, frame, lasts }] : []
-  })
-  const times = [...inner].map((frame) => work.reduce((sum, one) => (one.frame === frame ? sum + one.lasts : sum), 0) / MICROSECONDS)
+  const work = keepRepeated(listWork(events, frames, spans))
+  const times = work.map(({ frame }) => work.reduce((sum, one) => (one.frame === frame ? sum + one.lasts : sum), 0) / MICROSECONDS)
   const causes = new Set([...listMainThreadProperties(events), ...work.map(({ name }) => name), ...findScriptLoop(events, frames)])
   return { motions: spans.length, worst: Math.max(0, ...times), causes: [...causes] }
 }
@@ -71,6 +68,21 @@ function listSpans(events: readonly TraceEvent[]): readonly Span[] {
   return spans
 }
 
+function listWork(events: readonly TraceEvent[], frames: readonly number[], spans: readonly Span[]): readonly Work[] {
+  const excused = spans.filter(({ property }) => NAMED_EXCEPTIONS.has(property))
+  const inner = findInnerFrames(frames, spans)
+  return events.flatMap(({ name, at, lasts }) => {
+    const frame = frames.findLastIndex((begin) => begin <= at)
+    const isExcused = excused.some(({ begin, end }) => at >= begin && at <= end)
+    return WORK.has(name) && inner.has(frame) && !isExcused ? [{ name, frame, lasts }] : []
+  })
+}
+
+function keepRepeated(work: readonly Work[]): readonly Work[] {
+  const isBusy = (name: string, frame: number): boolean => work.some((one) => one.name === name && one.frame === frame)
+  return work.filter(({ name, frame }) => REPEATED.some((before) => REPEATED.every((step) => isBusy(name, frame - before + step))))
+}
+
 function findInnerFrames(frames: readonly number[], spans: readonly Span[]): ReadonlySet<number> {
   const bounds = spans.flatMap(({ begin, running, end }) => {
     const start = frames.findLastIndex((frame) => frame <= begin)
@@ -79,7 +91,7 @@ function findInnerFrames(frames: readonly number[], spans: readonly Span[]): Rea
     return first >= 0 && last > first ? [{ first, last, edges: [start, first, last - 2, last - 1, last] }] : []
   })
   const edges = new Set(bounds.flatMap((bound) => bound.edges))
-  return new Set(frames.filter((_, index) => !edges.has(index) && bounds.some(({ first, last }) => index > first && index < last)))
+  return new Set([...frames.keys()].filter((index) => !edges.has(index) && bounds.some(({ first, last }) => index > first && index < last)))
 }
 
 function listMainThreadProperties(events: readonly TraceEvent[]): readonly string[] {
