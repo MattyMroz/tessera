@@ -173,9 +173,6 @@
     --ts-place-chosen: var(--ts-color-knob-on);
   }
 
-  [data-block='mark'][data-frame='capsule'] > [data-part='frame'] > [data-part='fill'] {
-    transition: none;
-  }
 
   [data-block='mark'] > [data-part='frame'] > [data-part='thumb'] {
     position: absolute;
