@@ -589,7 +589,7 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 | `row`     | jak `cell`; `toggle`, `description`, `actions`, `panel`, `branches`, `column`; lista: wiersze i nagłówek grupy | `tone`: danger; `level`: liczba; `columns`: lista z hug, fill i udziałów 0–1; `numeric`; `lines`: one, many; `head`                                                                                                                                                     |
 | `surface` | treść, `media`, `bar`, `corner`                                                                                | `level`: flat, canvas, card, popup, window; `tone`: danger; `inset`: pad, inset, none; `width`: nazwa z U1; `joined`: top; `edge`: round, flush; `cut`; `size`: stopień z R1; `mode`: light, dark; `accent`: nazwa z B6 albo własny kolor                               |
 | `message` | `icon`, `title`, `description`, `actions`, `close`                                                             | `flow`: row, column; `align`: start, center                                                                                                                                                                                                                             |
-| `view`    | treść                                                                                                          | `axis`: x, y, both; `snap`; `count`: liczba wierszy                                                                                                                                                                                                                     |
+| `view`    | treść                                                                                                          | `axis`: x, y, both; `snap`; `count`: liczba wierszy albo lista z line, lines, bar, title                                                                                                                                                                                |
 | `layer`   | treść                                                                                                          | `place`: anchor, over, tip, center, side, corner, sticky; `side`: top, right, bottom, left; `align`: start, center, end; `scrim`; `stack`                                                                                                                               |
 | `mark`    | ikona albo liczba                                                                                              | `look`: check, dash, dot, icon, number, spinner; `frame`: square, circle, capsule; `tone`: danger, success, warning, info; `height`: dot, icon, inner, cell; `quiet`; `share`: 0–1; `paint`: barwa z danych                                                             |
 | `bar`     | `grip`, `gripStart`, `value`                                                                                   | `look`: rail, well; `shape`: line, ring, link; `height`: cell, header; `axis`: row, column; `below`: medium; `from`, `to`: 0–1; `parts`: liczba albo lista udziałów 0–1; `dots`: lista udziałów 0–1; `unknown`                                                          |
@@ -605,7 +605,7 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 - **C1.** Klocek zna swoje miejsce. Miejsce (wnętrze toru, pola, okienka) podaje, ile daje, a klocek w środku bierze z tego swoją wysokość, róg i bok, na dowolną głębokość. Element niczego nie podaje. Klocek i miejsce to zawsze dwa osobne znaczniki, bo na jednym zmienne wskazują same na siebie. Sprawdzone na prototypie w Chromium i WebKit.
 - **C2.** Komórka w liście, w torze i osobno ma ten sam napis, tę samą ikonę i ten sam bok napisu od brzegu listy, toru i pudełka. Mniejszy bok przy ikonie (Z3) mają tak samo baton i kafelek w torze.
 - **C3.** Klocek nie szuka treści selektorem `:has()`: mówi mu o niej atrybut, który ustawia jego komponent. Powód: przeglądarka przelicza wtedy mniej.
-- **C4.** Klocek ma najwyżej 300 linii CSS, a wszystkie razem najwyżej 3000 (dziś przepisy i układy elementów mają 13 313).
+- **C4.** Klocek ma najwyżej 300 linii CSS, a wszystkie razem najwyżej 4000 (przepisy i układy dawnych 87 elementów miały 13 313). Wagę dla przeglądarki trzyma Q5.
 - **C5.** Każda oś ma regułę w CSS i każda reguła ma oś w typie; test sprawdza obie strony. Stany z S1 (wybrany, nieaktywny, otwarty) to atrybuty, które stawia zachowanie, nie osie.
 - **C6.** Okienko w portalu nie stoi w swoim kontenerze, więc `layer` przenosi do niego tryb, akcent, rogi i rozmiar miejsca, z którego je otwarto.
 - **C7.** Gdy w komórce stoją obok siebie dwie kontrolki (zakładka i jej krzyżyk, wiersz i jego akcja), komórka jest zwykłym pudełkiem, a główna to goły znacznik w miejscu napisu, którego pole trafienia klocek rozciąga na całą komórkę. Przycisk w przycisku nie powstaje.
@@ -628,7 +628,7 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 - Chip group (`group`, `box`): osobne kapsuły `soft` co `near`, które się zawijają; wybrana według S1, z ptaszkiem w miejscu ikony, jeśli ją ma; reszta chowa się pod „+3”.
 - Button group: batony sklejone w jedną kapsułę, `seam` i małe rogi w stykach, jedno wspólne podświetlenie.
 - Toolbar (`split`): pływający tor z ikonami i krótkimi kreskami między grupami; wybrane narzędzie według S1, bez białego kafelka. [W: „zblazowane”] Nadmiar chowa się w menu.
-- Selection bar (`layer`): tor przyklejony u dołu: liczba zaznaczonych, akcje, krzyżyk.
+- Selection bar (`layer`, `surface`): pasek pływający u dołu listy: cicha liczba zaznaczonych, akcje `ghost`, krzyżyk; czego nie mieści jedna linia, schodzi do następnej. Pojawia się z pierwszą zaznaczoną rzeczą i znika z ostatnią, a wiersz z fokusem nie zostaje pod nim.
 - Tabs (`pill`, `surface`): `folder` to zakładki teczkowe zlane z arkuszem, z wklęsłymi stopkami. [W: jak Visual Studio Code] Zakładka może mieć krzyżyk, a kropka niezapisanej zmiany stoi w jego miejscu i ustępuje mu pod kursorem i przy fokusie. `track` to kafelki w rynnie. Strzałka od razu wybiera.
 - Pagination: strzałki i numery równej szerokości; podświetlenie bieżącego jedzie.
 - Breadcrumb: ciche linki z szewronami, bieżący w tuszu; środek długiej drogi zwija się do „…” z menu.
@@ -661,7 +661,7 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 - **Checkbox** (`mark`): kwadrat z ptaszkiem rysowanym kreską tej samej grubości co ikony; pusty ma samą krawędź. [W: ptaszek grubszy, wciska się całe pole]
 - Radio: koło z kropką dokładnie pośrodku. [W]
 - Switch (`mark`): kapsuła z kciukiem; kciuk rozciąga się w locie jako jeden kształt, tor bez obrysu. [W: kciuk ¾ toru, „switche powinny być też takie większe”] Klik w napis przełącza i nie zaznacza tekstu.
-- Choice card (`surface`, `message`): karta wybierana w całości, z wypełnieniem i stanami z S1; znak w rogu z wycięciem Haza.
+- Choice card (`surface`, `message`): karta wybierana w całości, z wypełnieniem i stanami z S1; znak w rogu z wycięciem Haza. Znak stoi w samym rogu, nie wystaje poza kartę i ugina się razem z nią.
 - Rating: rząd gwiazdek, wypełnione tuszem; podgląd pod kursorem.
 - Swatch: kółka kolorów, wybrane ma w środku ptaszka; uginają się. [W]
 - **Slider** (`bar`, `field`): tor wysokości H, w nim biały wypukły kafelek; kreska szerokości `seam` i wysokości ikony stoi `near` od jego krawędzi, a najkrótszy kafelek jest kwadratem. Nazwa nad torem, wartość po prawej, wpisywana dwuklikiem i ciągnięta w bok. [W: „nie mam się do czego przyczepić”] Kafelek jedzie za ręką jeden do jednego, przy krokach nie wyprzedza kursora, a klik rusza tylko kafelek. [W] Za krańcem tor ustępuje coraz mniej, najwyżej o `near`, i wraca. [W] Wartość ciągnięta w bok rusza kafelkiem tak samo jak ręka na torze. Zakres ma dwa uchwyty i dwie wartości; odpowiada bliższy. Kropki kroków stoją dokładnie tam, gdzie stanie kreska. `bare` zostawia sam tor.
@@ -699,7 +699,7 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 - Bento: siatka kart o różnych rozpiętościach, która przekłada się sama. [W]
 - **Dialog** (`layer`): okno pośrodku nad zasłoną; części oddziela `pad`, akcje na dole po prawej. \[W: „New project […] zajebiście”\]
 - Alert dialog: Dialog z pytaniem i dwiema akcjami; klik w tło go nie zamyka.
-- Sheet: Dialog przy boku albo u dołu, z uchwytem na telefonie.
+- Sheet: Dialog przy boku albo u dołu, z uchwytem na telefonie. W oknie przeglądarki węższym niż `medium` panel z prawej staje u dołu, a panel z lewej zostaje przy boku.
 - Popover: okienko przy batonie z tytułem i dowolną treścią. [W: „Share”]
 - Preview card: okienko z obrazem i opisem po zatrzymaniu się na linku.
 - Tooltip (`box`, `swap`, `layer`): kapsuła `inner` w tuszu, `near` pod elementem; na sąsiada w tym samym rzędzie przejeżdża według D6, a napis przy jej brzegu gaśnie miękko; klik, Enter i Spacja ją zamykają. [W] Wzór: [Grachev](https://x.com/23grach/status/2118005504228069731). Ten sam jeden Tooltip pokazuje ucięte napisy z Z12 (nad rzeczą, żeby nie zakryć następnego wiersza) i nazwę każdej kontrolki, która ma samą ikonę; najszerszy ma `narrow`, a dłuższy tekst łamie. Klik przechodzi przez niego na wylot.
@@ -711,7 +711,7 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 - **Splitter** (`split`, `group`): dwie treści i krawędź do ciągnięcia z krótką kreską po najechaniu. [W: „Bardzo mi się to podoba”]
 - Scroll area: przewijana treść z cienkim paskiem, który gaśnie powoli. [W]
 - Separator: linia, także z napisem pośrodku.
-- Affix: dowolna rzecz przyklejona do brzegu albo rogu, na przykład baton „w górę”.
+- Affix (`layer`): dowolna rzecz przyklejona do brzegu albo rogu, na przykład baton „w górę”, który pojawia się po jednym ekranie przewijania.
 - **Group** (`group`): rząd, kolumna albo siatka z nazwanym odstępem; aplikacja nie pisze odstępów sama.
 - Tessera: korzeń aplikacji. Ustawia motyw i trzyma jeden Tooltip, stos toastów i okno pytania; jego napisy podaje aplikacja.
 
@@ -733,7 +733,7 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 - **Avatar** (`media`): koło ze zdjęciem albo inicjałami; stos z odstępem w kolorze tła; status w wycięciu.
 - Picture: obraz z podpisem, miejsce ma proporcję przed wczytaniem.
 - Image compare: dwa obrazy pod jedną linią do ciągnięcia. Uchwyt jest zawsze cały w obrazie, także gdy widać tylko jeden z nich, i w obu trybach jasny, bo obraz nie zmienia się z trybem.
-- Carousel (`view`): rząd obrazów, sąsiednie wystają; strzałki i kropka-kapsuła bieżącego.
+- Carousel (`view`): rząd obrazów albo kart, sąsiednie wystają; strzałki i kropka-kapsuła bieżącego zamiast paska przewijania, a gdy rzeczy jest więcej niż osiem, zamiast kropek stoi ich liczba.
 - Chart: linia, pole, słupki i pierścień w barwach serii z B2; podpisy osi ciche, wartość pod kursorem.
 
 ## Czekanie
