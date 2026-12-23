@@ -23,7 +23,7 @@ export function SliderWords({ label, names, limits, values, words, isOff, onWrit
   ))
   if (!names) return low
   return (
-    <Group>
+    <Group gap="inset">
       {low}
       <Mark look="dash" quiet aria-hidden="true" />
       {high}

@@ -26,6 +26,16 @@ export const SLOTS: Readonly<Record<SlotName, ComponentType<SlotProps>>> = {
       </Field>
     </Card>
   ),
+  name: ({ children }) => (
+    <Group>
+      <Field label="Plain">
+        <Input defaultValue="Hamburg" />
+      </Field>
+      <Field label="Name" end={children}>
+        <Input defaultValue="Hamburg" />
+      </Field>
+    </Group>
+  ),
   fields: ({ children }) => (
     <Group>
       <Field label="Name" hint="Only here">

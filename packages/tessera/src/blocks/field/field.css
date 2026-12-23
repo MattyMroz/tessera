@@ -49,8 +49,19 @@
     text-align: end;
   }
 
-  [data-block='field'] > [data-part='head'] > [data-slot='value'] > [data-block='group'] {
-    --_gap: var(--ts-fit-inset);
+  [data-block='field'] > [data-part='head'] > [data-slot='value'] > [data-block='text'] > [data-block]:where(:not([data-block='text'])) {
+    --_tall: var(--ts-own-size);
+    min-block-size: var(--_tall);
+    margin-block: calc((var(--_line) - var(--_tall)) / 2);
+    vertical-align: top;
+  }
+
+  [data-block='field'] > [data-part='head'] > [data-slot='value'] > [data-block='text'] > [data-block='mark'] {
+    --_tall: var(--_size);
+  }
+
+  [data-block='field'] > [data-part='head'] > [data-slot='value'] > [data-block='text'] > [data-block='text']:not([data-typed]) {
+    display: inline;
   }
 
   [data-block='field'] > [data-slot='control'] {

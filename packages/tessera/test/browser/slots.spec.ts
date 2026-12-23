@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { judgeContrast, judgeWords, readWords } from './color-words'
 import { ELEMENT_NAMES, examplesOf } from './demo-names'
-import { gather, round, type Finding } from './findings'
+import { gather, type Finding } from './findings'
 import { readLimits } from './limits'
 import { MODES, openStill, showWholePage, SIZES } from './open'
 import { takePicture } from './picture'
@@ -36,7 +36,7 @@ test('a quiet first action stands on the line of the words of an alert', async (
   await openStill(page, 'button/InRow', { in: 'alert' })
   const words = page.locator("[data-slot='title'] > *, [data-slot='actions'] > :first-child [data-slot='label']")
   const [title, later] = await words.evaluateAll((all) => all.map((one) => one.getBoundingClientRect().left))
-  expect(round((later ?? Number.NaN) - (title ?? 0))).toBe(0)
+  expect(later).toBeCloseTo(title ?? Number.NaN, 1)
 })
 
 test('actions of a narrow surface stand one under another with their words in the middle, below every threshold', async ({ page }) => {
