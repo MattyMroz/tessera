@@ -1,9 +1,10 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import { AXES } from '../cell/axes'
 import { isFilled, type NativeProps } from '../cell/native'
 
-export const MESSAGE_FLOWS = ['row', 'column'] as const
+export const MESSAGE_FLOWS = AXES
 export const MESSAGE_ALIGNS = ['start', 'center'] as const
 
 type MessageOwn = {

@@ -1,11 +1,12 @@
 'use client'
 
 import type { ElementType, ReactNode } from 'react'
+import { SIZES } from '../../theme/choices'
 import { flag, isFilled, writeAxes, type PolymorphicProps } from '../cell/native'
 
 export const MEDIA_SHAPES = ['round', 'circle', 'none'] as const
 export const MEDIA_FITS = ['cover', 'contain'] as const
-export const MEDIA_SIZES = ['xs', 'sm', 'md', 'lg', 'xl'] as const
+export const MEDIA_SIZES = ['xs', ...SIZES] as const
 
 type MediaOwn = {
   readonly shape?: (typeof MEDIA_SHAPES)[number] | undefined

@@ -5,7 +5,7 @@ import { createContext, useContext, type ReactNode } from 'react'
 import type { Accent } from './accent'
 import type { Choices, Mode } from './choices'
 
-export const DIRECTIONS = ['ltr', 'rtl'] as const
+const DIRECTIONS = ['ltr', 'rtl'] as const
 
 export type Direction = (typeof DIRECTIONS)[number]
 

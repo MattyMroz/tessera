@@ -2,14 +2,15 @@
 
 import type { ElementType, HTMLAttributes, ReactNode } from 'react'
 import { writeAccent, type Accent } from '../../theme/accent'
-import type { Mode } from '../../theme/choices'
+import type { Mode, SIZES } from '../../theme/choices'
 import { PlaceScope } from '../../theme/place'
 import { flag, isFilled, writeAxes, type PolymorphicProps } from '../cell/native'
-import { Group, type SIZES } from '../group/group'
+import { Group } from '../group/group'
 import { wrapWords } from '../text/words'
 
 export const SURFACE_LEVELS = ['flat', 'canvas', 'card', 'popup', 'window'] as const
 export const SURFACE_INSETS = ['pad', 'inset', 'none'] as const
+export const SURFACE_EDGES = ['round', 'flush'] as const
 export const SURFACE_WIDTHS = ['rail', 'tile', 'input', 'side', 'narrow', 'medium', 'wide', 'page', 'text'] as const
 
 type SurfaceOwn = Pick<HTMLAttributes<HTMLElement>, 'dir'> & {
@@ -17,7 +18,7 @@ type SurfaceOwn = Pick<HTMLAttributes<HTMLElement>, 'dir'> & {
   readonly tone?: 'danger' | undefined
   readonly inset?: (typeof SURFACE_INSETS)[number] | undefined
   readonly width?: (typeof SURFACE_WIDTHS)[number] | undefined
-  readonly edge?: 'round' | 'flush' | undefined
+  readonly edge?: (typeof SURFACE_EDGES)[number] | undefined
   readonly size?: (typeof SIZES)[number] | undefined
   readonly mode?: Mode | undefined
   readonly accent?: Accent | undefined

@@ -1,9 +1,8 @@
 import { chromium, type Browser, type BrowserContextOptions, type Page } from '@playwright/test'
-import { THEME, type Choices } from '../../src/theme/choices'
+import { CHOICES, THEME, type Choices } from '../../src/theme/choices'
 
-export const MODES = ['light', 'dark'] as const
-export const SIZES = ['sm', 'md', 'lg', 'xl'] as const
-export const CORNERS = ['full', 'lg', 'md', 'sm', 'none'] as const
+export const { corners: CORNERS, size: SIZES } = CHOICES
+export { MODES } from '../../src/theme/choices'
 export const SCREEN_SCALES = [1, 1.25, 1.5] as const
 
 export type Axes = {

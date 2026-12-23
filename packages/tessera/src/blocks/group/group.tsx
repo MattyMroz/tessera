@@ -2,17 +2,18 @@
 
 import type { ElementType, HTMLAttributes, ReactNode } from 'react'
 import { writeAccent, type Accent } from '../../theme/accent'
+import type { SIZES } from '../../theme/choices'
 import { PlaceScope } from '../../theme/place'
+import type { AXES } from '../cell/axes'
 import { flag, writeAxes, type PolymorphicProps } from '../cell/native'
 import { writeColumns, type Columns } from './columns'
 
 export const GROUP_GAPS = ['seam', 'inset', 'gap', 'near', 'stack', 'section', 'pad'] as const
 export const GROUP_ALIGNS = ['start', 'center', 'end', 'stretch'] as const
 export const THRESHOLDS = ['side', 'medium', 'wide'] as const
-export const SIZES = ['sm', 'md', 'lg', 'xl'] as const
 
 type GroupOwn = Pick<HTMLAttributes<HTMLElement>, 'dir'> & {
-  readonly axis?: 'row' | 'column' | undefined
+  readonly axis?: (typeof AXES)[number] | undefined
   readonly gap?: (typeof GROUP_GAPS)[number] | undefined
   readonly columns?: Columns | undefined
   readonly span?: number | undefined

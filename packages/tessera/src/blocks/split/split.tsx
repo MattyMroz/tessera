@@ -1,11 +1,12 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import type { AXES } from '../cell/axes'
 import { flag, isFilled, type NativeProps } from '../cell/native'
 import { Text } from '../text/text'
 
 type SplitOwn = {
-  readonly axis?: 'row' | 'column' | undefined
+  readonly axis?: (typeof AXES)[number] | undefined
   readonly label?: ReactNode
   readonly children?: undefined
 }

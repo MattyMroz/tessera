@@ -1,6 +1,7 @@
 'use client'
 
 import type { ElementType, ReactNode } from 'react'
+import type { AXES } from '../cell/axes'
 import { flag, writeAxes, type PolymorphicProps } from '../cell/native'
 import { fade } from '../view/fade'
 
@@ -10,7 +11,7 @@ export const TRACK_SHARES = ['equal', 'content'] as const
 type TrackOwn = {
   readonly look: (typeof TRACK_LOOKS)[number]
   readonly share?: (typeof TRACK_SHARES)[number] | undefined
-  readonly axis?: 'row' | 'column' | undefined
+  readonly axis?: (typeof AXES)[number] | undefined
   readonly columns?: number | undefined
   readonly joint?: boolean | undefined
   readonly wrap?: boolean | undefined

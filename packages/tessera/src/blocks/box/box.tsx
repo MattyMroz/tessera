@@ -1,6 +1,7 @@
 'use client'
 
 import type { ElementType, ReactNode } from 'react'
+import type { AXES, LINES } from '../cell/axes'
 import { Cell, edgesOf, type CellPlaces } from '../cell/cell'
 import { flag, isFilled, type PolymorphicProps } from '../cell/native'
 import { Mark } from '../mark/mark'
@@ -15,8 +16,8 @@ type BoxOwn = CellPlaces & {
   readonly tone?: 'danger' | undefined
   readonly height?: (typeof BOX_HEIGHTS)[number] | undefined
   readonly shape?: (typeof BOX_SHAPES)[number] | undefined
-  readonly lines?: 'one' | 'many' | undefined
-  readonly axis?: 'row' | 'column' | undefined
+  readonly lines?: (typeof LINES)[number] | undefined
+  readonly axis?: (typeof AXES)[number] | undefined
   readonly hug?: boolean | undefined
   readonly busy?: boolean | undefined
   readonly invalid?: boolean | undefined

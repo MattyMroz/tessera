@@ -1,8 +1,8 @@
 'use client'
 
 import { BARE, type NativeProps } from '../../blocks/cell/native'
-import type { SIZES } from '../../blocks/group/group'
 import { Mark } from '../../blocks/mark/mark'
+import type { SIZES } from '../../theme/choices'
 
 type SpinnerOwn = {
   readonly label: string

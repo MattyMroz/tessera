@@ -1,19 +1,13 @@
 'use client'
 
-import type { ElementType, ReactNode } from 'react'
+import type { ElementType } from 'react'
 import { BARE, type PolymorphicProps } from '../../blocks/cell/native'
-import { Text as TextBlock } from '../../blocks/text/text'
+import { Text as TextBlock, type TextProps as TextBlockProps } from '../../blocks/text/text'
 
 export const TEXT_ROLES = ['body', 'label', 'caption', 'lead', 'code'] as const
 
-type TextOwn = {
+type TextOwn = Pick<TextBlockProps, 'quiet' | 'tone' | 'lines' | 'numeric' | 'spoken' | 'children'> & {
   readonly kind?: (typeof TEXT_ROLES)[number] | undefined
-  readonly quiet?: boolean | undefined
-  readonly tone?: 'danger' | undefined
-  readonly lines?: number | undefined
-  readonly numeric?: boolean | undefined
-  readonly spoken?: boolean | undefined
-  readonly children?: ReactNode
 }
 
 export type TextProps<Tag extends ElementType = 'p'> = PolymorphicProps<Tag, TextOwn>

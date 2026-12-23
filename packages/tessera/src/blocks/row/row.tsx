@@ -1,6 +1,7 @@
 'use client'
 
 import type { ElementType, ReactNode } from 'react'
+import type { LINES } from '../cell/axes'
 import { Cell, edgesOf, type CellPlaces } from '../cell/cell'
 import { flag, isFilled, type PolymorphicProps } from '../cell/native'
 import { ring } from '../ring/ring'
@@ -9,7 +10,7 @@ import { Text } from '../text/text'
 type RowOwn = CellPlaces & {
   readonly description?: ReactNode
   readonly tone?: 'danger' | undefined
-  readonly lines?: 'one' | 'many' | undefined
+  readonly lines?: (typeof LINES)[number] | undefined
 }
 
 export type RowProps<Tag extends ElementType = 'div'> = PolymorphicProps<Tag, RowOwn>

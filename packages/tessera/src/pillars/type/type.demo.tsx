@@ -1,10 +1,10 @@
 'use client'
 
-import { SIZES } from '@mattymroz/tessera/blocks/group'
 import { Text } from '@mattymroz/tessera/blocks/text'
 import { Card } from '@mattymroz/tessera/card'
 import { Group } from '@mattymroz/tessera/group'
 import { Slider } from '@mattymroz/tessera/slider'
+import { SIZES } from '@mattymroz/tessera/theme/choices'
 import { useState } from 'react'
 
 const ROLES = [

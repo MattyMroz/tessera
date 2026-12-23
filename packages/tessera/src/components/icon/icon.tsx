@@ -2,8 +2,8 @@
 
 import type { ReactNode } from 'react'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
-import type { SIZES } from '../../blocks/group/group'
 import { Mark, type MarkProps } from '../../blocks/mark/mark'
+import type { SIZES } from '../../theme/choices'
 
 type Voice =
   | { readonly tone?: MarkProps['tone']; readonly quiet?: undefined }

@@ -1,11 +1,11 @@
 'use client'
 
-import { SIZES } from '@mattymroz/tessera/blocks/group'
 import { Button } from '@mattymroz/tessera/button'
 import { Group } from '@mattymroz/tessera/group'
 import { Input } from '@mattymroz/tessera/input'
 import { Slider } from '@mattymroz/tessera/slider'
 import { Switch } from '@mattymroz/tessera/switch'
+import { SIZES } from '@mattymroz/tessera/theme/choices'
 import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
 import { useState } from 'react'
 

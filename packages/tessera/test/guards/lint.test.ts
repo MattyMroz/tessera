@@ -44,6 +44,8 @@ describe('the language of the repository', () => {
     ['a component without its client line', 'export function Box() {\n  return <b />\n}', SYNTAX],
     ['a default export', 'export default function Box() {\n  return null\n}', SYNTAX],
     ['a default export by another name', 'const Box = 1\nexport { Box as default }', SYNTAX],
+    ['an axis with its values in the type', "type BoxOwn = { readonly side: 'start' | 'end' }\nexport type BoxProps = BoxOwn", SYNTAX],
+    ['two empty lines', 'export const side = 4\n\n\nexport const top = 8', 'no-multiple-empty-lines'],
     ['a comment', 'export const side = 4 // px', 'guard/no-comments'],
     ['a value remembered by hand', "import { useMemo } from 'react'\nexport const useSide = (side: number) => useMemo(() => side + 1, [side])", 'no-restricted-imports'],
     ['a line that React Compiler cannot build', '\'use client\'\nexport function Box({ read }: Props) {\n  let side = 0\n  try {\n    side = read()\n  } finally {\n    side += 1\n  }\n  return <b data-side={side} />\n}', 'react-hooks/todo'],

@@ -38,6 +38,13 @@ const CLIENT_CODE = [
   },
 ]
 
+const LISTED_AXES = [
+  {
+    selector: 'TSTypeAliasDeclaration[id.name=/Own$/] TSUnionType > TSLiteralType ~ TSLiteralType',
+    message: 'Keep the values of an axis in a list `as const` and take the type from it, so a page and a test read the same list.',
+  },
+]
+
 const NAMED_EXPORTS = [
   {
     selector: ':matches(ExportDefaultDeclaration, ExportSpecifier[exported.name="default"])',
@@ -101,6 +108,7 @@ export default defineConfig([
       '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports', disallowTypeAnnotations: false }],
       '@typescript-eslint/no-import-type-side-effects': 'error',
       'guard/no-comments': 'error',
+      'no-multiple-empty-lines': ['error', { max: 1, maxBOF: 0, maxEOF: 0 }],
       'max-lines': ['error', LONGEST_FILE],
       'max-lines-per-function': ['error', { max: LONGEST_FUNCTION, IIFEs: true }],
       'no-restricted-imports': [
@@ -128,7 +136,7 @@ export default defineConfig([
     name: 'tessera/blocks',
     files: ['packages/tessera/src/blocks/**/*.tsx'],
     ignores: ['**/*.demo.tsx'],
-    rules: banned(LANGUAGE, NAMED_EXPORTS, COMPILED, CLIENT_CODE),
+    rules: banned(LANGUAGE, NAMED_EXPORTS, COMPILED, CLIENT_CODE, LISTED_AXES),
   },
   {
     name: 'tessera/elements',

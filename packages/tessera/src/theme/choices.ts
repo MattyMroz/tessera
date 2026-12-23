@@ -1,5 +1,7 @@
 export const MODES = ['light', 'dark'] as const
 
+export const SIZES = ['sm', 'md', 'lg', 'xl'] as const
+
 export const CHOICES = {
   mode: [...MODES, 'system'],
   accent: [
@@ -25,7 +27,7 @@ export const CHOICES = {
     'zinc',
   ],
   corners: ['full', 'lg', 'md', 'sm', 'none'],
-  size: ['sm', 'md', 'lg', 'xl'],
+  size: SIZES,
   motion: ['on', 'off'],
   platform: ['app', 'site'],
 } as const
