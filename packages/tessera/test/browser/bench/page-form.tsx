@@ -17,10 +17,18 @@ export function PageForm({ children }: { readonly children: ReactNode }) {
 export function InnerForm({ children }: { readonly children: ReactNode }) {
   return (
     <form onSubmit={(event) => event.preventDefault()}>
+      <InnerFields>{children}</InnerFields>
+    </form>
+  )
+}
+
+export function InnerFields({ children }: { readonly children: ReactNode }) {
+  return (
+    <>
       {children}
       <button type="submit">Send inside</button>
       <button type="reset">Reset inside</button>
-    </form>
+    </>
   )
 }
 

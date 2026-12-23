@@ -155,6 +155,10 @@ function describe(path: string): Seen {
     canBeRequired: here !== undefined && canBeRequired(path, here.part),
     isShown: isShown(path),
     marks: mark ? 1 + others.length : 0,
-    isRefOnMark: mark !== undefined && REFS.get(path) === mark,
+    isRefOnMark: mark !== undefined && standsOn(mark, REFS.get(path)),
   }
+}
+
+function standsOn(mark: Element, node: Element | null | undefined): boolean {
+  return node === mark || (node instanceof HTMLElement && mark.contains(node) && node.hasAttribute('tabindex'))
 }

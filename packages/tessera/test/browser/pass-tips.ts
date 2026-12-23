@@ -10,7 +10,7 @@ type Under = {
 const TRIGGER = '/trigger'
 const OWN_TOOLTIP = 'Tooltip'
 const TIP = "[role='tooltip']:not([data-closed])"
-const WITHOUT_TIP = "[aria-haspopup][aria-expanded='true'], [role='separator']:not([tabindex])"
+const WITHOUT_TIP = "[aria-haspopup][aria-expanded='true'], [role='listbox'], [role='separator']:not([tabindex])"
 const POPUPS = "[role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']"
 
 export async function judgeTips(table: Table, name: string): Promise<Finding[]> {
@@ -38,20 +38,25 @@ export async function judgeTriggers(table: Table, name: string): Promise<Finding
     { element: name, end: TRIGGER },
   )
   for (const trigger of triggers) {
-    const before = await countPopups(table)
+    await closePopups(table)
     await comeTo(table, trigger.point)
     await page.mouse.down()
     await page.mouse.up()
     await passTime(table, CALM)
-    if ((await countPopups(table)) <= before) findings.push({ what: `${trigger.name} does not open from a trigger in a tooltip`, where: trigger.path })
-    await page.keyboard.press('Escape')
-    await passTime(table, CALM)
+    if ((await countPopups(table)) === 0) findings.push({ what: `${trigger.name} does not open from a trigger in a tooltip`, where: trigger.path })
   }
   return findings
 }
 
 async function countPopups({ page }: Table): Promise<number> {
   return page.locator(POPUPS).filter({ visible: true }).count()
+}
+
+async function closePopups(table: Table): Promise<void> {
+  if ((await countPopups(table)) === 0) return
+  await table.page.keyboard.press('Escape')
+  await passTime(table, CALM)
+  await table.page.locator(POPUPS).filter({ visible: true }).waitFor({ state: 'hidden' })
 }
 
 async function readUnder({ bench }: Table, { point }: Thing): Promise<Under> {

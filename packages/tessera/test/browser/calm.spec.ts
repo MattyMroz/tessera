@@ -6,11 +6,7 @@ import { gather, type Finding } from './findings'
 import { listSpecimens } from './form-hands'
 import { takeOffWaiting, type Waiting } from './waiting'
 
-const WAITING: readonly Waiting[] = [
-  { number: 14, says: 'reports a change at its end', witness: 'slider' },
-  { number: 14, says: 'reports the same value written again', witness: 'slider' },
-  { number: 16, says: 'opens a field to write by itself', witness: 'slider' },
-]
+const WAITING: readonly Waiting[] = []
 
 for (const name of ELEMENT_NAMES) {
   test(`${name} reports nothing when nothing changes`, async ({ page }) => {

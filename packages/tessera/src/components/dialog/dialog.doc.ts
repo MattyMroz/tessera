@@ -17,7 +17,7 @@ export const doc: ElementDoc = {
       open: 'Whether the window is open, when the app keeps it.',
       defaultOpen: 'Whether the window is open at the start, when it keeps that itself.',
       onOpenChange: 'Runs when the window opens or closes.',
-      onSubmit: 'Makes one form of the content and the actions, and runs when it is sent. The window stays open until the app closes it.',
+      onSubmit: 'Makes one form of the content and the actions, and runs when it is sent. The window stays open until the app closes it. Put no other form inside.',
     },
     DialogClose: {
       variant: 'The look of the button, as in Button.',
