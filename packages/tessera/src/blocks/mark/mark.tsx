@@ -24,14 +24,22 @@ export type MarkProps = NativeProps<'span', MarkOwn>
 export function Mark({ look, frame, height, quiet, tone, share, paint, children, ...rest }: MarkProps) {
   const sign = <Sign look={look}>{children}</Sign>
   const isPainted = paint !== undefined
+  const size = height ?? 'icon'
+  const written = {
+    height: size === 'icon' ? undefined : `var(--ts-size-${size})`,
+    tone: tone && `var(--ts-color-${tone})`,
+    share,
+    paint,
+    accent: paint,
+  }
   return (
     <span
       {...rest}
-      {...writeAxes(rest, { tone: tone && `var(--ts-color-${tone})`, share, paint, accent: paint })}
+      {...writeAxes(rest, written)}
       data-block="mark"
       data-look={look}
       data-frame={frame}
-      data-height={height ?? 'icon'}
+      data-height={size}
       data-quiet={flag(quiet)}
       data-tone={tone}
       data-share={flag(share !== undefined)}

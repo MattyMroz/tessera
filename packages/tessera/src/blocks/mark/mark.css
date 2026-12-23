@@ -8,22 +8,15 @@
     inline-size: var(--_size);
     block-size: var(--_size);
     vertical-align: middle;
+    -webkit-tap-highlight-color: transparent;
   }
 
   [data-block='swap'] > [data-part] > [data-block='mark'] {
     display: grid;
   }
 
-  [data-block='mark'][data-height='dot'] {
-    --_size: var(--ts-size-dot);
-  }
-
-  [data-block='mark'][data-height='inner'] {
-    --_size: var(--ts-size-inner);
-  }
-
-  [data-block='mark'][data-height='cell'] {
-    --_size: var(--ts-size-cell);
+  [data-block='mark']:not([data-height='icon']) {
+    --_size: var(--ts-axis-height);
   }
 
   [data-block='mark'][data-quiet] {
@@ -66,7 +59,6 @@
     position: relative;
     border-radius: var(--ts-shape-mark);
     touch-action: pan-y;
-    -webkit-tap-highlight-color: transparent;
   }
 
   [data-block='mark'][data-share] svg {
@@ -104,9 +96,9 @@
     --_bend: var(--ts-state-press-scale);
     --_fade: var(--ts-motion-out);
     --_corner: var(--ts-shape-mark);
+    --_off: transparent;
     position: relative;
     border-radius: var(--_corner);
-    -webkit-tap-highlight-color: transparent;
   }
 
   [data-block='mark'][data-press]:not([data-disabled]) {
@@ -133,6 +125,7 @@
     --_hover: color-mix(in srgb, var(--ts-color-full-mix) var(--ts-state-full-hover), var(--ts-axis-paint));
     --_press: color-mix(in srgb, var(--ts-color-full-mix) var(--ts-state-full-press), var(--ts-axis-paint));
     --_edge: inset 0 0 0 var(--ts-size-pixel) var(--_line);
+    --_off: color-mix(in srgb, var(--ts-axis-paint) 50%, transparent);
   }
 
   [data-block='mark'][data-frame='capsule'] {
@@ -273,7 +266,7 @@
   }
 
   [data-block='mark'][data-frame]:is([data-disabled], [aria-disabled='true']) {
-    --_rest: transparent;
+    --_rest: var(--_off);
     --_edge: inset 0 0 0 var(--ts-size-pixel) var(--ts-state-3);
     --_full: var(--ts-state-1);
     --_ink: var(--ts-state-muted);
