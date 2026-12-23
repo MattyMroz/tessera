@@ -7,8 +7,9 @@ import { findValueProps } from './values'
 export const REFS = new Map<string, Element | null>()
 
 const PLACES = new Map<string, number>()
+const TRIGGER = '/trigger'
 
-export const CHANGES: Readonly<Record<string, Change>> = { names, pass, tip }
+export const CHANGES: Readonly<Record<string, Change>> = { names, pass, tip, 'trigger-tip': tipTrigger }
 
 export function markOf(path: string): string {
   const place = PLACES.get(path) ?? PLACES.size
@@ -26,6 +27,10 @@ function pass({ element, path }: Instance, draw: Draw): ReactElement {
 }
 
 function tip({ element, part, path }: Instance, draw: Draw): ReactElement {
-  if (part.name === Tooltip.name) return draw(element)
+  if (part.name === Tooltip.name || path.endsWith(TRIGGER)) return draw(element)
   return <Tooltip label={path}>{draw(element)}</Tooltip>
+}
+
+function tipTrigger({ element, path }: Instance, draw: Draw): ReactElement {
+  return path.endsWith(TRIGGER) ? <Tooltip label={path}>{draw(element)}</Tooltip> : draw(element)
 }

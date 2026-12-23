@@ -1,6 +1,7 @@
+import type { Table } from './bench-table'
 import type { InField } from './bench/in-field'
 import type { Finding } from './findings'
-import { standAlone, type Specimen, type Table } from './form-hands'
+import { standAlone, type Specimen } from './form-hands'
 
 const HINT = 'The hint of the field'
 const ERROR = 'The error of the field'

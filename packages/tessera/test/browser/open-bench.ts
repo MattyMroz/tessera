@@ -4,14 +4,18 @@ import { waitForStage } from './open'
 
 export type WithBench = Window & { readonly bench?: Bench }
 
-type Setting = { readonly change?: string; readonly dir?: 'ltr' | 'rtl'; readonly mode?: 'light' | 'dark' }
-
+export type Setting = {
+  readonly change?: string
+  readonly dir?: 'ltr' | 'rtl'
+  readonly island?: 'ltr' | 'rtl'
+  readonly plain?: 'yes'
+  readonly mode?: 'light' | 'dark'
+}
 
 export async function openBench(page: Page, of: string, setting: Setting = {}): Promise<void> {
   await page.goto(`/?${new URLSearchParams({ demo: 'bench/Bench', of, ...setting })}`)
   await waitForStage(page)
 }
-
 
 export async function onBench(page: Page): Promise<JSHandle<Bench>> {
   return page.evaluateHandle(() => {

@@ -13,7 +13,7 @@ export function isShown(path: string): boolean {
 export function findPoints(path: string): Point[] {
   const boxes = listBoxes(path)
   const own = (point: Point): boolean => findAt(point)[0] === path
-  const spread = boxes.flatMap(({ x, y, width, height }) => ALONG.flatMap((down) => ACROSS.map((across): Point => [x + width * across, y + height * down])))
+  const spread = boxes.flatMap(({ x, y, width, height }) => ALONG.flatMap((down) => ACROSS.map((across) => roundPoint(x + width * across, y + height * down))))
   const first = spread.find(own) ?? spread.find((point) => findAt(point).includes(path))
   const inside = [...document.querySelectorAll(PRESSED)].filter((node) => findInstances(node)[0] === path).map(readMiddle)
   return [first, ...inside.filter(own)].flatMap((point) => (point ? [point] : [])).filter(isApart)
@@ -21,7 +21,7 @@ export function findPoints(path: string): Point[] {
 
 function listBoxes(path: string): DOMRect[] {
   const boxes = HERE.get(path)?.fragment.getClientRects() ?? []
-  return boxes.filter(({ width, height }) => width > 1 && height > 1)
+  return boxes.filter(({ width, height }) => Math.max(width, height) > 1 && Math.min(width, height) > 0)
 }
 
 function findAt([x, y]: Point): string[] {
@@ -31,7 +31,11 @@ function findAt([x, y]: Point): string[] {
 
 function readMiddle(node: Element): Point {
   const { x, y, width, height } = node.getBoundingClientRect()
-  return [x + width / 2, y + height / 2]
+  return roundPoint(x + width / 2, y + height / 2)
+}
+
+function roundPoint(x: number, y: number): Point {
+  return [Math.round(x), Math.round(y)]
 }
 
 function isApart([x, y]: Point, place: number, points: readonly Point[]): boolean {

@@ -41,8 +41,12 @@ export async function open(page: Page, demo: string, axes: Axes = {}): Promise<v
   await page.goto(addressOf(examples, axes))
   await waitForStage(page, problems)
   if (list === undefined) return
-  await page.getByRole('button', { name: list }).or(page.getByRole('combobox', { name: list })).click()
+  await clickList(page, list)
   await settle(page)
+}
+
+export async function clickList(page: Page, list: string): Promise<void> {
+  await page.getByRole('button', { name: list }).or(page.getByRole('combobox', { name: list })).click()
 }
 
 export async function openStill(page: Page, demo: string, axes: Axes = {}): Promise<void> {
