@@ -57,5 +57,6 @@ export const doc: ElementDoc = {
       file: 'splitter-drive.ts',
       reason: 'The edge follows the hand without a render, so the size of a pane is written where the browser can lay it out within one frame.',
     },
+    { what: 'size', kilobytes: 4.5, reason: 'The magnets, the keys, the closing and the least sizes stand in no library that Tessera uses.' },
   ],
 }

@@ -56,4 +56,5 @@ export const doc: ElementDoc = {
       took: 'All keys, and the level, the place and the number of the siblings of every row.',
     },
   ],
+  exceptions: [{ what: 'size', kilobytes: 4, reason: 'Base UI has no tree, so the keys, the levels and the way of the focus are written here.' }],
 }

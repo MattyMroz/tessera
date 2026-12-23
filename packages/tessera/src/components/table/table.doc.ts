@@ -51,4 +51,5 @@ export const doc: ElementDoc = {
       took: 'Numbers of equal width, so digits stand under digits.',
     },
   ],
+  exceptions: [{ what: 'size', kilobytes: 4, reason: 'Base UI has no table, so the order, the choice and the cells are written here.' }],
 }
