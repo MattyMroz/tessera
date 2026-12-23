@@ -1,4 +1,5 @@
 import { Button } from '@mattymroz/tessera/button'
+import { Card } from '@mattymroz/tessera/card'
 import { Dialog } from '@mattymroz/tessera/dialog'
 import { Field } from '@mattymroz/tessera/field'
 import { Group } from '@mattymroz/tessera/group'
@@ -34,6 +35,15 @@ export function InOffField() {
         </Tag>
       </Group>
     </Field>
+  )
+}
+
+export function Words() {
+  return (
+    <Group columns="fit">
+      <Card data-given="sentence">3 words</Card>
+      <Card data-given="number">{3} words</Card>
+    </Group>
   )
 }
 
