@@ -221,10 +221,14 @@
   }
 
   [data-block='mark'][data-frame='capsule']:is([data-disabled], [aria-disabled='true']) {
-    --_rest: var(--ts-state-1);
+    --_rest: var(--ts-state-2);
     --_edge: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-thin-edge);
-    --_full: transparent;
-    --ts-place-chosen: var(--ts-state-muted);
+    --_full: var(--ts-state-muted);
+    --ts-place-chosen: var(--ts-color-knob-off);
+  }
+
+  [data-block='mark'][data-frame='capsule'][aria-checked='true']:is([data-disabled], [aria-disabled='true']) {
+    --ts-place-chosen: var(--ts-color-knob-on);
   }
 
   [data-block='mark']:is([data-disabled], [aria-disabled='true']) [data-part='seat'][data-chosen] {

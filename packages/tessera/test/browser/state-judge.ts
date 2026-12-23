@@ -19,8 +19,11 @@ const INKS = {
   danger: 'var(--ts-color-danger)',
   onAccent: 'var(--ts-color-on-accent)',
   knob: 'var(--ts-color-knob)',
+  knobOn: 'var(--ts-color-knob-on)',
+  knobOff: 'var(--ts-color-knob-off)',
   muted: 'var(--ts-state-muted)',
 } as const
+const CAPSULE = 'capsule'
 const FILL_EDGE = 'var(--ts-color-fill-edge)'
 const EDGES: Readonly<Record<string, string>> = { soft: FILL_EDGE, field: FILL_EDGE, 'soft danger': 'var(--ts-color-danger-edge)', mark: 'var(--ts-color-mark-edge)' }
 const WITHOUT_FILL: ReadonlySet<string> = new Set(['ghost', 'tile', 'bare', 'mark', 'row'])
@@ -79,8 +82,10 @@ export async function judgeDisabled(page: Page, thing: Thing): Promise<string[]>
     return around.filter((one) => getComputedStyle(one).opacity !== '1').length
   })
   const hasNoFill = WITHOUT_FILL.has(thing.look) && !thing.isChosen
+  const track = ['var(--ts-state-2)']
+  const layers = thing.frame !== CAPSULE ? ['var(--ts-state-1)'] : thing.look === 'solid' ? [INKS.muted, ...track] : track
   return [
-    ...(await judgePaint(thing, rest, undefined, { layers: hasNoFill ? [] : ['var(--ts-state-1)'] }, 'disabled')),
+    ...(await judgePaint(thing, rest, undefined, { layers: hasNoFill ? [] : layers }, 'disabled')),
     ...(await judgeLetters(thing, rest, 'disabled')),
     ...(isClose(rest.background, hover.background) ? [] : [`${name} changes under the cursor although it is disabled`]),
     ...(faded === 0 ? [] : [`${name} is faded as a whole`]),
@@ -108,8 +113,9 @@ async function judgeLetters(thing: Thing, { letters, quiets }: Sight, state: Sta
 }
 
 function inkOf({ frame, look, tone, letters }: Thing, state: State | 'disabled'): string {
+  if (frame === CAPSULE && state === 'disabled') return look === 'solid' ? INKS.knobOn : INKS.knobOff
   if (state === 'disabled') return INKS.muted
-  if (frame === 'capsule') return look === 'solid' && letters === 'ink' ? INKS.onInk : INKS.knob
+  if (frame === CAPSULE) return look === 'solid' && letters === 'ink' ? INKS.onInk : INKS.knob
   if (tone === 'danger') return INKS.danger
   if (look === 'solid') return INKS.onAccent
   return look === 'tile' && state === 'rest' ? INKS.quiet : INKS.ink
