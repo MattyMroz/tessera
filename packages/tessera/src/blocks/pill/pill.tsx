@@ -1,0 +1,47 @@
+'use client'
+
+import { useEffect, useRef } from 'react'
+import { keepInView } from '../../behavior/keep-in-view'
+import { readPillar } from '../../behavior/pillar'
+import { followHighlight, type HighlightPace } from '../../behavior/sliding/highlight'
+
+export const PILL_LOOKS = ['hover', 'chosen', 'raised', 'full'] as const
+
+export type PillProps = { readonly look: (typeof PILL_LOOKS)[number] }
+
+function readPace(element: Element): HighlightPace {
+  return {
+    lead: readPillar(element, '--ts-motion-lead'),
+    trail: readPillar(element, '--ts-motion-trail'),
+    move: readPillar(element, '--ts-motion-move'),
+    out: readPillar(element, '--ts-motion-out'),
+    curve: getComputedStyle(element).getPropertyValue('--ts-motion-fade'),
+  }
+}
+
+function bringIntoView(thing: Element, host: HTMLElement): void {
+  keepInView(host, thing, readPillar(host, '--ts-fit-side'))
+}
+
+export function Pill({ look }: PillProps) {
+  const pill = useRef<HTMLSpanElement>(null)
+
+  useEffect(() => {
+    const element = pill.current
+    if (!element) return undefined
+    return followHighlight(element, {
+      follows: look === 'hover' ? 'lit' : 'chosen',
+      marksCovered: look === 'full',
+      readPace: () => readPace(element),
+      onMark: look === 'hover' ? undefined : bringIntoView,
+    })
+  }, [look])
+
+  return (
+    <span ref={pill} data-block="pill" data-look={look} aria-hidden="true">
+      <span data-slot="frame">
+        <span data-slot="fill" />
+      </span>
+    </span>
+  )
+}

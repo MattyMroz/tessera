@@ -1,6 +1,8 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { openScene } from '../../../test/browser/behavior/open-scene'
-import { finishAll, freezeAt, listMarks } from '../../../test/browser/behavior/pill'
+import { finishAll, freezeAt, listMarks, measureGap, readBox, readPill } from '../../../test/browser/behavior/pill'
+
+const UNSEEN = 0.25
 
 function thingIn(page: Page, host: string, name: string): Locator {
   return page.locator(`${host} button`, { hasText: name })
@@ -50,6 +52,26 @@ test('a target that disappears takes the highlight with it and the next choice s
   expect(await listMarks(page)).toEqual([])
   await choose(thingIn(page, '#track', 'Daily'))
   expect(await listMarks(page)).toEqual(['data-flying on chosen', 'data-flown=chosen on Daily'])
+})
+
+test('the plate under the pointer fades in place while the chosen one flies to it', async ({ page }) => {
+  await openScene(page, 'sliding')
+  const never = thingIn(page, '#track', 'Never')
+  await never.hover()
+  await finishAll(page)
+  await choose(never)
+  expect(await listMarks(page)).toContain('data-flying on hover')
+  await freezeAt(page, 75)
+  const pill = page.locator("#track > [data-look='hover']")
+  const plate = await readPill(pill)
+  expect(plate.opacity).toBeGreaterThan(0)
+  expect(plate.opacity).toBeLessThan(1)
+  expect(measureGap(plate, await readBox(never))).toBeLessThan(UNSEEN)
+  await pill.evaluate((element) => element.getAnimations().forEach((run) => run.finish()))
+  await waitForFrames(page)
+  expect(await listMarks(page)).toEqual(['data-flying on chosen', 'data-flown=chosen on Never', 'data-lit on Never'])
+  await finishAll(page)
+  expect(await listMarks(page)).toEqual(['data-lit on Never'])
 })
 
 test('a chosen thing drawn again as a new node is known to the next flight', async ({ page }) => {

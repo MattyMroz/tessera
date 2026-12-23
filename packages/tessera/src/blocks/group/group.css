@@ -76,7 +76,7 @@
     align-items: end;
   }
 
-  [data-block='group'][data-axis='column']:not([data-align]) > [data-block='box']:not([data-look='field']) {
+  [data-block='group'][data-axis='column']:not([data-align]) > :is([data-block='box']:not([data-look='field']), [data-block='track']:not([data-look='well'])) {
     align-self: start;
   }
 

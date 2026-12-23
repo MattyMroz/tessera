@@ -7,6 +7,8 @@
     --ts-depth-card-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 2px 8px rgb(0 0 0 / 6%);
     --_ts-depth-tile-share: 100%;
     --ts-depth-tile-shadow: 0 1px 2px rgb(0 0 0 / 10%), 0 2px 6px rgb(0 0 0 / 5%);
+    --ts-depth-tile-drop: drop-shadow(0 1px 1px rgb(0 0 0 / 10%)) drop-shadow(0 2px 3px rgb(0 0 0 / 5%));
+    --ts-depth-tile-light: none;
     --ts-depth-raised-shadow: 0 0 2px rgb(0 0 0 / 18%), var(--ts-depth-tile-shadow);
     --ts-depth-popup: #ffffff;
     --ts-depth-popup-shadow: 0 1px 3px rgb(0 0 0 / 8%), 0 4px 16px rgb(0 0 0 / 10%);
@@ -21,7 +23,9 @@
     --ts-depth-card: #191919;
     --ts-depth-card-shadow: inset 0 0 0 var(--ts-size-pixel) rgb(255 255 255 / 7%);
     --_ts-depth-tile-share: 10%;
-    --ts-depth-tile-shadow: inset 0 var(--ts-size-pixel) 0 rgb(255 255 255 / 6%), 0 1px 2px rgb(0 0 0 / 40%);
+    --ts-depth-tile-light: inset 0 var(--ts-size-pixel) 0 rgb(255 255 255 / 6%);
+    --ts-depth-tile-drop: drop-shadow(0 1px 1px rgb(0 0 0 / 40%));
+    --ts-depth-tile-shadow: var(--ts-depth-tile-light), 0 1px 2px rgb(0 0 0 / 40%);
     --ts-depth-raised-shadow: var(--ts-depth-tile-shadow);
     --ts-depth-popup: #1f1f1f;
     --ts-depth-popup-shadow: inset 0 0 0 var(--ts-size-pixel) rgb(255 255 255 / 7%), 0 10px 28px -8px rgb(0 0 0 / 45%);

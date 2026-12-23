@@ -2,13 +2,14 @@ import type { Box } from './flight'
 import type { Followed } from './look'
 import { hasMoved, measurePlace } from './place'
 
-export type Goal = { readonly thing: Element; readonly place: Box }
-
 export type Aim = {
-  readonly take: (goal: Goal) => void
+  readonly claim: (thing: Element) => void
+  readonly hold: (place: Box) => void
   readonly drop: () => void
   readonly verify: () => void
 }
+
+type Goal = { readonly thing: Element; place?: Box }
 
 const FLOWN = 'data-flown'
 
@@ -16,7 +17,7 @@ export function createAim(host: HTMLElement, follows: Followed, onMove: () => vo
   let goal: Goal | undefined
 
   const verify = (): void => {
-    if (goal && hasMoved(goal.place, measurePlace(host, goal.thing))) onMove()
+    if (goal?.place && hasMoved(goal.place, measurePlace(host, goal.thing))) onMove()
   }
   const resizes = new ResizeObserver(verify)
   const drop = (): void => {
@@ -26,11 +27,15 @@ export function createAim(host: HTMLElement, follows: Followed, onMove: () => vo
   }
 
   return {
-    take(next) {
+    claim(thing) {
       drop()
-      goal = next
-      toggleFlown(next.thing, follows, true)
-      for (const element of [host, next.thing]) resizes.observe(element, { box: 'border-box' })
+      goal = { thing }
+      toggleFlown(thing, follows, true)
+    },
+    hold(place) {
+      if (!goal) return
+      goal.place = place
+      for (const element of [host, goal.thing]) resizes.observe(element, { box: 'border-box' })
     },
     drop,
     verify,

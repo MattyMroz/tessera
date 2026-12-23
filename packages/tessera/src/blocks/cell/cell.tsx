@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { flag, isFilled } from './native'
+import { isFilled } from './native'
 
 export type CellPlaces = {
   readonly icon?: ReactNode
@@ -27,7 +27,7 @@ export function edgesOf({ icon, iconEnd, cells, cellsEnd }: CellPlaces): Edges {
 
 export function Cell({ icon, children, end, iconEnd, cells, cellsEnd, input, cover }: CellProps) {
   return (
-    <span data-block="cell" data-covered={flag(isFilled(cover))}>
+    <span data-block="cell">
       {isFilled(cells) && (
         <span data-slot="cells" {...IN}>
           {cells}

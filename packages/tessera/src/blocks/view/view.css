@@ -1,0 +1,64 @@
+@layer tessera.blocks {
+  [data-fade] {
+    --_way: to right;
+    --_reach: var(--ts-fit-side);
+  }
+
+  [dir='rtl'] [data-fade] {
+    --_way: to left;
+  }
+
+  [data-fade='y'] {
+    --_way: to bottom;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    [data-fade] {
+      animation:
+        tessera-fade-start linear both,
+        tessera-fade-end linear both;
+      animation-timeline: scroll(self inline);
+      animation-range:
+        0% var(--_reach),
+        calc(100% - var(--_reach)) 100%;
+    }
+
+    [data-fade='y'] {
+      animation-timeline: scroll(self block);
+    }
+  }
+
+  @keyframes tessera-fade-start {
+    from {
+      --ts-layout-fade-start: 0px;
+      mask-image: linear-gradient(
+        var(--_way),
+        transparent,
+        currentcolor var(--ts-layout-fade-start),
+        currentcolor calc(100% - var(--ts-layout-fade-end)),
+        transparent
+      );
+    }
+
+    to {
+      --ts-layout-fade-start: var(--_reach);
+      mask-image: linear-gradient(
+        var(--_way),
+        transparent,
+        currentcolor var(--ts-layout-fade-start),
+        currentcolor calc(100% - var(--ts-layout-fade-end)),
+        transparent
+      );
+    }
+  }
+
+  @keyframes tessera-fade-end {
+    from {
+      --ts-layout-fade-end: var(--_reach);
+    }
+
+    to {
+      --ts-layout-fade-end: 0px;
+    }
+  }
+}
