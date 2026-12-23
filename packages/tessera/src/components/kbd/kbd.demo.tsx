@@ -29,6 +29,7 @@ export function Extremes() {
       <Kbd keys={['K']} />
       <Kbd keys={['⌘', '⌥', '⇧', '↵']} />
       <Kbd keys={['Page down']} />
+      <Kbd keys={['G', 'G']} />
     </Group>
   )
 }
