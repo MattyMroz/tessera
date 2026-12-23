@@ -57,7 +57,7 @@
   [data-block='cell'] > :is([data-slot='cells'], [data-slot='cellsEnd']) > [data-block='box']::after {
     content: '';
     position: absolute;
-    inset: calc(var(--ts-fit-inset) * -1);
+    inset: min(var(--ts-fit-inset) * -1, (var(--ts-own-size) - var(--ts-size-target)) / 2);
   }
 
   :is([data-block='box'], [data-block='row'])[data-lines='many'] > [data-block='cell'] {

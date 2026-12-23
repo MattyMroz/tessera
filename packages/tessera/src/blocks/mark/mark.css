@@ -76,6 +76,7 @@
     --_full-press: var(--ts-state-full-press-solid);
     --_ink: var(--ts-color-on-accent);
     --_bend: var(--ts-state-press-scale);
+    --_fade: var(--ts-motion-out);
     --_corner: var(--ts-shape-mark);
     position: relative;
     border-radius: var(--_corner);
@@ -118,14 +119,16 @@
     background-color: var(--_rest);
     box-shadow: var(--_edge);
     transition:
-      background-color var(--ts-motion-out) var(--ts-motion-fade),
+      background-color var(--_fade) var(--ts-motion-fade),
       scale var(--ts-motion-move) var(--ts-motion-spring);
   }
 
   [data-block='mark'] > [data-part='frame'] > [data-part='fill'] {
     background-color: var(--_full);
     opacity: 0;
-    transition: opacity var(--ts-motion-out) var(--ts-motion-fade);
+    transition:
+      opacity var(--ts-motion-out) var(--ts-motion-fade),
+      background-color var(--_fade) var(--ts-motion-fade);
   }
 
   [data-block='mark'] > [data-part='frame'] > [data-part='sign'] {
@@ -153,7 +156,7 @@
 
   [data-block='mark']:is([aria-checked='true'], [aria-checked='mixed'], [data-chosen]) > [data-part='frame'] > [data-part='fill'] {
     opacity: 1;
-    transition-duration: var(--ts-motion-move);
+    transition-duration: var(--ts-motion-move), var(--_fade);
   }
 
   [data-block='mark']:is([aria-checked='true'], [aria-checked='mixed'], [data-chosen]) > [data-part='frame'] > [data-part='sign'] {
@@ -193,8 +196,11 @@
   }
 
   @media (hover: hover) {
-    :is([data-block='box'][data-look='bare'], [data-block='mark']):hover {
+    :where([data-block='box'][data-look='bare']:hover) [data-block='mark'][data-frame],
+    [data-block='mark'][data-frame]:hover {
       --_rest: var(--_hover);
+      --_full: var(--_full-hover);
+      --_fade: 0s;
     }
   }
 
@@ -212,7 +218,7 @@
   [data-block='mark'][data-frame]:is([data-disabled], [aria-disabled='true']) {
     --_rest: transparent;
     --_edge: inset 0 0 0 var(--ts-size-pixel) var(--ts-state-3);
-    --_full: var(--ts-state-2);
+    --_full: var(--ts-state-1);
     --_ink: var(--ts-state-muted);
     cursor: default;
   }
@@ -220,6 +226,7 @@
   [data-block='mark'][data-frame='capsule']:is([data-disabled], [aria-disabled='true']) {
     --_rest: var(--ts-state-1);
     --_edge: none;
+    --_full: transparent;
     --ts-place-chosen: var(--ts-state-muted);
   }
 
