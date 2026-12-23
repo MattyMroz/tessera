@@ -1,11 +1,11 @@
 ---
 kind: session
 status: in-progress
-updated: 2026-12-23T08:16:23Z
+updated: 2026-12-23T08:26:44Z
 transcript: C:/Users/MattyMroz/.claude/projects/c--Users-MattyMroz-Desktop-PROJECTS-tessera/830dd584-267c-4e2e-827d-0940b9bed8c1.jsonl
 ---
 
-# Punkt wznowienia: budowa nowej Tessery, faza 3, krok 7 (Slider, Progress) napisany i zielony, przed commitem
+# Punkt wznowienia: budowa nowej Tessery, faza 3, kroki 1–7 zacommitowane, krok 8 u czterech wykonawców
 
 Zastępuje wszystkie wcześniejsze zapisy, także `2026-12-23-0719-library-tooltip.md` i te z `{G}/docs/session-logs/`, które wskazuje hook po kompaktowaniu; czyta się tylko ten.
 
@@ -37,7 +37,7 @@ Kolejność nakazana przez właściciela: specyfikacja → obalanie → plan →
 6. `{G}/tmp/build/worker-3/src/` (ON DEMAND przy Sortable list, Table), `{G}/tmp/spec/round4-screens.png` i `{G}/tmp/spec/dark-target.png` kolumna B (przyjęty wygląd), `{G}/tmp/spec/screens4/{kit4.mjs,parts104.py}` (klocki, miejsca, osie każdego elementu), `{G}/tmp/build/plan-1/probe/state.tsx` (92 części Base UI w każdym stanie), `{G}/tmp/plans/standards-1-feasibility.md`.
 7. Stary kod do zachowań i testów: `{G}/packages/tessera/src/components/<element>`, `{G}/apps/docs/tests/<element>.spec.ts`.
 
-### Wytworzone po zapisie z 07:37 (NIEZACOMMITOWANE, 36 plików w `packages/tessera` i `docs/specification.md`)
+### Wytworzone po zapisie z 07:37 (commity `07f10b6` listy i karty, `91208b6` Slider i Progress, `dbd852d` jeden front w szynie)
 
 - Klocek `blocks/bar` (rail i well, odcinki, lista udziałów, `from`/`to`, kropki, `unknown`, miejsca `grip` i `gripStart`; bez `shape`), `behavior/slide/` (`way.ts` czysta matematyka, `hold-grip.ts` ciągnięcie, `use-slide.ts`, `focus-grip.ts`, `slide.spec.ts`, `slide-touch.spec.ts`), `behavior/number-text.ts` (liczba w napisie, przecinek jako grupowanie albo dziesiętny), `behavior/form-reset.ts`, `range.ts` `fillOfPart`.
 - `components/slider/` (jeden uchwyt albo `range` z `lowLabel`, `highLabel`; `bare`, `aside`, `dots`, `format`, `onValueCommit`; wartość wpisywana dwuklikiem, na dotyku stuknięciem, ciągnięta w bok) i `components/progress/` (odcinki, linia, nieznany).
@@ -57,28 +57,29 @@ Kolejność nakazana przez właściciela: specyfikacja → obalanie → plan →
 
 ## Stan repo
 
-- `feat/standards` w kopii roboczej, HEAD `4ab068e`, 36 zmian bez commita (wyżej). `{G}` stoi na `feat/slider` (`ba7e65b`) ze starym kodem: tylko do czytania. PR #8 otwarty, nic z nocy nie wyszło.
+- `feat/standards` w kopii roboczej, HEAD `dbd852d` i commit z dziennikiem po nim. `{G}` stoi na `feat/slider` (`ba7e65b`) ze starym kodem: tylko do czytania. PR #8 otwarty, nic z nocy nie wyszło.
 - Kopie moje do zamknięcia (`ship.py close <ścieżka> --reason "dołączone do feat/standards"` z `~/.claude/skills/ship/scripts/ship.py`, spoza kopii): `feat-lint`, `feat-docs-api`, `feat-display-elements`, `feat-behavior`. Cudze: `build-bun-1-5` i `stash@{0}`.
-- Podgląd właściciela (stara strona) na http://localhost:4450: nie zatrzymywać. Moja strona testowa na 4320 biegnie w tle (zadanie `bjdo3ecdm`: `HARNESS_PORT=4320 bun --watch --conditions=source test/browser/serve.ts`; po błędzie składni w źródłach pada i trzeba ją postawić od nowa). Testy puszczam na porcie 4330.
+- Podgląd właściciela (stara strona) na http://localhost:4450: nie zatrzymywać. Moja strona testowa na 4320 biegnie w tle (zadanie `bhqx022m3`: `HARNESS_PORT=4320 bun --watch --conditions=source test/browser/serve.ts`; po błędzie składni w źródłach pada i trzeba ją postawić od nowa). Testy puszczam na porcie 4330.
 
 ## Wykonawcy w toku
 
 - `ab96d49b5b4a5106b` (Opus): testy przekrojowe w `test/browser/`; kopia `feat-contract`, gałąź `feat/contract` (`94f4bc4`), port 4321; u mnie dołączone do `54723be`. Ma gotowe `colors`, `edges`, `jump`, testy wierszy i okienek; czeka na mój commit, żeby dołączyć poprawki, Slider i Progress, potem odda raport. Wie o moich rozstrzygnięciach (okna od 320 px, `end` kafelka w tuszu, `body` i `head`). Po wyniku: dołączyć `feat/contract`, puścić całość, prawdziwe błędy naprawić w klocku. `test/guards/` poprawiam ja.
+- Cztery zlecenia kroku 8 (Opus, uruchomione 08:25Z, wspólna część `{G}/tmp/briefs/axes-common.md`, baza `dbd852d`): każdy buduje osie swoich klocków, a potem elementy, które ich używają, commituje w swojej kopii i kończy raportem w rozmowie. Po wyniku: przeczytać raport i kod, obejrzeć obrazy w `{G}/tmp/build/<element>/`, dołączyć gałąź pojedynczo (konflikty możliwe w `LATER` i w tabeli klocków), puścić strażników i testy, wpisać decyzje do dziennika, zamknąć kopię `ship.py close`.
+  - `ad1982a0faf771260`: `.worktrees/feat-axes-rows` (`feat/axes-rows`, porty 4331/4332): `row` i `split`; Splitter, Accordion, Collapsible, Tree, Table.
+  - `a28a148a96d5b10b9`: `.worktrees/feat-axes-folders` (`feat/axes-folders`, 4333/4334): `pill` folder, line, range, `surface.joined`, `track.more`; Tabs, Button group, Toolbar, Calendar.
+  - `ae27076a7d8f463a0`: `.worktrees/feat-axes-layers` (`feat/axes-layers`, 4335/4336): `layer` side, corner, sticky, align, stack, `surface` bar, corner, cut, `view` snap, count; Sheet, Toast, Popover, Preview card, Choice card, Carousel, Affix, Selection bar.
+  - `aa8edb506cf07ce09`: `.worktrees/feat-axes-signs` (`feat/axes-signs`, 4337/4338): `text` waiting, language, `mark` number, share, paint, `media` drawing, spectrum, share, waiting, `bar` ring; Skeleton, Code, Progress ring, Meter, Stepper, Rating, Swatch, Picture, Image compare.
 - Zakończeni i odebrani: `ac7fae351fd1834c9`, `a5af5209a6b708918`, `a2d4d1d21b5c09199`, `a83f2aee88581beb4`.
 
 ## Stan pracy
 
 - DONE: faza 0; filary; klocki `cell, box, ring, mark, text (bez waiting, language), group, track (bez more), pill (hover, chosen, raised, full, knob), view (bez snap, count), surface (bez bar, corner, joined, cut), message, layer (anchor, over, tip, center), field, media, swap, row (bez toggle, actions, panel, branches, column, level, columns, numeric, head), split (bez grip, drag), bar (bez shape)`; elementy Button, Text, Heading, Link, Icon, Spinner, Group, Tessera, Toggle group, Card, Alert, Dialog, Input, Field, Inline edit, Checkbox, Radio, Switch, Badge, Tag, Kbd, Avatar, Tooltip, Menu, Select, Slider, Progress. Lista braków osi stoi w `LATER` w `test/guards/block-axes.test.ts`.
-- W TOKU, dokładne miejsce: przywracanie stylu plików. Uruchomiłem `prettier` bez ustawień i zepsułem styl 28 plików; strażnik odmówił `git checkout`, więc przepuściłem je drugi raz z `--single-quote --no-semi` i skleiłem obiekty (`{S}/compact.py`). Zostały: `test/browser/fit-surfaces.ts` (trzy miejsca rozbite na linie, oryginał w `git show HEAD:./test/browser/fit-surfaces.ts`), wcięcie listy selektorów w `cell.css` (linie 84–91, w oryginale o 4 spacje głębiej). Repozytorium nie ma formatera: nigdy więcej `prettier` na plikach repozytorium.
-- Potem jeszcze przed commitem:
-  1. `{S}/close-wrap.plan` do `message.css` (nieudany, bo plik miał inny styl): zawinięta akcja karty zachodzi na opis przy 140 px; `close` dostaje dolny margines `line − H − middle`, `max-inline-size: 100%`, a reguła `close > box` z `max-inline-size: none` znika.
-  2. Regresja od `ab96…`: wybrany i nieaktywny kafelek zostaje białym kafelkiem (`toggle-group/Extremes`, „Week”), bo `--_over` wygrywa z `--_off`; reguła nieaktywnego w `cell.css` ma ustawiać też `--_over: var(--_off)`.
-  3. Pierścień uchwytów zakresu (`slider/Span`, `InForm`, `Extremes`) nie ma kontrastu 3 : 1 w teście `focus` (1,01 : 1): sprawdzić, czy go widać (kafelek w `frame` z `overflow: clip`), i poprawić; „Tab never comes to…” w `slider/Extremes`; test „no ring after a mouse” naciska suwaki i widzi pierścień po `focusGrip` z `preventScroll` (trzeba `focusVisible: false` albo naturalny fokus dla pojedynczego toru).
-  4. Pierścienie kafelków `toggle-group`, `tooltip`, `select` w teście `focus` mają pusty obrys: test czyta je jeszcze z korzenia, w `feat/contract` jest już poprawka (`b183eae`), więc sprawdzić po dołączeniu.
-- NOT STARTED: film ruchu suwaka (klatki), pełny przebieg w obu przeglądarkach, krok 8 (osie bez wzorca), wymuszone kolory Windows (B10), bramka „Oddanie” dla wszystkich wzorców (drugi krytyk, dist, osiem błędów celowych, budżet), fazy 4–7.
+- Repozytorium nie ma formatera: `prettier` bez ustawień zepsuł raz styl 28 plików; nigdy więcej na plikach repozytorium.
+- W TOKU u mnie, gdy wykonawcy pracują: przebieg na zbudowanej paczce (`HARNESS_FROM=dist`, `next build`), wymuszone kolory Windows (B10) w filarze barwy, przygotowanie krytyków dla bramki „Oddanie”.
+- NOT STARTED: pełny przebieg w obu przeglądarkach po dołączeniu `feat/contract`, bramka „Oddanie” dla wszystkich wzorców (dwóch krytyków, dist, osiem błędów celowych, budżet), fazy 4–7. Elementy, które robią już wykonawcy kroku 8, wypadają z paczek P1–P17.
 - Nieobejrzane: dotyk, od prawej w obrazach, `aside` suwaka od progu `medium`, podmenu na 390 px, film wsuwania wartości w Select (`{S}/frames.mjs` pada na animacji przewijania z nieskończonym czasem: trzeba ją pominąć), tooltip w `sm`, `lg`, `xl`.
 
-## Decyzje podjęte przy budowie (do `8cff52e` są w `docs/decisions/log.md`; te niżej trzeba tam dopisać)
+## Decyzje podjęte przy budowie (wszystkie są już w `docs/decisions/log.md`; tu tylko przypomnienie)
 
 - Krok 4: znak z napisem to `box` z `look="bare"` i `lines="many"` jako `<label>`, a sam znak nosi rolę i fokus; nazwę daje zawsze `aria-labelledby`, bo w Field Base UI podpisuje każdy znak nazwą pola; wyłączenie z grupy i z Field niesie `OffScope`, z którego mają czytać też kontrolki spoza Base UI (Slider, Date field, Dropzone); kciuk Switcha to `Pill look="knob"` między dwoma miejscami; tor Switcha zmienia kolor od razu; ptaszek odsłania `clip-path`.
 - Pudełko z własną mniejszą wysokością (`inner`, `line`, `tall`) ma rolę `caption`; `cell` ma `label`.
@@ -121,6 +122,6 @@ Kolejność nakazana przez właściciela: specyfikacja → obalanie → plan →
 
 ## Następny krok
 
-1. Dokończyć styl dwóch plików, zrobić cztery punkty „przed commitem”, puścić strażników i testy suwaka, zacommitować: `feat(component): add slider and progress on one bar`, osobno poprawki list i zawijania. Dać znać `ab96…`, że commit jest.
+1. Zbudowana paczka i `next build` na dzisiejszych wzorcach, wymuszone kolory (B10), krytycy wyglądu i zachowania dla 28 elementów.
 2. Dołączyć `feat/contract`, pełny przebieg w obu przeglądarkach w tle, naprawa prawdziwych błędów w klockach.
-3. Krok 8 planu (osie, których nie pokazał żaden wzorzec: lista w `LATER`), bramka „Oddanie”, potem pilot Listbox i paczki P1–P17.
+3. Odebrać cztery zlecenia kroku 8, potem bramka „Oddanie”, pilot Listbox i reszta paczek P1–P17 (bez elementów zrobionych w kroku 8).
