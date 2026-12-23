@@ -1,11 +1,11 @@
 ---
 kind: session
 status: in-progress
-updated: 2026-12-23T07:19:01Z
+updated: 2026-12-23T07:37:08Z
 transcript: C:/Users/MattyMroz/.claude/projects/c--Users-MattyMroz-Desktop-PROJECTS-tessera/830dd584-267c-4e2e-827d-0940b9bed8c1.jsonl
 ---
 
-# Punkt wznowienia: budowa nowej Tessery, faza 3, kroki 1–5 zbudowane, teraz krok 6 (Menu, Select)
+# Punkt wznowienia: budowa nowej Tessery, faza 3, kroki 1–6 zbudowane, teraz krok 7 (Slider, Progress)
 
 Zastępuje wszystkie wcześniejsze zapisy, także `2026-12-23-0629-library-fields.md` i te z `{G}/docs/session-logs/`, które wskazuje hook po kompaktowaniu; czyta się tylko ten.
 
@@ -45,6 +45,7 @@ Kolejność nakazana przez właściciela: specyfikacja → obalanie → plan →
 - `a8f803c`: Tooltip. `behavior/tip/` (`find-tip`: jawny `data-tip`, ucięty napis, nazwa kontrolki z samą ikoną; `tip-clock`: czekanie, ciepło, postój; `follow-tips`: wskaźnik, klawisze, Escape przed oknem, przewijanie; `hold-touch`; `watch-anchor`), `behavior/sliding/ride.ts` (lot całej kapsuły z miękkimi brzegami), klocek `swap` (`longest`, `flow`, `align`), `layer place="tip"`, podłoże `data-ground="ink"` w filarach (kolory rzeczy w pełnym pudełku), jeden `SharedTooltip` w Tesserze. Filmy i obrazy: `{G}/tmp/build/tooltip/{first,long,short}.png`.
 - `e347e9f`: `watchRemovedFocus` w Tesserze (O5 dla każdej grupy i toru), pierścień `inside` rysuje komórka, `[data-block][hidden]`.
 - `c809fa2`: dołączone testy przekrojowe `states`, `hits`, `focus`, `axe` (`feat/contract` do `54723be`).
+- `7512845`: Menu (podmenu, znaki, grupy, skróty) i Select na nowych klockach `row` i `split`. Stany (hover, wybór, wciśnięcie, wyłączenie, ton) mają jeden zapis w `cell.css` dla `box` i `row`, dlatego `cell.css` stoi w `tessera.css` po `box.css` i `row.css`. `behavior/anchor.ts` (odległości okienka z filaru), `behavior/submenu/` (droga po skosie), `components/select/select-drive.ts` (tekst na tekście), `layer place="over"`. Obrazy: `{G}/tmp/build/lists/{rows,menu,select,select-sizes}.png`.
 
 ## Głos użytkownika
 
@@ -69,7 +70,7 @@ Kolejność nakazana przez właściciela: specyfikacja → obalanie → plan →
 ## Stan pracy
 
 - DONE: faza 0; filary; klocki `cell, box, ring, mark (check, dash, dot, icon, spinner; frame), text (bez waiting, language), group, track (bez more), pill (hover, chosen, raised, full, knob), view (bez snap, count), surface (bez bar, corner, joined, cut), message, layer (anchor, tip, center), field, media (photo, fallback, over, pile, cut), swap`; elementy Button, Text, Heading, Link, Icon, Spinner, Group, Tessera, Toggle group, Card, Alert, Dialog, Input, Field, Inline edit, Checkbox, Radio, Switch, Badge, Tag, Kbd, Avatar, Tooltip. Lista braków osi stoi w `LATER` w `test/guards/block-axes.test.ts`.
-- W TOKU: krok 6, Menu i Select. Przeczytane: wzory Menu, lista starych testów, stary `menu.tsx`. Do zbudowania: klocki `row` (cell na całą szerokość, `toggle`, `description`, `actions`, `panel`, `tone`, `level`, `lines`, `head`, …), `split` (`axis`, `label`), `behavior/anchor.ts` (T10), prowadzenie podmenu (`behavior/submenu`), potem Menu z grupami, znakami, podmenu i skrótami, Select z kotwicą „tekst na tekście” i `swap flow="slide"`.
+- Krok 6 zbudowany i obejrzany w `sm`, `md`, `lg`, obu trybach: Menu, Select, klocki `row` (bez `toggle`, `actions`, `panel`, `branches`, `column`, `level`, `columns`, `numeric`, `head`) i `split` (bez `grip`, `drag`). Nieobejrzane: film wsuwania wartości w Select (`{S}/frames.mjs` pada na animacji przewijania z nieskończonym czasem: trzeba ją pominąć), podmenu na 390 px i na dotyku.
 - NOT STARTED: krok 7 (Slider, Progress: klocek `bar`, ciągnięcie), krok 8 (osie bez wzorca), wymuszone kolory Windows (B10, reguła dla wszystkich klocków naraz), bramka „Oddanie” dla wszystkich wzorców (drugi krytyk, dist, osiem błędów celowych, budżet), fazy 4–7.
 - Nieobejrzane: dotyk, od prawej, znaki w innych stopniach i rogach, tooltip w `sm`, `lg`, `xl`, na dotyku i z tekstem w kilku liniach.
 
@@ -80,13 +81,21 @@ Kolejność nakazana przez właściciela: specyfikacja → obalanie → plan →
 - Tooltip ma własny silnik (`behavior/tip`), a Base UI daje mu tylko portal, położenie i przejścia, bo Base UI wymaga zarejestrowanego wyzwalacza (ucięty napis go nie ma), skacze między wyzwalaczami i przy każdym stawia nasłuchy. Kontrolka z samą ikoną pokazuje swoją nazwę bez pisania `Tooltip`. Dymek ma `pointer-events: none`, a stoi, dopóki kursor jest nad nim. Ucięty napis stoi nad rzeczą, żeby nie zakryć następnego wiersza. Lot tylko w tej samej grupie albo torze; obcy dostaje dymek od razu na miejscu.
 - W locie zamienia się cała treść naraz (`swap`), tło rysuje ruszająca się ramka, a brzegi gasną miękko gradientem w kolorze kapsuły, którego krycie jest zerowe na początku i na końcu, więc nic nie mruga przy lądowaniu.
 - Rzecz w pełnym pudełku (`solid`) stoi na podłożu `ink`: filary podają tam tusz, cichy, krawędź i kroki z przeciwnego trybu, więc Kbd i Badge w pełnym batonie są czytelne.
-- `minus` 150 % i 125 %: stałe w pikselach (`slack`) też są zaokrąglone do piksela ekranu, bo test liczb wymaga tego od każdej długości.
+- Kolumny listy (znak, napis, koniec) robi `subgrid`: wszystkie napisy stoją na jednej linii bez liczenia ikon w skrypcie, także w grupach.
+- Lista wystaje poza linię treści o S, gdy stoi w kolumnie (`--ts-place-line`), a w rzędzie nie, bo sąsiednie listy zaszłyby na siebie.
+- Wybór w wierszu ma tło tylko z `<Pill look="chosen" />` (`--ts-place-chosen` bez wartości daje brak tła); w Menu i Select zostaje sam znak.
+- Jadące podświetlenie bierze ton rzeczy, do której leci (`data-tone` na `pill`), więc czerwony wiersz ma czerwony hover także w locie.
+- Podmenu prowadzi własny nasłuch (`behavior/submenu`), bo trójkąt Base UI zamyka po czasie i blokuje wiersze; w drodze do podmenu zdarzenia myszy nie docierają do wierszy pod kursorem. Podmenu zaczyna się na końcu wiersza, więc zachodzi na menu o `inset`, a podświetlenie wiersza widać całe.
+- Lista Select leży tekstem na tekście, a gdy się nie mieści albo jest dotyk, stoi `near` pod polem, tekst pod tekstem.
+- Skala 125 i 150 %: stałe w pikselach (`slack`) też są zaokrąglone do piksela ekranu, bo test liczb wymaga tego od każdej długości.
 
 ## Weryfikacja
 
 - `bun run typecheck` -> 0; `bunx eslint src test` -> 0; `bunx vitest run --maxWorkers=6` -> 488 passed (po `1687df9` strażnicy 149 passed).
 - `bunx playwright test src/components/tooltip src/behavior/tip src/components/tessera src/behavior/focus-after-removal.spec.ts src/components/tag` -> 52 passed, 2 failed (jeden test miał za mało miejsca u góry, poprawiony i zielony) w Chromium i WebKit.
-- `numbers`: 432 z 433 komórek przeczytanych przed poprawką wiersza `word`; po poprawce wynik jest w `full-1.log`.
+- `numbers`: 433 z 433 komórek przeczytanych.
+- `bunx playwright test src/components/menu src/components/select` -> 32 passed (Chromium i WebKit); strażnicy 149 passed.
+- Pełny przebieg w przeglądarkach zatrzymałem w połowie, bo zmieniałem klocki: puścić po kroku 7.
 - Nie uruchomiono: przebieg na `HARNESS_FROM=dist` i `next build` po polach, znakach i tooltipie, Firefox, prawdziwy dotyk, `bun run perf`.
 
 ## Ślepe uliczki
@@ -109,6 +118,6 @@ Kolejność nakazana przez właściciela: specyfikacja → obalanie → plan →
 
 ## Następny krok
 
-1. Krok 6: klocki `row` i `split`, `behavior/anchor` i podmenu, potem Menu i Select z `demo`, `doc`, `spec`, obrazami w obu trybach i filmem slidingu. Najpierw przejrzeć próby `{G}/tmp/build/worker-3/src/{blocks/row,blocks/split,behavior,components/menu,components/select}`.
-2. Odebrać `full-1.log` (`tail`), naprawić prawdziwe błędy.
-3. Krok 7 (Slider, Progress), krok 8, bramka „Oddanie”, potem pilot Listbox i paczki P1–P17.
+1. Krok 7: klocek `bar` (rail i well, `from`, `to`, `parts`, `grips`, `unknown`, `grip`, `dots`, `inside`, ring), potem Slider (tor H, wypukły kafelek z kreską, nazwa nad torem, wartość wpisywana dwuklikiem i ciągnięta) i Progress (odcinki i ciągły). Wzory: `docs/research/patterns.md`, `#### Slider`, `#### Progress`; zachowania: `behavior/{drag,range,hold}.ts`; wymagania właściciela o Sliderze: `docs/decisions/e3-choices.md`, „Slider: wymagania właściciela” i następne sekcje.
+2. Pełny przebieg testów w obu przeglądarkach, naprawa prawdziwych błędów.
+3. Krok 8, bramka „Oddanie”, potem pilot Listbox i paczki P1–P17.
