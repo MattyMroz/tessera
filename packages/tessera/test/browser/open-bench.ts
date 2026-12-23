@@ -10,6 +10,7 @@ export type Setting = {
   readonly island?: 'ltr' | 'rtl'
   readonly plain?: 'yes'
   readonly mode?: 'light' | 'dark'
+  readonly motion?: 'on' | 'off'
 }
 
 export async function openBench(page: Page, of: string, setting: Setting = {}): Promise<void> {

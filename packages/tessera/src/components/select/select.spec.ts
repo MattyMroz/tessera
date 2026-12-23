@@ -5,6 +5,10 @@ function field(page: Page, name: string): Locator {
   return page.getByRole('combobox', { name })
 }
 
+function layer(page: Page): Locator {
+  return page.locator("[data-block='layer']").filter({ has: page.getByRole('listbox') })
+}
+
 async function middleOf(words: Locator): Promise<{ readonly left: number; readonly middle: number }> {
   return words.evaluate((element) => {
     const { left, top, bottom } = element.getBoundingClientRect()
@@ -22,7 +26,7 @@ test('lays the chosen words on the words of the field and covers the field', asy
   const after = await middleOf(chosen.locator("[data-slot='label']"))
   expect(after.middle).toBeCloseTo(before.middle, 0)
   expect(after.left).toBeCloseTo(before.left, 0)
-  const [box, list] = await Promise.all([language.boundingBox(), page.locator("[data-block='layer']").boundingBox()])
+  const [box, list] = await Promise.all([language.boundingBox(), layer(page).boundingBox()])
   if (!box || !list) throw new Error('Nothing to measure')
   expect(list.x).toBeLessThan(box.x)
   expect(list.x + list.width).toBeGreaterThan(box.x + box.width)
@@ -33,7 +37,7 @@ test('opens under the field when nothing is chosen, with the words under the wor
   const font = field(page, 'Font')
   const before = await middleOf(font.locator("[data-part='shown']"))
   await font.click()
-  const [box, list] = await Promise.all([font.boundingBox(), page.locator("[data-block='layer']").boundingBox()])
+  const [box, list] = await Promise.all([font.boundingBox(), layer(page).boundingBox()])
   if (!box || !list) throw new Error('Nothing to measure')
   expect(list.y - box.y - box.height).toBeCloseTo(8, 0)
   expect((await middleOf(page.getByRole('option', { name: 'Anime Ace' }).locator("[data-slot='label']"))).left).toBeCloseTo(before.left, 0)
@@ -71,7 +75,7 @@ test('a long list shows the chosen item and stays in the window', async ({ page 
   await open(page, 'select/Long')
   await field(page, 'City').click()
   await expect(page.getByRole('option', { name: 'City 60' })).toBeInViewport()
-  const list = await page.locator("[data-block='layer']").boundingBox()
+  const list = await layer(page).boundingBox()
   expect(list && list.y >= 7.5 && list.y + list.height <= 412.5).toBe(true)
 })
 

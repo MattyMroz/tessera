@@ -1,0 +1,84 @@
+'use client'
+
+import type { MouseEvent, ReactNode } from 'react'
+import { comesFromControl } from '../../behavior/inner-controls'
+import { markOpenRow, unmarkOpenRow } from '../../behavior/open-row'
+import { flag, isFilled } from '../../blocks/cell/native'
+import { Group } from '../../blocks/group/group'
+import { Pill } from '../../blocks/pill/pill'
+import { Row, ROW_MAIN, RowColumn, RowEmpty, RowGroup } from '../../blocks/row/row'
+import { Text } from '../../blocks/text/text'
+import { Checkbox } from '../checkbox/checkbox'
+import type { TableColumn, TableItem } from './table-columns'
+import type { Marks } from './table-order'
+
+type Shared<Item extends TableItem> = {
+  readonly columns: readonly TableColumn<Item>[]
+  readonly marks: Marks
+  readonly chooseLabel: ((item: Item) => string) | undefined
+  readonly actions: ((item: Item) => ReactNode) | undefined
+  readonly onSelect: ((item: Item) => void) | undefined
+}
+
+type TableBodyProps<Item extends TableItem> = Shared<Item> & { readonly rows: readonly Item[]; readonly empty: ReactNode }
+
+export function TableBody<Item extends TableItem>({ rows, empty, ...shared }: TableBodyProps<Item>) {
+  return (
+    <RowGroup role="rowgroup">
+      <Pill look="chosen" />
+      <Pill look="hover" />
+      {rows.map((item) => (
+        <Line key={item.id} item={item} {...shared} />
+      ))}
+      {rows.length === 0 && isFilled(empty) && (
+        <RowEmpty role="row">
+          <Text as="div" role="cell" quiet>
+            {empty}
+          </Text>
+        </RowEmpty>
+      )}
+    </RowGroup>
+  )
+}
+
+type LineProps<Item extends TableItem> = Shared<Item> & { readonly item: Item }
+
+function Line<Item extends TableItem>({ item, columns, marks, chooseLabel, actions, onSelect }: LineProps<Item>) {
+  const isChosen = marks.chosen.has(item.id)
+  const own = actions?.(item)
+  const choose = chooseLabel && ((isOn: boolean): void => marks.choose([item.id], isOn))
+  const press = (event: MouseEvent<HTMLElement>): void => {
+    if (!comesFromControl(event)) choose?.(!isChosen)
+  }
+  return (
+    <Row
+      role="row"
+      data-press={flag(onSelect !== undefined || choose !== undefined)}
+      data-chosen={flag(isChosen)}
+      actions={isFilled(own) && <Group role="cell">{own}</Group>}
+      onClick={press}
+      onFocus={markOpenRow}
+      onBlur={unmarkOpenRow}
+      column={
+        <>
+          {chooseLabel && (
+            <RowColumn role="cell">
+              <Checkbox label={chooseLabel(item)} checked={isChosen} onCheckedChange={choose} />
+            </RowColumn>
+          )}
+          {columns.map(({ id, cell, numeric }, index) => (
+            <RowColumn key={id} role={index === 0 ? 'rowheader' : 'cell'} numeric={numeric}>
+              {index === 0 && onSelect ? (
+                <button {...ROW_MAIN} type="button" onClick={() => onSelect(item)}>
+                  {cell(item)}
+                </button>
+              ) : (
+                cell(item)
+              )}
+            </RowColumn>
+          ))}
+        </>
+      }
+    />
+  )
+}

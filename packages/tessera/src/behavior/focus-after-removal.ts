@@ -5,7 +5,7 @@ import { DISABLED } from './things'
 
 const LED_BY_KEYS = ':focus-visible'
 
-const waysBack = new WeakMap<Document, () => HTMLElement | undefined>()
+const openersOf = new WeakMap<Document, () => Step | undefined>()
 
 export const watchRemovedFocus = sharePageWatch((page: Document) => {
   const listening = new AbortController()
@@ -48,18 +48,27 @@ export const watchRemovedFocus = sharePageWatch((page: Document) => {
   const paths = watchPaths(() => (focused?.element.isConnected === false ? passOn() : paths.follow(trail())))
 
   page.addEventListener('focusin', ({ target }) => enter(target), { capture: true, signal: listening.signal })
-  page.addEventListener('focusout', () => queueMicrotask(forgetIfLeft), { capture: true, signal: listening.signal })
-  waysBack.set(page, () => findHeirOf(openers.findLast(isInSight)))
+  page.addEventListener('focusout', ({ relatedTarget }) => relatedTarget ?? queueMicrotask(forgetIfLeft), { capture: true, signal: listening.signal })
+  openersOf.set(page, () => openers.findLast(isInSight))
   enter(page.activeElement)
   return () => {
     listening.abort()
     paths.stop()
-    waysBack.delete(page)
+    openersOf.delete(page)
   }
 })
 
 export function findWayBack(page: Document): HTMLElement | undefined {
-  return waysBack.get(page)?.()
+  const opener = openersOf.get(page)?.()
+  if (!opener || opener.element.isConnected) return undefined
+  const [heir] = listHeirs(opener)
+  return heir
+}
+
+export function returnFocus(page: Document): void {
+  const opener = openersOf.get(page)?.()
+  if (opener?.element instanceof HTMLElement && opener.element.isConnected) takeFocus(opener.element)
+  else if (opener) focusHeir(opener)
 }
 
 export function findHeir<Thing>(before: readonly Thing[], now: readonly Thing[], gone: Thing): Thing | undefined {
@@ -76,17 +85,13 @@ function isAmong(trail: readonly Step[], active: Element | null): boolean {
   return trail.some(({ element }) => element === active)
 }
 
-function findHeirOf(opener: Step | undefined): HTMLElement | undefined {
-  if (!opener || opener.element.isConnected) return undefined
-  const [heir] = listHeirs(opener)
-  return heir
+function focusHeir(step: Step): void {
+  for (const control of listHeirs(step)) if (takeFocus(control)) return
 }
 
-function focusHeir(step: Step): void {
-  for (const control of listHeirs(step)) {
-    control.focus({ preventScroll: true })
-    if (control !== control.ownerDocument.activeElement) continue
-    if (control.matches(LED_BY_KEYS)) control.scrollIntoView({ block: 'nearest', inline: 'nearest' })
-    return
-  }
+function takeFocus(control: HTMLElement): boolean {
+  control.focus({ preventScroll: true })
+  const isTaken = control === control.ownerDocument.activeElement
+  if (isTaken && control.matches(LED_BY_KEYS)) control.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  return isTaken
 }

@@ -20,7 +20,7 @@ export default defineConfig({
       includeSubpathExports: true,
       entry: [
         ...PUBLISHED,
-        'src/{theme/*.ts,eslint/index.ts,tessera.css}!',
+        'src/{theme/*.ts,eslint/index.ts,mcp/serve.ts,tessera.css}!',
         'src/**/*.{demo.tsx,doc.ts}',
         'test/browser/{*.tsx,sheet.ts,behavior/*.scene.tsx}',
       ],

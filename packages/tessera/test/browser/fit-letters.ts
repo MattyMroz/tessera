@@ -95,11 +95,13 @@ function measureLetters(labels: readonly Element[]): Letter[] {
     const cell = label.closest("[data-block='cell']")
     const host = (cell ?? label).getBoundingClientRect()
     const edge = cell ? 2 : 0
-    const end = isInput ? left + Number.parseFloat(getComputedStyle(label).fontSize) / 2 : right
+    const { fontSize, direction } = getComputedStyle(label)
+    const letter = isInput ? Number.parseFloat(fontSize) / 2 : right - left
+    const start = direction === 'rtl' ? right - letter : left
     const [above, below] = [Math.max(top, host.top + edge), Math.min(bottom, host.bottom - edge)]
     const heights = [above - SHADOW, above, (above + below) / 2, below, below + SHADOW]
-    const layers = heights.flatMap((height) => document.elementFromPoint((left + end) / 2, height)?.closest(LAYER) ?? [])
+    const layers = heights.flatMap((height) => document.elementFromPoint(start + letter / 2, height)?.closest(LAYER) ?? [])
     const isHidden = layers.some((layer) => layer !== label.closest(LAYER)) || (!isInput && !text)
-    return { left: left + scrollX, right: end + scrollX, top: above + scrollY, bottom: below + scrollY, middle: (host.top + host.bottom) / 2 + scrollY, isHidden }
+    return { left: start + scrollX, right: start + letter + scrollX, top: above + scrollY, bottom: below + scrollY, middle: (host.top + host.bottom) / 2 + scrollY, isHidden }
   })
 }

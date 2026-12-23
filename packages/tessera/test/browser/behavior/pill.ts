@@ -4,7 +4,7 @@ export type Drawn = { readonly x: number; readonly y: number; readonly width: nu
 
 export async function freezeAt(page: Page, time: number): Promise<number> {
   return page.evaluate((moment) => {
-    const runs = document.getAnimations()
+    const runs = document.getAnimations().filter(({ timeline }) => timeline === document.timeline)
     for (const run of runs) {
       run.pause()
       run.currentTime = moment
@@ -15,7 +15,11 @@ export async function freezeAt(page: Page, time: number): Promise<number> {
 
 export async function finishAll(page: Page): Promise<void> {
   await page.evaluate(async () => {
-    for (const run of document.getAnimations()) run.finish()
+    const runs = document.getAnimations().filter(({ timeline }) => timeline === document.timeline)
+    for (const run of runs) {
+      if (run.effect?.getComputedTiming().endTime === Infinity) run.cancel()
+      else run.finish()
+    }
     for (let frame = 0; frame < 3; frame += 1) await new Promise((resolve) => requestAnimationFrame(resolve))
   })
 }

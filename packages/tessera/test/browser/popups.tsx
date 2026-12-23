@@ -8,13 +8,17 @@ import { Field } from '@mattymroz/tessera/field'
 import { Group } from '@mattymroz/tessera/group'
 import { Input } from '@mattymroz/tessera/input'
 import { Menu, MenuItem } from '@mattymroz/tessera/menu'
+import { Popover } from '@mattymroz/tessera/popover'
 import { Select } from '@mattymroz/tessera/select'
+import { Sheet } from '@mattymroz/tessera/sheet'
 import { Slider } from '@mattymroz/tessera/slider'
 import { Text } from '@mattymroz/tessera/text'
 import { Tooltip } from '@mattymroz/tessera/tooltip'
 import Ellipsis from 'lucide-react/icons/ellipsis'
 import X from 'lucide-react/icons/x'
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
+
+const WINDOWS = Object.entries({ dialog: Dialog, sheet: Sheet, popover: Popover })
 
 const LANGUAGES = [{ id: 'en', title: 'English' }]
 
@@ -62,20 +66,22 @@ export function InField() {
   }
   return (
     <Group axis="column">
-      <Field label="Author" name="author" hint="Everybody sees it." error="It is wrong." validate={check}>
-        <Input
-          defaultValue="Ada"
-          end={
-            <Dialog trigger={<Button variant="ghost">New</Button>} title="New author" closeLabel="Close">
-              <Input label="Name" name="name" />
-              <Slider label="Age" />
-              <Field label="City">
-                <Input />
-              </Field>
-            </Dialog>
-          }
-        />
-      </Field>
+      {WINDOWS.map(([kind, Window]) => (
+        <Field key={kind} label={`Author from a ${kind}`} name={kind} hint="Everybody sees it." error="It is wrong." validate={check}>
+          <Input
+            defaultValue="Ada"
+            end={
+              <Window trigger={<Button variant="ghost">{`New in a ${kind}`}</Button>} title="New author" closeLabel="Close">
+                <Input label="Name" name="name" />
+                <Slider label="Age" />
+                <Field label="City">
+                  <Input />
+                </Field>
+              </Window>
+            }
+          />
+        </Field>
+      ))}
       <Text>{`Checked: ${checked.join(', ')}.`}</Text>
     </Group>
   )
@@ -89,28 +95,32 @@ export function InForm() {
   }
   return (
     <Group as="form" axis="column" onSubmit={tell('page')} onReset={tell('page brought back')}>
-      <Dialog
-        trigger={<Button>Invite</Button>}
-        title="Invite"
-        closeLabel="Close"
-        onSubmit={tell('window')}
-        actions={
-          <>
-            <Button variant="ghost" type="reset">
-              Clear
-            </Button>
-            <Button type="submit">Send</Button>
-          </>
-        }
-      >
-        <Input label="Name" defaultValue="Ada" />
-      </Dialog>
-      <Dialog trigger={<Button>Read the rules</Button>} title="Rules" closeLabel="Close">
-        {RULES.map((rule) => (
-          <Text key={rule}>{rule}</Text>
-        ))}
-        <Checkbox>I have read them</Checkbox>
-      </Dialog>
+      {WINDOWS.map(([kind, Window]) => (
+        <Group key={kind}>
+          <Window
+            trigger={<Button>{`Invite in a ${kind}`}</Button>}
+            title="Invite"
+            closeLabel="Close"
+            onSubmit={tell('window')}
+            actions={
+              <>
+                <Button variant="ghost" type="reset">
+                  Clear
+                </Button>
+                <Button type="submit">Send</Button>
+              </>
+            }
+          >
+            <Input label="Name" defaultValue="Ada" />
+          </Window>
+          <Window trigger={<Button>{`Read the rules in a ${kind}`}</Button>} title="Rules" closeLabel="Close">
+            {RULES.map((rule) => (
+              <Text key={rule}>{rule}</Text>
+            ))}
+            <Checkbox>I have read them</Checkbox>
+          </Window>
+        </Group>
+      ))}
       <Text>{`Sent: ${sent.join(', ')}.`}</Text>
     </Group>
   )

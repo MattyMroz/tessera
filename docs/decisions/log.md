@@ -10,6 +10,7 @@ Decyzje techniczne, których powodu nie wyraża kod. Zasady biblioteki stoją w 
 - **Strona testowa bez Next.** Jeden mały serwer Buna składa wszystkie przykłady ze źródeł w pół sekundy; 152 testy w dwóch przeglądarkach trwają 18 s, a stara droga czekała na budowę 38 s przed pierwszym testem. Next sprawdza jeden test: każda strona się otwiera.
 - **Skala ekranu w testach** idzie przez `--force-device-scale-factor` i `viewport: null`, bo `deviceScaleFactor` w Playwright liczy układ przy 100 % i tylko powiększa obraz.
 - **Tailwind znika z demo i z wymaganych zależności.** Odstępy i układ robi klocek `group`, więc klasy układu nie mają już zadania.
+- **Serwer MCP (`tessera-mcp`) jest własny i nie ma zależności.** Oficjalny pakiet ściągałby do każdej aplikacji 95 paczek dla trzech narzędzi, które czytają pliki. Rozumie obie epoki protokołu: `initialize` (2025) i wersję w każdym żądaniu (2026-07-28). Dowód: oficjalne klienty `sdk` 1.30.0 i `client` 2.6.0 w trybach domyślnym, `auto`, `legacy` i przypiętym do 2026-07-28 wywołały wszystkie narzędzia na zbudowanej paczce.
 
 ### Filary
 
