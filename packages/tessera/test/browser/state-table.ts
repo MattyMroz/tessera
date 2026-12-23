@@ -16,7 +16,7 @@ const STEP = /^krok (\d)(?:, kryjący)?$/
 const RAISED = /^`raised`(?: i krok (\d))?$/
 const FIELD_STAYS = ', pole bez zmian'
 const FULL = { solidOnInk: 'pełny tusz', solidWithWhite: 'z białym napisem', solidWithDark: 'z ciemnym napisem' } as const
-const ROW_OF_LOOK: Readonly<Record<string, string>> = { ghost: '`ghost`', soft: '`soft`', raised: '`raised`', field: 'pole', tile: 'kafelek w szarym torze' }
+const ROW_OF_LOOK: Readonly<Record<string, string>> = { ghost: '`ghost`', soft: '`soft`', raised: '`raised`', field: 'pole', tile: 'kafelek w szarym torze', mark: 'pusty znak', switch: 'tor wyłączonego Switcha' }
 const SHARES: Readonly<Record<State, string>> = { rest: '0%', hover: 'var(--ts-state-full-hover)', press: 'var(--ts-state-full-press)', chosen: '0%' }
 
 const PAINTS: Readonly<Record<string, (state: State) => Paint>> = {

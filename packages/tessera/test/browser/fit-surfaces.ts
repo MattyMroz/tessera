@@ -61,14 +61,15 @@ function measureSurfaces(surfaces: readonly Element[]): Surface[] {
     const texts = [...thing.querySelectorAll("[data-block='text']")].filter((text) => !text.parentElement?.closest("[data-block='text'], [data-block='box']"))
     const text = thing.matches("[data-block='text']") ? thing : thing.matches("[data-block='message']") && !(isLast && thing.querySelector("[data-slot='actions']")) ? texts.at(isLast ? -1 : 0) : undefined
     if (!text) return thing.getBoundingClientRect()
-    const input = text.querySelector(":scope > [data-slot='input']")?.getBoundingClientRect()
+    const isTyped = text.querySelector(":scope > [data-slot='input']") !== null
+    const line = text.getBoundingClientRect()
     const letter = document.createElement('i')
-    letter.style.cssText = `display: inline-block; block-size: 1cap; position: ${input ? 'absolute' : 'static'}`
+    letter.style.cssText = `display: inline-block; block-size: 1cap; position: ${isTyped ? 'absolute' : 'static'}`
     text.insertBefore(letter, isLast ? null : text.firstChild)
     const { top, bottom, height } = letter.getBoundingClientRect()
     letter.remove()
-    if (!input) return { top, bottom }
-    const middle = (input.top + input.bottom) / 2
+    if (!isTyped) return { top, bottom }
+    const middle = (line.top + line.bottom) / 2
     return { top: middle - height / 2, bottom: middle + height / 2 }
   }
   return surfaces.flatMap((surface) => {

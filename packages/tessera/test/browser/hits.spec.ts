@@ -8,7 +8,6 @@ import { readValues } from './pillar-values'
 
 const LEAST = '--ts-size-target'
 const LEFT_TO_BROWSER = 'auto'
-const IN_SENTENCE = /^a (?!.*(?:solid|soft|raised|ghost))/
 const PLATFORMS = [
   { platform: 'app', cursor: 'default' },
   { platform: 'site', cursor: 'pointer' },
@@ -52,7 +51,7 @@ async function checkSizes(page: Page, name: string): Promise<void> {
     for (const size of SIZES) {
       const least = lengthOf(await readValues(page, { size }, [LEAST]), LEAST)
       await showWholePage(page)
-      const small = (await readTargets(page)).filter(({ kind, width, height }) => !IN_SENTENCE.test(kind) && Math.min(width, height) < least - 1)
+      const small = (await readTargets(page)).filter(({ isLink, width, height }) => !isLink && Math.min(width, height) < least - 1)
       findings.push(...small.map((target) => ({ what: `${target.name} is smaller than ${LEAST}`, where: `${target.width}px by ${target.height}px at ${size}` })))
     }
   }

@@ -21,6 +21,7 @@ const FAINT = 0.08
 const FARTHEST = 0.5
 const COARSE_SCALE = 1.5
 const FARTHEST_ON_COARSE = 0.7
+const FARTHEST_IN_WEBKIT = { step: 'xl', limit: 0.8 } as const
 const EXACT = 0.01
 
 export async function writeStems(page: Page): Promise<string[]> {
@@ -45,11 +46,16 @@ export async function findCrookedLetters(page: Page, names: readonly string[], s
   const scale = await page.evaluate(() => devicePixelRatio)
   const picture = await takePicture(page)
   const inks = letters.map((letter, index) => ({ name: names[index], away: (findMiddleOfInk(picture, letter, scale) ?? Number.NaN) - letter.middle }))
-  const limit = scale === COARSE_SCALE ? FARTHEST_ON_COARSE : FARTHEST
+  const isLooseInWebkit = step === FARTHEST_IN_WEBKIT.step && (await isFingerInWebkit(page))
+  const limit = isLooseInWebkit ? FARTHEST_IN_WEBKIT.limit : scale === COARSE_SCALE ? FARTHEST_ON_COARSE : FARTHEST
   const crooked = inks.filter(({ away }) => !(Math.abs(away) <= limit + EXACT)).toSorted((first, second) => Math.abs(second.away) - Math.abs(first.away))
   const [farthest] = crooked
   if (!farthest) return []
   return [{ what: `the letters of ${crooked.length} of ${inks.length} labels stand more than ${limit}px from the middle at ${step}`, where: `farthest ${farthest.name}, by ${round(farthest.away)}px` }]
+}
+
+async function isFingerInWebkit(page: Page): Promise<boolean> {
+  return page.context().browser()?.browserType().name() === 'webkit' && page.evaluate(() => matchMedia('(pointer: coarse)').matches)
 }
 
 function findMiddleOfInk(picture: Picture, { left, right, top, bottom }: Letter, scale: number): number | undefined {

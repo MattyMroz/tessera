@@ -17,7 +17,7 @@ type Watch = Window & {
   hits?: (number | undefined)[]
 }
 
-const TARGETS = [
+export const TARGETS = [
   'a[href]',
   'button',
   "input:not([aria-hidden='true'])",
@@ -29,9 +29,8 @@ export async function watchTargets(page: Page): Promise<void> {
   await page.evaluate((targets) => {
     const watch: Watch = window
     const ownerOf = (element: Element | null): Element | null => {
-      const own = element?.closest(targets)
-      const around = element?.closest("label, [data-block='box'], [data-block='text']")
-      return own ?? around?.querySelector(targets) ?? null
+      const own = element?.closest(targets) ?? element?.closest('label')?.querySelector(targets)
+      return own ?? element?.closest("[data-block='box'], [data-block='text']")?.querySelector("[data-slot='input']") ?? null
     }
     const hits: (number | undefined)[] = []
     Object.assign(watch, { ownerOf, hits })
@@ -74,7 +73,7 @@ function measureTargets(targets: readonly Element[]): Target[] {
   }
   return targets.map((target, index) => {
     const isTyped = target.matches('input, textarea')
-    const box = (isTyped ? target.closest("[data-block='box'], [data-block='text']") : null) ?? target
+    const box = target.closest(isTyped ? "[data-block='box'], [data-block='text']" : 'label') ?? target
     const { left, right, top, bottom } = box.getClientRects()[0] ?? new DOMRect()
     const center = [(left + right) / 2, (top + bottom) / 2] as const
     const isOff = target.matches(":disabled, [aria-disabled='true'], [data-disabled]") || ownerAt(...center) !== target
@@ -89,7 +88,7 @@ function measureTargets(targets: readonly Element[]): Target[] {
       index,
       name: `"${words}" in ${example}`,
       kind: [target.localName, read('data-look'), read('data-tone'), read('data-square') === '' && box.hasAttribute('data-square') ? 'square' : '', place].join(' '),
-      isLink: target.matches('a[href]'),
+      isLink: target.matches("a[data-block='text']"),
       isTyped,
       width: across,
       height: along,

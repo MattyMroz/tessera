@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test'
 import { ELEMENT_NAMES, pagesOf } from './demo-names'
 import { readLimits } from './limits'
 import { FINGER, MODES, openStill, withPage, type Axes } from './open'
-import { judgeDisabled, judgeLasting, judgeStates } from './state-judge'
+import { judgeDisabled, judgeLasting, judgeStates, judgeStill } from './state-judge'
 import { paintsOfRow, readStateRows } from './state-table'
 import { listThings, readThing, type Thing } from './state-things'
 
@@ -22,7 +22,8 @@ for (const name of ELEMENT_NAMES) {
         for (const thing of await openThings(page, demo, { mode })) {
           if (seen.has(thing.key) || thing.isBusy) continue
           seen.add(thing.key)
-          problems.push(...(thing.isDisabled ? await judgeDisabled(page, thing) : await judgeStates(page, thing, RULES)))
+          const judge = thing.isDisabled ? judgeDisabled : thing.isStill ? judgeStill : judgeStates
+          problems.push(...(await judge(page, thing, RULES)))
         }
         for await (const thing of repaintSolids(page, seen)) problems.push(...(await judgeStates(page, thing, RULES)))
       }
@@ -34,10 +35,10 @@ for (const name of ELEMENT_NAMES) {
     withPage(browser, FINGER, async (page) => {
       const problems: string[] = []
       for (const demo of pagesOf(name)) {
-        for (const { box, isDisabled, isBusy } of await openThings(page, demo, {})) {
+        for (const { box, handle, isDisabled, isBusy } of await openThings(page, demo, {})) {
           if (isDisabled || isBusy) continue
           if (!(await readThing(box))) await openStill(page, demo)
-          await box.tap()
+          await handle.tap()
           const thing = await readThing(box)
           if (thing && !thing.isBusy) problems.push(...(await judgeLasting(page, thing, RULES)))
         }

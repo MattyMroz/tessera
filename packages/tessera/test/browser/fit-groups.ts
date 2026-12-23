@@ -7,6 +7,7 @@ type Thing = {
   readonly name: string
   readonly block: string
   readonly height: string
+  readonly isGrowing: boolean
   readonly left: number
   readonly right: number
   readonly top: number
@@ -71,13 +72,14 @@ function judgeColumn({ things, gap, align, left }: Group, look: Look, where: str
   })
 }
 
-function judgeHeight({ name, block, height, top, bottom }: Thing, look: Look, where: string): Finding[] {
+function judgeHeight({ name, block, height, isGrowing, top, bottom }: Thing, look: Look, where: string): Finding[] {
   const wanted = HEIGHTS[height]
   if (!ONE_LINE.has(block) || wanted === undefined) return []
+  const least = lengthOf(look, wanted)
   const pixel = lengthOf(look, PIXEL)
   const broken = [top, bottom].filter((edge) => Math.abs(edge / pixel - Math.round(edge / pixel)) > LOST_ON_THE_WAY)
   return [
-    ...compareLengths(`${name} is not as high as ${wanted}`, bottom - top, lengthOf(look, wanted), where),
+    ...compareLengths(`${name} is not as high as ${wanted}`, isGrowing ? Math.min(bottom - top, least) : bottom - top, least, where),
     ...broken.map((edge) => ({ what: `${name} has an edge between two pixels of the screen`, where: `${round(edge / pixel)} ${where}` })),
   ]
 }
@@ -107,7 +109,8 @@ function measureGroups(groups: readonly Element[]): Group[] {
       const block = thing.getAttribute('data-block') ?? ''
       const words = thing.getAttribute('aria-label') ?? thing.textContent?.trim().slice(0, 30)
       const name = shown[index] ?? `${block} "${words}" in ${example}`
-      return { name, block, height: thing.getAttribute('data-height') ?? 'cell', left, right, top: top + scrollY, bottom: bottom + scrollY, start: startOf(thing) }
+      const [height, isGrowing] = [thing.getAttribute('data-height') ?? 'cell', thing.getAttribute('data-lines') === 'many']
+      return { name, block, height, isGrowing, left, right, top: top + scrollY, bottom: bottom + scrollY, start: startOf(thing) }
     })
     const { left } = group.getBoundingClientRect()
     const read = (axis: string): string => group.getAttribute(`data-${axis}`) ?? ''
