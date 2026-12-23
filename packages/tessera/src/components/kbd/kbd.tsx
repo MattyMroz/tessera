@@ -13,7 +13,7 @@ export type KbdProps = NativeProps<'kbd', KbdOwn>
 
 export function Kbd({ keys, ...rest }: KbdProps) {
   return (
-    <Group {...rest} {...BARE} as="kbd" gap="seam">
+    <Group dir="ltr" {...rest} {...BARE} as="kbd" gap="seam">
       {keys.map((key) => (
         <Box key={key} as="kbd" look="soft" height="line" shape="key" hug>
           {key}
