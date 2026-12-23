@@ -25,7 +25,7 @@ export const doc: ElementDoc = {
     },
   },
   examples: [
-    { demo: 'Opening', title: 'Rows that open', text: 'The whole row is the button of its first column. The app holds the order.' },
+    { demo: 'Opening', title: 'Rows that open', text: 'The whole row is the button of its first column, and the cross at its end works alone. The app holds the order.' },
     { demo: 'InPane', title: 'Titles that stay', text: 'In a pane that is lower than its rows the table scrolls, not the page.' },
     { demo: 'Extremes', title: 'Edges', text: 'A long name, a column half as wide, a table without rows and one cell.' },
   ],

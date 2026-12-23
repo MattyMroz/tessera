@@ -69,14 +69,22 @@ test('table chooses rows by the checkbox and by the row, and all of them over th
 test('table opens a row from any place on it, and tells the app its order', async ({ page }) => {
   await open(page, 'table/Opening')
   const { x, y, width } = await boxOf(rowOf(page, 'Orchard'))
-  await page.mouse.click(x + width - 4, y + 4)
+  await page.mouse.click(x + width / 2, y + 2)
   await expect(page.getByText('Opened: Orchard.')).toBeVisible()
-  await page.getByRole('button', { name: 'Harbour lights' }).press('Enter')
+  await page.getByRole('button', { name: 'Harbour lights', exact: true }).press('Enter')
   await expect(page.getByText('Opened: Harbour lights.')).toBeVisible()
   await titleOf(page, 'Chapters').getByRole('button').click()
   await expect(page.getByText('Order: as it came')).toBeVisible()
   await titleOf(page, 'Name').getByRole('button').click()
   await expect(page.getByText('Order: name, ascending')).toBeVisible()
+})
+
+test('table leaves the row closed when a control in it is pressed', async ({ page }) => {
+  await open(page, 'table/Opening')
+  await rowOf(page, 'Orchard').hover()
+  await page.getByRole('button', { name: 'Stop reading Orchard' }).click()
+  await expect(rowOf(page, 'Orchard')).toHaveCount(0)
+  await expect(page.getByText('Opened: nothing.')).toBeVisible()
 })
 
 test('table lights a row only when the row does something', async ({ page }) => {

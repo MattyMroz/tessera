@@ -11,6 +11,7 @@ import { Text } from '@mattymroz/tessera/text'
 import Ellipsis from 'lucide-react/icons/ellipsis'
 import ListEnd from 'lucide-react/icons/list-end'
 import Trash2 from 'lucide-react/icons/trash-2'
+import X from 'lucide-react/icons/x'
 import { useState } from 'react'
 
 type Series = { readonly id: string; readonly name: string; readonly state: keyof typeof STATES; readonly chapters: number; readonly size: number }
@@ -72,11 +73,23 @@ export function Preview() {
 }
 
 export function Opening() {
+  const [items, setItems] = useState(SERIES)
   const [sort, setSort] = useState<TableSort | null>({ column: 'chapters', direction: 'descending' })
   const [opened, setOpened] = useState('nothing')
   return (
     <Card title="Go on reading">
-      <Table label="Go on reading" columns={[NAME, CHAPTERS]} items={SERIES} sort={sort} onSortChange={setSort} onSelect={({ name }) => setOpened(name)} />
+      <Table
+        label="Go on reading"
+        columns={[NAME, CHAPTERS]}
+        items={items}
+        empty="You have read everything."
+        sort={sort}
+        onSortChange={setSort}
+        onSelect={({ name }) => setOpened(name)}
+        actions={({ id, name }) => (
+          <Button variant="ghost" icon={<X />} label={`Stop reading ${name}`} onClick={() => setItems(items.filter((item) => item.id !== id))} />
+        )}
+      />
       <Text kind="caption" quiet>
         Opened: {opened}. Order: {sort ? `${sort.column}, ${sort.direction}` : 'as it came'}.
       </Text>
