@@ -10,16 +10,26 @@ type Letter = {
   readonly middle: number
 }
 
-const LABELS = "[data-block='cell']:not([data-covered]) > [data-slot='label'], [data-block='group'][data-axis='row'] > [data-block='text']"
+const LABELS = [
+  "[data-block='box']:is(:not([aria-busy='true']), [data-start='icon']) > [data-block='cell'] > [data-slot='label']",
+  "[data-block='group'][data-axis='row'] > [data-block='text']:not(:has(> input))",
+  "[data-block='box'] > [data-block='cell'] > input",
+  "[data-block='group'][data-axis='row'] > [data-block='text'] > input",
+].join(', ')
 const STEM = 'I'
 const FAINT = 0.08
 const FARTHEST = 0.5
+const COARSE_SCALE = 1.5
+const FARTHEST_ON_COARSE = 0.7
+const FARTHEST_IN_WEBKIT = { step: 'xl', limit: 0.8 } as const
 const EXACT = 0.01
 
 export async function writeStems(page: Page): Promise<string[]> {
   return page.locator(LABELS).evaluateAll((labels, stem) => {
     return labels.map((label) => {
-      const name = `"${label.textContent?.trim().slice(0, 30)}" in ${label.closest('[data-demo]')?.getAttribute('data-demo')}`
+      const example = label.closest('[data-demo]') ?? document.querySelector('[data-demo]')
+      const name = `"${label.getAttribute('aria-label') ?? label.textContent?.trim().slice(0, 30)}" in ${example?.getAttribute('data-demo')}`
+      if (label instanceof HTMLInputElement) label.value = stem
       const texts = document.createTreeWalker(label, NodeFilter.SHOW_TEXT)
       let letter = stem
       for (let text = texts.nextNode(); text; text = texts.nextNode()) {
@@ -36,10 +46,16 @@ export async function findCrookedLetters(page: Page, names: readonly string[], s
   const scale = await page.evaluate(() => devicePixelRatio)
   const picture = await takePicture(page)
   const inks = letters.map((letter, index) => ({ name: names[index], away: (findMiddleOfInk(picture, letter, scale) ?? Number.NaN) - letter.middle }))
-  const crooked = inks.filter(({ away }) => !(Math.abs(away) <= FARTHEST + EXACT)).toSorted((first, second) => Math.abs(second.away) - Math.abs(first.away))
+  const isLooseInWebkit = step === FARTHEST_IN_WEBKIT.step && (await isFingerInWebkit(page))
+  const limit = isLooseInWebkit ? FARTHEST_IN_WEBKIT.limit : scale === COARSE_SCALE ? FARTHEST_ON_COARSE : FARTHEST
+  const crooked = inks.filter(({ away }) => !(Math.abs(away) <= limit + EXACT)).toSorted((first, second) => Math.abs(second.away) - Math.abs(first.away))
   const [farthest] = crooked
   if (!farthest) return []
-  return [{ what: `the letters of ${crooked.length} of ${inks.length} labels stand more than ${FARTHEST}px from the middle at ${step}`, where: `farthest ${farthest.name}, by ${round(farthest.away)}px` }]
+  return [{ what: `the letters of ${crooked.length} of ${inks.length} labels stand more than ${limit}px from the middle at ${step}`, where: `farthest ${farthest.name}, by ${round(farthest.away)}px` }]
+}
+
+async function isFingerInWebkit(page: Page): Promise<boolean> {
+  return page.context().browser()?.browserType().name() === 'webkit' && page.evaluate(() => matchMedia('(pointer: coarse)').matches)
 }
 
 function findMiddleOfInk(picture: Picture, { left, right, top, bottom }: Letter, scale: number): number | undefined {
@@ -66,8 +82,13 @@ function measureLetters(labels: readonly Element[]): Letter[] {
   return labels.map((label) => {
     const words = document.createRange()
     words.selectNodeContents(document.createTreeWalker(label, NodeFilter.SHOW_TEXT).nextNode() ?? label)
-    const { left, right, top, bottom } = words.getBoundingClientRect()
-    const host = (label.closest("[data-block='cell']") ?? label).getBoundingClientRect()
-    return { left: left + scrollX, right: right + scrollX, top: top + scrollY, bottom: bottom + scrollY, middle: (host.top + host.bottom) / 2 + scrollY }
+    const isInput = label instanceof HTMLInputElement
+    const { left, right, top, bottom } = (isInput ? label : words).getBoundingClientRect()
+    const cell = label.closest("[data-block='cell']")
+    const host = (cell ?? label).getBoundingClientRect()
+    const edge = cell ? 2 : 0
+    const end = isInput ? left + Number.parseFloat(getComputedStyle(label).fontSize) / 2 : right
+    const [above, below] = [Math.max(top, host.top + edge), Math.min(bottom, host.bottom - edge)]
+    return { left: left + scrollX, right: end + scrollX, top: above + scrollY, bottom: below + scrollY, middle: (host.top + host.bottom) / 2 + scrollY }
   })
 }

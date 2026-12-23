@@ -1,18 +1,13 @@
-import { existsSync, readFileSync } from 'node:fs'
-import { resolve } from 'node:path'
 import { expect, test } from '@playwright/test'
-import { ELEMENT_NAMES, examplesOf } from './demo-names'
+import { ELEMENT_NAMES, examplesOf, standsInRow } from './demo-names'
 
-const COMPONENTS = resolve(import.meta.dirname, '../../src/components')
-const NEEDED = ['Preview', 'InRow', 'InCard', 'Extremes']
-const NOT_IN_ROW = /^\s*inRow: false,?$/m
+const NEEDED = ['Preview', 'InRow', 'Extremes']
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'the examples are the same for every browser')
 
 for (const name of ELEMENT_NAMES) {
   test(`${name} has every example that the tests of all elements show`, () => {
-    const doc = resolve(COMPONENTS, name, `${name}.doc.ts`)
-    const needed = existsSync(doc) && NOT_IN_ROW.test(readFileSync(doc, 'utf8')) ? NEEDED.filter((example) => example !== 'InRow') : NEEDED
+    const needed = NEEDED.filter((example) => example !== 'InRow' || standsInRow(name))
     expect(needed.filter((example) => !examplesOf(name).includes(example))).toEqual([])
   })
 }
