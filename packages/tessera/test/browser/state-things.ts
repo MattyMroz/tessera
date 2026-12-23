@@ -25,7 +25,7 @@ type Found = Omit<Thing, 'box' | 'handle' | 'letters' | 'key'> & {
   readonly hasWords: boolean
 }
 
-const BOXES = "[data-block='box'], [data-block='mark'][data-frame]"
+const BOXES = "[data-block='box'], [data-block='row'], [data-block='mark'][data-frame]"
 const WORDS = 'xpath=ancestor::label'
 const ON_ACCENT = 'var(--ts-color-on-accent)'
 
@@ -51,8 +51,10 @@ function describeThing([box]: readonly Element[], targets: string): Found | unde
   const accent = box.closest('[data-accent]')?.getAttribute('data-accent') ?? 'ink'
   const frame = box.getAttribute('data-frame') ?? ''
   const isMark = frame !== ''
-  const isChosen = ['pressed', 'checked', 'selected'].some(isOn) || box.matches("[aria-checked='mixed'], [aria-current]:not([aria-current='false']), [data-chosen]")
-  const lookOfBox = box.closest("[data-block='track'][data-look='well']") ? 'tile' : (box.getAttribute('data-look') ?? '')
+  const isRow = box.getAttribute('data-block') === 'row'
+  const isTicked = isRow && box.querySelector("[data-slot='icon'] [data-look='check']") !== null
+  const isChosen = !isTicked && (['pressed', 'checked', 'selected'].some(isOn) || box.matches("[aria-checked='mixed'], [aria-current]:not([aria-current='false']), [data-chosen]"))
+  const lookOfBox = isRow ? 'row' : box.closest("[data-block='track'][data-look='well']") ? 'tile' : (box.getAttribute('data-look') ?? '')
   const lookOfMark = isChosen ? 'solid' : frame === 'capsule' ? 'switch' : 'mark'
   const look = isMark ? lookOfMark : lookOfBox
   const label = isMark ? box.closest('label') : null
@@ -71,7 +73,7 @@ function describeThing([box]: readonly Element[], targets: string): Found | unde
     isOpen: box.hasAttribute('aria-haspopup') && isOn('expanded'),
     isBusy,
     isDisabled: box.matches(":disabled, [aria-disabled='true'], [data-disabled]") && !isBusy,
-    isBending: box.hasAttribute('data-press') && frame !== 'capsule' && box.getAttribute('role') !== 'combobox' && !box.closest("[data-block='track']"),
+    isBending: box.hasAttribute('data-press') && !isRow && frame !== 'capsule' && box.getAttribute('role') !== 'combobox' && !box.closest("[data-block='track']"),
     hasEnd: box.querySelector("[data-slot='end']") !== null,
     isColored: look === 'solid' && accent !== 'ink',
     isCovered: !box.contains(document.elementFromPoint(left + width / 2, top + height / 2)),

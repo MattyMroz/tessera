@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { ELEMENT_NAMES, pagesOf } from './demo-names'
 import { gather, type Finding } from './findings'
-import { readFocused, readHits, readTargets, watchTargets, type Target } from './hit-targets'
+import { findGaps, readFocused, readHits, readTargets, watchTargets, type Target } from './hit-targets'
 import { lengthOf } from './number-words'
 import { FINGER, openStill, showWholePage, SIZES, withPage, type Axes } from './open'
 import { readValues } from './pillar-values'
@@ -28,6 +28,15 @@ for (const name of ELEMENT_NAMES) {
       }
     }
     expect(gather(findings)).toEqual([])
+  })
+
+  test(`${name} leaves no gap that answers nobody between the things of one list`, async ({ page }) => {
+    const gaps: string[] = []
+    for (const demo of pagesOf(name)) {
+      await openTargets(page, demo, {})
+      gaps.push(...(await findGaps(page)).map((gap) => `${gap} in ${demo}`))
+    }
+    expect(gaps).toEqual([])
   })
 
   test(`${name} shows the cursor of what it does`, async ({ page }) => {

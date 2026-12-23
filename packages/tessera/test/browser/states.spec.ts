@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { ELEMENT_NAMES, pagesOf } from './demo-names'
 import { readLimits } from './limits'
-import { FINGER, MODES, openStill, showWholePage, withPage, type Axes } from './open'
+import { FINGER, MODES, openStill, settle, showWholePage, withPage, type Axes } from './open'
 import { judgeDisabled, judgeLasting, judgeStates, judgeStill } from './state-judge'
 import { paintsOfRow, readStateRows } from './state-table'
 import { listThings, readThing, type Thing } from './state-things'
@@ -22,6 +22,7 @@ for (const name of ELEMENT_NAMES) {
         for (const thing of await openThings(page, demo, { mode })) {
           if (seen.has(thing.key) || thing.isBusy) continue
           seen.add(thing.key)
+          if (!(await readThing(thing.box))) await openWhole(page, demo, { mode })
           const judge = thing.isDisabled ? judgeDisabled : thing.isStill ? judgeStill : judgeStates
           problems.push(...(await judge(page, thing, RULES)))
         }
@@ -37,8 +38,9 @@ for (const name of ELEMENT_NAMES) {
       for (const demo of pagesOf(name)) {
         for (const { box, handle, isDisabled, isBusy } of await openThings(page, demo, {})) {
           if (isDisabled || isBusy) continue
-          if (!(await readThing(box))) await openStill(page, demo)
+          if (!(await readThing(box))) await openWhole(page, demo, {})
           await handle.tap()
+          await settle(page)
           const thing = await readThing(box)
           if (thing && !thing.isBusy) problems.push(...(await judgeLasting(page, thing, RULES)))
         }
@@ -48,9 +50,13 @@ for (const name of ELEMENT_NAMES) {
 }
 
 async function openThings(page: Page, demo: string, axes: Axes): Promise<Thing[]> {
+  await openWhole(page, demo, axes)
+  return listThings(page)
+}
+
+async function openWhole(page: Page, demo: string, axes: Axes): Promise<void> {
   await openStill(page, demo, axes)
   await showWholePage(page)
-  return listThings(page)
 }
 
 async function* repaintSolids(page: Page, seen: Set<string>): AsyncGenerator<Thing> {

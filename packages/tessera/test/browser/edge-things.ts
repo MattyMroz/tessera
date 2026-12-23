@@ -25,7 +25,7 @@ function listThingsOutside(): string[] {
     const box = keeper.getBoundingClientRect()
     return left < box.left - CLOSE || right > box.right + CLOSE || top < box.top - CLOSE || bottom > box.bottom + CLOSE
   }
-  const leaving = [...document.querySelectorAll('main *')].filter(isLeaving)
+  const leaving = [...document.querySelectorAll("main *, [data-block='surface'] *")].filter(isLeaving)
   const outermost = leaving.filter((thing) => !thing.parentElement || !leaving.includes(thing.parentElement))
   const page = document.documentElement
   const scrolls = page.scrollWidth > page.clientWidth + CLOSE ? [`the page scrolls sideways, ${page.scrollWidth}px in a window of ${page.clientWidth}px`] : []

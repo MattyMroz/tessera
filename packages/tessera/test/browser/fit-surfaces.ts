@@ -75,7 +75,7 @@ function measureSurfaces(surfaces: readonly Element[]): Surface[] {
   return surfaces.flatMap((surface) => {
     const column = surface.querySelector(":scope > [data-place] > [data-block='group']")
     const [first, last] = [column?.firstElementChild, column?.lastElementChild]
-    if (!column || !first || !last) return []
+    if (!column || !first || !last || first.querySelector(":scope [data-part='rows']")) return []
     const [around, line] = [surface.getBoundingClientRect(), column.getBoundingClientRect()]
     const example = surface.closest('[data-demo]') ?? document.querySelector('[data-demo]')
     const name = `the surface "${surface.textContent?.trim().slice(0, 30)}" in ${example?.getAttribute('data-demo')}`

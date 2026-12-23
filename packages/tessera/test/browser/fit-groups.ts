@@ -99,14 +99,15 @@ function splitLines(things: readonly Thing[]): Thing[][] {
 function measureGroups(groups: readonly Element[]): Group[] {
   const startOf = (thing: Element): number => {
     const isGroup = thing.getAttribute('data-block') === 'group' && ['', 'start', 'stretch'].includes(thing.getAttribute('data-align') ?? '')
-    const hasNoFill = thing.matches("[data-look='ghost'], [data-block='text']:has(> [data-slot='input'])")
+    const hasNoFill = thing.matches("[data-look='ghost'], [data-block='view'], [data-block='text']:has(> [data-slot='input'])")
     const first = hasNoFill ? thing.querySelector('[data-slot]') : isGroup ? thing.firstElementChild : null
     return first ? startOf(first) : thing.getBoundingClientRect().left
   }
   return groups.map((group) => {
     const example = (group.closest('[data-demo]') ?? document.querySelector('[data-demo]'))?.getAttribute('data-demo') ?? ''
     const shown = group.getAttribute('data-shown')?.split(' ') ?? []
-    const things = [...group.children].map((thing, index) => {
+    const isPlaced = (thing: Element): boolean => thing.checkVisibility() && !['absolute', 'fixed'].includes(getComputedStyle(thing).position) && !thing.hasAttribute('aria-owns')
+    const things = [...group.children].filter(isPlaced).map((thing, index) => {
       const { left, right, top, bottom } = thing.getBoundingClientRect()
       const block = thing.getAttribute('data-block') ?? ''
       const words = thing.getAttribute('aria-label') ?? thing.textContent?.trim().slice(0, 30)

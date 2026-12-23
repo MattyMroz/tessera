@@ -25,8 +25,9 @@ export const TARGETS = [
   'button',
   "input:not([aria-hidden='true'])",
   'textarea',
-  ...['button', 'radio', 'checkbox', 'switch', 'tab', 'option', 'menuitem', 'slider'].map((role) => `[role='${role}']`),
+  ...['button', 'radio', 'checkbox', 'switch', 'tab', 'option', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'slider'].map((role) => `[role='${role}']`),
 ].join(', ')
+const LISTS = "[data-part='tiles'], [data-part='rows'], [data-part='rowgroup']"
 
 export async function watchTargets(page: Page): Promise<void> {
   await page.evaluate((targets) => {
@@ -44,8 +45,16 @@ export async function watchTargets(page: Page): Promise<void> {
       event.preventDefault()
       event.stopImmediatePropagation()
     }
+    const keepClosed = (event: Event): void => {
+      if (event.target instanceof Element && event.target.closest('[aria-haspopup]:not(input)')) event.stopImmediatePropagation()
+    }
     addEventListener('click', answer, { capture: true })
+    for (const kind of ['pointerdown', 'mousedown']) addEventListener(kind, keepClosed, { capture: true })
   }, TARGETS)
+}
+
+export async function findGaps(page: Page): Promise<string[]> {
+  return page.locator(LISTS).evaluateAll(listGaps, TARGETS)
 }
 
 export async function readTargets(page: Page): Promise<Target[]> {
@@ -64,10 +73,26 @@ export async function readFocused(page: Page): Promise<number> {
   return page.evaluate((targets) => [...document.querySelectorAll(targets)].findIndex((target) => target === document.activeElement), TARGETS)
 }
 
+function listGaps(lists: readonly Element[], targets: string): string[] {
+  return lists.flatMap((list) => {
+    const things = [...list.children].filter((thing) => thing.matches(targets) && thing.checkVisibility())
+    return things.slice(1).flatMap((thing, index) => {
+      const [before, after] = [(things[index] ?? thing).getBoundingClientRect(), thing.getBoundingClientRect()]
+      const isBeside = after.left >= before.right
+      const [across, down] = isBeside ? [(before.right + after.left) / 2, (after.top + after.bottom) / 2] : [(after.left + after.right) / 2, (before.bottom + after.top) / 2]
+      const isApart = isBeside ? after.left > before.right : after.top > before.bottom
+      return isApart && thing.previousElementSibling === things[index] && !document.elementFromPoint(across, down)?.closest(targets)
+        ? [`nothing answers between "${things[index]?.textContent?.trim().slice(0, 20)}" and "${thing.textContent?.trim().slice(0, 20)}"`]
+        : []
+    })
+  })
+}
+
 function measureTargets(targets: readonly Element[]): Target[] {
   const FARTHEST = 40
   const STEP = 0.5
   const watch: Watch = window
+  const layer = [...document.querySelectorAll("[data-block='layer']")].at(-1)
   const ownerAt = (x: number, y: number): Element | null => watch.ownerOf?.(document.elementFromPoint(x, y)) ?? null
   const reach = (target: Element, [x, y]: readonly [number, number], [right, down]: readonly [number, number]): number => {
     let steps = 0
@@ -79,7 +104,8 @@ function measureTargets(targets: readonly Element[]): Target[] {
     const box = target.closest(isTyped ? "[data-block='box'], [data-block='text']" : 'label') ?? target
     const { left, right, top, bottom } = box.getClientRects()[0] ?? new DOMRect()
     const center = [(left + right) / 2, (top + bottom) / 2] as const
-    const isOff = target.matches(":disabled, [aria-disabled='true'], [data-disabled]") || ownerAt(...center) !== target
+    const isUnder = layer !== undefined && !layer.contains(target)
+    const isOff = isUnder || target.matches(":disabled, [aria-disabled='true'], [data-disabled]") || ownerAt(...center) !== target
     const across = isOff ? 0 : reach(target, center, [-1, 0]) + reach(target, center, [1, 0])
     const along = isOff ? 0 : reach(target, center, [0, -1]) + reach(target, center, [0, 1])
     const words = target.getAttribute('aria-label') ?? target.textContent?.trim().slice(0, 30)

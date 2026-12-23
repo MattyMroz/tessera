@@ -6,6 +6,7 @@ import { MODES, openStill, showWholePage } from './open'
 const OF_WHOLE_PAGE = ['region', 'landmark-one-main', 'page-has-heading-one', 'bypass']
 const STAGE = '<main data-demo='
 const OFF = 'data-disabled'
+const GUARD = 'data-base-ui-focus-guard'
 
 for (const name of ELEMENT_NAMES) {
   for (const mode of MODES) {
@@ -25,7 +26,7 @@ async function askAxe(page: Page): Promise<string[]> {
   const { violations, passes } = await new AxeBuilder({ page }).disableRules(OF_WHOLE_PAGE).analyze()
   expect(passes.length).toBeGreaterThan(0)
   return violations.flatMap(({ id, nodes }) => {
-    const counted = nodes.filter(({ html }) => !html.startsWith(STAGE) && !(id === 'color-contrast' && html.includes(OFF)))
+    const counted = nodes.filter(({ html }) => !html.startsWith(STAGE) && !html.includes(GUARD) && !(id === 'color-contrast' && html.includes(OFF)))
     return counted.map(({ html, failureSummary = '' }) => `${id}: ${failureSummary.replaceAll(/\s+/g, ' ')} at ${html}`)
   })
 }

@@ -6,6 +6,7 @@ import { readGaps } from './fit-corners'
 import { GROUP_NUMBERS, judgeGroup, readGroups } from './fit-groups'
 import { findCrookedLetters, writeStems } from './fit-letters'
 import { judgeMark, readMarks } from './fit-marks'
+import { judgeList, readLists, ROW_NUMBERS } from './fit-rows'
 import { judgeMessage, judgeSurface, readMessages, readSurfaces } from './fit-surfaces'
 import { CORNERS, FINGER, open, openStill, SCREEN_SCALES, SIZES, withPage, withScreenScale, type Axes } from './open'
 import { readValues } from './pillar-values'
@@ -94,14 +95,15 @@ async function measureSteps(page: Page): Promise<Finding[]> {
 
 async function measure(page: Page, step: Pick<Axes, 'size' | 'corners'>): Promise<Finding[]> {
   const where = `at ${step.size} with ${step.corners} corners`
-  const look = await readValues(page, step, GROUP_NUMBERS)
+  const look = await readValues(page, step, [...GROUP_NUMBERS, ...ROW_NUMBERS])
   const [groups, cells, marks] = [await readGroups(page), await readCells(page), await readMarks(page)]
-  const [surfaces, messages] = [await readSurfaces(page), await readMessages(page)]
+  const [surfaces, messages, lists] = [await readSurfaces(page), await readMessages(page), await readLists(page)]
   return [
     ...groups.flatMap((group) => judgeGroup(group, look, where)),
     ...cells.flatMap((cell) => judgeCell(cell, where)),
     ...marks.flatMap((mark) => judgeMark(mark, where)),
     ...surfaces.flatMap((surface) => judgeSurface(surface, where)),
     ...messages.flatMap((message) => judgeMessage(message, where)),
+    ...lists.flatMap((list) => judgeList(list, look, where)),
   ]
 }

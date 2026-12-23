@@ -54,6 +54,13 @@ export async function openStill(page: Page, demo: string, axes: Axes = {}): Prom
   }, THEME.holdAttribute)
 }
 
+export async function settle(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const wait = (frames: number): Promise<void> => (frames === 0 ? Promise.resolve() : new Promise((resolve) => requestAnimationFrame(() => resolve(wait(frames - 1)))))
+    await wait(4)
+  })
+}
+
 export async function showWholePage(page: Page): Promise<void> {
   const height = await page.evaluate(() => document.documentElement.scrollHeight)
   await page.setViewportSize({ width: page.viewportSize()?.width ?? 0, height })

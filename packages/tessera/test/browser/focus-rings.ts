@@ -36,6 +36,7 @@ const LINES = {
   ],
 } as const satisfies Readonly<Record<string, readonly Line[]>>
 const STOPS = ['a[href]', 'button', 'input', 'textarea', '[tabindex]'].map((stop) => `${stop}:not([aria-hidden='true'], [data-base-ui-focus-guard])`).join(', ')
+const OPEN_ROWS = "[role^='menuitem'], [role='option']"
 const [EDGE, GLOW] = ['inset 0 0 0 var(--ts-focus-edge)', '0 0 0 var(--ts-focus-glow)']
 
 export const SHADOWS = {
@@ -44,15 +45,17 @@ export const SHADOWS = {
 } as const
 
 export async function listStops(page: Page): Promise<Reachable[]> {
-  return page.locator(STOPS).evaluateAll((stops) =>
-    stops.flatMap((stop, index) => {
-      if (!(stop instanceof HTMLElement) || stop.tabIndex < 0 || stop.matches(':disabled') || !stop.checkVisibility()) return []
+  return page.locator(STOPS).evaluateAll((stops, rows) => {
+    const hasList = document.querySelector(rows) !== null
+    return stops.flatMap((stop, index) => {
+      const isReached = stop instanceof HTMLElement && (hasList ? stop.matches(rows) : stop.tabIndex >= 0)
+      if (!isReached || stop.matches(":disabled, [aria-disabled='true']") || !stop.checkVisibility()) return []
       const { left, right, top, bottom } = stop.getClientRects()[0] ?? new DOMRect()
       const above = document.elementFromPoint((left + right) / 2, (top + bottom) / 2)
       const isCovered = !stop.contains(above) && above?.closest('label')?.contains(stop) !== true
       return isCovered ? [] : [{ index, name: `"${stop.getAttribute('aria-label') ?? stop.textContent?.trim().slice(0, 30)}"`, isLink: stop.matches('a') }]
-    }),
-  )
+    })
+  }, OPEN_ROWS)
 }
 
 export async function readStop(page: Page): Promise<Stop | undefined> {

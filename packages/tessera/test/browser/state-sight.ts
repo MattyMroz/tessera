@@ -7,7 +7,7 @@ export type Sight = {
   readonly around: Color
   readonly background: Color
   readonly letters: Color | undefined
-  readonly end: Color | undefined
+  readonly quiets: readonly Color[]
   readonly shadow: string
   readonly scale: string
   readonly place: string
@@ -15,7 +15,7 @@ export type Sight = {
 
 type Measured = Pick<Sight, 'shadow' | 'scale' | 'place'> & {
   readonly letters: string | undefined
-  readonly end: string | undefined
+  readonly quiets: readonly string[]
   readonly grounds: readonly string[]
   readonly point: readonly [x: number, y: number]
 }
@@ -23,12 +23,11 @@ type Measured = Pick<Sight, 'shadow' | 'scale' | 'place'> & {
 const WHITE: Color = [1, 1, 1, 1]
 
 export async function lookAt(page: Page, box: Locator): Promise<Sight> {
-  const { point, grounds, letters, end, ...sight } = await box.evaluate(measureSight)
+  const { point, grounds, letters, quiets, ...sight } = await box.evaluate(measureSight)
   const [x, y] = point
   const background = colorAt(await takePicture(page, { x, y, width: 1, height: 1 }), 0, 0)
   const around = grounds.map(toColor).reduceRight<Color>((under, ground) => layOver(ground, under), WHITE)
-  const [ink, endInk] = [letters, end].map((color) => (color === undefined ? undefined : toColor(color)))
-  return { ...sight, around, background, letters: ink, end: endInk }
+  return { ...sight, around, background, letters: letters === undefined ? undefined : toColor(letters), quiets: quiets.map(toColor) }
 }
 
 export async function readColors(box: Locator, styles: readonly string[]): Promise<Color[]> {
@@ -94,6 +93,6 @@ function measureSight(box: Element): Measured {
     scale,
     place: [own.left, own.top, own.right, own.bottom].join(' '),
     letters: fill === null ? inkOf(inside) : inkOfMark,
-    end: inkOf(inside.querySelector("[data-slot='end'], [data-slot='label'] > [data-block='text']")),
+    quiets: [...inside.querySelectorAll("[data-slot='end'], [data-slot='description'], [data-slot='label'] [data-block='text']")].flatMap((part) => inkOf(part) ?? []),
   }
 }

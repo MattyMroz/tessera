@@ -10,6 +10,7 @@ type Words = {
   readonly letters: readonly Letter[]
   readonly clip: Edges | undefined
   readonly around: Edges
+  readonly layer: number
   readonly isInChosenColumns: boolean
 }
 
@@ -45,7 +46,7 @@ function findSidesOutside(box: Edges, around: Edges): string[] {
 }
 
 function isOver(first: Line, second: Line): boolean {
-  if (first.words === second.words || !isCrossing(first.box, second.box)) return false
+  if (first.words === second.words || first.words.layer !== second.words.layer || !isCrossing(first.box, second.box)) return false
   return first.boxes.some((letter) => second.boxes.some((other) => isCrossing(letter, other)))
 }
 
@@ -89,7 +90,8 @@ function joinBoxes(boxes: readonly Edges[], clip: Edges | undefined): Edges {
 }
 
 function listWords(): Words[] {
-  const PAINTED = "[data-block='box'], [data-block='surface'], [data-block='track'], main"
+  const PAINTED = "[data-block='box'], [data-block='surface'], [data-block='track'], [data-block='row'], [data-part='rowtitle'], main"
+  const LAYER = "[data-block='layer']"
   const edgesOf = ({ left, top, right, bottom }: DOMRect): Edges => ({ left, top, right, bottom })
   const hostOf = (element: Element): Element => (element.parentElement && getComputedStyle(element).display === 'inline' ? hostOf(element.parentElement) : element)
   const isShown = (element: Element): boolean => element.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !element.closest('[data-spoken]') && getComputedStyle(element).color !== 'rgba(0, 0, 0, 0)'
@@ -99,7 +101,8 @@ function listWords(): Words[] {
   }
   const isCovered = (host: Element, { left, top, width, height }: DOMRect): boolean => {
     const above = document.elementFromPoint(left + width / 2, top + height / 2)
-    return above !== null && above.checkVisibility({ opacityProperty: true }) && !host.contains(above) && !above.contains(host) && getComputedStyle(host).pointerEvents !== 'none'
+    if (!above || host.contains(above) || above.contains(host) || above.closest(LAYER) !== host.closest(LAYER)) return false
+    return above.checkVisibility({ opacityProperty: true }) && getComputedStyle(host).pointerEvents !== 'none'
   }
   const texts = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
   const words = new Map<Element, Letter[]>()
@@ -116,10 +119,12 @@ function listWords(): Words[] {
     })
     words.set(host, [...(words.get(host) ?? []), ...letters])
   }
+  const layers = [...document.querySelectorAll(LAYER)]
   return [...words].map(([host, letters]) => ({
     name: `"${host.textContent?.trim().slice(0, 30)}" in ${(host.closest('[data-demo]') ?? document.querySelector('[data-demo]'))?.getAttribute('data-demo')}`,
     letters,
     clip: clipOf(host),
+    layer: layers.findIndex((layer) => layer === host.closest(LAYER)),
     isInChosenColumns: host.closest("[data-columns][style*='repeat(']:not([style*='auto-fit'])") !== null,
     around: edgesOf((host.closest(PAINTED) ?? document.body).getBoundingClientRect()),
   }))
