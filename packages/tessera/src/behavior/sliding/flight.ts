@@ -8,7 +8,7 @@ export type Pace = { readonly lead: number; readonly trail: number; readonly mov
 
 export type Flight = { readonly to: Box; readonly duration: number; readonly at: (elapsed: number) => Sides }
 
-export type Frames = { readonly frame: Keyframe[]; readonly fill: Keyframe[] }
+export type Frames = { readonly frame: Keyframe[]; readonly fill: Keyframe[]; readonly words: Keyframe[] }
 
 const SAMPLES_PER_MILLISECOND = 0.24
 const SHORTEST_WAY = 0.5
@@ -55,6 +55,7 @@ export function drawFrames({ to, duration, at }: Flight, mirrored: boolean): Fra
   return {
     frame: steps.map(({ offset, held, down }) => ({ offset, translate: `${trim(held)}px ${trim(down)}px` })),
     fill: steps.map(({ offset, inside }) => ({ offset, translate: `${trim(inside)}px 0px` })),
+    words: steps.map(({ offset, inside }) => ({ offset, translate: `${trim(inside / -2)}px 0px` })),
   }
 }
 

@@ -63,6 +63,10 @@
     --ts-place-ground: var(--ts-state-1-solid);
   }
 
+  [data-ground='ink'] {
+    --ts-place-ground: var(--ts-color-accent);
+  }
+
   [data-block] {
     --ts-own-ground: var(--ts-place-ground);
     --ts-depth-tile: color-mix(in srgb, #ffffff var(--_ts-depth-tile-share), var(--ts-own-ground));

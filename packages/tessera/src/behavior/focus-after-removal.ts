@@ -1,8 +1,30 @@
+import { sharePageWatch } from './page-watch'
 import { findThing, isUsable, listControls, listThings } from './things'
 
 export type RemovalRules = { readonly whenEmpty?: (() => HTMLElement | null) | undefined }
 
 type Focused = { readonly thing: Element; readonly control: number }
+
+const LIST = "[data-block='group'], [data-block='track']"
+
+export const watchRemovedFocus = sharePageWatch((page: Document) => {
+  const listening = new AbortController()
+  let followed: HTMLElement | null = null
+  let drop = (): void => undefined
+
+  const follow = ({ target }: FocusEvent): void => {
+    const list = target instanceof Element ? target.closest<HTMLElement>(LIST) : null
+    if (list === followed) return
+    drop()
+    followed = list
+    drop = list ? keepFocusAfterRemoval(list, { whenEmpty: () => findNeighbour(list) }) : () => undefined
+  }
+  page.addEventListener('focusin', follow, { capture: true, signal: listening.signal })
+  return () => {
+    listening.abort()
+    drop()
+  }
+})
 
 export function findHeir<Thing>(before: readonly Thing[], now: readonly Thing[], gone: Thing): Thing | undefined {
   const place = before.indexOf(gone)
@@ -26,7 +48,8 @@ export function keepFocusAfterRemoval(list: HTMLElement, { whenEmpty }: RemovalR
     const { thing, control } = focused
     focused = undefined
     if (page.activeElement && !page.activeElement.contains(list)) return
-    const heir = findHeir(before, things.filter(isUsable), thing)
+    const usable = things.filter(isUsable)
+    const heir = findHeir(before, usable, thing) ?? usable.at(-1)
     const controls = heir ? listControls(heir) : []
     const next = controls[control] ?? controls[0] ?? whenEmpty?.()
     next?.focus()
@@ -40,6 +63,15 @@ export function keepFocusAfterRemoval(list: HTMLElement, { whenEmpty }: RemovalR
     removals.disconnect()
     listening.abort()
   }
+}
+
+function findNeighbour(list: HTMLElement): HTMLElement | null {
+  const outer = list.parentElement?.closest<HTMLElement>(LIST)
+  const here = outer && findThing(outer, list)
+  if (!outer || !here) return null
+  const things = listThings(outer)
+  const heir = findHeir(things, things.filter(isUsable), here)
+  return (heir && listControls(heir)[0]) ?? findNeighbour(outer)
 }
 
 function findFocused(list: HTMLElement, target: EventTarget | null): Focused | undefined {

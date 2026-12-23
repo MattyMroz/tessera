@@ -1,4 +1,4 @@
-import { followCutText } from '../../../src/behavior/cut-text/cut-text'
+import { followTips } from '../../../src/behavior/tip/follow-tips'
 
 const STYLE = `
   * { box-sizing: border-box; }
@@ -37,10 +37,10 @@ document.body.innerHTML = `
   <output id="clicks"></output>`
 
 const [shown, clicks] = [document.getElementById('shown'), document.getElementById('clicks')]
-const stop = followCutText(document, {
-  wait: () => 400,
-  slop: () => 4,
-  onCut: (cut) => shown?.replaceChildren(cut ? `${cut.element.closest('[id]')?.id}: ${cut.text}` : ''),
+const stop = followTips(document, {
+  readTimes: () => ({ wait: 0, warm: 0, stay: 0, hold: 400, slack: 4 }),
+  covers: () => false,
+  onShow: (tip) => shown?.replaceChildren(tip ? `${tip.anchor.closest('[id]')?.id}: ${tip.label}` : ''),
 })
 addEventListener('stop', stop)
 document.addEventListener('click', ({ target }) => clicks?.append(`${target instanceof Element ? target.closest('[id]')?.id : ''} `))

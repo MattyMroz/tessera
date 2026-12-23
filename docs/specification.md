@@ -88,25 +88,27 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 - **R1.** H ma cztery stopnie: `sm`, `md`, `lg`, `xl`. Domyślny jest `md`. [W: „takie, jak jest updates daily”, czyli 32] Avatar ma jeszcze `xs`, połowę z `md`.
 - **R2.** Wszystko inne jest wzorem z H:
 
-| Nazwa        | Wzór                    | sm   | md  | lg   | xl   | Co                                                                          |
-| ------------ | ----------------------- | ---- | --- | ---- | ---- | --------------------------------------------------------------------------- |
-| `cell`       | H                       | 24   | 32  | 40   | 48   | komórka                                                                     |
-| `inner`      | H − 2 × ⅛ H             | 18   | 24  | 30   | 36   | kafelek w torze, baton i tag w polu, tor Switcha, tooltip, awatar w wierszu |
-| `second`     | H − 4 × ⅛ H             | 12   | 16  | 20   | 24   | rzecz w rzeczy: krzyżyk w tagu                                              |
-| `icon`       | H − 2 × ¼ H             | 12   | 16  | 20   | 24   | ikona, znak wyboru                                                          |
-| `icon-small` | `second` − 2 × 1⁄16 H   | 8    | 12  | 14   | 18   | ikona w `second`                                                            |
-| `dot`        | `icon` − 2 × ⅛ H        | 6    | 8   | 10   | 12   | kropka                                                                      |
-| `rail`       | ⅛ H                     | 3    | 4   | 5    | 6    | szyna postępu, kropka kroku                                                 |
-| `bar`        | H + 2 × ⅛ H             | 30   | 40  | 50   | 60   | wiersze listy, w której choć jeden trzyma kontrolkę wysokości H; toast      |
-| `tall`       | 1½ H                    | 36   | 48  | 60   | 72   | Tab bar                                                                     |
-| `header`     | 2 H                     | 48   | 64  | 80   | 96   | nagłówek w Frame                                                            |
-| `switch`     | 1¾ `inner`              | 32   | 42  | 53   | 63   | szerokość toru Switcha                                                      |
-| `thumb`      | `inner` − 2 × ⅛ `inner` | 14   | 18  | 22   | 26   | kciuk Switcha                                                               |
-| `stroke`     | 3⁄28 (¼ H + 6)          | 1,29 | 1,5 | 1,71 | 1,93 | kreska ikon i ptaszka, gruba jak noga litery w `label`                      |
-| `scroll`     | ¼ H                     | 6    | 8   | 10   | 12   | pasek przewijania                                                           |
-| `target`     | 24 px                   | 24   | 24  | 24   | 24   | najmniejszy cel kliknięcia                                                  |
-| `label-min`  | 2½ H                    | 60   | 80  | 100  | 120  | najmniejsza szerokość batona z wypełnieniem                                 |
-| `touch`      | H + 8 px                | 32   | 40  | 48   | 56   | H na dotyku                                                                 |
+| Nazwa         | Wzór                    | sm   | md  | lg   | xl   | Co                                                                          |
+| ------------- | ----------------------- | ---- | --- | ---- | ---- | --------------------------------------------------------------------------- |
+| `cell`        | H                       | 24   | 32  | 40   | 48   | komórka                                                                     |
+| `inner`       | H − 2 × ⅛ H             | 18   | 24  | 30   | 36   | kafelek w torze, baton i tag w polu, tor Switcha, tooltip, awatar w wierszu |
+| `second`      | H − 4 × ⅛ H             | 12   | 16  | 20   | 24   | rzecz w rzeczy: krzyżyk w tagu                                              |
+| `icon`        | H − 2 × ¼ H             | 12   | 16  | 20   | 24   | ikona, znak wyboru                                                          |
+| `icon-small`  | `second` − 2 × 1⁄16 H   | 8    | 12  | 14   | 18   | ikona w `second`                                                            |
+| `dot`         | `icon` − 2 × ⅛ H        | 6    | 8   | 10   | 12   | kropka                                                                      |
+| `rail`        | ⅛ H                     | 3    | 4   | 5    | 6    | szyna postępu, kropka kroku                                                 |
+| `bar`         | H + 2 × ⅛ H             | 30   | 40  | 50   | 60   | wiersze listy, w której choć jeden trzyma kontrolkę wysokości H; toast      |
+| `tall`        | 1½ H                    | 36   | 48  | 60   | 72   | Tab bar                                                                     |
+| `header`      | 2 H                     | 48   | 64  | 80   | 96   | nagłówek w Frame                                                            |
+| `switch`      | 1¾ `inner`              | 32   | 42  | 53   | 63   | szerokość toru Switcha                                                      |
+| `thumb`       | `inner` − 2 × ⅛ `inner` | 14   | 18  | 22   | 26   | kciuk Switcha                                                               |
+| `stroke`      | 3⁄28 (¼ H + 6)          | 1,29 | 1,5 | 1,71 | 1,93 | kreska ikon i ptaszka, gruba jak noga litery w `label`                      |
+| `scroll`      | ¼ H                     | 6    | 8   | 10   | 12   | pasek przewijania                                                           |
+| `target`      | 24 px                   | 24   | 24  | 24   | 24   | najmniejszy cel kliknięcia                                                  |
+| `label-min`   | 2½ H                    | 60   | 80  | 100  | 120  | najmniejsza szerokość batona z wypełnieniem                                 |
+| `slack`       | 3 px                    | 3    | 3   | 3    | 3    | o ile może drgnąć kursor, zanim klik stanie się ciągnięciem                 |
+| `slack-touch` | 8 px                    | 8    | 8   | 8    | 8    | to samo dla palca                                                           |
+| `touch`       | H + 8 px                | 32   | 40  | 48   | 56   | H na dotyku                                                                 |
 
 - **R3.** Większy stopień nigdy nie daje mniejszej wartości. [W: „po to są rozmiary, żeby dostosowywać”] Filar zaokrągla każdą długość poza kreską do piksela ekranu, więc nic nie rozmywa się także przy skali 125 i 150 % (monitor właściciela ma 125 %). Rzecz pośrodku innej to jej rozmiar minus dwa zaokrąglone marginesy, dlatego kafelek, ikona, kropka i kciuk stoją zawsze dokładnie pośrodku. [W: „kółko w radio jest krzywe”]
 - **R4.** Element jednoliniowy ma na zewnątrz dokładnie H (wiersz listy z kontrolką `bar`, Z8): baton, pole, lista rozwijana, przełącznik, zakładki, pasek narzędzi, suwak, wiersz listy, menu i tabeli, nagłówek grupy. Krawędź leży w środku. [W] W rzędzie równa się kontrolka: nazwa pola stoi nad rzędem, podpowiedź pod nim.
@@ -457,27 +459,30 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 
 - **D3.** Czekanie to nie ruch: ma własną tabelę i wyłączony ruch go nie zmienia.
 
-| Czekanie       | ms   | Co                                                                   |
-| -------------- | ---- | -------------------------------------------------------------------- |
-| `busy-wait`    | 240  | zanim pojawi się spinner albo szkielet                               |
-| `busy-stay`    | 480  | najkrócej, jak stoi spinner albo szkielet                            |
-| `busy-turn`    | 1200 | obrót spinnera, przebieg światła szkieletu                           |
-| `tooltip-wait` | 400  | zanim otworzy się pierwszy tooltip                                   |
-| `tooltip-warm` | 400  | jak długo następny otwiera się od razu                               |
-| `preview-wait` | 600  | zanim otworzy się karta podglądu                                     |
-| `submenu-wait` | 100  | zanim otworzy się podmenu                                            |
-| `hold-wait`    | 400  | zanim przytrzymana strzałka zacznie powtarzać krok                   |
-| `hold-repeat`  | 60   | między powtórzonymi krokami                                          |
-| `done-stay`    | 1400 | jak długo stoi „Saved”                                               |
-| `toast-stay`   | 5000 | jak długo stoi toast; stoi dłużej pod kursorem, a błąd do zamknięcia |
+| Czekanie       | ms   | Co                                                                           |
+| -------------- | ---- | ---------------------------------------------------------------------------- |
+| `busy-wait`    | 240  | zanim pojawi się spinner albo szkielet                                       |
+| `busy-stay`    | 480  | najkrócej, jak stoi spinner albo szkielet                                    |
+| `busy-turn`    | 1200 | obrót spinnera, przebieg światła szkieletu                                   |
+| `tooltip-wait` | 400  | zanim otworzy się pierwszy tooltip                                           |
+| `tooltip-warm` | 400  | jak długo następny otwiera się od razu                                       |
+| `tooltip-stay` | 100  | jak długo tooltip stoi po zejściu kursora, żeby zdążył przejechać na sąsiada |
+| `typing`       | 500  | jak długo kolejne litery pisane w liście składają się na jedno słowo         |
+| `preview-wait` | 600  | zanim otworzy się karta podglądu                                             |
+| `submenu-wait` | 100  | zanim otworzy się podmenu                                                    |
+| `hold-wait`    | 400  | zanim przytrzymana strzałka zacznie powtarzać krok                           |
+| `hold-repeat`  | 60   | między powtórzonymi krokami                                                  |
+| `done-stay`    | 1400 | jak długo stoi „Saved”                                                       |
+| `toast-stay`   | 5000 | jak długo stoi toast; stoi dłużej pod kursorem, a błąd do zamknięcia         |
 
 - **D4.** Skąd startuje to, co się pojawia:
 
-| Start    | Wartość            | Co                             |
-| -------- | ------------------ | ------------------------------ |
-| `window` | skala 0,97         | dialog                         |
-| `side`   | zza swojego brzegu | panel boczny, toast            |
-| `rest`   | przezroczystość 0  | wszystko inne, w swoim miejscu |
+| Start    | Wartość            | Co                                          |
+| -------- | ------------------ | ------------------------------------------- |
+| `window` | skala 0,97         | dialog                                      |
+| `side`   | zza swojego brzegu | panel boczny, toast                         |
+| `rest`   | przezroczystość 0  | wszystko inne, w swoim miejscu              |
+| `word`   | 2 px               | rozmycie słowa, które zmienia się w miejscu |
 
 - **D5. Sliding** to jeden mechanizm dla wyboru, hovera i fokusu, w torze, liście, siatce i kalendarzu. [W] Lewa i prawa krawędź mają własne sprężyny: przednia rusza pierwsza, tylna ją goni. [W] Góra i dół mają jedną wspólną, więc w pionie podświetlenie jedzie sztywno. [W] Tam i z powrotem jedzie tak samo szybko. Osobnych rodzajów nie ma, jest tylko włączony i wyłączony.
 - **D6.** Tak samo jedzie tooltip: tło rozciąga się jak podświetlenie, a napis stoi pośrodku i nie jest ściskany. [W: „działać tak, jak działa teraz ten sliding prawo-lewo”] Sztywno, za ręką, jedzie tylko rzecz przenoszona.
@@ -581,11 +586,11 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 | `surface` | treść, `media`, `bar`, `corner`                                                                                | `level`: flat, canvas, card, popup, window; `tone`: danger; `inset`: pad, inset, none; `width`: nazwa z U1; `joined`: top; `edge`: round, flush; `cut`; `size`: stopień z R1; `mode`: light, dark; `accent`: nazwa z B6 albo własny kolor                               |
 | `message` | `icon`, `title`, `description`, `actions`, `close`                                                             | `flow`: row, column; `align`: start, center                                                                                                                                                                                                                             |
 | `view`    | treść                                                                                                          | `axis`: x, y, both; `snap`; `count`: liczba wierszy                                                                                                                                                                                                                     |
-| `layer`   | treść                                                                                                          | `place`: anchor, center, side, corner, sticky; `side`: top, right, bottom, left; `align`: start, center, end; `scrim`; `stack`                                                                                                                                          |
+| `layer`   | treść                                                                                                          | `place`: anchor, tip, center, side, corner, sticky; `side`: top, right, bottom, left; `align`: start, center, end; `scrim`; `stack`                                                                                                                                     |
 | `mark`    | ikona albo liczba                                                                                              | `look`: check, dash, dot, icon, number, spinner; `frame`: square, circle, capsule; `tone`: danger, success, warning, info; `height`: dot, icon, inner, cell; `quiet`; `share`: 0–1; `paint`: barwa z danych                                                             |
 | `bar`     | `grip`, `dots`, `inside`                                                                                       | `look`: rail, well; `shape`: line, ring; `axis`: row, column; `from`, `to`: 0–1; `parts`: liczba albo lista udziałów 0–1; `grips`: 1, 2; `unknown`                                                                                                                      |
 | `pill`    |                                                                                                                | `look`: hover, chosen, raised, full, knob, folder, line; `range`                                                                                                                                                                                                        |
-| `swap`    | treść                                                                                                          | `longest`: napisy, na które rezerwuje miejsce; `flow`: fade, slide                                                                                                                                                                                                      |
+| `swap`    | treść                                                                                                          | `longest`: napisy, na które rezerwuje miejsce; `flow`: fade, slide; `align`: start, center                                                                                                                                                                              |
 | `text`    | treść, `input`                                                                                                 | `kind`: nazwa z P1; `quiet`; `tone`: danger; `lines`: liczba; `numeric`; `link`; `spoken`; `waiting`; `language`: język                                                                                                                                                 |
 | `media`   | `photo`, `drawing`, `fallback`, `over`, `spectrum`                                                             | `ratio`: liczba; `fit`: cover, contain; `shape`: round, circle, none; `size`: xs, sm, md, lg, xl; `pile`; `cut`; `share`: 0–1; `waiting`                                                                                                                                |
 | `split`   | `label`, `grip`                                                                                                | `axis`: row, column; `drag`                                                                                                                                                                                                                                             |
@@ -693,7 +698,7 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 - Sheet: Dialog przy boku albo u dołu, z uchwytem na telefonie.
 - Popover: okienko przy batonie z tytułem i dowolną treścią. [W: „Share”]
 - Preview card: okienko z obrazem i opisem po zatrzymaniu się na linku.
-- Tooltip (`box`, `swap`, `layer`): kapsuła `inner` w tuszu, `near` pod elementem; na sąsiada przejeżdża według D6; klik, Enter i Spacja ją zamykają. [W] Wzór: [Grachev](https://x.com/23grach/status/2118005504228069731). Ten sam jeden Tooltip pokazuje ucięte napisy z Z12; najszerszy ma `narrow`, a dłuższy tekst łamie.
+- Tooltip (`box`, `swap`, `layer`): kapsuła `inner` w tuszu, `near` pod elementem; na sąsiada w tym samym rzędzie przejeżdża według D6, a napis przy jej brzegu gaśnie miękko; klik, Enter i Spacja ją zamykają. [W] Wzór: [Grachev](https://x.com/23grach/status/2118005504228069731). Ten sam jeden Tooltip pokazuje ucięte napisy z Z12 (nad rzeczą, żeby nie zakryć następnego wiersza) i nazwę każdej kontrolki, która ma samą ikonę; najszerszy ma `narrow`, a dłuższy tekst łamie. Klik przechodzi przez niego na wylot.
 
 ## Rama i układ
 

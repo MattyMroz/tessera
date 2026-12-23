@@ -1,0 +1,88 @@
+@layer tessera.blocks {
+  [data-block='swap'] {
+    position: relative;
+    display: inline-grid;
+    justify-items: start;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  [data-block='swap'][data-align='center'] {
+    justify-items: center;
+  }
+
+  [data-block='swap'] > :is([data-part='room'], [data-part='shown']) {
+    grid-area: 1 / 1;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  [data-block='swap'][data-longest] > [data-part='room'] {
+    visibility: hidden;
+    block-size: 0;
+    white-space: nowrap;
+  }
+
+  [data-block='swap'] > [data-part='gone'] {
+    position: absolute;
+    grid-area: 1 / 1 / 2 / 2;
+    place-self: unsafe center start;
+    inline-size: max-content;
+    max-inline-size: var(--ts-layout-narrow);
+    opacity: 0;
+    pointer-events: none;
+    animation: tessera-word-out var(--ts-motion-out) var(--ts-motion-fade);
+  }
+
+  [data-block='swap'][data-align='center'] > [data-part='gone'] {
+    justify-self: unsafe center;
+  }
+
+  [data-block='swap'] > [data-part='gone'] + [data-part='shown'] {
+    animation: tessera-word-in var(--ts-motion-move) var(--ts-motion-fade);
+  }
+
+  [data-block='swap'][data-flow='slide'] > [data-part='gone'] {
+    animation-name: tessera-value-out;
+  }
+
+  [data-block='swap'][data-flow='slide'] > [data-part='gone'] + [data-part='shown'] {
+    animation: tessera-value-in var(--ts-motion-move) var(--ts-motion-spring);
+  }
+
+  @keyframes tessera-word-in {
+    from {
+      opacity: 0;
+      filter: blur(var(--ts-motion-word));
+    }
+  }
+
+  @keyframes tessera-word-out {
+    from {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0;
+      filter: blur(var(--ts-motion-word));
+    }
+  }
+
+  @keyframes tessera-value-in {
+    from {
+      opacity: 0;
+      translate: 0 100%;
+    }
+  }
+
+  @keyframes tessera-value-out {
+    from {
+      opacity: 1;
+    }
+
+    to {
+      opacity: 0;
+      translate: 0 -100%;
+    }
+  }
+}

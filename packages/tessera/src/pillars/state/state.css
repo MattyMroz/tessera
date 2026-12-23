@@ -13,7 +13,9 @@
     --_ts-state-danger-share-1: 6%;
     --_ts-state-danger-share-2: 12%;
     --_ts-state-danger-share-3: 18%;
-    --ts-state-on-ink-1: rgb(255 255 255 / 4.3%);
+    --_ts-state-ink-share-1: 4.3%;
+    --_ts-state-ink-share-2: 8%;
+    --_ts-state-ink-share-3: 12%;
   }
 
   [data-mode='dark'] {
@@ -23,7 +25,15 @@
     --_ts-state-danger-share-1: 12%;
     --_ts-state-danger-share-2: 18%;
     --_ts-state-danger-share-3: 22%;
-    --ts-state-on-ink-1: color-mix(in srgb, var(--ts-color-on-ink) 6%, transparent);
+    --_ts-state-ink-share-1: 6%;
+    --_ts-state-ink-share-2: 11%;
+    --_ts-state-ink-share-3: 16%;
+  }
+
+  [data-ground='ink'] {
+    --ts-state-share-1: var(--_ts-state-ink-share-1);
+    --ts-state-share-2: var(--_ts-state-ink-share-2);
+    --ts-state-share-3: var(--_ts-state-ink-share-3);
   }
 
   :root {
@@ -39,7 +49,8 @@
   }
 
   :root,
-  [data-mode] {
+  [data-mode],
+  [data-ground='ink'] {
     --ts-state-1: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-1), transparent);
     --ts-state-2: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-2), transparent);
     --ts-state-3: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-3), transparent);

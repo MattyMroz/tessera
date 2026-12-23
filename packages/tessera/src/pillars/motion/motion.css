@@ -58,6 +58,18 @@
   initial-value: 0ms;
 }
 
+@property --ts-motion-tooltip-stay {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@property --ts-motion-typing {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
 @property --ts-motion-preview-wait {
   syntax: '<time>';
   inherits: true;
@@ -111,6 +123,8 @@
     --ts-motion-busy-turn: 1200ms;
     --ts-motion-tooltip-wait: 400ms;
     --ts-motion-tooltip-warm: 400ms;
+    --ts-motion-tooltip-stay: 100ms;
+    --ts-motion-typing: 500ms;
     --ts-motion-preview-wait: 600ms;
     --ts-motion-submenu-wait: 100ms;
     --ts-motion-hold-wait: 400ms;
@@ -119,6 +133,7 @@
     --ts-motion-toast-stay: 5000ms;
     --ts-motion-window: 0.97;
     --ts-motion-rest: 0;
+    --ts-motion-word: 2px;
   }
 
   [data-motion='off'] {

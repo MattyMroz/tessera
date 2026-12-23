@@ -163,4 +163,11 @@
     --ts-color-series-2: color-mix(in srgb, var(--ts-color-ink) 70%, transparent);
     --ts-color-series-3: color-mix(in srgb, var(--ts-color-ink) 50%, transparent);
   }
+
+  [data-ground='ink'] {
+    --ts-color-ink: var(--ts-color-on-accent);
+    --ts-color-quiet: var(--_ts-color-on-accent, var(--ts-color-on-ink-quiet));
+    --ts-color-tint: var(--ts-color-on-accent);
+    --ts-color-fill-edge: var(--ts-color-on-ink-edge);
+  }
 }

@@ -10,6 +10,18 @@
   initial-value: 32px;
 }
 
+@property --ts-size-slack {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 3px;
+}
+
+@property --ts-size-slack-touch {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 8px;
+}
+
 @layer tessera.pillars {
   :root,
   [data-size='md'] {
@@ -36,6 +48,8 @@
     --_ts-size-finger: 0;
     --ts-size-pixel: 1px;
     --ts-size-target: 24px;
+    --ts-size-slack: round(3px, var(--ts-size-pixel));
+    --ts-size-slack-touch: round(8px, var(--ts-size-pixel));
 
     @media (pointer: coarse) {
       --_ts-size-finger: 8;

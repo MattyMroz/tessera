@@ -52,7 +52,7 @@ export function Box<Tag extends ElementType = 'span'>(props: BoxProps<Tag>) {
       data-busy={flag(busy)}
       data-invalid={flag(invalid)}
     >
-      <Cell {...places} cover={busy && !isFilled(icon) && <Mark look="spinner" />} edge={isField} />
+      <Cell {...places} cover={busy && !isFilled(icon) && <Mark look="spinner" />} edge={isField} ground={look === 'solid' ? 'ink' : 'fill'} />
       {isFilled(corner) && <span data-slot="corner">{corner}</span>}
     </Root>
   )
