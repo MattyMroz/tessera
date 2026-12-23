@@ -26,7 +26,10 @@ async function drag(page: Page, toast: Locator, way: number): Promise<void> {
   const [x, y] = [box.x + 60, box.y + box.height / 2]
   await page.mouse.move(x, y)
   await page.mouse.down()
-  for (let step = 1; step <= 8; step += 1) await page.mouse.move(x + (way * step) / 8, y)
+  for (let step = 1; step <= 8; step += 1) {
+    await page.mouse.move(x + (way * step) / 8, y)
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(resolve)))
+  }
   await page.mouse.up()
 }
 
