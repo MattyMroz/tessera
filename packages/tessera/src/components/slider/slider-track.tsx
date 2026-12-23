@@ -20,7 +20,7 @@ export type SliderPartProps = {
 }
 
 type SliderTrackProps = SliderPartProps & {
-  readonly ref: Ref<HTMLDivElement>
+  readonly ref: Ref<HTMLDivElement> | undefined
   readonly held: Held | undefined
   readonly dots: boolean | undefined
   readonly isInvalid: boolean
@@ -32,7 +32,7 @@ export function SliderTrack({ ref, label, names, limits, values, words, isOff, h
   const off = isOff ? true : undefined
   const states = { 'data-held': flag(held !== undefined), 'data-invalid': flag(isInvalid), 'aria-disabled': off }
   const stops = dots ? listSteps(limits).map((step) => toShare(step, limits)) : undefined
-  const track = { ref, look: 'well', dots: stops, ...states } as const
+  const track = { look: 'well', dots: stops, ...states } as const
 
   const answerKey = (event: KeyboardEvent<HTMLElement>, grip: number): void => {
     const isMirrored = getComputedStyle(event.currentTarget).direction === 'rtl'
@@ -55,7 +55,7 @@ export function SliderTrack({ ref, label, names, limits, values, words, isOff, h
     onKeyDown: (event: KeyboardEvent<HTMLElement>) => answerKey(event, grip),
   })
 
-  if (!names) return <Bar {...ring('around')} {...track} {...describe(0)} to={low} />
+  if (!names) return <Bar ref={ref} {...ring('around')} {...track} {...describe(0)} to={low} />
   return (
     <Bar
       {...track}
@@ -64,7 +64,7 @@ export function SliderTrack({ ref, label, names, limits, values, words, isOff, h
       aria-label={label}
       from={low}
       to={high}
-      gripStart={<span {...ring('inside')} {...describe(0)} />}
+      gripStart={<span ref={ref} {...ring('inside')} {...describe(0)} />}
       grip={<span {...ring('inside')} {...describe(1)} />}
     />
   )

@@ -14,10 +14,10 @@ export type SlideRules = {
   readonly onSettle: (values: readonly number[]) => void
 }
 
-const FIELD = "[data-block='field']"
+const BAR = "[data-block='bar']"
 const DRAGGED = '[data-drag]'
 
-export function useSlide(track: RefObject<HTMLElement | null>, { values, range, disabled, onSlide, onSettle }: SlideRules): Held | undefined {
+export function useSlide(root: RefObject<HTMLElement | null>, { values, range, disabled, onSlide, onSettle }: SlideRules): Held | undefined {
   const [held, setHeld] = useState<Held>()
   const lastPressed = useRef(0)
   const slide = useEffectEvent((next: readonly number[]) => onSlide(next))
@@ -35,9 +35,9 @@ export function useSlide(track: RefObject<HTMLElement | null>, { values, range, 
   })
 
   useEffect(() => {
-    const bar = track.current
-    const field = bar?.closest<HTMLElement>(FIELD)
-    if (disabled || !bar || !field) return undefined
+    const field = root.current
+    const bar = field?.querySelector<HTMLElement>(BAR)
+    if (disabled || !field || !bar) return undefined
     const stopTrack = followDrags(bar, (press) => start(press, bar, undefined))
     const startWords = (press: PointerEvent) => {
       const dragged = findDragged(field, press.target)
@@ -50,7 +50,7 @@ export function useSlide(track: RefObject<HTMLElement | null>, { values, range, 
       stopWords()
       stopFocus()
     }
-  }, [track, disabled])
+  }, [root, disabled])
 
   return held
 }

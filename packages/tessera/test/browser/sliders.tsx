@@ -1,11 +1,27 @@
 'use client'
 
+import { Button } from '@mattymroz/tessera/button'
 import { Group } from '@mattymroz/tessera/group'
 import { Slider } from '@mattymroz/tessera/slider'
 import { Text } from '@mattymroz/tessera/text'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 
 const EFFORTS = ['Off', 'Low', 'High', 'Most']
+
+export function Wrong() {
+  const volume = useRef<HTMLDivElement>(null)
+  const pages = useRef<HTMLDivElement>(null)
+  return (
+    <Group axis="column">
+      <Slider ref={volume} data-kept="volume" label="Volume" defaultValue={40} />
+      <Slider ref={pages} data-kept="pages" range label="Pages" lowLabel="From" highLabel="To" defaultValue={[20, 60]} />
+      <Group>
+        <Button onClick={() => volume.current?.focus()}>The volume is wrong</Button>
+        <Button onClick={() => pages.current?.focus()}>The pages are wrong</Button>
+      </Group>
+    </Group>
+  )
+}
 
 export function Edges() {
   const [said, setSaid] = useState<readonly string[]>([])

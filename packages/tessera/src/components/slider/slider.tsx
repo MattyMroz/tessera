@@ -30,13 +30,13 @@ export type SliderProps = NativeProps<'div', SliderOwn>
 
 export function Slider(props: SliderProps) {
   const { native, names, limits, values, slide, settle, restore } = useSliderValues(props)
-  const { label, aside, bare, dots, format, hint, name, disabled, ...rest } = native
-  const track = useRef<HTMLDivElement>(null)
-  useFormReset(track, restore)
+  const { ref, label, aside, bare, dots, format, hint, name, disabled, ...rest } = native
+  const root = useRef<HTMLDivElement>(null)
+  useFormReset(root, restore)
   const isOff = useOff(disabled)
   const { isInvalid, describedBy } = useField()
   const hintId = useId()
-  const held = useSlide(track, { values, range: limits, disabled: isOff, onSlide: slide, onSettle: settle })
+  const held = useSlide(root, { values, range: limits, disabled: isOff, onSlide: slide, onSettle: settle })
   const say = (value: number): string => format?.(value) ?? String(value)
   const shared = { label, names, limits, values, words: values.map((value) => say(value)), isOff }
 
@@ -50,13 +50,14 @@ export function Slider(props: SliderProps) {
     <Field
       {...rest}
       {...BARE}
+      ref={root}
       aside={aside}
       data-disabled={flag(isOff)}
       label={!bare && <Text kind="label">{label}</Text>}
-      value={!bare && <SliderWords {...shared} groupSign={findGroupSign(say, limits)} onWrite={write} onLeave={(grip) => track.current && focusGrip(track.current, grip)} />}
+      value={!bare && <SliderWords {...shared} groupSign={findGroupSign(say, limits)} onWrite={write} onLeave={(grip) => root.current && focusGrip(root.current, grip)} />}
       control={
         <>
-          <SliderTrack {...shared} ref={track} held={held} dots={dots} isInvalid={isInvalid} describedBy={joinIds(isFilled(hint) && hintId, describedBy)} onWrite={write} />
+          <SliderTrack {...shared} ref={ref} held={held} dots={dots} isInvalid={isInvalid} describedBy={joinIds(isFilled(hint) && hintId, describedBy)} onWrite={write} />
           {name !== undefined && values.map((value, grip) => <input key={grip} type="hidden" name={name} value={value} disabled={isOff} />)}
         </>
       }
