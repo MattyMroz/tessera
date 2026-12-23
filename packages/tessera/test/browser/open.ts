@@ -1,5 +1,6 @@
 import { chromium, type Browser, type BrowserContextOptions, type Page } from '@playwright/test'
 import { THEME } from '../../src/theme/choices'
+import type { SlotName } from './slot-names'
 
 export const MODES = ['light', 'dark'] as const
 export const SIZES = ['sm', 'md', 'lg', 'xl'] as const
@@ -14,7 +15,7 @@ export type Axes = {
   readonly motion?: 'on' | 'off'
   readonly platform?: 'app' | 'site'
   readonly dir?: 'ltr' | 'rtl'
-  readonly in?: 'row' | 'column' | 'card'
+  readonly in?: 'row' | 'column' | 'card' | SlotName
 }
 
 const START_LIMIT = 10_000
