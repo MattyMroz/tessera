@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import type { Claim } from './number-words'
 import { show, type Color, type Value } from './pillar-values'
-import { readPixels, type Point } from './pixels'
+import { readPixels, type Point } from './picture'
 
 type Place = { readonly name: string; readonly mode: string; readonly points: readonly Point[] }
 

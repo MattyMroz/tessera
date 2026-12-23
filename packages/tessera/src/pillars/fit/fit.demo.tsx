@@ -32,6 +32,10 @@ const CELL: CSSProperties = {
   background: 'var(--ts-state-1)',
 }
 
+const CORNER = { borderRadius: 'calc(var(--ts-own-corner) * var(--ts-shape-curve))', cornerShape: 'var(--ts-shape-form)' }
+
+const TILE: CSSProperties = { ...CELL, ...CORNER, inlineSize: 'calc(var(--ts-own-size) * 4)', background: 'var(--ts-color-on-ink)' }
+
 const STACK: CSSProperties = { display: 'grid', justifyItems: 'start', gap: 'var(--ts-fit-near)', padding: 'var(--ts-fit-pad)' }
 
 function Thing({ paint, children }: ThingProps) {
@@ -109,6 +113,24 @@ export function Containers() {
           </Surface>
         </Fill>
       ))}
+    </>
+  )
+}
+
+export function Corners() {
+  return (
+    <>
+      <div data-block="" style={{ ...CELL, ...CORNER, background: 'var(--ts-color-ink)' }}>
+        <div data-place="in" style={{ padding: 'var(--ts-fit-inset)' }}>
+          <div data-block="" style={TILE} />
+        </div>
+      </div>
+      <div data-block="" style={{ ...CORNER, borderRadius: 'calc(var(--ts-shape-surface) * var(--ts-shape-curve))', background: 'var(--ts-color-ink)' }}>
+        <div data-place="free" style={{ display: 'grid', gap: 'var(--ts-fit-seam)', padding: 'var(--ts-fit-inset)' }}>
+          <div data-block="" style={TILE} />
+          <div data-block="" style={TILE} />
+        </div>
+      </div>
     </>
   )
 }
