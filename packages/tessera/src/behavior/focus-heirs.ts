@@ -1,7 +1,5 @@
 import type { Step } from './focus-trail'
-import { isUsable, listControls } from './things'
-
-const PASSED_BY = "[tabindex='-1']"
+import { isUsable, listControls, PASSED_BY_TAB } from './things'
 
 export function* listHeirs({ element, layer, place }: Step): Generator<HTMLElement> {
   const scope = layer ?? element.ownerDocument.body
@@ -23,7 +21,7 @@ function chooseControl(heir: Element, twin: Element | undefined): HTMLElement | 
   const controls = listControls(heir)
   const same = twin && controls[listControls(findRoot(twin)).findIndex((control) => control === twin)]
   if (same && same.localName === twin.localName && same.role === twin.role) return same
-  return controls.find((control) => !control.matches(PASSED_BY)) ?? controls[0]
+  return controls.find((control) => !control.matches(PASSED_BY_TAB)) ?? controls[0]
 }
 
 function findRoot(gone: Element): Element {

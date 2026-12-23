@@ -102,7 +102,6 @@ test('slider keeps a typed number in its limits, and gives the old one back afte
   await expect(brightness).toHaveAttribute('aria-valuenow', '100')
 })
 
-
 test('slider with a range has two named grips, and one never passes the other', async ({ page }) => {
   await open(page, 'slider/Span')
   const [low, high] = [slider(page, 'Lowest price'), slider(page, 'Highest price')]

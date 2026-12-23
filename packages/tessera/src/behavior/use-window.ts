@@ -1,5 +1,6 @@
 import { useRef, type RefObject, type SyntheticEvent } from 'react'
 import { findWayBack } from './focus-after-removal'
+import { listControls, PASSED_BY_TAB } from './things'
 
 export type WindowPart = {
   readonly ref: RefObject<HTMLDivElement | null>
@@ -11,7 +12,6 @@ export type WindowPart = {
 
 const FINGER = '(pointer: coarse)'
 const FIELD = ":is(input, textarea, [role='combobox'], [role='slider'], [role='radio'], [role='checkbox'], [role='switch'])"
-const PASSED_BY = ":is(:disabled, [aria-disabled='true'], [aria-hidden='true'], [type='hidden'], [tabindex='-1'])"
 const CONTENT = "[data-block='view'] > [data-part='content']"
 
 export function useWindow(): WindowPart {
@@ -31,8 +31,9 @@ function isByFinger(way: string): boolean {
 
 function findFirstField(popup: HTMLElement | null): HTMLElement | null {
   const content = popup?.querySelector(CONTENT)
-  const field = content?.querySelector<HTMLElement>(`${FIELD}:not(${PASSED_BY})`)
-  return content && field && isInSight(field, content) ? field : null
+  if (!content) return null
+  const field = listControls(content).find((control) => control.matches(FIELD) && !control.matches(PASSED_BY_TAB))
+  return field && isInSight(field, content) ? field : null
 }
 
 function isInSight(field: Element, content: Element): boolean {
