@@ -17,11 +17,13 @@ type RowParts = {
   readonly toggle?: ReactNode
   readonly branches?: ReactNode
   readonly column?: ReactNode
-  readonly actions?: ReactNode
 }
 
+type RowTail = { readonly end?: ReactNode; readonly actions?: ReactNode }
+
 type RowOwn = CellPlaces &
-  RowParts & {
+  RowParts &
+  RowTail & {
     readonly description?: ReactNode
     readonly tone?: 'danger' | undefined
     readonly level?: number | undefined
@@ -51,7 +53,8 @@ export function Row<Tag extends ElementType = 'div'>(props: RowProps<Tag>) {
   const { as, description, tone, level, lines, head, toggle, branches, column, actions, ...others } = props
   const { icon, children, input, end, iconEnd, cells, cellsEnd, ...rest } = others
   const Root: ElementType = as ?? 'div'
-  const places: CellPlaces = { icon, children, input, end, iconEnd, cells, cellsEnd }
+  const hasActions = isFilled(actions)
+  const places: CellPlaces = { icon, children, input, end: hasActions ? undefined : end, iconEnd, cells, cellsEnd }
   const edges = edgesOf(places)
   const isTurned = isFilled(toggle) && level === undefined
   return (
@@ -66,7 +69,7 @@ export function Row<Tag extends ElementType = 'div'>(props: RowProps<Tag>) {
       data-head={flag(head)}
       data-described={flag(isFilled(description))}
       {...edges}
-      data-finish={isFilled(actions) ? 'actions' : isTurned ? 'icon' : edges['data-finish']}
+      data-finish={hasActions ? 'actions' : isTurned ? 'icon' : edges['data-finish']}
     >
       <Cell
         {...places}
@@ -75,7 +78,8 @@ export function Row<Tag extends ElementType = 'div'>(props: RowProps<Tag>) {
         input={
           <>
             {input}
-            <Parts toggle={toggle} branches={branches} column={column} actions={actions} />
+            <Parts toggle={toggle} branches={branches} column={column} />
+            {hasActions && <Tail end={end} actions={actions} />}
           </>
         }
       />
@@ -143,7 +147,18 @@ export function RowEmpty({ children, ...rest }: RowPartProps) {
   )
 }
 
-function Parts({ toggle, branches, column, actions }: RowParts) {
+function Tail({ end, actions }: RowTail) {
+  return (
+    <span data-part="tail">
+      {isFilled(end) && <span data-slot="end">{end}</span>}
+      <span data-slot="actions" data-place="in" data-ground="fill">
+        {actions}
+      </span>
+    </span>
+  )
+}
+
+function Parts({ toggle, branches, column }: RowParts) {
   return (
     <>
       {isFilled(branches) && (
@@ -153,11 +168,6 @@ function Parts({ toggle, branches, column, actions }: RowParts) {
       )}
       {isFilled(toggle) && <span data-slot="toggle">{toggle}</span>}
       {column}
-      {isFilled(actions) && (
-        <span data-slot="actions" data-place="in" data-ground="fill">
-          {actions}
-        </span>
-      )}
     </>
   )
 }

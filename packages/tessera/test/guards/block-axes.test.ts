@@ -20,7 +20,6 @@ const LATER = [
   ...['place=side', 'place=corner', 'place=sticky', 'align', 'stack'].map((thing) => `layer.${thing}`),
   ...['range', 'look=folder', 'look=line'].map((thing) => `pill.${thing}`),
   'track.more',
-  ...['toggle', 'actions', 'panel', 'branches', 'column', 'level', 'columns', 'numeric', 'head'].map((thing) => `row.${thing}`),
   'bar.shape',
 ]
 

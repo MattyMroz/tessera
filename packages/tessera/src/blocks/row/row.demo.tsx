@@ -4,9 +4,10 @@ import { Mark } from '@mattymroz/tessera/blocks/mark'
 import { Pill } from '@mattymroz/tessera/blocks/pill'
 import { Row, ROW_MAIN, ROW_PANEL, RowColumn, RowEmpty, RowGroup, Rows, RowSection, RowTitle } from '@mattymroz/tessera/blocks/row'
 import { Split } from '@mattymroz/tessera/blocks/split'
+import { View } from '@mattymroz/tessera/blocks/view'
 import { Button } from '@mattymroz/tessera/button'
 import { Card } from '@mattymroz/tessera/card'
-import { Text } from '@mattymroz/tessera/text'
+
 import ChevronDown from 'lucide-react/icons/chevron-down'
 import ChevronRight from 'lucide-react/icons/chevron-right'
 import Copy from 'lucide-react/icons/copy'
@@ -118,7 +119,7 @@ export function Sections() {
   return (
     <Card title="Sections">
       <Rows>
-        <RowSection panel={<div {...ROW_PANEL}>{<Text quiet>Pages, bubbles and letters. Everything that the reader sees on one screen.</Text>}</div>}>
+        <RowSection panel={<div {...ROW_PANEL}>Pages, bubbles and letters. Everything that the reader sees on one screen.</div>}>
           <Row {...LIVE} aria-expanded toggle={chevron} end="24">
             What is a chapter?
           </Row>
@@ -136,43 +137,47 @@ export function Sections() {
 export function Columns() {
   return (
     <Card title="Columns">
-      <Rows columns={['fill', 'hug', 0.5]} height="bar">
-        <Row
-          head
-          icon={<Mark look="dash" />}
-          column={
-            <>
-              <RowColumn>
-                <button {...ROW_MAIN}>Name</button>
-              </RowColumn>
-              <RowColumn>State</RowColumn>
-              <RowColumn numeric>Chapters</RowColumn>
-            </>
-          }
-        />
-        <RowGroup role="rowgroup">
-          <Pill look="chosen" />
-          <Pill look="hover" />
-          {SERIES.map(({ name, state, chapters }) => (
-            <Row
-              key={name}
-              data-press=""
-              data-chosen={state === 'On hold' ? '' : undefined}
-              icon={<Mark look="check" />}
-              actions={<Button variant="ghost" icon={<Ellipsis />} label={`More about ${name}`} />}
-              column={
-                <>
-                  <RowColumn>
-                    <button {...ROW_MAIN}>{name}</button>
-                  </RowColumn>
-                  <RowColumn>{state}</RowColumn>
-                  <RowColumn numeric>{chapters}</RowColumn>
-                </>
-              }
-            />
-          ))}
-        </RowGroup>
-      </Rows>
+      <View axis="both">
+        <Rows columns={['hug', 'fill', 'hug', 0.5]} height="bar">
+          <Row
+            head
+            column={
+              <>
+                <RowColumn>{null}</RowColumn>
+                <RowColumn>
+                  <button {...ROW_MAIN}>Name</button>
+                </RowColumn>
+                <RowColumn>State</RowColumn>
+                <RowColumn numeric>Chapters</RowColumn>
+              </>
+            }
+          />
+          <RowGroup role="rowgroup">
+            <Pill look="chosen" />
+            <Pill look="hover" />
+            {SERIES.map(({ name, state, chapters }) => (
+              <Row
+                key={name}
+                data-press=""
+                data-chosen={state === 'On hold' ? '' : undefined}
+                actions={<Button variant="ghost" icon={<Ellipsis />} label={`More about ${name}`} />}
+                column={
+                  <>
+                    <RowColumn>
+                      <Mark look="check" frame="square" aria-checked={state === 'On hold'} />
+                    </RowColumn>
+                    <RowColumn>
+                      <button {...ROW_MAIN}>{name}</button>
+                    </RowColumn>
+                    <RowColumn>{state}</RowColumn>
+                    <RowColumn numeric>{chapters}</RowColumn>
+                  </>
+                }
+              />
+            ))}
+          </RowGroup>
+        </Rows>
+      </View>
     </Card>
   )
 }
@@ -186,9 +191,7 @@ export function TwoControls() {
           <button {...ROW_MAIN}>The whole row opens the page</button>
         </Row>
         <Row data-press="" icon={<File />} end="Monday" actions={<Button variant="soft">Restore</Button>}>
-          <a {...ROW_MAIN} href="#page">
-            A link does the same
-          </a>
+          <button {...ROW_MAIN}>Page 2</button>
         </Row>
         <RowEmpty>Nothing else is here.</RowEmpty>
       </Rows>
