@@ -57,6 +57,8 @@ Decyzje techniczne, których powodu nie wyraża kod. Zasady biblioteki stoją w 
 - **Stany `box` i `row` mają jeden zapis w `cell.css`,** dlatego ten plik stoi w `tessera.css` po obu.
 - **Kolumny listy robi `subgrid`,** więc napisy stoją na jednej linii bez liczenia ikon w skrypcie.
 - **Wybór w wierszu ma tło tylko z `<Pill look="chosen" />`.** W Menu i Select zostaje sam znak, bo tło wyboru obok jadącego podświetlenia czytało się jak dwa kursory.
+- **Rzecz w tekście stoi na wysokości linii** (`vertical-align: top` i margines z różnicy linii), bo wyrównanie do linii pisma podnosiło wiersz o piksel. Klawisze (`group`) stoją w zdaniu jak słowo.
+- **Kontrolka w komórce siatki nie rośnie z wierszem,** bo jej pierścień i pole trafienia odstawały od kapsuły. Dowód: `heights.spec`.
 - **Kolory wybranej rzeczy idą w parze z jej tłem:** napis i pierścień wybranego wiersza podaje `pill`, który daje tło. Wiersz z samym ptaszkiem zostaje przy zwykłych, bo w wymuszonych kolorach miał napis w kolorze zaznaczenia na zwykłym tle (1,1 : 1).
 - **Podmenu prowadzi własny nasłuch,** bo trójkąt Base UI zamyka po czasie i blokuje wiersze po drodze.
 - **Lista Select liczy miejsce z pełnej wysokości treści.** Wysokość, którą przycina samo położenie, wracała do wzoru i lista skakała co klatkę między trzema miejscami. Dowód: pole w dolnej części okna 700 × 720.
