@@ -47,7 +47,6 @@
   }
 
   [data-block='group'][data-axis='row'] > [data-block='text'] {
-    --_lift: 1;
     scale: var(--ts-state-press-rest);
   }
 
@@ -79,9 +78,6 @@
     align-self: start;
   }
 
-  [data-block='group'][data-axis='row'] > [data-typed]:not(:first-child) {
-    margin-inline-start: 0;
-  }
 
   [data-block='group'][data-axis='column'] > [data-block='surface']:not([data-width]) {
     align-self: stretch;

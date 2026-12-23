@@ -36,11 +36,6 @@
     text-align: end;
   }
 
-  [data-block='field'] > [data-part='head'] > [data-slot='value'] [data-block='text'][data-typed] {
-    max-inline-size: calc(100% + 2 * var(--ts-own-side));
-    margin-inline: calc(var(--ts-own-side) * -1);
-  }
-
 
   [data-block='field'] > [data-slot='control'] {
     --ts-place-first: 0;

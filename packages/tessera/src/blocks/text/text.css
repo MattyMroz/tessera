@@ -209,11 +209,19 @@
     isolation: isolate;
     display: inline-grid;
     box-sizing: border-box;
-    max-inline-size: calc(100% + var(--ts-own-side));
-    margin-inline-start: calc(var(--ts-own-side) * -1);
+    max-inline-size: calc(100% + 2 * var(--ts-own-side));
+    margin-inline: calc(var(--ts-own-side) * -1);
     padding-inline: var(--ts-own-side);
     vertical-align: top;
     cursor: text;
+  }
+
+  [data-block='group'][data-axis='row'] > [data-block='text'][data-typed] {
+    --ts-own-side: var(--ts-fit-gap);
+  }
+
+  [data-block='text'] > [data-block='text'][data-typed] {
+    --ts-own-side: var(--ts-fit-inset);
   }
 
   [data-block='text'] > [data-part='plate'] {
