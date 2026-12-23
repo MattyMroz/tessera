@@ -2,6 +2,7 @@
 
 import X from 'lucide-react/icons/x'
 import type { ReactNode } from 'react'
+import { useOff } from '../../behavior/off-scope'
 import { Box } from '../../blocks/box/box'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Button } from '../button/button'
@@ -25,7 +26,7 @@ export function Tag({ icon, removeLabel, onRemove, disabled, children, ...rest }
       height="inner"
       hug
       icon={icon}
-      aria-disabled={disabled}
+      aria-disabled={useOff(disabled) ? true : undefined}
       cellsEnd={<Button variant="ghost" icon={<X />} label={removeLabel} onClick={onRemove} disabled={disabled} />}
     >
       {children}

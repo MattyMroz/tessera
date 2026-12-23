@@ -1,8 +1,41 @@
 import { Button } from '@mattymroz/tessera/button'
+import { Dialog } from '@mattymroz/tessera/dialog'
+import { Field } from '@mattymroz/tessera/field'
 import { Group } from '@mattymroz/tessera/group'
 import { Menu, MenuCheckItem, MenuGroup, MenuItem, MenuLine, MenuRadioGroup, MenuRadioItem, MenuSubmenu } from '@mattymroz/tessera/menu'
+import { Tag } from '@mattymroz/tessera/tag'
 import { Tooltip } from '@mattymroz/tessera/tooltip'
 import { useRef, useState } from 'react'
+
+export function Shortcut() {
+  const [used, use] = useState(0)
+  return (
+    <Group>
+      <Button shortcut="Mod+S" onClick={() => use((before) => before + 1)}>
+        Save
+      </Button>
+      <Dialog trigger={<Button variant="soft">Window</Button>} title="Over the page" closeLabel="Close" />
+      <output>{used}</output>
+    </Group>
+  )
+}
+
+export function InOffField() {
+  return (
+    <Field label="Everything" disabled>
+      <Group>
+        <Button>Button</Button>
+        <Button href="#link">Link</Button>
+        <Menu trigger={<Button variant="soft">Menu</Button>}>
+          <MenuItem onSelect={() => undefined}>Item</MenuItem>
+        </Menu>
+        <Tag data-given="tag" removeLabel="Remove" onRemove={() => undefined}>
+          Tag
+        </Tag>
+      </Group>
+    </Field>
+  )
+}
 
 export function InMenu() {
   const button = useRef<HTMLButtonElement>(null)

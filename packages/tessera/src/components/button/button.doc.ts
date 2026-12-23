@@ -15,7 +15,8 @@ export const doc: ElementDoc = {
       label: 'The name for screen readers. An icon alone needs it.',
       hug: 'Makes the button as narrow as its label instead of keeping the smallest width.',
       busy: 'Ignores the next click and keeps the width and the focus. The spinner comes after a short wait, so a quick answer does not blink.',
-      disabled: 'Takes the button out of use and out of the tab order.',
+      shortcut: 'The keys that click the button from anywhere on the page, written for the system of the reader, for example Mod+S. A tooltip shows them.',
+      disabled: 'Takes the button out of use and out of the tab order. A button in a field that is off is off too.',
       href: 'An address. The button becomes a link and looks the same.',
       onClick: 'Runs when the button is used with the mouse, a finger or the keyboard.',
     },
@@ -24,6 +25,7 @@ export const doc: ElementDoc = {
     { demo: 'Icons', title: 'Icons', text: 'An icon stands a little closer to the edge than a label does, the same before and after it, so both sides look equal.' },
     { demo: 'Danger', title: 'Destroying', text: 'Red words on a pale plate. The confirmation belongs in an alert dialog.' },
     { demo: 'Busy', title: 'Waiting', text: 'The button waits for the answer without changing its width, and a second click sends nothing.' },
+    { demo: 'Shortcuts', title: 'With the keyboard', text: 'The keys do what a click does, unless a window covers the button. The tooltip shows them next to the name.' },
     { demo: 'Extremes', title: 'Edges', text: 'Disabled, busy, a very long label and a link.' },
   ],
   keyboard: [

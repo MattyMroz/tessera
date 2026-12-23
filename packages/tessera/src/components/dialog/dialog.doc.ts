@@ -27,6 +27,7 @@ export const doc: ElementDoc = {
       label: 'The name for screen readers. An icon alone needs it.',
       hug: 'Makes the button as narrow as its label.',
       busy: 'Waits for an answer, as in Button.',
+      shortcut: 'The keys that click the button, as in Button.',
       disabled: 'Takes the button out of use.',
       href: 'An address to go to.',
       onClick: 'Runs before the window closes.',

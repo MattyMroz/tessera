@@ -41,6 +41,45 @@ test('button that is disabled does nothing and takes no focus', async ({ page })
   await expect(page.getByRole('button', { name: 'Cancel' })).toBeDisabled()
 })
 
+test('button is clicked by its shortcut, which readers and the tooltip tell', async ({ page }) => {
+  await open(page, 'button/Shortcuts')
+  const [save, copy] = ['Save', 'Copy'].map((name) => page.getByRole('button', { name, exact: true }))
+  if (!save || !copy) throw new Error('Two buttons were wanted')
+  await page.keyboard.press('Control+s')
+  await expect(page.getByText('Saved')).toBeVisible()
+  await page.keyboard.press('Alt+c')
+  await expect(page.getByText('Copied')).toBeVisible()
+  await expect(save).toHaveAttribute('aria-keyshortcuts', 'Control+S')
+  for (const [button, words] of [
+    [save, 'SaveCtrlS'],
+    [copy, 'CopyAltC'],
+  ] as const) {
+    await button.hover()
+    await expect(page.locator("[role='tooltip'] [data-part='shown']")).toHaveText(words)
+  }
+})
+
+test('button under an open window does not hear its shortcut', async ({ page }) => {
+  await open(page, 'given/Shortcut')
+  await page.keyboard.press('Control+s')
+  await expect(page.locator('output')).toHaveText('1')
+  await page.getByRole('button', { name: 'Window' }).click()
+  await expect(page.getByRole('dialog')).toBeVisible()
+  await page.keyboard.press('Control+s')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.locator('output')).toHaveText('1')
+  await page.keyboard.press('Control+s')
+  await expect(page.locator('output')).toHaveText('2')
+})
+
+test('button, a menu and a tag in a field that is off are off too, and a link stays', async ({ page }) => {
+  await open(page, 'given/InOffField')
+  for (const name of ['Button', 'Menu', 'Remove']) await expect(page.getByRole('button', { name, exact: true })).toBeDisabled()
+  await expect(page.locator('[data-given="tag"]')).toHaveAttribute('aria-disabled', 'true')
+  await expect(page.getByRole('link', { name: 'Link' })).toBeEnabled()
+})
+
 test('button takes its smallest width from its height and gives it back when the place is narrower', async ({ page }) => {
   await open(page, 'button/Preview')
   const cancel = page.getByRole('button', { name: 'Cancel' })

@@ -25,6 +25,7 @@ type Edge = 'cells' | 'icon' | undefined
 
 type Edges = { readonly 'data-start': Edge; readonly 'data-finish': Edge }
 
+export const PRESSED = { 'data-press': '' } as const
 
 export function edgesOf({ icon, iconEnd, cells, cellsEnd }: CellPlaces): Edges {
   return {

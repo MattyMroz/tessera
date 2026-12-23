@@ -84,6 +84,19 @@ export function Busy() {
   )
 }
 
+export function Shortcuts() {
+  const [done, setDone] = useState('Nothing done yet')
+  return (
+    <Group>
+      <Button shortcut="Mod+S" onClick={() => setDone('Saved')}>
+        Save
+      </Button>
+      <Button variant="soft" icon={<Copy />} label="Copy" shortcut="Alt+C" onClick={() => setDone('Copied')} />
+      <Text quiet>{done}</Text>
+    </Group>
+  )
+}
+
 export function Extremes() {
   return (
     <Group axis="column" align="start">
