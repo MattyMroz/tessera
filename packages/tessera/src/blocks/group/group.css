@@ -86,26 +86,26 @@
   }
 
   [data-block='group'][data-axis='row']
-    > [data-block='field']
-    ~ :is([data-block='box'], [data-block='track'], [data-block='media'], [data-block='group'], [data-block='text'], [data-block='mark']) {
+    > [data-block='field'][data-labelled]
+    ~ :is([data-block='box'], [data-block='track'], [data-block='media'], [data-block='group'], [data-block='text'], [data-block='mark']),
+  [data-block='group'][data-axis='row'] > [data-block='field'][data-labelled] ~ [data-block='field']:not([data-labelled]) {
     --_tall: var(--ts-own-size);
     align-self: start;
     margin-block-start: calc((1 - var(--_stacked)) * (var(--_middle) - var(--_tall) / 2));
   }
 
-  [data-block='group'][data-axis='row'] > [data-block='field'] ~ [data-block='group'] {
+  [data-block='group'][data-axis='row'] > [data-block='field'][data-labelled] ~ [data-block='group'] {
     align-content: center;
     min-block-size: var(--ts-size-cell);
   }
 
-  [data-block='group'][data-axis='row'] > [data-block='field'] ~ [data-block='text'] {
+  [data-block='group'][data-axis='row'] > [data-block='field'][data-labelled] ~ [data-block='text'] {
     --_tall: var(--_line);
   }
 
-  [data-block='group'][data-axis='row'] > [data-block='field'] ~ [data-block='mark'] {
+  [data-block='group'][data-axis='row'] > [data-block='field'][data-labelled] ~ [data-block='mark'] {
     --_tall: var(--_size);
   }
-
 
   [data-block='group'][data-axis='column'] > [data-block='surface']:not([data-width]) {
     align-self: stretch;

@@ -23,6 +23,8 @@
   [data-block='field'] > [data-part='head'] > * {
     --ts-place-first: 0;
     --ts-place-last: 0;
+    display: grid;
+    justify-items: start;
   }
 
   [data-block='field'] > [data-part='head'] > [data-slot='label'] {
@@ -39,6 +41,7 @@
     --ts-place-size: var(--ts-size-inner);
     --ts-place-corner: var(--ts-shape-inner);
     --ts-place-side: var(--ts-fit-gap);
+    justify-items: end;
     max-inline-size: 100%;
     margin-inline-start: auto;
     text-align: end;
