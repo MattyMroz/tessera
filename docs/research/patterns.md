@@ -861,3 +861,145 @@ Cel właściciela: https://x.com/23grach/status/2118005504228069731 („tak powi
 - Wspólne: łuk, stała prędkość, rozmiar ikony.
 - Łatwo zgubić: nic obok nie skacze po pojawieniu się.
 - Właściciel: „ok” (21.12).
+
+## Część 3: elementy, których dotąd nie było
+
+Układ i skróty jak w `docs/research/patterns.md`: `ua/x` = `https://uiarc.dev/components/x` · `ub/x` = `https://uibrik.com/components/x` · `bu/x` = `https://base-ui.com/react/components/x` · `ra/x` = `https://react-aria.adobe.com/x` · `mt/x` = `https://mantine.dev/core/x` · `pr/x` = `https://primer.style/product/x` · `apg/x` = `https://www.w3.org/WAI/ARIA/apg/patterns/x/`. „Pomiar” = Chromium 1200×900, 23.12.
+
+#### File button
+
+1. ra/FileTrigger: baton bez własnego wyglądu, wyzwalaczem jest dowolny przycisk albo link; `onSelect`, `allowsMultiple`, `acceptedFileTypes`, `acceptDirectory`, `defaultCamera`.
+2. mt/file-button: funkcja oddaje `props` batonowi, ukryty `input`, `resetRef` do wyczyszczenia wyboru.
+   Wspólne: wygląd to zwykły Button; wybór pliku robi natywny `input type=file`. Wzorów wyglądu brak (dwa wzory to samo API).
+   Łatwo zgubić: po usunięciu pliku trzeba wyczyścić `value`, inaczej `input` trzyma stary wybór (mt).
+   Klawiatura i czytnik: rola `button`, Enter i Spacja jak w przycisku; wyzwalacz musi mieć rolę interaktywną (ra/FileTrigger).
+
+#### Tab bar
+
+1. https://developer.apple.com/design/human-interface-guidelines/tab-bars: mało pozycji, etykieta jednym słowem, nie wyłączać ani nie chować pozycji, znaczek tylko dla rzeczy krytycznych; zwijanie przy przewijaniu tylko jako osobny wariant z akcesorium.
+2. https://m3.material.io/components/navigation-bar/guidelines: 3–5 celów, ikona pełna = aktywna, konturowa = reszta, etykieta zawsze; ponowne dotknięcie przewija na górę. Wymiary (material-components-android, BottomNavigation.md): wys. 64, wskaźnik 56×32, ikona 24.
+3. ub/morph-tab-bar (Pro): pigułka rozciąga się (tylna krawędź 0,5 s), da się ją przeciągać, ikona kontur → pełna; kafel 64 szer.; ze zrzutu bar ok. 325×52, pigułka ok. 64×44.
+   Wspólne: równe kolumny, jedna aktywna, stan niesiony kształtem ikony i wskaźnikiem, nie samym kolorem.
+   Łatwo zgubić: każda zakładka pamięta przewinięcie i stan (M3); pasek nie zasłania końca treści ani fokusu (safe area, `scroll-padding`: WCAG 2.4.11).
+   Klawiatura i czytnik: to nawigacja, więc `nav` z linkami i `aria-current="page"`, Tab i Enter (wniosek z HIG i M3); `tablist` ze strzałkami tylko dla paneli jednej strony (apg/tabs).
+
+#### Mention field
+
+1. ua/mention-input: wzmianka to jeden żeton (Backspace usuwa całość), lista przy karetce, do 6 pozycji, licznik wyników w live region; pomiar: lista 258 szer., wiersz 50 (awatar + 2 linie), pierwszy od razu aktywny; po wyborze „Notifies 1 person”.
+2. https://ariakit.com/examples/combobox-textarea: lista zakotwiczona w znaku `@` (nie w polu), przeliczana przy pisaniu i przewijaniu, mieści się w oknie; kliknięcie i strzałki w bok ją zamykają.
+3. https://ant.design/components/mentions: kilka znaków wyzwalających, `loading`, pusty stan, `validateSearch`, błąd i ostrzeżenie.
+   Wspólne: `@` otwiera, pisanie filtruje, wybór wstawia tekst w miejscu i stawia karetkę za nim; fokus zostaje w polu.
+   Łatwo zgubić: `@` w adresie e-mail nie powinno otwierać listy (domysł, niesprawdzone u wzorów); w wartości trzymać id, nie samo imię (ua: `<@id>`).
+   Klawiatura i czytnik: `textarea` z `role="combobox"`, `aria-activedescendant` (pomiar ua); strzałki, Enter lub Tab wybiera, Escape zamyka (ua/mention-input).
+
+#### Fieldset
+
+1. bu/fieldset: natywny `fieldset`, `Legend` jako `div` powiązany z grupą, `disabled` idzie też na legendę; w środku `Field`.
+2. https://design-system.service.gov.uk/components/fieldset/: kiedy grupować (adres, data), legenda pierwsza, jako pytanie albo nazwa; przy jednym pytaniu na stronę legenda jest nagłówkiem.
+3. https://ui.shadcn.com/docs/components/field: `FieldSet`, `FieldLegend`, `FieldGroup`, opis pod legendą.
+   Wspólne: bez ramki przeglądarki; legenda, opis, pola w kolumnie; odstęp grup wyraźnie większy niż pól.
+   Łatwo zgubić: `fieldset` ma domyślnie `min-inline-size: min-content` i rozpycha układ (MDN fieldset); krótka legenda, bo czytnik może ją czytać przy każdym polu (w3.org/WAI/tutorials/forms/grouping).
+   Klawiatura i czytnik: rola `group` z nazwą z legendy, bez własnych klawiszy; `disabled` wyłącza wszystkie kontrolki poza tymi w legendzie (MDN).
+
+#### Form
+
+1. https://design-system.service.gov.uk/components/error-summary/: „There is a problem” nad formularzem, fokus na podsumowanie, każdy błąd linkuje do pola i ma to samo brzmienie co pod polem; także przy jednym błędzie.
+2. ra/Form: po wysłaniu fokus na pierwsze błędne pole (można przejąć na alert u góry), `validationErrors` z serwera po nazwach pól.
+3. pr/ui-patterns/forms: jedna kolumna, przycisk wysyłania nie jest wyłączany, po błędzie zapisu pola zostają wypełnione; bu/form: `errors` po `name`, walidacja po wysłaniu, potem przy zmianie.
+   Wspólne: błąd przy polu z `aria-invalid`, błędy serwera trafiają w te same miejsca.
+   Łatwo zgubić: jedna zasada fokusu (pierwsze pole albo podsumowanie, przy długim formularzu podsumowanie); Primer odradza live region dla walidacji.
+   Klawiatura i czytnik: natywny `form`, Enter wysyła; po błędzie fokus przenosi się jak wyżej (ra/Form, GOV.UK).
+
+#### Level field
+
+1. https://x.com/Volorf/status/2126272845973967125 (`tmp/ref/x/2026-11-27-*/sheets/overview.png`): „−”, odcinki, „+”; pełna kapsuła dzieli się na 2, 3 koła, 4, 5 węższych: przy małej liczbie czytasz wypełnienie, przy dużej liczysz sztuki.
+2. ub/volume-dot (Pro): poziom jako wypełnienie kształtu, zwinięty do kropki z liczbą; krok 5%, grubość 48, długość 252. Krewny, nie odcinki.
+   Wspólne: przyciski okrągłe w wysokości toru, wypełnienie cięte prostą krawędzią. Dobry wzór tego układu jest jeden.
+   Łatwo zgubić: liczba odcinków rośnie bez zmiany szerokości całości; na granicy przycisk wygasa, ale nie znika.
+   Klawiatura i czytnik: `spinbutton` z `aria-valuenow/min/max/valuetext`, strzałki, Home/End, PageUp/Down (apg/spinbutton); „−” i „+” z nazwami.
+
+#### Wheel
+
+1. https://react-wheel-picker.chanhdai.com/: bęben z bezwładnością i pętlą, pas wyboru pod środkiem, kolumny godzina/minuta/AM; wiersz 30, wysokość 192, tekst 14, w pasie 16 (pomiar); przeciąganie, kółko, pisanie liter.
+2. https://developer.apple.com/design/human-interface-guidelines/pickers: wartości w przewidywalnej kolejności, listy średnie i długie (krótkie lepiej w menu), minuty co 5 albo 15, obsługa klawiatury.
+   Wspólne: wiersze maleją i bledną ku krawędziom, jeden pas wyboru, zatrzask na wierszu.
+   Łatwo zgubić: w pomiarze (1) fokusowalny bęben nie ma roli ARIA; ogłaszać wartość dopiero po zatrzymaniu; przewijanie koła nie może przewijać strony.
+   Klawiatura i czytnik: kolumna jako `listbox` z nazwą, strzałki, Home/End, pisanie liter (apg/listbox).
+
+#### Collapsible
+
+1. bu/collapsible: `--collapsible-panel-height` do animacji, `hiddenUntilFound` (Ctrl+F otwiera panel), `keepMounted`, `data-panel-open` na batonie.
+2. ra/Disclosure: wysokość 250 ms, szewron 90°, wciśnięcie 0,97, `prefers-reduced-motion` bez przejścia; obok nagłówka mogą stać inne przyciski, nie w nim.
+   Wspólne: cały wiersz nagłówka klikalny, ikona pokazuje stan, treść nie wystaje w czasie ruchu.
+   Łatwo zgubić: Ctrl+F w zamkniętej treści; w Tesserze rozmiar zmienia się w jednej klatce (AGENTS.md), więc animacji wysokości od wzorów nie przenosić.
+   Klawiatura i czytnik: `button` z `aria-expanded` i `aria-controls`, Enter i Spacja (apg/disclosure).
+
+#### Timeline
+
+1. ua/timeline: od najnowszych, dni jako przyklejone nagłówki, czas po prawej, wiersz rozwija się w miejscu; pomiar: wiersz 63, awatar ok. 32, linia z przerwami wokół znaku; poniżej 420 px ciaśniej.
+2. pr/components/timeline: `ol`, znak (badge) z ikoną i tonem, wariant `condensed`, przerwa `Break`, akcje; czas względny wyszarzony, link czasu podkreślony.
+3. mt/timeline: `active` koloruje linię do bieżącej pozycji, `bulletSize`, `lineWidth`, linia przerywana, układ naprzemienny.
+   Wspólne: oś przez środki znaków, znak wyrównany do pierwszej linii tytułu, ostatnia pozycja bez linii.
+   Łatwo zgubić: nowy wpis ogłoszony bez przeskoku przewinięcia; stan czytelny bez koloru i linii (pr).
+   Klawiatura i czytnik: lista uporządkowana (pr); przy rozwijanych wierszach przyciski z `aria-expanded`, strzałki, Home/End (ua/timeline).
+
+#### Frame
+
+1. mt/app-shell: `header`, `navbar`, `main`, `aside`, `footer`; osobny stan zwinięcia telefon/komputer, poniżej progu kolumna na 100% szer.; uchwyt zmiany szerokości `separator` (strzałki 10, Shift 50, Home/End).
+2. pr/components/page-layout: Pane (przy treści) kontra Sidebar (pełna wysokość), min. 256, `fullscreen` poniżej 768, szerokość zapamiętana (przy SSR skacze).
+3. https://ui.shadcn.com/docs/components/sidebar: 16rem, na telefonie panel (Sheet) 18rem, Ctrl/⌘+B.
+   Wspólne: na telefonie kolumna znika z układu i wraca jako panel.
+   Łatwo zgubić: safe area (mt jej nie opisuje); nie zagnieżdżać drugiego `main`.
+   Klawiatura i czytnik: punkty orientacyjne `banner`, `navigation`, `main`, `complementary`, `contentinfo` z nazwami (pr, mt).
+
+#### Affix
+
+1. mt/affix: `position` (np. 20 od rogu), portal; przycisk „do góry” wjeżdża po przewinięciu.
+2. https://ant.design/components/float-button: koło albo kwadrat, dymek, znaczek, grupa rozwijana klikiem, BackTop z progiem i pierścieniem postępu.
+3. M3 FAB (material-components-android, FloatingActionButton.md): 56, duży 96, przykładowy margines 16, obowiązkowy opis.
+   Wspólne: stały odstęp od brzegu, cień lub obrys, jedna akcja główna, pojawia się tylko gdy ma sens.
+   Łatwo zgubić: nie może w całości zakryć elementu z fokusem (WCAG 2.4.11, `scroll-padding`); toast i safe area w tym samym rogu.
+   Klawiatura i czytnik: sam Affix bez roli; w środku zwykły przycisk z nazwą, w kolejności Tab zgodnej z DOM (portal ją przestawia).
+
+#### Group
+
+1. pr/components/stack: `direction`, nazwane odstępy (`none`, `tight`, `condensed`, `cozy`, `normal`, `spacious`), `wrap` także `balance`, wartości responsywne.
+2. mt/group: rząd z `gap` xs–xl, `grow` z `preventGrowOverflow` (domyślnie równe udziały).
+3. https://www.radix-ui.com/themes/docs/overview/layout: układ osobno od treści (`Box`, `Flex`, `Grid`).
+   Wspólne: tylko `gap`, bez marginesów na dzieciach; kierunek i zawijanie jako propsy; nazwy zamiast liczb.
+   Łatwo zgubić: długa treść (URL) wymaga `min-inline-size: 0` u dzieci; kolejność wizualna równa kolejności w DOM.
+   Klawiatura i czytnik: bez roli i klawiszy; znaczenie daje element z `as` (pr/components/stack), a nazwaną grupę robi Fieldset.
+
+#### Prose
+
+1. https://github.com/tailwindlabs/tailwindcss-typography: tekst 16/1,75, akapit 1,25em, h2 2em nad i 1em pod, h3 1,6em i 0,6em; pięć rozmiarów z własną szerokością miary, `not-prose` jako wyjście.
+2. mt/typography: jeden pojemnik dla obcego HTML: nagłówki, listy, cytat, tabela, `code`, `pre`, `kbd`, obrazy, `hr`.
+   Wspólne: ograniczona szerokość wiersza, więcej miejsca nad nagłówkiem niż pod, styl po natywnych znacznikach.
+   Łatwo zgubić: pierwszy i ostatni element bez marginesu; szeroka tabela i `pre` przewijają się same; komponent osadzony w tekście nie dziedziczy stylów.
+   Klawiatura i czytnik: bez roli; zostają natywne nagłówki, listy i tabele (mt/typography), Tab tylko po linkach i przewijanych blokach.
+
+#### Tag
+
+1. pr/components/token: wys. 16/20/24/32, pad boczny 4/6/8/12 (TokenBase.module.css), „×” przez `onRemove`, Backspace i Delete na żetonie, jeden rozmiar w grupie.
+2. ra/TagGroup: lista z klawiaturą, zaznaczaniem i usuwaniem, „×” tylko przy `allowsRemoving`, `renderEmptyState`.
+3. https://ant.design/components/tag: wys. 22, tekst 12, promień 4 (pomiar pierwszego na stronie).
+   Wspólne: jedna linia, ikona z przodu opcjonalna, „×” z tyłu w tym samym kształcie.
+   Łatwo zgubić: po usunięciu fokus idzie na sąsiada (nie na `body`); „×” ma większy obszar trafienia niż rysunek i nazwę z treścią etykiety.
+   Klawiatura i czytnik: Backspace/Delete usuwa (pr/components/token); grupa z nazwą i strzałkami między etykietami (ra/TagGroup).
+
+#### Icon
+
+1. https://lucide.dev/guide/design/icon-design-guide: płótno 24, kreska 2, margines min. 1, róg 2 (1 dla małych), przerwy min. 2; `nonScalingStroke` trzyma grubość.
+2. https://developer.apple.com/design/human-interface-guidelines/icons: jeden rozmiar, szczegół i waga w całym zestawie, waga jak tekst obok, korekta optyczna paddingiem.
+   Wspólne: rysunek w stałej ramce, kolor z tekstu.
+   Łatwo zgubić: przy skalowaniu kreska rośnie razem z ikoną (16 i 32 wyglądają jak z dwóch zestawów); asymetryczne glify środkować optycznie.
+   Klawiatura i czytnik: ozdobna ukryta, nazwa stoi na przycisku, nie na ikonie; samodzielna znacząca dostaje etykietę (https://lucide.dev/guide/advanced/accessibility).
+
+#### Chart
+
+1. ua/line-chart: 1–3 serie, wys. 220, celownik, legenda przełącza serie, poprzedni okres przerywany, oś Y po prawej, włosowa siatka; `role="slider"` (strzałki, PageUp/Down, Home/End, Escape) i ukryta tabela. ua/bar-chart: wys. 176, słupek do 28, aktywny pełny, reszta blada, linia średniej z podpisem.
+2. ua/donut-chart: 208, pierścień 24 z przerwami, suma w środku, 2–6 części i „Other”, legenda z wartością i % jako droga klawiatury.
+3. https://ui.shadcn.com/docs/components/chart: `config` (nazwa i kolor serii), tooltip z kropką, linią albo kreską, `accessibilityLayer`.
+   Wspólne (ze skillem `dataviz`): jedna oś Y, kolor za serią w stałej kolejności i sprawdzony walidatorem, tekst nigdy w kolorze serii, legenda od 2 serii, linia 2, pole ok. 10% krycia, słupek od zera z rogiem 4 na końcu, siatka pełna włosowa, przerywana tylko linia odniesienia.
+   Łatwo zgubić: przerwa 2 w kolorze tła między stykającymi się częściami; tooltip nie jest jedyną drogą do wartości (podpisy albo tabela).
+   Klawiatura i czytnik: krótka nazwa i tekstowa wersja danych (https://www.w3.org/WAI/tutorials/images/complex/), fokus chodzi po punktach jak w ua/line-chart.
