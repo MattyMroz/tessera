@@ -109,7 +109,7 @@
     container-type: inline-size;
   }
 
-  [data-block='layer'][data-place='center'] {
+  [data-block='layer'][data-place='center']:not([data-scrim]) {
     place-items: center;
     inline-size: round(down, 100%, 2 * var(--ts-size-pixel));
     block-size: round(down, 100%, 2 * var(--ts-size-pixel));
@@ -121,8 +121,6 @@
   }
 
   [data-block='layer'][data-scrim] {
-    inline-size: 100%;
-    block-size: 100%;
     background-color: var(--ts-depth-scrim);
     transition: opacity var(--ts-motion-move) var(--ts-motion-fade);
   }
@@ -134,11 +132,9 @@
     max-inline-size: 100%;
     max-block-size: 100%;
     outline: none;
-    transition:
-      opacity var(--ts-motion-move) var(--ts-motion-fade),
-      translate var(--ts-motion-move) var(--ts-motion-spring),
-      scale var(--ts-motion-move) var(--ts-motion-spring),
-      transform var(--ts-motion-move) var(--ts-motion-spring);
+    transition-duration: var(--ts-motion-move);
+    transition-property: opacity, translate, scale, transform;
+    transition-timing-function: var(--ts-motion-fade), var(--ts-motion-spring), var(--ts-motion-spring), var(--ts-motion-spring);
   }
 
   [data-block='layer'][data-scrim]:is([data-starting-style], [data-ending-style]),
@@ -170,9 +166,8 @@
 
   [data-block='layer'][data-place='side'] > [data-part='content'] > [data-block='surface'] {
     --_beside: max(var(--_x), var(--_x) * -1);
-    padding-block: calc(env(safe-area-inset-top) * max(var(--_beside), var(--_y) * -1)) calc(env(safe-area-inset-bottom) * max(var(--_beside), var(--_y)));
-    padding-left: calc(env(safe-area-inset-left) * max(0, var(--_x) * -1));
-    padding-right: calc(env(safe-area-inset-right) * max(0, var(--_x)));
+    padding: calc(env(safe-area-inset-top) * max(var(--_beside), var(--_y) * -1)) calc(env(safe-area-inset-right) * max(0, var(--_x)))
+      calc(env(safe-area-inset-bottom) * max(var(--_beside), var(--_y))) calc(env(safe-area-inset-left) * max(0, var(--_x) * -1));
     border-radius: calc(var(--_corner) * (1 - max(0, var(--_x) * -1, var(--_y) * -1))) calc(var(--_corner) * (1 - max(0, var(--_x), var(--_y) * -1)))
       calc(var(--_corner) * (1 - max(0, var(--_x), var(--_y)))) calc(var(--_corner) * (1 - max(0, var(--_x) * -1, var(--_y))));
     box-shadow:
@@ -236,6 +231,8 @@
     grid-area: 1 / 1 / 2 / 2;
     block-size: 100%;
     max-block-size: none;
+    border-radius: calc(var(--ts-shape-surface) * var(--ts-shape-curve));
+    corner-shape: var(--ts-shape-form);
     opacity: calc(var(--ts-layout-seen) - var(--ts-axis-stack));
     translate: 0 calc(var(--_behind) * var(--_y) * -1);
     scale: calc(100% - var(--ts-axis-stack) * var(--ts-layout-shrink));
