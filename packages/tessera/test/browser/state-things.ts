@@ -37,15 +37,16 @@ export async function listThings(page: Page): Promise<Thing[]> {
 }
 
 export async function readThing(box: Locator): Promise<Thing | undefined> {
-  if ((await box.count()) === 0) return undefined
-  const { isColored, isCovered, hasWords, ...thing } = await box.evaluate(describeThing, TARGETS)
-  if (isCovered) return undefined
+  const found = await box.evaluateAll(describeThing, TARGETS)
+  if (!found || found.isCovered) return undefined
+  const { isColored, hasWords, ...thing } = found
   const [onAccent] = isColored ? await readColors(box, [ON_ACCENT]) : []
   const letters = !onAccent ? 'ink' : lightnessOf(onAccent) > 0.5 ? 'white' : 'dark'
   return { ...thing, box, letters, handle: hasWords ? box.locator(WORDS) : box, key: JSON.stringify({ ...thing, letters, hasWords, name: '' }) }
 }
 
-function describeThing(box: Element, targets: string): Found {
+function describeThing([box]: readonly Element[], targets: string): Found | undefined {
+  if (!box) return undefined
   const isOn = (state: string): boolean => box.getAttribute(`aria-${state}`) === 'true'
   const accent = box.closest('[data-accent]')?.getAttribute('data-accent') ?? 'ink'
   const frame = box.getAttribute('data-frame') ?? ''
