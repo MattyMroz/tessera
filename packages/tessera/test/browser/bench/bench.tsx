@@ -1,13 +1,14 @@
 import { useSyncExternalStore, type ComponentType, type ReactElement } from 'react'
 import { DEMOS } from 'tessera:demos'
 import { CHANGES, markOf, REFS } from './changes'
+import { lookInField, type InField } from './in-field'
 import { findHolder, findInstances, HERE, type Instance } from './marked'
 import { PARTS } from './parts'
 import { findPoints, isShown, type Point } from './places'
 import { note, takeProblems, watchProblems } from './problems'
 import { rewrite, type Draw, type Plan } from './rewrite'
-import { readForm, SAID, SENT, Stand, type Standing } from './stand'
-import { findValueProps, listControls, type Control } from './values'
+import { readForm, refuseResets, SAID, SENT, Stand, type Standing } from './stand'
+import { canBeRequired, findValueProps, listControls, type Control } from './values'
 
 export type Seen = {
   readonly path: string
@@ -16,6 +17,7 @@ export type Seen = {
   readonly kind: string
   readonly holder: string | undefined
   readonly hasValue: boolean
+  readonly canBeRequired: boolean
   readonly isShown: boolean
   readonly marks: number
   readonly isRefOnMark: boolean
@@ -32,6 +34,8 @@ export type Bench = {
   readonly stand: (standing: Standing) => void
   readonly controlsOf: (path: string) => readonly Control[]
   readonly sentOf: (path: string) => readonly string[]
+  readonly lookInField: (path: string) => InField
+  readonly refuseResets: (isRefused: boolean) => void
   readonly takeSaid: () => readonly string[]
   readonly takeSent: () => readonly string[]
   readonly note: (words: string) => void
@@ -65,6 +69,8 @@ const bench: Bench = {
   stand: (standing) => setState({ gone: new Set(), standing, turn: (state.turn ?? 0) + 1 }),
   controlsOf: listControls,
   sentOf: (path) => readForm().flatMap(([name, value]) => (name === path || name.startsWith(`${path}.`) ? [value] : [])),
+  lookInField,
+  refuseResets,
   takeSaid: () => SAID.splice(0),
   takeSent: () => SENT.splice(0),
   note: (words) => note('the page throws', words),
@@ -112,6 +118,7 @@ function describe(path: string): Seen {
     kind: [here?.part.name, ...Object.keys(here?.element.props ?? {})].join(' '),
     holder: findHolder(path),
     hasValue: here !== undefined && findValueProps(here.part) !== undefined,
+    canBeRequired: here !== undefined && canBeRequired(path, here.part),
     isShown: isShown(path),
     marks: mark ? 1 + others.length : 0,
     isRefOnMark: mark !== undefined && REFS.get(path) === mark,

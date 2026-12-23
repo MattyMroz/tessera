@@ -25,9 +25,17 @@ export function findValueProps({ props }: Part): ValueProps | undefined {
   return undefined
 }
 
+export function findControls(path: string): Element[] {
+  return [...document.querySelectorAll(CONTROLS)].filter((node) => node.checkVisibility() && findInstances(node).includes(path))
+}
+
+export function canBeRequired(path: string, { props }: Part): boolean {
+  const typed = findControls(path).filter((node) => node.matches(TYPED))
+  return typed.length > 0 ? typed.some((node) => node.matches(':read-write')) : props.includes('required')
+}
+
 export function listControls(path: string): Control[] {
-  const nodes = [...document.querySelectorAll(CONTROLS)].filter((node) => node.checkVisibility() && findInstances(node).includes(path))
-  return nodes.map((node) => {
+  return findControls(path).map((node) => {
     const { x, y, width, height } = node.getBoundingClientRect()
     return { role: node.getAttribute('role') ?? 'textbox', state: readState(node), isOff: node.matches(OFF), point: [x + width / 2, y + height / 2] }
   })

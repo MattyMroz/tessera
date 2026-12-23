@@ -47,6 +47,10 @@ export async function open(page: Page, demo: string, axes: Axes = {}): Promise<v
 
 export async function openStill(page: Page, demo: string, axes: Axes = {}): Promise<void> {
   await open(page, demo, axes)
+  await holdStill(page)
+}
+
+export async function holdStill(page: Page): Promise<void> {
   await page.evaluate(async (hold) => {
     document.documentElement.setAttribute(hold, '')
     for (const animation of document.getAnimations()) {

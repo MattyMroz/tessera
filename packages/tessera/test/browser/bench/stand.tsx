@@ -14,6 +14,7 @@ export type Standing = {
 export const SAID: string[] = []
 export const SENT: string[] = []
 
+const REFUSED = { resets: false }
 const PLACE: CSSProperties = { display: 'grid', inlineSize: 480 }
 const NOTHING: Readonly<Record<string, unknown>> = { checked: false, chosenItems: [] }
 
@@ -28,10 +29,14 @@ export function Stand({ path, isLed, isEmpty, isRequired, field }: Standing) {
     if (isLed) setValue(next)
   }
   const kept = isLed ? { [names.led]: value ?? NOTHING[names.led], [names.first]: undefined } : { [names.led]: undefined, [names.first]: value }
-  const bare = field && instance.part.props.includes('bare') ? { bare: true } : {}
-  const thing = <Marked {...instance} element={cloneElement(instance.element, { ...kept, ...bare, ...(isRequired && { required: true }), [names.change]: change })} />
+  const setting = {
+    ...(field && instance.part.props.includes('bare') && { bare: true }),
+    ...('defaultOpen' in props && { defaultOpen: false }),
+    ...(isRequired && { required: true }),
+  }
+  const thing = <Marked {...instance} element={cloneElement(instance.element, { ...kept, ...setting, [names.change]: change })} />
   return (
-    <form data-bench="" style={PLACE} onSubmit={send}>
+    <form data-bench="" style={PLACE} onSubmit={send} onReset={(event) => REFUSED.resets && event.preventDefault()}>
       {field ? (
         <Field label="The name of the field" {...field}>
           {thing}
@@ -43,6 +48,10 @@ export function Stand({ path, isLed, isEmpty, isRequired, field }: Standing) {
       <button type="reset">Reset</button>
     </form>
   )
+}
+
+export function refuseResets(isRefused: boolean): void {
+  REFUSED.resets = isRefused
 }
 
 export function readForm(): readonly (readonly [name: string, value: string])[] {
