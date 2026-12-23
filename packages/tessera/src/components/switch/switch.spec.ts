@@ -14,6 +14,24 @@ test('switch moves from a click on its words, from Space and from Enter', async 
   await expect(quiet).not.toBeChecked()
 })
 
+test('switch fades its track while the thumb moves', async ({ page }) => {
+  await open(page, 'switch/InRow')
+  const sound = page.getByRole('switch', { name: 'Sound' })
+  const fading = await sound.evaluate(async (track) => {
+    if (track instanceof HTMLElement) track.click()
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+    return track.querySelector("[data-part='fill']")?.getAnimations().length
+  })
+  expect(fading).toBeGreaterThan(0)
+})
+
+test('switch casts no shadow from its thumb when it is on', async ({ page }) => {
+  await open(page, 'switch/Extremes')
+  const thumbOf = (name: string) => page.getByRole('switch', { name, exact: true }).locator("[data-part='seat'][data-chosen]")
+  await expect(thumbOf('On without words')).toHaveCSS('box-shadow', 'none')
+  await expect(thumbOf('Without words')).not.toHaveCSS('box-shadow', 'none')
+})
+
 test('switch keeps the thumb as far from its end as from the top and the bottom', async ({ page }) => {
   await open(page, 'switch/Extremes')
   for (const [name, side] of [

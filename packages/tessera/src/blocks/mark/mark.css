@@ -181,7 +181,6 @@
     --ts-place-chosen: var(--ts-color-knob-on);
   }
 
-
   [data-block='mark'] > [data-part='frame'] > [data-part='thumb'] {
     position: absolute;
     inset: var(--ts-size-thumb-edge);
@@ -239,7 +238,9 @@
     --ts-place-chosen: var(--ts-color-knob-on);
   }
 
-  [data-block='mark']:is([data-disabled], [aria-disabled='true']) [data-part='seat'][data-chosen] {
+  [data-block='mark'][aria-checked='true'] [data-block='pill'],
+  [data-block='mark']:is([aria-checked='true'], [data-disabled], [aria-disabled='true']) [data-part='seat'][data-chosen] {
+    filter: none;
     box-shadow: none;
   }
 

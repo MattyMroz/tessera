@@ -669,7 +669,7 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 
 - **Checkbox** (`mark`): kwadrat z ptaszkiem rysowanym kreską tej samej grubości co ikony; pusty ma samą krawędź. [W: ptaszek grubszy, wciska się całe pole]
 - Radio: koło z kropką dokładnie pośrodku. [W]
-- Switch (`mark`): kapsuła z kciukiem; kciuk rozciąga się w locie jako jeden kształt, tor bez obrysu. [W: kciuk ¾ toru, „switche powinny być też takie większe”] Klik w napis przełącza i nie zaznacza tekstu.
+- Switch (`mark`): kapsuła z kciukiem; kciuk rozciąga się w locie jako jeden kształt, a na włączonym torze nie ma cienia, bo na białym torze w ciemnym brudziłby; tor bez obrysu. [W: kciuk ¾ toru, „switche powinny być też takie większe”] Klik w napis przełącza i nie zaznacza tekstu.
 - Choice card (`surface`, `message`): karta wybierana w całości, z wypełnieniem i stanami z S1; znak w rogu z wycięciem Haza.
 - Rating: rząd gwiazdek, wypełnione tuszem; podgląd pod kursorem.
 - Swatch: kółka kolorów, wybrane ma w środku ptaszka; uginają się. [W]
