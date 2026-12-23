@@ -10,6 +10,10 @@
     vertical-align: middle;
   }
 
+  [data-block='swap'] > [data-part] > [data-block='mark'] {
+    display: grid;
+  }
+
   [data-block='mark'][data-height='dot'] {
     --_size: var(--ts-size-dot);
   }
