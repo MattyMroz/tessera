@@ -4,6 +4,7 @@
     --_shadow: var(--ts-depth-card-shadow);
     --_inset: var(--ts-fit-pad);
     --_corner: calc(var(--ts-shape-surface) * var(--ts-shape-curve));
+    --_bleed: 0px;
     position: relative;
     display: flex;
     flex-direction: column;
