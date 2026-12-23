@@ -10,6 +10,7 @@ type Under = {
 const TRIGGER = '/trigger'
 const OWN_TOOLTIP = 'Tooltip'
 const TIP = "[role='tooltip']:not([data-closed])"
+const NO_WORDS = "kbd, [aria-hidden='true']"
 const WITHOUT_TIP = "[aria-haspopup][aria-expanded='true'], [role='separator']:not([tabindex])"
 const POPUPS = "[role='dialog'], [role='alertdialog'], [role='menu'], [role='listbox']"
 
@@ -56,9 +57,9 @@ async function countPopups({ page }: Table): Promise<number> {
 
 async function readUnder({ bench }: Table, { point }: Thing): Promise<Under> {
   return bench.evaluate(
-    (one, { x, y, end, tip, silent }) => {
+    (one, { x, y, end, tip, noWords, silent }) => {
       const listWords = (node: Node): string[] => {
-        if (node instanceof Element && node.getAttribute('aria-hidden') === 'true') return []
+        if (node instanceof Element && node.matches(noWords)) return []
         return node.hasChildNodes() ? [...node.childNodes].flatMap(listWords) : [node.textContent ?? '']
       }
       const under = document.elementFromPoint(x, y)
@@ -70,6 +71,6 @@ async function readUnder({ bench }: Table, { point }: Thing): Promise<Under> {
       const isCutText = words !== '' && (under?.textContent ?? '').toLowerCase().includes(words.toLowerCase())
       return { nearest, words, isOfPart: isNamePart || isCutText || (under?.closest(silent) ?? null) !== null }
     },
-    { x: point[0], y: point[1], end: TRIGGER, tip: TIP, silent: WITHOUT_TIP },
+    { x: point[0], y: point[1], end: TRIGGER, tip: TIP, noWords: NO_WORDS, silent: WITHOUT_TIP },
   )
 }

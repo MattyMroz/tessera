@@ -13,11 +13,6 @@ const WAITING: readonly Waiting[] = [
   { number: 11, says: 'Dialog drops a native attribute', witness: 'dialog' },
   { number: 11, says: 'Select drops a native attribute', witness: 'select' },
   { number: 11, says: 'Tooltip drops a native attribute', witness: 'tooltip' },
-  { number: 11, says: 'Menu drops a native attribute', witness: 'menu' },
-  { number: 42, says: 'MenuGroup drops a native attribute', witness: 'menu' },
-  { number: 42, says: 'MenuRadioGroup drops a native attribute', witness: 'menu' },
-  { number: 42, says: 'MenuSubmenu drops a native attribute', witness: 'menu' },
-  { number: 42, says: 'MenuLine drops a native attribute', witness: 'menu' },
   { number: 43, says: 'Slider does not take the focus from its ref', witness: 'slider' },
 ]
 const TIP_WAITING: readonly Waiting[] = [
@@ -27,10 +22,7 @@ const TIP_WAITING: readonly Waiting[] = [
   { number: 11, says: 'Dialog drops the tooltip around it', witness: 'dialog' },
   { number: 11, says: 'Dialog does not open from a trigger in a tooltip', witness: 'dialog' },
   { number: 11, says: 'Select drops the tooltip around it', witness: 'select' },
-  { number: 11, says: 'Menu drops the tooltip around it', witness: 'menu' },
   { number: 11, says: 'Menu does not open from a trigger in a tooltip', witness: 'menu' },
-  { number: 42, says: 'MenuGroup drops the tooltip around it' },
-  { number: 42, says: 'MenuRadioGroup drops the tooltip around it' },
 ]
 
 for (const name of ELEMENT_NAMES) {
