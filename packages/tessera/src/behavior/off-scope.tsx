@@ -14,3 +14,7 @@ export function useOff(disabled: boolean | undefined): boolean {
 export function OffScope({ disabled, children }: OffScopeProps) {
   return <OffContext value={useOff(disabled)}>{children}</OffContext>
 }
+
+export function OnScope({ children }: Pick<OffScopeProps, 'children'>) {
+  return <OffContext value={false}>{children}</OffContext>
+}

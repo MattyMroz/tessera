@@ -17,6 +17,7 @@ export const doc: ElementDoc = {
       open: 'Whether the window is open, when the app keeps it.',
       defaultOpen: 'Whether the window is open at the start, when it keeps that itself.',
       onOpenChange: 'Runs when the window opens or closes.',
+      onSubmit: 'Makes one form of the content and the actions, and runs when it is sent. The window stays open until the app closes it.',
     },
     DialogClose: {
       variant: 'The look of the button, as in Button.',
@@ -28,18 +29,19 @@ export const doc: ElementDoc = {
       hug: 'Makes the button as narrow as its label.',
       busy: 'Waits for an answer, as in Button.',
       disabled: 'Takes the button out of use.',
-      href: 'An address to go to.',
       onClick: 'Runs before the window closes.',
     },
   },
   examples: [
+    { demo: 'WithForm', title: 'A form', text: 'Enter and the main button send it. With a mistake the window stays open, and the app closes it when the answer is good.' },
     { demo: 'Long', title: 'Long content', text: 'The middle scrolls, the title and the actions stay.' },
     { demo: 'LedByTheApp', title: 'Led by the app', text: 'No trigger, only open and onOpenChange.' },
     { demo: 'Extremes', title: 'Edges', text: 'A long title and a word without spaces in a narrow window.' },
   ],
   keyboard: [
     { keys: 'Escape', does: 'Closes the window and gives the focus back to the trigger.' },
-    { keys: 'Tab', does: 'Goes round inside the window.' },
+    { keys: 'Tab', does: 'Goes round inside the window. It starts in the first field of the content.' },
+    { keys: 'Enter', does: 'Sends the form of the window from a field.' },
   ],
   sources: [
     { title: 'Base UI dialog', url: 'https://base-ui.com/react/components/dialog', took: 'Where the focus goes and how it comes back.' },

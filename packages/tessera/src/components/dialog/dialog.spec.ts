@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { open } from '../../../test/browser/open'
+import { FINGER, open, withPage } from '../../../test/browser/open'
 
 async function openPreview(page: Page): Promise<Locator> {
   await open(page, 'dialog/Preview')
@@ -29,6 +29,72 @@ test('dialog closes with Escape, its cross, an action and a click beside it, and
     await expect(dialog).toBeHidden()
     await expect(trigger).toBeFocused()
   }
+})
+
+test('dialog starts in its first field, and on the window itself after a touch', async ({ browser, page }) => {
+  await open(page, 'popups/InForm')
+  await page.getByRole('button', { name: 'Invite' }).click()
+  await expect(page.getByRole('textbox', { name: 'Name' })).toBeFocused()
+  await withPage(browser, FINGER, async (phone) => {
+    await open(phone, 'popups/InForm')
+    await phone.getByRole('button', { name: 'Invite' }).tap()
+    await expect(phone.getByRole('dialog')).toBeFocused()
+  })
+})
+
+test('dialog does not go past its text to a field at the end', async ({ page }) => {
+  await open(page, 'popups/InForm')
+  await page.getByRole('button', { name: 'Read the rules' }).click()
+  await expect(page.getByRole('dialog').locator(':focus')).toHaveCount(1)
+  await expect(page.getByText('Rule 1.')).toBeInViewport()
+})
+
+test('dialog sends and clears its own form and not the form around its button', async ({ page }) => {
+  await open(page, 'popups/InForm')
+  await page.getByRole('button', { name: 'Invite' }).click()
+  const name = page.getByRole('textbox', { name: 'Name' })
+  await name.fill('Bea')
+  await name.press('Enter')
+  await page.getByRole('button', { name: 'Send' }).click()
+  await page.getByRole('button', { name: 'Clear' }).click()
+  await expect(name).toHaveValue('Ada')
+  await expect(page.getByText('Sent:')).toHaveText('Sent: window, window.')
+})
+
+test('dialog opened from a field is no part of that field', async ({ page }) => {
+  await open(page, 'popups/InField')
+  await page.getByRole('button', { name: 'New' }).click()
+  const dialog = page.getByRole('dialog')
+  for (const control of [dialog.getByRole('textbox', { name: 'Name' }), dialog.getByRole('slider', { name: 'Age' }), dialog.getByRole('textbox', { name: 'City' })]) {
+    await expect(control).toHaveAccessibleDescription('')
+    await expect(control).not.toHaveAttribute('aria-invalid')
+  }
+  const name = dialog.getByRole('textbox', { name: 'Name' })
+  await expect(name).toHaveAttribute('name', 'name')
+  await name.fill('Bea')
+  await name.press('Tab')
+  await expect(page.getByText('Checked:')).toHaveText('Checked: .')
+})
+
+test('dialog with a mistake stays open, and closes when the app has taken the answer', async ({ page }) => {
+  await open(page, 'dialog/WithForm')
+  await page.getByRole('button', { name: 'Add a person' }).click()
+  const name = page.getByRole('textbox', { name: 'Name' })
+  await name.fill('Ada')
+  await name.press('Enter')
+  await expect(name).toHaveAccessibleDescription(/is already here/)
+  await name.fill('Bea')
+  await page.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(page.getByRole('dialog')).toBeHidden()
+  await expect(page.getByText('Ada, Bea')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Add a person' })).toBeFocused()
+})
+
+test('dialog gives what it does not know to its button', async ({ page }) => {
+  await open(page, 'popups/OnButtons')
+  await page.getByRole('button', { name: 'Focus the window' }).click()
+  await expect(page.getByRole('button', { name: 'Open the window' })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Open the window' })).toHaveAttribute('data-kept', 'yes')
 })
 
 test('dialog keeps Tab inside', async ({ page }) => {

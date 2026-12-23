@@ -2,10 +2,12 @@
 
 import { Button } from '@mattymroz/tessera/button'
 import { Dialog, DialogClose } from '@mattymroz/tessera/dialog'
+import { Field } from '@mattymroz/tessera/field'
 import { Group } from '@mattymroz/tessera/group'
+import { Input } from '@mattymroz/tessera/input'
 import { Text } from '@mattymroz/tessera/text'
 import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
-import { useState } from 'react'
+import { useState, type SubmitEvent } from 'react'
 
 const PARAGRAPHS = Array.from({ length: 12 }, (_, index) => `Page ${index + 1}. The letters on the shop sign are drawn by hand, so they are translated last.`)
 
@@ -41,6 +43,47 @@ export function Long() {
         ))}
       </Group>
     </Dialog>
+  )
+}
+
+export function WithForm() {
+  const [people, setPeople] = useState(['Ada'])
+  const [isOpen, setOpen] = useState(false)
+  const [mistake, setMistake] = useState('')
+  const turn = (open: boolean): void => {
+    setOpen(open)
+    setMistake('')
+  }
+  const add = (event: SubmitEvent<HTMLFormElement>): void => {
+    event.preventDefault()
+    const name = String(new FormData(event.currentTarget).get('person'))
+    if (people.includes(name)) return setMistake(`${name} is already here.`)
+    setPeople([...people, name])
+    turn(false)
+  }
+  return (
+    <Group>
+      <Dialog
+        trigger={<Button variant="soft">Add a person</Button>}
+        open={isOpen}
+        onOpenChange={turn}
+        onSubmit={add}
+        title="Add a person"
+        width="narrow"
+        closeLabel="Close"
+        actions={
+          <>
+            <DialogClose variant="ghost">Cancel</DialogClose>
+            <Button type="submit">Add</Button>
+          </>
+        }
+      >
+        <Field label="Name" error={mistake}>
+          <Input name="person" required />
+        </Field>
+      </Dialog>
+      <Text quiet>{people.join(', ')}</Text>
+    </Group>
   )
 }
 

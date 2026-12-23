@@ -2,7 +2,7 @@
 
 import { Field as BaseField } from '@base-ui/react/field'
 import { useId, useRef, type ReactNode } from 'react'
-import { FieldScope, joinIds } from '../../behavior/field-scope'
+import { FieldScope, joinIds, useOutside, type Outside } from '../../behavior/field-scope'
 import { useFormTurn } from '../../behavior/form-reset'
 import { useOff } from '../../behavior/off-scope'
 import { BARE, isFilled, type NativeProps } from '../../blocks/cell/native'
@@ -22,17 +22,23 @@ type FieldOwn = Pick<FieldBlockProps, 'aside'> & {
 
 export type FieldProps = NativeProps<'div', FieldOwn>
 
+type FieldControlProps = {
+  readonly outside: Outside
+  readonly nameId: string
+  readonly hintId: string | undefined
+  readonly errorId: string
+  readonly hasError: boolean
+  readonly isOff: boolean
+  readonly children: ReactNode
+}
+
 export function Field({ aside, label, end, hint, error, validate, children, ...rest }: FieldProps) {
   const root = useRef<HTMLDivElement>(null)
   const turn = useFormTurn(root)
   const isOff = useOff(rest.disabled)
+  const outside = useOutside()
   const [nameId, hintId, errorId] = [useId(), useId(), useId()]
   const [hasHint, hasError] = [isFilled(hint), isFilled(error)]
-  const surround = (isInvalid: boolean) => (
-    <FieldScope disabled={isOff} isInvalid={isInvalid} labelledBy={nameId} describedBy={joinIds(hasHint && hintId, isInvalid && errorId)}>
-      {children}
-    </FieldScope>
-  )
   return (
     <BaseField.Root
       key={turn}
@@ -58,7 +64,11 @@ export function Field({ aside, label, end, hint, error, validate, children, ...r
               </Text>
             )
           }
-          control={<BaseField.Validity>{({ validity }) => surround(hasError || (validity.valid === false && !isOff))}</BaseField.Validity>}
+          control={
+            <FieldControl {...{ outside, nameId, errorId, hasError, isOff }} hintId={hasHint ? hintId : undefined}>
+              {children}
+            </FieldControl>
+          }
           error={<BaseField.Error id={errorId} {...(hasError && { match: true, children: error })} render={<Text as="p" kind="caption" tone="danger" />} />}
           hint={
             hasHint && (
@@ -70,5 +80,20 @@ export function Field({ aside, label, end, hint, error, validate, children, ...r
         />
       }
     />
+  )
+}
+
+function FieldControl({ outside, nameId, hintId, errorId, hasError, isOff, children }: FieldControlProps) {
+  return (
+    <BaseField.Validity>
+      {({ validity }) => {
+        const isInvalid = hasError || (validity.valid === false && !isOff)
+        return (
+          <FieldScope {...{ outside, isInvalid }} disabled={isOff} labelledBy={nameId} describedBy={joinIds(hintId, isInvalid && errorId)}>
+            {children}
+          </FieldScope>
+        )
+      }}
+    </BaseField.Validity>
   )
 }
