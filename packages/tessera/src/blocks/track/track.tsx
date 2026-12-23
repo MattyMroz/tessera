@@ -7,6 +7,8 @@ import { fade } from '../view/fade'
 export const TRACK_LOOKS = ['well', 'float', 'folder', 'none'] as const
 export const TRACK_SHARES = ['equal', 'content'] as const
 
+export const TILE_MAIN = { 'data-part': 'main' } as const
+
 type TrackOwn = {
   readonly look: (typeof TRACK_LOOKS)[number]
   readonly share?: (typeof TRACK_SHARES)[number] | undefined

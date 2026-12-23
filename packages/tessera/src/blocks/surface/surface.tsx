@@ -12,6 +12,8 @@ export const SURFACE_LEVELS = ['flat', 'canvas', 'card', 'popup', 'window'] as c
 export const SURFACE_INSETS = ['pad', 'inset', 'none'] as const
 export const SURFACE_WIDTHS = ['rail', 'tile', 'input', 'side', 'narrow', 'medium', 'wide', 'page', 'text'] as const
 
+export const JOINED = { 'data-part': 'joined' } as const
+
 type SurfaceOwn = {
   readonly level: (typeof SURFACE_LEVELS)[number]
   readonly tone?: 'danger' | undefined

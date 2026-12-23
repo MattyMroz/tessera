@@ -56,12 +56,96 @@
     --_inset: 0px;
   }
 
+  [data-part='joined'] {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
   [data-block='surface'][data-joined='top'] {
     position: static;
   }
 
   [data-block='surface'][data-joined='top'] > :is([data-slot='media'], [data-part='content']) {
     position: relative;
+  }
+
+  [data-block='surface'][data-joined='top']:focus-visible {
+    outline-offset: calc(var(--ts-focus-ring) * -1);
+  }
+
+  [data-block='track'] > [data-part='tiles'] > :is([data-part='shadeLeft'], [data-part='cornerLeft']) {
+    --_gap: var(--_gap-left, 0px);
+    --_near: var(--_near-left);
+    --_strength: var(--_strength-left);
+    left: calc(anchor(left, 0px) - var(--ts-fit-inset) - var(--_gap));
+  }
+
+  [data-block='track'] > [data-part='tiles'] > :is([data-part='shadeRight'], [data-part='cornerRight']) {
+    --_gap: var(--_gap-right, 0px);
+    --_near: var(--_near-right);
+    --_strength: var(--_strength-right);
+    right: calc(anchor(right, 0px) - var(--ts-fit-inset) - var(--_gap));
+    scale: -1 1;
+  }
+
+  [data-block='track'] > [data-part='tiles'] > :is([data-part='shadeLeft'], [data-part='shadeRight'], [data-part='cornerLeft'], [data-part='cornerRight']) {
+    position: absolute;
+    top: calc(anchor(var(--_near) bottom, calc(100% * -2)) + var(--ts-fit-inset));
+    inline-size: calc(var(--_sheet) + var(--_lap));
+    aspect-ratio: 1;
+    overflow: clip;
+    position-anchor: --tessera-chosen;
+  }
+
+  [data-block='track'] > [data-part='tiles'] > :is([data-part='shadeLeft'], [data-part='shadeRight']) {
+    --_spill: calc(var(--_room) * -1);
+    --_beyond: calc(100% + var(--_room));
+    inline-size: var(--_sheet);
+    border-bottom-right-radius: 100%;
+    corner-shape: scoop;
+    box-shadow: var(--ts-depth-card-shadow);
+    opacity: var(--_strength);
+    overflow: visible;
+    clip-path: polygon(var(--_spill) var(--_spill), 100% var(--_spill), 100% 0, 0 0, 0 var(--_beyond), var(--_spill) var(--_beyond));
+  }
+
+  [data-block='track'] > [data-part='tiles'] > :is([data-part='shadeLeft'], [data-part='shadeRight'])::before {
+    content: '';
+    position: absolute;
+    inset: auto auto 100% max(0px, var(--_gap));
+    inline-size: var(--ts-own-size);
+    aspect-ratio: 1;
+    box-shadow: inherit;
+    clip-path: inset(100% calc(100% + max(0px, var(--_gap))) var(--_spill) var(--_spill));
+  }
+
+  [data-block='track'] > [data-part='tiles'][data-flying] > :is([data-part='shadeLeft'], [data-part='shadeRight'])::before {
+    --_gap: 0px;
+  }
+
+  [data-block='track'] > [data-part='tiles'] > :is([data-part='cornerLeft'], [data-part='cornerRight'])::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--_lap) * -1) calc(var(--_lap) * -1) 0;
+    border-top-left-radius: clamp(0px, var(--_gap) - min(var(--_gap) / 2, var(--ts-shape-cell)), var(--_sheet));
+    corner-shape: var(--ts-shape-form);
+    background-color: var(--ts-depth-card);
+    box-shadow: var(--ts-depth-card-shadow);
+  }
+
+  [data-block='track'] > [data-part='tiles'][data-flying] > :is([data-part='cornerLeft'], [data-part='cornerRight'])::before {
+    inset: 0 auto auto 0;
+    inline-size: var(--_vast);
+    aspect-ratio: 1;
+    border-top-left-radius: var(--_sheet);
+    transform-origin: 0 0;
+  }
+
+  [data-block='track'] > [data-part='tiles'][data-flying] > :is([data-part='cornerLeft'], [data-part='cornerRight'])::after {
+    content: '';
+    position: absolute;
+    inset: 0 calc(var(--_lap) * -1) calc(var(--_lap) * -1) 0;
+    box-shadow: var(--ts-depth-card-shadow);
   }
 
   [data-block='surface'][data-edge='flush'] {
