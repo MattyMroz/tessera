@@ -11,7 +11,8 @@ export const doc: ElementDoc = {
       open: 'Whether it is open, when the app decides.',
       defaultOpen: 'Whether it is open at the start.',
       onOpenChange: 'Runs when it opens and when it closes.',
-      children: 'The rows.',
+      disabled: 'Takes the button out of use, as a button that is off itself or stands in a field that is off.',
+      children: 'The rows. Every other prop goes to the button.',
     },
     MenuItem: {
       children: 'What the row does, as a verb.',
@@ -26,8 +27,7 @@ export const doc: ElementDoc = {
     },
     MenuCheckItem: {
       children: 'What is on or off.',
-      checked: 'Whether it is on, when the app decides.',
-      defaultChecked: 'Whether it is on at the start.',
+      checked: 'Whether it is on. The app keeps it, because the rows are gone while the menu is closed.',
       onCheckedChange: 'Runs with the new state. The menu stays open.',
       description: 'One quiet line under the name.',
       shortcut: 'The keys that do the same.',
@@ -36,8 +36,7 @@ export const doc: ElementDoc = {
     MenuGroup: { title: 'The quiet title of these rows.', children: 'The rows.' },
     MenuRadioGroup: {
       title: 'The quiet title of these rows.',
-      value: 'The chosen row, when the app decides.',
-      defaultValue: 'The row that is chosen at the start.',
+      value: 'The value of the chosen row, or null when none is. The app keeps it, because the rows are gone while the menu is closed.',
       onValueChange: 'Runs with the value of the chosen row.',
       children: 'The rows, one MenuRadioItem each.',
     },
@@ -51,6 +50,7 @@ export const doc: ElementDoc = {
     MenuSubmenu: {
       title: 'The name of the row that opens the next menu.',
       icon: 'An icon before the name.',
+      description: 'One quiet line under the name.',
       disabled: 'Takes the row out of use.',
       children: 'The rows of the next menu.',
     },

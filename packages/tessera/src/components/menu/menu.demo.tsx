@@ -36,7 +36,7 @@ function MoveAndExport({ onPick }: PickProps) {
           <MenuItem onSelect={() => onPick('Moved to Unread')}>Unread since spring</MenuItem>
         </MenuSubmenu>
       </MenuSubmenu>
-      <MenuSubmenu icon={<Download />} title="Export">
+      <MenuSubmenu icon={<Download />} title="Export" description="Pictures or one file">
         <MenuItem description="One picture for every page" onSelect={() => onPick('Exported as pictures')}>
           Pictures
         </MenuItem>
@@ -83,6 +83,12 @@ function EditMenu({ onPick }: PickProps) {
 }
 
 function ViewMenu({ onPick }: PickProps) {
+  const [shown, setShown] = useState<readonly string[]>(['Grid', 'Guides'])
+  const [order, setOrder] = useState<'name' | 'date' | 'size'>('name')
+  const turn = (what: string, isOn: boolean): void => {
+    setShown(isOn ? [...shown, what] : shown.filter((one) => one !== what))
+    onPick(`${what} ${isOn ? 'on' : 'off'}`)
+  }
   return (
     <Menu
       trigger={
@@ -91,14 +97,16 @@ function ViewMenu({ onPick }: PickProps) {
         </Button>
       }
     >
-      <MenuCheckItem defaultChecked shortcut="G" onCheckedChange={(checked) => onPick(checked ? 'Grid on' : 'Grid off')}>
+      <MenuCheckItem shortcut="G" checked={shown.includes('Grid')} onCheckedChange={(isOn) => turn('Grid', isOn)}>
         Grid
       </MenuCheckItem>
-      <MenuCheckItem>Rulers</MenuCheckItem>
-      <MenuCheckItem defaultChecked description="They stay while you draw">
+      <MenuCheckItem checked={shown.includes('Rulers')} onCheckedChange={(isOn) => turn('Rulers', isOn)}>
+        Rulers
+      </MenuCheckItem>
+      <MenuCheckItem description="They stay while you draw" checked={shown.includes('Guides')} onCheckedChange={(isOn) => turn('Guides', isOn)}>
         Guides
       </MenuCheckItem>
-      <MenuRadioGroup title="Sort by" defaultValue="name" onValueChange={(order) => onPick(`Sorted by ${order}`)}>
+      <MenuRadioGroup title="Sort by" value={order} onValueChange={setOrder}>
         <MenuRadioItem value="name">Name</MenuRadioItem>
         <MenuRadioItem value="date">Date added</MenuRadioItem>
         <MenuRadioItem value="size">Size</MenuRadioItem>

@@ -4,27 +4,26 @@ import { Menu as BaseMenu } from '@base-ui/react/menu'
 import ChevronRight from 'lucide-react/icons/chevron-right'
 import type { ReactNode } from 'react'
 import { useSubmenu } from '../../behavior/submenu/use-submenu'
+import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Row } from '../../blocks/row/row'
 import { MenuPopup } from './menu-popup'
 
-export type MenuSubmenuProps = {
+type MenuSubmenuOwn = {
   readonly title: ReactNode
+  readonly description?: ReactNode
   readonly icon?: ReactNode
   readonly disabled?: boolean | undefined
   readonly children: ReactNode
 }
 
-export function MenuSubmenu({ title, icon, disabled, children }: MenuSubmenuProps) {
+export type MenuSubmenuProps = NativeProps<'div', MenuSubmenuOwn>
+
+export function MenuSubmenu({ title, description, icon, children, ...rest }: MenuSubmenuProps) {
   const { isOpen, attach, change, stepBack } = useSubmenu()
+  const row = <Row ref={attach} icon={icon} description={description} iconEnd={<ChevronRight />} onKeyDown={stepBack} data-press="" />
   return (
     <BaseMenu.SubmenuRoot open={isOpen} onOpenChange={(open, { reason }) => change(open, reason)}>
-      <BaseMenu.SubmenuTrigger
-        ref={attach}
-        openOnHover={false}
-        disabled={disabled}
-        onKeyDown={stepBack}
-        render={<Row icon={icon} iconEnd={<ChevronRight />} data-press="" />}
-      >
+      <BaseMenu.SubmenuTrigger {...rest} {...BARE} openOnHover={false} render={row}>
         {title}
       </BaseMenu.SubmenuTrigger>
       <BaseMenu.Portal>

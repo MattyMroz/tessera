@@ -96,17 +96,23 @@ test('a pointer that rests on another row closes the submenu', async ({ page }) 
   await expect(row(page, 'Cut')).toHaveAttribute('data-highlighted')
 })
 
-test('a check row keeps the menu open and a radio row moves the tick', async ({ page }) => {
+test('a check row keeps the menu open, a radio row moves the tick, and both stay so in the next opening', async ({ page }) => {
   await open(page, 'menu/Preview')
   await named(page, 'View').click()
   const rulers = page.getByRole('menuitemcheckbox', { name: 'Rulers' })
   await rulers.click()
   await expect(rulers).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByText('Rulers on')).toBeVisible()
   await page.getByRole('menuitemradio', { name: 'Size' }).click()
-  await expect(page.getByRole('menuitemradio', { name: 'Name' })).toHaveAttribute('aria-checked', 'false')
-  await expect(page.getByText('Sorted by size')).toBeVisible()
   await expect(page.getByRole('menu')).toBeVisible()
+  for (const name of ['Size', 'Name']) await expect(page.getByRole('menuitemradio', { name })).toHaveAttribute('aria-checked', String(name === 'Size'))
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await named(page, 'View').click()
+  await expect(rulers).toHaveAttribute('aria-checked', 'true')
+  for (const name of ['Size', 'Name']) await expect(page.getByRole('menuitemradio', { name })).toHaveAttribute('aria-checked', String(name === 'Size'))
 })
+
 
 test('a row that a finger ticks keeps no highlight', ({ browser }) =>
   withPage(browser, FINGER, async (page) => {

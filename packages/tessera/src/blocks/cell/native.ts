@@ -2,9 +2,11 @@ import type { ComponentPropsWithRef, CSSProperties, ElementType, ReactNode } fro
 
 type Appearance = 'className' | 'style' | 'color' | 'size' | 'title'
 
+type OfFields = 'defaultChecked' | 'defaultValue'
+
 type Axes = Readonly<Record<string, number | string | undefined>>
 
-export type NativeProps<Tag extends ElementType, Own> = Own & Omit<ComponentPropsWithRef<Tag>, keyof Own | Appearance>
+export type NativeProps<Tag extends ElementType, Own> = Own & Omit<ComponentPropsWithRef<Tag>, keyof Own | Appearance | OfFields>
 
 export type PolymorphicProps<Tag extends ElementType, Own> = { readonly as?: Tag | undefined } & NativeProps<Tag, Own>
 

@@ -1,0 +1,38 @@
+import { Button } from '@mattymroz/tessera/button'
+import { Group } from '@mattymroz/tessera/group'
+import { Menu, MenuCheckItem, MenuGroup, MenuItem, MenuLine, MenuRadioGroup, MenuRadioItem, MenuSubmenu } from '@mattymroz/tessera/menu'
+import { Tooltip } from '@mattymroz/tessera/tooltip'
+import { useRef, useState } from 'react'
+
+export function InMenu() {
+  const button = useRef<HTMLButtonElement>(null)
+  const submenu = useRef<HTMLDivElement>(null)
+  const [heard, hear] = useState('')
+  return (
+    <Group>
+      <Button onClick={() => button.current?.focus()}>Go to the menu</Button>
+      <Tooltip label="What else can be done">
+        <Menu ref={button} data-given="menu" aria-label="More actions" trigger={<Button variant="soft">More</Button>}>
+          <MenuGroup title="Things" data-given="group">
+            <MenuItem data-given="item" onSelect={() => undefined}>
+              Item
+            </MenuItem>
+            <MenuCheckItem data-given="check" checked>
+              Check
+            </MenuCheckItem>
+          </MenuGroup>
+          <MenuLine data-given="line" />
+          <MenuRadioGroup data-given="radio group" value={null}>
+            <MenuRadioItem data-given="radio" value="one">
+              Radio
+            </MenuRadioItem>
+          </MenuRadioGroup>
+          <MenuSubmenu ref={submenu} data-given="submenu" title="Next" onKeyDown={({ key }) => hear(`${key} ${submenu.current?.dataset.given}`)}>
+            <MenuItem onSelect={() => undefined}>Inside</MenuItem>
+          </MenuSubmenu>
+        </Menu>
+      </Tooltip>
+      <output>{heard}</output>
+    </Group>
+  )
+}

@@ -5,7 +5,7 @@ import type { ElementType, ReactNode } from 'react'
 import { writeAriaHotkey, writeCaps } from '../../behavior/hotkey/caps'
 import { useSystem } from '../../behavior/hotkey/hotkey'
 import { useLinkTag } from '../../behavior/link-scope'
-import { BARE, type NativeProps } from '../../blocks/cell/native'
+import { BARE, isFilled, type NativeProps } from '../../blocks/cell/native'
 import { Mark } from '../../blocks/mark/mark'
 import { Row, RowGroup, RowTitle, type RowProps } from '../../blocks/row/row'
 import { Split } from '../../blocks/split/split'
@@ -29,24 +29,28 @@ type LinkProps = NativeProps<'a', MenuItemOwn & { readonly href: string; readonl
 
 export type MenuItemProps = ActionProps | LinkProps
 
-export type MenuCheckItemProps = Parts & {
-  readonly checked?: boolean | undefined
-  readonly defaultChecked?: boolean | undefined
+type MenuCheckItemOwn = Parts & {
+  readonly checked: boolean
   readonly onCheckedChange?: ((checked: boolean) => void) | undefined
   readonly disabled?: boolean | undefined
 }
 
-export type MenuGroupProps = { readonly title: ReactNode; readonly children: ReactNode }
+export type MenuCheckItemProps = NativeProps<'div', MenuCheckItemOwn>
 
-export type MenuRadioGroupProps = {
+export type MenuGroupProps = NativeProps<'div', { readonly title: ReactNode; readonly children: ReactNode }>
+
+type MenuRadioGroupOwn<Value extends string> = {
   readonly title?: ReactNode
-  readonly value?: string | undefined
-  readonly defaultValue?: string | undefined
-  readonly onValueChange?: ((value: string) => void) | undefined
+  readonly value: Value | null
+  readonly onValueChange?: ((value: Value) => void) | undefined
   readonly children: ReactNode
 }
 
-export type MenuRadioItemProps = Parts & { readonly value: string; readonly disabled?: boolean | undefined }
+export type MenuRadioGroupProps<Value extends string = string> = NativeProps<'div', MenuRadioGroupOwn<Value>>
+
+export type MenuRadioItemProps = NativeProps<'div', Parts & { readonly value: string; readonly disabled?: boolean | undefined }>
+
+export type MenuLineProps = NativeProps<'div', { readonly children?: undefined }>
 
 export function MenuItem({ icon, tone, description, shortcut, stay, onSelect, ...rest }: MenuItemProps) {
   const link = useLinkTag()
@@ -56,55 +60,44 @@ export function MenuItem({ icon, tone, description, shortcut, stay, onSelect, ..
   return <BaseMenu.Item {...rest} {...BARE} {...answer} render={<MenuRow {...look} />} />
 }
 
-export function MenuCheckItem({ checked, defaultChecked, onCheckedChange, disabled, children, ...parts }: MenuCheckItemProps) {
+export function MenuCheckItem({ description, shortcut, onCheckedChange, ...rest }: MenuCheckItemProps) {
+  const icon = <BaseMenu.CheckboxItemIndicator render={<Mark look="check" />} />
   return (
     <BaseMenu.CheckboxItem
-      checked={checked}
-      defaultChecked={defaultChecked}
-      disabled={disabled}
+      {...rest}
+      {...BARE}
       onCheckedChange={(next) => onCheckedChange?.(next)}
-      render={<MenuRow {...parts} icon={<BaseMenu.CheckboxItemIndicator render={<Mark look="check" />} />} />}
-    >
-      {children}
-    </BaseMenu.CheckboxItem>
+      render={<MenuRow icon={icon} description={description} shortcut={shortcut} />}
+    />
   )
 }
 
-export function MenuGroup({ title, children }: MenuGroupProps) {
+export function MenuGroup({ title, children, ...rest }: MenuGroupProps) {
   return (
-    <BaseMenu.Group render={<RowGroup />}>
+    <BaseMenu.Group {...rest} {...BARE} render={<RowGroup />}>
       <BaseMenu.GroupLabel render={<RowTitle />}>{title}</BaseMenu.GroupLabel>
       {children}
     </BaseMenu.Group>
   )
 }
 
-export function MenuRadioGroup({ title, value, defaultValue, onValueChange, children }: MenuRadioGroupProps) {
-  const change = (next: unknown): void => {
-    if (typeof next === 'string') onValueChange?.(next)
-  }
+export function MenuRadioGroup<Value extends string = string>(props: MenuRadioGroupProps<Value>) {
+  const { title, onValueChange, children, ...rest } = props
   return (
-    <BaseMenu.RadioGroup value={value} defaultValue={defaultValue} onValueChange={change} render={<RowGroup />}>
-      {title !== undefined && <BaseMenu.GroupLabel render={<RowTitle />}>{title}</BaseMenu.GroupLabel>}
+    <BaseMenu.RadioGroup<Value | null> {...rest} {...BARE} onValueChange={(next) => next !== null && onValueChange?.(next)} render={<RowGroup />}>
+      {isFilled(title) && <BaseMenu.GroupLabel render={<RowTitle />}>{title}</BaseMenu.GroupLabel>}
       {children}
     </BaseMenu.RadioGroup>
   )
 }
 
-export function MenuRadioItem({ value, disabled, children, ...parts }: MenuRadioItemProps) {
-  return (
-    <BaseMenu.RadioItem
-      value={value}
-      disabled={disabled}
-      render={<MenuRow {...parts} icon={<BaseMenu.RadioItemIndicator render={<Mark look="check" />} />} />}
-    >
-      {children}
-    </BaseMenu.RadioItem>
-  )
+export function MenuRadioItem({ description, shortcut, ...rest }: MenuRadioItemProps) {
+  const icon = <BaseMenu.RadioItemIndicator render={<Mark look="check" />} />
+  return <BaseMenu.RadioItem {...rest} {...BARE} render={<MenuRow icon={icon} description={description} shortcut={shortcut} />} />
 }
 
-export function MenuLine() {
-  return <BaseMenu.Separator render={<Split />} />
+export function MenuLine(props: MenuLineProps) {
+  return <BaseMenu.Separator {...props} {...BARE} render={<Split />} />
 }
 
 function MenuRow({ shortcut, ...row }: RowProps<ElementType> & Pick<Parts, 'shortcut'>) {
