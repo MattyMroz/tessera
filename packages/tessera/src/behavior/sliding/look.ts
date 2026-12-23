@@ -19,11 +19,12 @@ export const STATES: Readonly<Record<Followed, readonly string[]>> = {
 
 const TICKED = "[aria-pressed='true'], [aria-pressed='mixed'], [aria-checked='true'], [aria-checked='mixed'], [aria-selected='true']"
 const CHOSEN = `:is(${TICKED}, [aria-current]:not([aria-current='false']), [data-chosen])`
+const ONE_OF_MANY = "[role='radio']"
 const OPEN = ":is([aria-haspopup][aria-expanded='true'], [data-open])"
 const REACHED_BY_CHOICE = "[data-flown~='chosen']"
 
 export function readLook(host: Element, followed: Followed): Look<Element> {
-  if (followed === 'chosen') return { marked: takeOnly(listThings(host, CHOSEN)), open: undefined }
+  if (followed === 'chosen') return { marked: takeChosen(listThings(host, CHOSEN)), open: undefined }
   const highlighted = listThings(host, HIGHLIGHTED).filter((thing) => !isLeftByFinger(thing))
   const marked = takeOnly(highlighted.length > 0 ? highlighted : listThings(host, `[${LIT}]`))
   return { marked: marked?.matches(REACHED_BY_CHOICE) ? undefined : marked, open: takeOnly(listThings(host, OPEN)) }
@@ -45,6 +46,11 @@ export function chooseStep<Thing>(before: Look<Thing>, now: Look<Thing>): Step {
 
 function isLeftByFinger(thing: Element): boolean {
   return thing.matches(LEFT_BY_FINGER) && matchMedia(NO_HOVER).matches
+}
+
+function takeChosen(things: readonly Element[]): Element | undefined {
+  const choices = things.filter((thing) => thing.matches(ONE_OF_MANY))
+  return takeOnly(choices.length > 0 ? choices : things)
 }
 
 function takeOnly<Thing>([first, ...others]: readonly Thing[]): Thing | undefined {

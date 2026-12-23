@@ -13,6 +13,7 @@ type OverflowRules = {
 
 const NOISE = 0.01
 const PART = ':scope > [data-part]'
+const GROUP = "[data-part='group']"
 const LINE = ":is(hr, [role='separator'])"
 const ONE_LINE = { 'flex-wrap': 'nowrap' }
 
@@ -53,18 +54,19 @@ function followOverflow(row: HTMLElement, { more, order, onChange }: OverflowRul
   const update = (): void => {
     const things = listMembers(list, more)
     const focused = row.ownerDocument.activeElement
-    const returning = things[hidden?.[0] ?? 0]
+    const returning = things.filter((_, index) => hidden?.includes(index))
     const next = hideSurplus(things)
-    if ([more, ...things].some((element) => element.hidden && element.contains(focused))) focusFirst(more.hidden ? returning : more)
+    const isLosingFocus = [more, ...things].some((element) => element.hidden && element.contains(focused))
     if (!hidden || !isSame(hidden, next)) {
       hidden = next
       widths.restart()
       onChange(next)
     }
+    if (isLosingFocus) focusFirst(more.hidden ? returning : [more])
     finishLayout(row)
   }
 
-  const widths = watchWidths(() => [row, more, ...list.children, ...listAround(row)], update)
+  const widths = watchWidths(() => [row, more, ...listMembers(list, more), ...listAround(row)], update)
   const changes = new MutationObserver((records) => {
     if (records.every(({ target }) => more.contains(target))) return
     update()
@@ -100,12 +102,12 @@ export function useOverflow(row: RefObject<HTMLElement | null>, more: RefObject<
 }
 
 function listMembers(list: HTMLElement, more: HTMLElement): readonly HTMLElement[] {
-  const children = [...list.children].filter((child) => child instanceof HTMLElement)
-  return children.filter((child) => child !== more && !['absolute', 'fixed'].includes(getComputedStyle(child).position))
+  const children = [...list.children].flatMap((child) => (child.matches(GROUP) ? [...child.children] : [child]))
+  return children.filter((child) => child instanceof HTMLElement).filter((child) => child !== more && !['absolute', 'fixed'].includes(getComputedStyle(child).position))
 }
 
-function focusFirst(thing: Element | undefined): void {
-  if (thing) listControls(thing)[0]?.focus()
+function focusFirst(things: readonly Element[]): void {
+  things.flatMap(listControls)[0]?.focus()
 }
 
 function finishLayout(row: HTMLElement): void {
