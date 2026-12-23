@@ -83,10 +83,6 @@ function Slices() {
 function Folder() {
   return (
     <>
-      <span data-part="cornerLeft" />
-      <span data-part="cornerRight" />
-      <span data-part="plugLeft" />
-      <span data-part="plugRight" />
       <Slices />
       <span data-part="gapLeft">
         <span data-part="foot" />

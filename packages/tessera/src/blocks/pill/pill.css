@@ -80,6 +80,7 @@
     --_right: calc(anchor(right, 0px) - var(--_out));
     --_bottom: calc(anchor(bottom, calc(100% * 2)) - var(--_out));
     --_left: calc(anchor(left, 0px) - var(--_out));
+    --_base: initial;
     display: contents;
   }
 
@@ -96,10 +97,17 @@
   [data-block='pill'][data-look='line'] ~ * {
     --ts-place-chosen: var(--_rest);
     --ts-place-chosen-edge: inset 0 0 0 var(--ts-focus-edge) var(--ts-focus-edge-color), 0 0 0 var(--ts-focus-glow) var(--ts-focus-glow-color);
+    --ts-place-chosen-ink: var(--ts-color-ink);
+    --ts-place-chosen-ring: var(--ts-focus-ring-color);
+  }
+
+  [data-block='pill'][data-look='line'] ~ [data-flown~='chosen'] {
+    --_over: var(--_rest);
   }
 
   [data-block='pill'][data-look='line'] ~ :not([data-invalid]) [data-ring='edge'],
-  [data-block='pill'][data-look='line']:not([data-flying]) > [data-part] {
+  [data-block='pill'][data-look='line']:not([data-flying]) > [data-part],
+  [data-block='pill']:not([data-flying]) > :is([data-part='capLeft'], [data-part='capRight']) {
     display: none;
   }
 
@@ -111,12 +119,13 @@
     --_spill-low: 0px;
     --_fill: var(--ts-depth-card);
     --_edge: var(--ts-depth-card-shadow);
-    --_sheet: calc(var(--ts-shape-surface) * var(--ts-shape-curve));
   }
 
   [data-block='pill'][data-look='folder'] ~ * {
     --ts-place-chosen: transparent;
     --ts-place-chosen-edge: none;
+    --ts-place-chosen-ink: var(--ts-color-ink);
+    --ts-place-chosen-ring: var(--ts-focus-ring-color);
   }
 
   [data-block='pill']:is([data-look='folder'], [data-look='line']) ~ :is([aria-selected='true'], [data-chosen]) {
@@ -127,178 +136,99 @@
     anchor-name: --tessera-chosen, --tessera-first;
   }
 
-  [data-block='pill']:is([data-look='folder'], [data-look='line']) > [data-part] {
+  [data-block='pill']:where([data-look='folder'], [data-look='line']) > [data-part] {
     position-anchor: --tessera-chosen;
     inset: auto;
     border-radius: 0;
+  }
+
+  [data-block='pill'] :is([data-part='body'], [data-part='capLeft'], [data-part='capRight'], [data-part='foot']) {
     background-color: var(--_fill);
     box-shadow: var(--_edge);
   }
 
-  [data-block='pill']:is([data-look='folder'], [data-look='line']) > [data-part='body'] {
+  [data-block='pill'] > [data-part='body'] {
     inset: var(--_top) var(--_right) var(--_bottom) var(--_left);
     border-radius: var(--_round) var(--_round) var(--_round-low) var(--_round-low);
     clip-path: inset(var(--_spill) var(--_spill) var(--_spill-low));
   }
 
-  [data-block='pill']:is([data-look='folder'], [data-look='line'])[data-flying] > [data-part='body'] {
+  [data-block='pill'][data-flying] > [data-part='body'] {
     right: auto;
     left: calc(var(--_left) + var(--_round));
-    inline-size: var(--_widest);
+    inline-size: var(--_base);
     border-radius: 0;
     transform-origin: 0 0;
     clip-path: inset(var(--_spill) var(--_lap) var(--_spill-low));
   }
 
-  [data-block='pill']:is([data-look='folder'], [data-look='line']) > :is([data-part='capLeft'], [data-part='capRight']) {
+  [data-block='pill'] > :is([data-part='capLeft'], [data-part='capRight']) {
     top: var(--_top);
     bottom: var(--_bottom);
-    display: none;
     inline-size: calc(var(--_round) + var(--_lap) * 2);
   }
 
-  [data-block='pill']:is([data-look='folder'], [data-look='line'])[data-flying] > :is([data-part='capLeft'], [data-part='capRight']) {
-    display: block;
-  }
-
-  [data-block='pill']:is([data-look='folder'], [data-look='line']) > [data-part='capLeft'] {
+  [data-block='pill'] > [data-part='capLeft'] {
     left: var(--_left);
     border-radius: var(--_round) 0 0 var(--_round-low);
     clip-path: inset(var(--_spill) var(--_lap) var(--_spill-low) var(--_spill));
   }
 
-  [data-block='pill']:is([data-look='folder'], [data-look='line']) > [data-part='capRight'] {
+  [data-block='pill'] > [data-part='capRight'] {
     right: var(--_right);
     border-radius: 0 var(--_round) var(--_round-low) 0;
     clip-path: inset(var(--_spill) var(--_spill) var(--_spill-low) var(--_lap));
   }
 
-  [data-block='pill'][data-look='folder'] > [data-part='bridge'] {
+  [data-block='pill'] > [data-part='bridge'] {
     inset: auto calc(var(--_right) + var(--ts-size-pixel)) calc(var(--_bottom) - var(--_lap)) calc(var(--_left) + var(--ts-size-pixel));
     block-size: calc(var(--_lap) * 2);
     transform-origin: 0 0;
-    box-shadow: none;
+    background-color: var(--_fill);
   }
 
-  [data-block='pill'][data-look='folder'] > :is([data-part='gapLeft'], [data-part='gapRight']) {
-    bottom: var(--_bottom);
-    block-size: var(--ts-shape-cell);
-    background: none;
-    box-shadow: none;
-  }
-
-  [data-block='pill'][data-look='folder'] > [data-part='gapLeft'] {
+  [data-block='pill'] > [data-part='gapLeft'] {
     --_gap: var(--_gap-left);
-    left: var(--_room);
-    right: calc(anchor(left, 0px) + var(--_out));
+    inset: auto calc(anchor(left, 0px) + var(--_out)) var(--_bottom) var(--_room);
+    block-size: var(--ts-shape-cell);
   }
 
-  [data-block='pill'][data-look='folder'] > [data-part='gapRight'] {
+  [data-block='pill'] > [data-part='gapRight'] {
     --_gap: var(--_gap-right);
-    left: calc(anchor(right, 0px) + var(--_out));
-    right: var(--_room);
+    inset: auto var(--_room) var(--_bottom) calc(anchor(right, 0px) + var(--_out));
+    block-size: var(--ts-shape-cell);
     scale: -1 1;
   }
 
-  [data-block='pill'][data-look='folder'] [data-part='foot'] {
+  [data-block='pill'] [data-part='foot'] {
     inset: auto 0 0 auto;
     inline-size: clamp(0px, var(--_gap, 100%) / 2, var(--ts-shape-cell));
     aspect-ratio: 1;
     border-radius: 100% 0 0;
     corner-shape: scoop;
     transform-origin: 100% 100%;
-    background-color: var(--_fill);
-    box-shadow: var(--_edge);
     clip-path: inset(var(--_spill) calc(var(--_lap) * -2) calc(var(--_lap) * -2) var(--_spill));
   }
 
-  [data-block='pill'][data-look='folder'][data-flying] [data-part='foot'] {
+  [data-block='pill'][data-flying] [data-part='foot'] {
     inline-size: var(--ts-shape-cell);
   }
 
-  [data-block='pill'][data-look='folder'] [data-part='foot']::after {
+  [data-block='pill'] [data-part='foot']::after {
     content: '';
     position: absolute;
     inset: 0 max(var(--_lap) * -2, -100%) max(var(--_lap) * -2, -100%) 0;
     border-top-left-radius: calc(100% - var(--_lap) - var(--ts-size-pixel));
     corner-shape: inherit;
-    background-color: inherit;
+    background: inherit;
   }
 
-  [data-block='pill'][data-look='folder'] > :is([data-part='cornerLeft'], [data-part='cornerRight']) {
-    --_beyond: calc(100% + var(--_room));
-    inline-size: var(--_sheet);
-    border-bottom-right-radius: 100%;
-    corner-shape: scoop;
-    clip-path: polygon(var(--_spill) var(--_spill), 100% var(--_spill), 100% 0, 0 0, 0 var(--_beyond), var(--_spill) var(--_beyond));
-  }
-
-  [data-block='pill'][data-look='folder'] > :is([data-part='cornerLeft'], [data-part='cornerRight'])::before {
-    content: '';
-    position: absolute;
-    inset: auto auto 100% max(0px, var(--_gap));
-    inline-size: var(--ts-own-size);
-    aspect-ratio: 1;
-    box-shadow: inherit;
-    clip-path: inset(100% calc(100% + max(0px, var(--_gap))) var(--_spill) var(--_spill));
-  }
-
-  [data-block='pill'][data-look='folder'][data-flying] > :is([data-part='cornerLeft'], [data-part='cornerRight'])::before {
-    --_gap: 0px;
-  }
-
-  [data-block='pill'][data-look='folder'] > :is([data-part='plugLeft'], [data-part='plugRight']) {
-    inline-size: calc(var(--_sheet) + var(--_lap));
-    background: none;
-    box-shadow: none;
-    clip-path: inset(0);
-  }
-
-  [data-block='pill'][data-look='folder'] > :is([data-part='plugLeft'], [data-part='plugRight'])::before {
-    content: '';
-    position: absolute;
-    inset: 0 calc(var(--_lap) * -1) calc(var(--_lap) * -1) 0;
-    border-top-left-radius: clamp(0px, var(--_gap) - min(var(--_gap) / 2, var(--ts-shape-cell)), var(--_sheet));
-    corner-shape: var(--ts-shape-form);
-    background-color: var(--_fill);
-    box-shadow: var(--_edge);
-  }
-
-  [data-block='pill'][data-look='folder'][data-flying] > :is([data-part='plugLeft'], [data-part='plugRight'])::after {
-    content: '';
-    position: absolute;
-    inset: 0 calc(var(--_lap) * -1) calc(var(--_lap) * -1) 0;
-    box-shadow: var(--_edge);
-  }
-
-  [data-block='pill'][data-look='folder'][data-flying] > :is([data-part='plugLeft'], [data-part='plugRight'])::before {
-    inset: 0 auto auto 0;
-    inline-size: calc(100% * 2 * 2 * 2 * 2 * 2);
-    aspect-ratio: 1;
-    border-top-left-radius: var(--_sheet);
-    transform-origin: 0 0;
-  }
-
-  [data-block='pill'][data-look='folder'] > :is([data-part='cornerLeft'], [data-part='plugLeft']) {
-    --_gap: var(--_gap-left, 0px);
-    top: calc(anchor(var(--_near-left, --tessera-first) bottom, calc(100% * -2)) + var(--_out));
-    left: calc(var(--_left) - var(--_gap));
-    aspect-ratio: 1;
-  }
-
-  [data-block='pill'][data-look='folder'] > :is([data-part='cornerRight'], [data-part='plugRight']) {
-    --_gap: var(--_gap-right, 0px);
-    top: calc(anchor(var(--_near-right, --tessera-nobody) bottom, calc(100% * -2)) + var(--_out));
-    right: calc(var(--_right) - var(--_gap));
-    aspect-ratio: 1;
-    scale: -1 1;
-  }
-
-  [data-block='pill'][data-look='folder'] > [data-part='cornerLeft'] {
-    opacity: var(--_strength-left, 1);
-  }
-
-  [data-block='pill'][data-look='folder'] > [data-part='cornerRight'] {
-    opacity: var(--_strength-right, 1);
+  @supports not (corner-shape: scoop) {
+    [data-block='pill'] [data-part='foot'],
+    [data-block='pill'] [data-part='foot']::after {
+      border-radius: 0;
+      background: radial-gradient(circle farthest-side at 0 0, transparent calc(100% - var(--_lap)), var(--_fill));
+      box-shadow: none;
+    }
   }
 }

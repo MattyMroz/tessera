@@ -45,9 +45,21 @@ export function Track<Tag extends ElementType = 'div'>(props: TrackProps<Tag>) {
       data-hug={flag(hug)}
     >
       <div data-part="tiles" {...PLACES[look]} {...fade('x')}>
+        {look === 'folder' && <SheetCorners />}
         {children}
       </div>
       {more}
     </Root>
+  )
+}
+
+function SheetCorners() {
+  return (
+    <>
+      <span data-part="shadeLeft" aria-hidden="true" />
+      <span data-part="shadeRight" aria-hidden="true" />
+      <span data-part="cornerLeft" aria-hidden="true" />
+      <span data-part="cornerRight" aria-hidden="true" />
+    </>
   )
 }

@@ -66,7 +66,7 @@ export function FolderThatScrolls() {
 export function Line() {
   const [chosen, choose] = useState(0)
   return (
-    <Track look="none" share="content">
+    <Track look="none">
       <Pill look="line" />
       {[4, 8, 1, 5, 1, 6].map((digit, index) => (
         <Box key={digit + index * 10} as="button" look="field" data-chosen={index === chosen ? '' : undefined} onClick={() => choose(index)}>
