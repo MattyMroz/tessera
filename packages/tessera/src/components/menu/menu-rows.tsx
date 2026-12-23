@@ -1,9 +1,11 @@
 'use client'
 
 import { Menu as BaseMenu } from '@base-ui/react/menu'
-import type { ReactNode } from 'react'
+import type { ElementType, ReactNode } from 'react'
 import { writeAriaHotkey, writeCaps } from '../../behavior/hotkey/caps'
 import { useSystem } from '../../behavior/hotkey/hotkey'
+import { useLinkTag } from '../../behavior/link-scope'
+import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Mark } from '../../blocks/mark/mark'
 import { Row, RowGroup, RowTitle, type RowProps } from '../../blocks/row/row'
 import { Split } from '../../blocks/split/split'
@@ -12,19 +14,26 @@ type Parts = {
   readonly children: ReactNode
   readonly description?: ReactNode
   readonly shortcut?: string | undefined
-  readonly disabled?: boolean | undefined
 }
 
-export type MenuItemProps = Parts & {
+type MenuItemOwn = Parts & {
   readonly icon?: ReactNode
   readonly tone?: 'danger' | undefined
-  readonly onSelect: () => void
+  readonly stay?: boolean | undefined
+  readonly onClick?: undefined
 }
+
+type ActionProps = NativeProps<'div', MenuItemOwn & { readonly href?: undefined; readonly disabled?: boolean | undefined; readonly onSelect: () => void }>
+
+type LinkProps = NativeProps<'a', MenuItemOwn & { readonly href: string; readonly disabled?: undefined; readonly onSelect?: (() => void) | undefined }>
+
+export type MenuItemProps = ActionProps | LinkProps
 
 export type MenuCheckItemProps = Parts & {
   readonly checked?: boolean | undefined
   readonly defaultChecked?: boolean | undefined
   readonly onCheckedChange?: ((checked: boolean) => void) | undefined
+  readonly disabled?: boolean | undefined
 }
 
 export type MenuGroupProps = { readonly title: ReactNode; readonly children: ReactNode }
@@ -37,14 +46,14 @@ export type MenuRadioGroupProps = {
   readonly children: ReactNode
 }
 
-export type MenuRadioItemProps = Parts & { readonly value: string }
+export type MenuRadioItemProps = Parts & { readonly value: string; readonly disabled?: boolean | undefined }
 
-export function MenuItem({ icon, tone, disabled, onSelect, children, ...parts }: MenuItemProps) {
-  return (
-    <BaseMenu.Item disabled={disabled} onClick={onSelect} render={<MenuRow {...parts} icon={icon} tone={tone} />}>
-      {children}
-    </BaseMenu.Item>
-  )
+export function MenuItem({ icon, tone, description, shortcut, stay, onSelect, ...rest }: MenuItemProps) {
+  const link = useLinkTag()
+  const look = { icon, tone, description, shortcut }
+  const answer = { closeOnClick: stay !== true, onClick: () => onSelect?.() }
+  if (rest.href !== undefined) return <BaseMenu.LinkItem {...rest} {...BARE} {...answer} render={<MenuRow {...look} as={link} />} />
+  return <BaseMenu.Item {...rest} {...BARE} {...answer} render={<MenuRow {...look} />} />
 }
 
 export function MenuCheckItem({ checked, defaultChecked, onCheckedChange, disabled, children, ...parts }: MenuCheckItemProps) {
@@ -98,7 +107,7 @@ export function MenuLine() {
   return <BaseMenu.Separator render={<Split />} />
 }
 
-function MenuRow({ shortcut, ...row }: RowProps & Pick<Parts, 'shortcut'>) {
+function MenuRow({ shortcut, ...row }: RowProps<ElementType> & Pick<Parts, 'shortcut'>) {
   const system = useSystem()
   if (shortcut === undefined) return <Row {...row} data-press="" />
   return <Row {...row} data-press="" end={writeCaps(shortcut, system)} aria-keyshortcuts={writeAriaHotkey(shortcut, system)} />

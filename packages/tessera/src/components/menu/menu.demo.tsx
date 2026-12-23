@@ -9,11 +9,14 @@ import ClipboardPaste from 'lucide-react/icons/clipboard-paste'
 import Copy from 'lucide-react/icons/copy'
 import Download from 'lucide-react/icons/download'
 import FolderInput from 'lucide-react/icons/folder-input'
+import Keyboard from 'lucide-react/icons/keyboard'
 import Layers from 'lucide-react/icons/layers'
 import Pencil from 'lucide-react/icons/pencil'
 import Scissors from 'lucide-react/icons/scissors'
 import Settings from 'lucide-react/icons/settings'
 import Trash2 from 'lucide-react/icons/trash-2'
+import ZoomIn from 'lucide-react/icons/zoom-in'
+import ZoomOut from 'lucide-react/icons/zoom-out'
 import { useState } from 'react'
 
 const CHAPTERS = Array.from({ length: 60 }, (_, index) => `Chapter ${index + 1}`)
@@ -111,6 +114,27 @@ export function Preview() {
       <EditMenu onPick={setDone} />
       <ViewMenu onPick={setDone} />
       <Text quiet>{done}</Text>
+    </Group>
+  )
+}
+
+export function StayAndGo() {
+  const [zoom, setZoom] = useState(100)
+  return (
+    <Group>
+      <Menu trigger={<Button variant="soft">Page</Button>}>
+        <MenuItem stay icon={<ZoomIn />} shortcut="Mod+Plus" onSelect={() => setZoom((now) => now + 25)}>
+          Zoom in
+        </MenuItem>
+        <MenuItem stay icon={<ZoomOut />} shortcut="Mod+-" disabled={zoom <= 25} onSelect={() => setZoom((now) => now - 25)}>
+          Zoom out
+        </MenuItem>
+        <MenuLine />
+        <MenuItem icon={<Keyboard />} href="#shortcuts">
+          All shortcuts
+        </MenuItem>
+      </Menu>
+      <Text quiet numeric>{`The page is at ${zoom}%`}</Text>
     </Group>
   )
 }

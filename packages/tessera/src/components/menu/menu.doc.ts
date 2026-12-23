@@ -19,8 +19,10 @@ export const doc: ElementDoc = {
       description: 'One quiet line under the name.',
       shortcut: 'The keys that do the same, written for the system of the reader, for example Mod+D.',
       tone: 'Danger, for an action that destroys something.',
+      href: 'An address. The row becomes a link that opens it.',
+      stay: 'Leaves the menu open after a choice, for an action that is repeated.',
       disabled: 'Takes the row out of use and leaves it readable.',
-      onSelect: 'Runs when the row is chosen. The menu closes.',
+      onSelect: 'Runs when the row is chosen. The menu closes, unless the row stays.',
     },
     MenuCheckItem: {
       children: 'What is on or off.',
@@ -55,6 +57,7 @@ export const doc: ElementDoc = {
     MenuLine: {},
   },
   examples: [
+    { demo: 'StayAndGo', title: 'Rows that stay and rows that go', text: 'A repeated action leaves the menu open, and a row with an address is a link.' },
     { demo: 'Long', title: 'Many rows', text: 'The menu is never higher than the free room, and it scrolls inside.' },
     { demo: 'Extremes', title: 'Edges', text: 'Names and addresses that do not fit, a row that is off and a very short one.' },
   ],

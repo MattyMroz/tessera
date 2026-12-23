@@ -144,6 +144,31 @@ test('leaves the page alone and is never higher than the free room', async ({ pa
   await expect(row(page, 'Chapter 60')).toBeInViewport()
 })
 
+test('a row that stays leaves the menu open and keeps the keyboard on it', async ({ page }) => {
+  await open(page, 'menu/StayAndGo')
+  await named(page, 'Page').click()
+  await row(page, 'Zoom in').click()
+  await row(page, 'Zoom in').click()
+  await expect(page.getByText('The page is at 150%')).toBeVisible()
+  await page.keyboard.press('ArrowDown')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('The page is at 125%')).toBeVisible()
+  await expect(row(page, 'Zoom out')).toHaveAttribute('data-highlighted')
+  await expect(page.getByRole('menu')).toBeVisible()
+})
+
+for (const key of ['Enter', 'Space']) {
+  test(`a row with an address is a link that ${key} opens`, async ({ page }) => {
+    await open(page, 'menu/StayAndGo')
+    await named(page, 'Page').press('Enter')
+    await page.keyboard.press('End')
+    await expect(row(page, 'All shortcuts')).toHaveAttribute('href', '#shortcuts')
+    await page.keyboard.press(key)
+    await expect(page).toHaveURL(/#shortcuts$/)
+    await expect(page.getByRole('menu')).toHaveCount(0)
+  })
+}
+
 test('writes the shortcut for the eye and for readers', async ({ page }) => {
   await openEdit(page)
   await expect(row(page, 'Duplicate').locator("[data-slot='end']")).toHaveText('Ctrl D')
