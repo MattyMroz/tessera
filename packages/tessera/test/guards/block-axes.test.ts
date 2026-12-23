@@ -14,7 +14,7 @@ const OWN_ACCENT = 'custom'
 const LATER = [
 
 
-  ...['spectrum', 'share'].map((thing) => `media.${thing}`),
+
   ...['bar', 'corner', 'joined', 'cut'].map((thing) => `surface.${thing}`),
   ...['snap', 'count'].map((thing) => `view.${thing}`),
   ...['place=side', 'place=corner', 'place=sticky', 'align', 'stack'].map((thing) => `layer.${thing}`),

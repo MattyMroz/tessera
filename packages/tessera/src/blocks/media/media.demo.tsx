@@ -4,10 +4,16 @@ import { Box } from '@mattymroz/tessera/blocks/box'
 import { Group } from '@mattymroz/tessera/blocks/group'
 import { Mark } from '@mattymroz/tessera/blocks/mark'
 import { Media, MEDIA_SIZES } from '@mattymroz/tessera/blocks/media'
+import { ring } from '@mattymroz/tessera/blocks/ring'
 import { Surface } from '@mattymroz/tessera/blocks/surface'
 import { Text } from '@mattymroz/tessera/blocks/text'
+import ChevronsLeftRight from 'lucide-react/icons/chevrons-left-right'
 
 const [WIDE, TALL] = [2, 0.75]
+const SHARES = [0, 0.02, 0.5, 1]
+const HUES = ['#ff0000', '#ffff00', '#00ff00', '#00ffff', '#0000ff', '#ff00ff', '#ff0000']
+const SHADES = ['transparent', 'black']
+const KNOB = { ...ring('around'), role: 'slider', tabIndex: 0, 'aria-valuemin': 0, 'aria-valuemax': 100 } as const
 
 export function Preview() {
   return (
@@ -32,6 +38,45 @@ export function Drawing() {
           </svg>
         }
       />
+    </Surface>
+  )
+}
+
+export function Shares() {
+  return SHARES.map((share) => (
+    <Media
+      key={share}
+      as="div"
+      ratio={WIDE}
+      share={share}
+      photo={<Media as="div" ratio={WIDE} fallback="Before" />}
+      fallback={<Media as="div" ratio={WIDE} waiting />}
+      grip={<Box look="raised" icon={<ChevronsLeftRight />} data-press="" />}
+    />
+  ))
+}
+
+export function Paints() {
+  return (
+    <Surface level="popup" width="narrow">
+      <Media
+        as="div"
+        ratio={WIDE}
+        paints={['white', '#0080ff']}
+        shades={SHADES}
+        share={0.7}
+        down={0.25}
+        grip={<span {...KNOB} aria-label="Color" aria-valuenow={70} />}
+      />
+      <Media as="div" paints={HUES} share={0.58} grip={<span {...KNOB} aria-label="Hue" aria-valuenow={58} />} />
+      <Group columns={2}>
+        {[0, 1].map((share) => (
+          <Media key={share} as="div" ratio={WIDE} paints={['white', '#ffd60a']} shades={SHADES} share={share} down={share} grip={<span />} />
+        ))}
+        {[0, 1].map((share) => (
+          <Media key={share} as="div" paints={['transparent', '#0080ff']} share={share} grip={<span />} />
+        ))}
+      </Group>
     </Surface>
   )
 }
