@@ -3,10 +3,10 @@
 import { Switch as BaseSwitch } from '@base-ui/react/switch'
 import { useOff } from '../../behavior/off-scope'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
+import { LabelledMark, PRESSED_MARK, type MarkWords } from '../../blocks/mark/labelled-mark'
 import { Mark } from '../../blocks/mark/mark'
-import { Choice, PRESSED_MARK, type ChoiceWords } from '../checkbox/choice'
 
-type SwitchOwn = ChoiceWords & {
+type SwitchOwn = MarkWords & {
   readonly checked?: boolean | undefined
   readonly defaultChecked?: boolean | undefined
   readonly onCheckedChange?: ((checked: boolean) => void) | undefined
@@ -22,7 +22,7 @@ export function Switch({ label, children, description, onCheckedChange, disabled
   const isOff = useOff(disabled)
   const words = children === undefined ? { label: label ?? '' } : { children, description }
   return (
-    <Choice
+    <LabelledMark
       {...words}
       isOff={isOff}
       place="cells"

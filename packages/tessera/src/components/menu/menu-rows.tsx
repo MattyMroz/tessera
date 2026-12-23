@@ -5,6 +5,7 @@ import type { ElementType, ReactNode } from 'react'
 import { writeAriaHotkey, writeCaps } from '../../behavior/hotkey/caps'
 import { useSystem } from '../../behavior/hotkey/hotkey'
 import { useLinkTag } from '../../behavior/link-scope'
+import { PRESSED } from '../../blocks/cell/cell'
 import { BARE, isFilled, type NativeProps } from '../../blocks/cell/native'
 import { Mark } from '../../blocks/mark/mark'
 import { Row, RowGroup, RowTitle, type RowProps } from '../../blocks/row/row'
@@ -102,6 +103,6 @@ export function MenuLine(props: MenuLineProps) {
 
 function MenuRow({ shortcut, ...row }: RowProps<ElementType> & Pick<Parts, 'shortcut'>) {
   const system = useSystem()
-  if (shortcut === undefined) return <Row {...row} data-press="" />
-  return <Row {...row} data-press="" end={writeCaps(shortcut, system)} aria-keyshortcuts={writeAriaHotkey(shortcut, system)} />
+  if (shortcut === undefined) return <Row {...row} {...PRESSED} />
+  return <Row {...row} {...PRESSED} end={writeCaps(shortcut, system)} aria-keyshortcuts={writeAriaHotkey(shortcut, system)} />
 }

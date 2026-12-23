@@ -6,10 +6,10 @@ import type { ReactNode } from 'react'
 import { OffScope, useOff } from '../../behavior/off-scope'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Group } from '../../blocks/group/group'
+import { LabelledMark, PRESSED_MARK, type MarkWords } from '../../blocks/mark/labelled-mark'
 import { Mark } from '../../blocks/mark/mark'
-import { Choice, PRESSED_MARK, type ChoiceWords } from './choice'
 
-type CheckboxOwn = ChoiceWords & {
+type CheckboxOwn = MarkWords & {
   readonly checked?: boolean | undefined
   readonly defaultChecked?: boolean | undefined
   readonly onCheckedChange?: ((checked: boolean) => void) | undefined
@@ -37,7 +37,7 @@ export function Checkbox({ label, children, description, mixed, onCheckedChange,
   const isOff = useOff(disabled)
   const words = children === undefined ? { label: label ?? '' } : { children, description }
   return (
-    <Choice
+    <LabelledMark
       {...words}
       isOff={isOff}
       place="icon"

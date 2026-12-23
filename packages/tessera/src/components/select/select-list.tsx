@@ -2,6 +2,7 @@
 
 import { Select as BaseSelect } from '@base-ui/react/select'
 import { useAnchor } from '../../behavior/anchor'
+import { PRESSED } from '../../blocks/cell/cell'
 import { Layer, LAYER_CONTENT } from '../../blocks/layer/layer'
 import { Mark } from '../../blocks/mark/mark'
 import { Pill } from '../../blocks/pill/pill'
@@ -57,7 +58,7 @@ export function SelectList({ items, drive }: SelectListProps) {
 function SelectRow({ id, title, icon, end, description, disabled }: SelectItem) {
   const sign = <BaseSelect.ItemIndicator keepMounted render={(_, { selected }) => <Mark look={selected ? 'check' : 'icon'}>{!selected && icon}</Mark>} />
   return (
-    <BaseSelect.Item value={id} disabled={disabled} render={<Row icon={sign} end={end} description={description} data-press="" />}>
+    <BaseSelect.Item value={id} disabled={disabled} render={<Row icon={sign} end={end} description={description} {...PRESSED} />}>
       <BaseSelect.ItemText>{title}</BaseSelect.ItemText>
     </BaseSelect.Item>
   )

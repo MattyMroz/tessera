@@ -4,6 +4,7 @@ import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import type { ReactNode } from 'react'
 import { Box } from '../../blocks/box/box'
+import { PRESSED } from '../../blocks/cell/cell'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Pill } from '../../blocks/pill/pill'
 import { ring } from '../../blocks/ring/ring'
@@ -55,7 +56,7 @@ export function ToggleGroup<Value extends string = string>(props: ToggleGroupPro
 }
 
 export function ToggleGroupItem({ value, icon, end, label, children, disabled, ...rest }: ToggleGroupItemProps) {
-  const tile = <Box as="button" {...ring('inside')} {...rest} {...BARE} look="ghost" icon={icon} end={end} aria-label={label} data-press="" />
+  const tile = <Box as="button" {...ring('inside')} {...rest} {...BARE} look="ghost" icon={icon} end={end} aria-label={label} {...PRESSED} />
   return (
     <Radio.Root value={value} disabled={disabled} nativeButton render={tile}>
       {children}
