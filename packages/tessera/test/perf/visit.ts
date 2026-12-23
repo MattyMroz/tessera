@@ -7,7 +7,9 @@ import { recordTrace } from './trace'
 
 export type Point = { readonly x: number; readonly y: number }
 
-export type Touches = { readonly hover: number; readonly press: number; readonly choice: number }
+export type Touches = { readonly hover: number; readonly press: number; readonly choice: number; readonly opening: number }
+
+type Act = { readonly commits: number; readonly opened: boolean }
 
 const MOST_POINTS = 3
 const AWAY: Point = { x: 1, y: 1 }
@@ -38,7 +40,7 @@ export async function touchPiece(lab: Lab, piece: string): Promise<Touches & { r
     await lab.page.mouse.move(AWAY.x, AWAY.y)
   })
   const most = (name: keyof Touches): number => Math.max(0, ...touches.map((one) => one[name]))
-  return { hover: most('hover'), press: most('press'), choice: most('choice'), motion: analyzeMotion(events) }
+  return { hover: most('hover'), press: most('press'), choice: most('choice'), opening: most('opening'), motion: analyzeMotion(events) }
 }
 
 export async function countThemeCommits(lab: Lab): Promise<number> {
@@ -71,10 +73,19 @@ export async function measureHand(lab: Lab, piece: string): Promise<number | und
 
 async function touchPoint(lab: Lab, { x, y }: Point): Promise<Touches> {
   const { mouse, keyboard } = lab.page
-  const hover = await lab.commits(() => mouse.move(x, y))
-  const press = await lab.commits(() => mouse.down())
-  const choice = await lab.commits(() => mouse.up())
+  const hover = await act(lab, () => mouse.move(x, y))
+  const press = await act(lab, () => mouse.down())
+  const choice = await act(lab, () => mouse.up())
   await keyboard.press('Escape')
   await rest(lab.page)
-  return { hover: hover.length, press: press.length, choice: choice.length }
+  const count = ({ commits, opened }: Act, wanted: boolean): number => (opened === wanted ? commits : 0)
+  const opening = Math.max(...[hover, press, choice].map((one) => count(one, true)))
+  return { hover: count(hover, false), press: count(press, false), choice: count(choice, false), opening }
+}
+
+async function act({ page, commits }: Lab, action: () => Promise<unknown>): Promise<Act> {
+  const countThings = (): Promise<number> => page.evaluate(() => document.body.childElementCount)
+  const before = await countThings()
+  const heard = await commits(action)
+  return { commits: heard.length, opened: (await countThings()) > before }
 }

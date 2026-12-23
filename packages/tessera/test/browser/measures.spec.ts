@@ -4,6 +4,7 @@ import { listLayers } from '../perf/layers'
 import { findNew, listSharedListeners } from '../perf/listeners'
 import { atPace, measureChange, MODE } from '../perf/main-thread'
 import { analyzeMotion } from '../perf/motion-frames'
+import { COMMIT_MARK } from '../perf/react-commits'
 import { recordTrace } from '../perf/trace'
 import { touchPiece } from '../perf/visit'
 
@@ -24,9 +25,11 @@ const SCRIPT = `
     walk()
   })
   find('waits').addEventListener('click', () => { const start = performance.now(); while (performance.now() - start < 100); })
+  find('chooses').addEventListener('click', () => console.debug('${COMMIT_MARK}', 'chooses'))
+  find('opens').addEventListener('click', () => { document.body.append(document.createElement('aside')); console.debug('${COMMIT_MARK}', 'page') })
   if (location.search === '?listens') document.addEventListener('keydown', () => undefined)`
 
-const PIECES = ['slides', 'grows', 'walks', 'waits', 'promoted', 'spins', 'scrolls']
+const PIECES = ['slides', 'grows', 'walks', 'waits', 'chooses', 'opens', 'promoted', 'spins', 'scrolls']
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'the measures read the trace and the layers of Chromium')
 
@@ -69,6 +72,12 @@ test('a slow answer to a click and the cost of a new mode are measured', async (
   const lab = await openPieces(page)
   expect(await lab.answer(() => page.locator('[data-piece="waits"] button').click())).toBeGreaterThanOrEqual(80)
   expect(await atPace(lab.cdp, 4, () => measureChange(lab, MODE))).toBeGreaterThan(await measureChange(lab, MODE))
+})
+
+test('the render of a choice and the renders of something that opens are counted apart', async ({ page }) => {
+  const lab = await openPieces(page)
+  expect(await touchPiece(lab, 'chooses')).toMatchObject({ choice: 1, opening: 0 })
+  expect(await touchPiece(lab, 'opens')).toMatchObject({ choice: 0, opening: 1 })
 })
 
 test('React names the pieces it renders', async ({ browser, baseURL }) => {

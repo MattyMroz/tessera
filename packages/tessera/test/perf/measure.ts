@@ -6,7 +6,7 @@ import { measureOwnCode } from './sizes'
 import { measureTimings, readKinds } from './timings'
 import { countThemeCommits, measureHand, touchPiece } from './visit'
 
-export type Measured = { readonly numbers: Numbers; readonly motions?: number; readonly notes: readonly string[] }
+export type Measured = { readonly numbers: Numbers; readonly motions?: number; readonly openingCommits?: number; readonly notes: readonly string[] }
 
 export type MeasuredScene = Measured & { readonly kinds: readonly string[] }
 
@@ -29,7 +29,7 @@ export async function measureElement(bench: Bench, name: string): Promise<Measur
   return withLab(bench, { only: [name], pieces: 'each' }, async (lab) => {
     const layers = await listLayers(lab)
     const themeCommits = await countThemeCommits(lab)
-    const { hover, press, choice, motion } = await touchPiece(lab, name)
+    const { hover, press, choice, opening, motion } = await touchPiece(lab, name)
     const hand = await measureHand(lab, name)
     const numbers: Numbers = {
       ownCode: measureOwnCode(name),
@@ -42,7 +42,7 @@ export async function measureElement(bench: Bench, name: string): Promise<Measur
       motionFrame: motion.worst,
       ...(hand === undefined ? {} : { handFrameSlow: hand }),
     }
-    return { numbers, motions: motion.motions, notes: [...motion.causes, ...layers.map(describeLayer)] }
+    return { numbers, motions: motion.motions, openingCommits: opening, notes: [...motion.causes, ...layers.map(describeLayer)] }
   })
 }
 
