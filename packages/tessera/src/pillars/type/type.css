@@ -15,7 +15,7 @@
     --ts-type-display-weight: 600;
     --ts-type-hero-weight: 600;
     --ts-type-hero-size: clamp(36px, 28px + 2vw, 56px);
-    --ts-type-hero-line: calc(var(--ts-type-hero-size) * 1.08);
+    --ts-type-hero-line: round(var(--ts-type-hero-size) * 1.08, var(--ts-size-pixel));
     --ts-type-hero-spacing: -0.022em;
     --ts-type-underline-offset: 0.25em;
     --_ts-type-typed: 0;
@@ -34,7 +34,7 @@
     --_ts-type-display: calc(var(--ts-size-number) * 3 / 4 + 4);
 
     --ts-type-label-size: calc(var(--_ts-type-label) * 1px);
-    --ts-type-label-line: calc(min(2 * var(--_ts-type-label) - 8, max(28, var(--_ts-type-label) + 8)) * 1px);
+    --ts-type-label-line: round(min(2 * var(--_ts-type-label) - 8, max(28, var(--_ts-type-label) + 8)) * 1px, var(--ts-size-pixel));
     --ts-type-label-spacing: calc((0.185 * exp(-0.1745 * var(--_ts-type-label)) - 0.0223) * 1em);
 
     --ts-type-body-size: var(--ts-type-label-size);
@@ -44,7 +44,7 @@
     --ts-type-typed-size: calc(max(var(--_ts-type-label), var(--_ts-type-typed)) * 1px);
 
     --ts-type-caption-size: calc(var(--_ts-type-caption) * 1px);
-    --ts-type-caption-line: calc((2 * var(--_ts-type-caption) - 8) * 1px);
+    --ts-type-caption-line: round((2 * var(--_ts-type-caption) - 8) * 1px, var(--ts-size-pixel));
     --ts-type-caption-spacing: calc((0.185 * exp(-0.1745 * var(--_ts-type-caption)) - 0.0223) * 1em);
 
     --ts-type-group-size: var(--ts-type-caption-size);
@@ -54,7 +54,7 @@
     --ts-type-code-line: var(--ts-type-body-line);
 
     --ts-type-title-size: calc(var(--_ts-type-title) * 1px);
-    --ts-type-title-line: calc(min(2 * var(--_ts-type-title) - 8, max(28, var(--_ts-type-title) + 8)) * 1px);
+    --ts-type-title-line: round(min(2 * var(--_ts-type-title) - 8, max(28, var(--_ts-type-title) + 8)) * 1px, var(--ts-size-pixel));
     --ts-type-title-spacing: calc((0.185 * exp(-0.1745 * var(--_ts-type-title)) - 0.0223) * 1em);
 
     --ts-type-lead-size: var(--ts-type-title-size);
@@ -62,11 +62,11 @@
     --ts-type-lead-spacing: var(--ts-type-title-spacing);
 
     --ts-type-heading-size: calc(var(--_ts-type-heading) * 1px);
-    --ts-type-heading-line: calc(min(2 * var(--_ts-type-heading) - 8, max(28, var(--_ts-type-heading) + 8)) * 1px);
+    --ts-type-heading-line: round(min(2 * var(--_ts-type-heading) - 8, max(28, var(--_ts-type-heading) + 8)) * 1px, var(--ts-size-pixel));
     --ts-type-heading-spacing: calc((0.185 * exp(-0.1745 * var(--_ts-type-heading)) - 0.0223) * 1em);
 
     --ts-type-display-size: calc(var(--_ts-type-display) * 1px);
-    --ts-type-display-line: calc((var(--_ts-type-display) + 8) * 1px);
+    --ts-type-display-line: round((var(--_ts-type-display) + 8) * 1px, var(--ts-size-pixel));
     --ts-type-display-spacing: calc((0.185 * exp(-0.1745 * var(--_ts-type-display)) - 0.0223) * 1em);
   }
 }
