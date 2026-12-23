@@ -54,6 +54,7 @@
 
   [data-block='media'][data-shape='none'] > [data-part='window'] {
     background: none;
+    box-shadow: none;
     overflow: visible;
   }
 
@@ -146,6 +147,16 @@
       linear-gradient(to right, transparent, var(--ts-color-fill-edge), transparent);
     translate: calc(var(--_way) * -100%) 0;
     animation: tessera-light min(var(--ts-motion-busy-turn), var(--ts-motion-linger) * 2) linear infinite;
+  }
+
+  [data-block='media'] > [data-part='shapes'] > [data-part='outline'] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: var(--ts-color-thin-edge);
+    stroke-width: calc(var(--ts-size-pixel) * 2);
   }
 
   [data-block='media'] > [data-slot='over'] {

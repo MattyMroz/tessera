@@ -53,6 +53,11 @@ export function Media<Tag extends ElementType = 'span'>(props: MediaProps<Tag>) 
       {waiting && (
         <span ref={shape === 'none' ? followShapes : followLight} data-part="shapes">
           <span data-part="tile" />
+          {shape === 'none' && (
+            <svg data-part="outline">
+              <path />
+            </svg>
+          )}
         </span>
       )}
       {isFilled(over) && <span data-slot="over">{over}</span>}

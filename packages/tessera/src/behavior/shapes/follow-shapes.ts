@@ -48,12 +48,14 @@ function drawShapes(layer: HTMLElement, region: Element, holder: HTMLElement): v
     return
   }
   const all = measureAll(shapes)
+  const path = writePath(shapes, all)
+  layer.querySelector('path')?.setAttribute('d', path)
   Object.assign(layer.style, {
     inset: 'auto',
     left: `${all.left}px`,
     top: `${all.top}px`,
     width: `${all.right - all.left}px`,
     height: `${all.bottom - all.top}px`,
-    clipPath: `path('${writePath(shapes, all)}')`,
+    clipPath: `path('${path}')`,
   })
 }

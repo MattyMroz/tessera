@@ -101,7 +101,9 @@
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    box-shadow: inset 0 0 0 var(--ts-size-rail) var(--_fill, var(--ts-state-3));
+    box-shadow:
+      inset 0 0 0 var(--ts-size-pixel) var(--ts-color-thin-edge),
+      inset 0 0 0 var(--ts-size-rail) var(--_fill, var(--ts-state-3));
   }
 
   [data-block='bar'] [data-part='half']::before {
