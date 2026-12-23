@@ -1,0 +1,9 @@
+:root {
+  --_ts-size-step: 32;
+  --ts-size-cell: 32px;
+  --ts-size-inner: calc(var(--ts-size-cell) - 8px);
+}
+
+[data-size='sm'] {
+  --ts-size-cell: 24px;
+}

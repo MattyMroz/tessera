@@ -94,6 +94,13 @@ test('blocks and elements come from imports that bring code, also through privat
   ])
 })
 
+test('pillars stand in the order of the stylesheet, each with the values it gives away', () => {
+  expect(api.pillars.map(({ name, title, values }) => [name, title, values])).toEqual([
+    ['size', 'Size', ['--ts-size-cell', '--ts-size-inner']],
+    ['fit', 'Fit', ['--ts-fit-near']],
+  ])
+})
+
 test('a block has places for content and axes with values', () => {
   const [ring, row] = api.blocks
   expect(ring?.parts).toEqual([{ name: 'ring', places: [], axes: [{ name: 'place', type: "'outside' | 'inside'", values: ['outside', 'inside'], required: 'always' }] }])
