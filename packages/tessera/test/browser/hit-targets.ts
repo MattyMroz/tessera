@@ -1,0 +1,105 @@
+import type { Page } from '@playwright/test'
+
+export type Target = {
+  readonly index: number
+  readonly name: string
+  readonly kind: string
+  readonly isLink: boolean
+  readonly isTyped: boolean
+  readonly width: number
+  readonly height: number
+  readonly cursor: string
+  readonly edges: readonly { readonly side: string; readonly x: number; readonly y: number }[]
+}
+
+type Watch = Window & {
+  ownerOf?: (element: Element | null) => Element | null
+  hits?: (number | undefined)[]
+}
+
+const TARGETS = [
+  'a[href]',
+  'button',
+  "input:not([aria-hidden='true'])",
+  'textarea',
+  ...['button', 'radio', 'checkbox', 'switch', 'tab', 'option', 'menuitem', 'slider'].map((role) => `[role='${role}']`),
+].join(', ')
+
+export async function watchTargets(page: Page): Promise<void> {
+  await page.evaluate((targets) => {
+    const watch: Watch = window
+    const ownerOf = (element: Element | null): Element | null => {
+      const own = element?.closest(targets)
+      const around = element?.closest("label, [data-block='box'], [data-block='text']")
+      return own ?? around?.querySelector(targets) ?? null
+    }
+    const hits: (number | undefined)[] = []
+    Object.assign(watch, { ownerOf, hits })
+    const answer = (event: Event): void => {
+      if (!(event.target instanceof Element)) return
+      const owner = ownerOf(event.target)
+      hits.push(owner ? [...document.querySelectorAll(targets)].indexOf(owner) : undefined)
+      event.preventDefault()
+      event.stopImmediatePropagation()
+    }
+    addEventListener('click', answer, { capture: true })
+  }, TARGETS)
+}
+
+export async function readTargets(page: Page): Promise<Target[]> {
+  const targets = await page.locator(TARGETS).evaluateAll(measureTargets)
+  return targets.filter(({ width }) => width > 0)
+}
+
+export async function readHits(page: Page): Promise<(number | undefined)[]> {
+  return page.evaluate(() => {
+    const watch: Watch = window
+    return watch.hits?.splice(0) ?? []
+  })
+}
+
+export async function readFocused(page: Page): Promise<number> {
+  return page.evaluate((targets) => [...document.querySelectorAll(targets)].findIndex((target) => target === document.activeElement), TARGETS)
+}
+
+function measureTargets(targets: readonly Element[]): Target[] {
+  const FARTHEST = 40
+  const STEP = 0.5
+  const watch: Watch = window
+  const ownerAt = (x: number, y: number): Element | null => watch.ownerOf?.(document.elementFromPoint(x, y)) ?? null
+  const reach = (target: Element, [x, y]: readonly [number, number], [right, down]: readonly [number, number]): number => {
+    let steps = 0
+    while (steps * STEP < FARTHEST && ownerAt(x + right * (steps + 1) * STEP, y + down * (steps + 1) * STEP) === target) steps += 1
+    return steps * STEP
+  }
+  return targets.map((target, index) => {
+    const isTyped = target.matches('input, textarea')
+    const box = (isTyped ? target.closest("[data-block='box'], [data-block='text']") : null) ?? target
+    const { left, right, top, bottom } = box.getClientRects()[0] ?? new DOMRect()
+    const center = [(left + right) / 2, (top + bottom) / 2] as const
+    const isOff = target.matches(":disabled, [aria-disabled='true'], [data-disabled]") || ownerAt(...center) !== target
+    const across = isOff ? 0 : reach(target, center, [-1, 0]) + reach(target, center, [1, 0])
+    const along = isOff ? 0 : reach(target, center, [0, -1]) + reach(target, center, [0, 1])
+    const words = target.getAttribute('aria-label') ?? target.textContent?.trim().slice(0, 30)
+    const example = (target.closest('[data-demo]') ?? document.querySelector('[data-demo]'))?.getAttribute('data-demo')
+    const place = target.parentElement?.closest("[data-block='track'], [data-block='box'], [data-block='surface']")?.getAttribute('data-block')
+    const read = (attribute: string): string => box.getAttribute(attribute) ?? ''
+    const below = document.elementFromPoint(...center)
+    return {
+      index,
+      name: `"${words}" in ${example}`,
+      kind: [target.localName, read('data-look'), read('data-tone'), read('data-square') === '' && box.hasAttribute('data-square') ? 'square' : '', place].join(' '),
+      isLink: target.matches('a[href]'),
+      isTyped,
+      width: across,
+      height: along,
+      cursor: below ? getComputedStyle(below).cursor : '',
+      edges: [
+        { side: 'left', x: left + 1, y: center[1] },
+        { side: 'right', x: right - 1, y: center[1] },
+        { side: 'top', x: center[0], y: top + 1 },
+        { side: 'bottom', x: center[0], y: bottom - 1 },
+      ],
+    }
+  })
+}
