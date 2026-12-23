@@ -39,8 +39,10 @@ describe('snapToStep', () => {
     ['a step far below one', 0.00000034, { min: 0, max: 1, step: 1e-7 }, 3e-7],
     ['a step counted from a start with a fraction', 0.34, { min: 0.05, max: 1, step: 0.1 }, 0.35],
     ['the last step that fits before the end', 100, { min: 0, max: 100, step: 30 }, 90],
+    ['the last step that fits even when the end is as near to the next one', 100, { min: 0, max: 100, step: 40 }, 80],
+    ['an end that is a little less than whole steps in binary', 0.3, { min: 0, max: 0.3, step: 0.1 }, 0.3],
     ['the start when no step fits', 1, { min: 0, max: 1, step: 5 }, 0],
-    ['0 and never minus 0', -0.2, OPEN, 0],
+    ['0 and never minus 0', 0, { min: -2.1, max: 2.1, step: 0.7 }, 0],
   ])('a value lands on %s', (_, value, range, snapped) => {
     expect(Object.is(snapToStep(value, range), snapped)).toBe(true)
   })
@@ -59,6 +61,7 @@ describe('moveBySteps', () => {
     ['from between two steps to the next one', 42.4, 1, PERCENT, 43],
     ['from between two steps to the one before', 42.4, -1, PERCENT, 42],
     ['three tenths up from a value with binary noise', 0.30000000000000004, 3, TENTHS, 0.6],
+    ['a tenth up from 0.3, which is a little less than three steps in binary', 0.3, 1, TENTHS, 0.4],
     ['a tenth up far from the start', 1234567.8, 1, { ...OPEN, step: 0.1 }, 1234567.9],
     ['up from nothing to the start', Number.NaN, 1, WEIGHT, 100],
     ['down from nothing to the end', Number.NaN, -1, WEIGHT, 900],
