@@ -38,8 +38,7 @@ export function toShare(value: number, range: Range): number {
 
 export function fromShare(share: number, range: Range): number {
   const { low, high } = readLimits(range)
-  const part = Number.isNaN(share) ? 0 : Math.min(1, Math.max(0, share))
-  return snapToStep(low + part * (high - low), range)
+  return snapToStep(low + Math.min(1, Math.max(0, share)) * (high - low), range)
 }
 
 function readLimits({ min, max }: Range): Limits {

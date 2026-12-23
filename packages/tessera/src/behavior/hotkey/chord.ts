@@ -4,7 +4,7 @@ export type System = (typeof SYSTEMS)[number]
 
 const MODIFIERS = ['Mod', 'Ctrl', 'Alt', 'Shift', 'Meta'] as const
 
-export type Modifier = (typeof MODIFIERS)[number]
+type Modifier = (typeof MODIFIERS)[number]
 
 export type HeldKey = Exclude<Modifier, 'Mod'>
 

@@ -22,7 +22,7 @@ export async function finishAll(page: Page): Promise<void> {
 
 export async function readPill(pill: Locator): Promise<Drawn & { readonly opacity: number; readonly flying: boolean }> {
   return pill.evaluate((element) => {
-    const [frame, fill] = ['frame', 'fill'].map((slot) => element.querySelector(`[data-slot='${slot}']`)?.getBoundingClientRect())
+    const [frame, fill] = ['frame', 'fill'].map((part) => element.querySelector(`[data-part='${part}']`)?.getBoundingClientRect())
     if (!frame || !fill) throw new Error('No pill')
     const [x, y] = [Math.max(frame.left, fill.left), Math.max(frame.top, fill.top)]
     const size = { width: Math.min(frame.right, fill.right) - x, height: Math.min(frame.bottom, fill.bottom) - y }

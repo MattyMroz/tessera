@@ -49,5 +49,6 @@ const slide: DragStart = (press) => {
 const stops = [followDrags(slider, slide), followDrags(findElement('#view'), tell('view'), { slop: () => SLOP, touchWait: () => WAIT })]
 for (const row of document.querySelectorAll<HTMLElement>('#row-1 .inner')) stops.push(followDrags(row, tell('inner'), { slop: () => SLOP }))
 addEventListener('stop', () => stops.forEach((stop) => stop()))
+document.addEventListener('pointerdown', ({ pointerId }) => document.body.setAttribute('data-pointer', String(pointerId)), { capture: true })
 document.addEventListener('click', ({ target }) => say(`click on ${target instanceof Element ? target.textContent : ''}`))
 document.addEventListener('keydown', ({ key }) => say(`key ${key}`))

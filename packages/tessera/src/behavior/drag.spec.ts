@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 import { openScene } from '../../test/browser/behavior/open-scene'
+import { sendPointer } from '../../test/browser/behavior/pointer'
 
 async function readLog(page: Page): Promise<readonly string[]> {
   return page.locator('#log li').allTextContents()
@@ -24,9 +25,9 @@ test('a drag starts with the press, follows the pointer over the whole page and 
 })
 
 for (const [loss, lose] of [
-  ['the browser takes the pointer', (page: Page) => page.evaluate(() => document.dispatchEvent(new PointerEvent('pointercancel', { pointerId: 1 })))],
+  ['the browser takes the pointer', (page: Page) => sendPointer(page, 'pointercancel', {})],
   ['the window loses its focus', (page: Page) => page.evaluate(() => window.dispatchEvent(new Event('blur')))],
-  ['the button went up unseen', (page: Page) => page.evaluate(() => document.dispatchEvent(new PointerEvent('pointermove', { pointerId: 1, buttons: 0, button: -1 })))],
+  ['the button went up unseen', (page: Page) => sendPointer(page, 'pointermove', { buttons: 0, button: -1 })],
   ['Escape gives it back', (page: Page) => page.keyboard.press('Escape')],
   ['its element goes away', (page: Page) => page.evaluate(() => window.dispatchEvent(new Event('stop')))],
 ] as const) {

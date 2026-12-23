@@ -28,7 +28,7 @@ export function listHotkeys(page: Document): readonly HotkeyUse[] {
   return uses.list(page)
 }
 
-export function followHotkey(page: Document, use: HotkeyUse): () => void {
+function followHotkey(page: Document, use: HotkeyUse): () => void {
   parseHotkey(use.hotkey)
   const forget = uses.add(page, use)
   const stopWatch = watchKeys(page)
@@ -43,7 +43,7 @@ export function useHotkey(hotkey: string | undefined, onPress: (event: KeyboardE
   useEffect(() => (hotkey === undefined ? undefined : followHotkey(document, { hotkey, onPress: (event) => press(event) })), [hotkey])
 }
 
-export function readSystem(): System {
+function readSystem(): System {
   if (MAC.test(navigator.platform)) return 'mac'
   return WINDOWS.test(navigator.platform) ? 'windows' : 'linux'
 }

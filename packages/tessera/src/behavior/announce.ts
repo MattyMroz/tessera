@@ -1,8 +1,8 @@
 import { createPageList } from './page-watch'
 
-export const URGENCIES = ['polite', 'assertive'] as const
+const URGENCIES = ['polite', 'assertive'] as const
 
-export type Urgency = (typeof URGENCIES)[number]
+type Urgency = (typeof URGENCIES)[number]
 
 type Voice = { readonly regions: Readonly<Record<Urgency, HTMLElement>>; readonly stay: () => number }
 
