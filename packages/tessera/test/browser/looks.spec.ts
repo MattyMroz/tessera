@@ -134,6 +134,17 @@ test('a paragraph ends at about 65 letters and a line of code does not', async (
   expect(code).toBeGreaterThan(MOST_LETTERS)
 })
 
+test('the dot of a label stands as far from its side as from its word', async ({ page }) => {
+  await openStill(page, 'badge/Preview')
+  const steps = await page.locator("[data-height='line'][data-start='icon']").evaluateAll((labels) =>
+    labels.map((label) => {
+      const [box, dot, words] = [label, label.querySelector("[data-height='dot']"), label.querySelector("[data-slot='label']")].map((one) => one?.getBoundingClientRect())
+      return Math.round((dot?.left ?? 0) - (box?.left ?? 0) - (words?.left ?? 0) + (dot?.right ?? 0))
+    }),
+  )
+  expect(steps).toEqual([0, 0, 0, 0])
+})
+
 test('the keys of a shortcut keep their order from right to left', async ({ page }) => {
   await openStill(page, 'kbd/InRow', { dir: 'rtl' })
   const [first, second] = await page.locator("[data-shape='key']").evaluateAll((keys) => keys.map((key) => key.getBoundingClientRect().left))
