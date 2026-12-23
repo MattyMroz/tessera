@@ -343,16 +343,16 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 
 - **G1.** Poziomy:
 
-| Poziom   | Jasny                                                   | Ciemny                                            | Co                                                                 |
-| -------- | ------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------ |
-| `page`   | #fafafb                                                 | #141414                                           | strona                                                             |
-| `canvas` | #f6f6f8                                                 | #242424                                           | obszar pracy: płótno, scena                                        |
-| `card`   | #ffffff, cień 0 1 2 / 8 % i 0 2 8 / 6 %                 | #191919, krawędź 7 % bieli                        | karta, panel                                                       |
-| `tile`   | #ffffff, cień 0 1 2 / 10 % i 0 2 6 / 5 %                | 10 % bieli, światło u góry 6 %, cień 0 1 2 / 40 % | wybrany kafelek toru                                               |
-| `raised` | #ffffff, cień 0 0 2 / 18 % i 0 1 2 / 10 % i 0 2 6 / 5 % | 10 % bieli, światło u góry 6 %, cień 0 1 2 / 40 % | podniesiony baton; stoi też na białej karcie, więc ma cień dookoła |
-| `popup`  | #ffffff, cień 0 1 3 / 8 % i 0 4 16 / 10 %               | #1f1f1f, krawędź 7 %, cień 0 10 28 −8 / 45 %      | okienko, rzecz w ręku                                              |
-| `window` | #ffffff, cień 0 4 12 / 8 % i 0 16 48 / 16 %             | #1f1f1f, krawędź 7 %, cień 0 18 44 −10 / 60 %     | okno                                                               |
-| `scrim`  | czerń 18 %                                              | czerń 50 %                                        | zasłona pod oknem                                                  |
+| Poziom   | Jasny                                                    | Ciemny                                            | Co                                                                 |
+| -------- | -------------------------------------------------------- | ------------------------------------------------- | ------------------------------------------------------------------ |
+| `page`   | #fafafb                                                  | #141414                                           | strona                                                             |
+| `canvas` | #f6f6f8                                                  | #242424                                           | obszar pracy: płótno, scena                                        |
+| `card`   | #ffffff, cień 0 1 2 / 8 % i 0 2 8 / 6 %                  | #191919, krawędź 7 % bieli                        | karta, panel                                                       |
+| `tile`   | #ffffff, cień 0 1 2 / 10 % i 0 2 6 / 5 %                 | 10 % bieli, światło u góry 6 %, cień 0 1 2 / 40 % | wybrany kafelek toru                                               |
+| `raised` | #ffffff, cień 0 0 2 / 18 % i 0 1 2 / 10 % i 0 2 6 / 5 %  | 10 % bieli, światło u góry 6 %, cień 0 1 2 / 40 % | podniesiony baton; stoi też na białej karcie, więc ma cień dookoła |
+| `popup`  | #ffffff, cień 0 0 2 / 12 % i 0 1 3 / 8 % i 0 4 16 / 10 % | #1f1f1f, krawędź 7 %, cień 0 10 28 −8 / 45 %      | okienko, rzecz w ręku; jak `raised` ma cień dookoła                |
+| `window` | #ffffff, cień 0 4 12 / 8 % i 0 16 48 / 16 %              | #1f1f1f, krawędź 7 %, cień 0 18 44 −10 / 60 %     | okno                                                               |
+| `scrim`  | czerń 18 %                                               | czerń 50 %                                        | zasłona pod oknem                                                  |
 
 - **G2.** Powierzchni nie obwodzi ramka. [W] Krawędź w ciemnym to część głębi: cienia na czerni nie widać, więc tę samą pracę robi światło na brzegu. W jasnym jej nie ma. Linia dzieli tylko treść w jednej powierzchni.
 - **G3.** Światło pada z góry, więc cień ma zawsze przesunięcie w dół.
