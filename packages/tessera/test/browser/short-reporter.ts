@@ -2,11 +2,12 @@ import { stripVTControlCharacters } from 'node:util'
 import type { FullResult, Reporter, TestCase, TestError, TestResult } from '@playwright/test/reporter'
 
 const LONGEST_LIST = 60
+const FIRST_LINES = 4
 
 function findReasons(message: string): string[] {
-  const lines = stripVTControlCharacters(message).split('\n')
+  const lines = stripVTControlCharacters(message).split('\n').filter((line) => line.trim() !== '')
   const listed = lines.filter((line) => /^\+\s+"/.test(line)).map((line) => line.replace(/^\+\s+/, ''))
-  return listed.length > 0 ? listed : lines.slice(0, 3)
+  return listed.length > 0 ? listed : lines.slice(0, FIRST_LINES)
 }
 
 export default class ShortReporter implements Reporter {
