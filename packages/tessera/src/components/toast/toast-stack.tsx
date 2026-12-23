@@ -2,8 +2,7 @@
 
 import { Toast as BaseToast, type ToastObject } from '@base-ui/react/toast'
 import X from 'lucide-react/icons/x'
-import { useLayoutEffect, useState } from 'react'
-import { readPillar } from '../../behavior/pillar'
+import { useLayoutEffect } from 'react'
 import { flag, isFilled } from '../../blocks/cell/native'
 import { Group } from '../../blocks/group/group'
 import { Layer, standInStack } from '../../blocks/layer/layer'
@@ -15,9 +14,9 @@ import { Text } from '../../blocks/text/text'
 import { SIGNS } from '../alert/signs'
 import { Button } from '../button/button'
 import { placeToasts } from './place-toasts'
-import { holdStack, toasts, type ToastAction, type ToastProps } from './toast-manager'
+import { holdStack, toasts, type ShownToast, type ToastAction, type ToastProps } from './toast-manager'
 
-type ToastCardProps = { readonly toast: ToastObject<ToastProps>; readonly index: number; readonly offset: number }
+type ToastCardProps = { readonly toast: ToastObject<ShownToast>; readonly index: number; readonly offset: number }
 
 type ToastControlsProps = { readonly id: string; readonly action: ToastAction | undefined; readonly closeLabel: string }
 
@@ -41,13 +40,12 @@ export function ToastStack({ label }: { readonly label: string | undefined }) {
 }
 
 function ToastList() {
-  const { toasts: shown } = BaseToast.useToastManager<ToastProps>()
+  const { toasts: shown } = BaseToast.useToastManager<ShownToast>()
   const places = placeToasts(shown)
   return shown.map((toast, order) => <ToastCard key={toast.id} toast={toast} index={places[order]?.index ?? 0} offset={places[order]?.offset ?? 0} />)
 }
 
 function ToastCard({ toast, index, offset }: ToastCardProps) {
-  const [seen] = useState(() => readPillar(document.documentElement, '--ts-layout-seen'))
   const { id, data } = toast
   if (!data) return null
   return (
@@ -56,7 +54,7 @@ function ToastCard({ toast, index, offset }: ToastCardProps) {
       {...ring('around')}
       toast={toast}
       swipeDirection={['down', 'left', 'right']}
-      inert={index >= seen}
+      inert={index >= data.seen}
       {...standInStack(index, offset)}
       render={(props, { swipeDirection }) => <div {...props} data-side={swipeDirection === 'down' ? undefined : swipeDirection} />}
     >
@@ -69,7 +67,7 @@ function ToastCard({ toast, index, offset }: ToastCardProps) {
               description={isFilled(data.description) && <BaseToast.Description render={<Text kind="caption" quiet lines={MOST_LINES} />} />}
             >
               <span>
-                <BaseToast.Title render={<Text kind="label" lines={MOST_LINES} />} />
+                <BaseToast.Title render={<Text lines={MOST_LINES} />} />
               </span>
             </Row>
           </Rows>

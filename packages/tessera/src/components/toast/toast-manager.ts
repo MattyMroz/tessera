@@ -15,7 +15,9 @@ export type ToastProps = {
   readonly onClose?: (() => void) | undefined
 }
 
-export const toasts = BaseToast.createToastManager<ToastProps>()
+export type ShownToast = ToastProps & { readonly seen: number }
+
+export const toasts = BaseToast.createToastManager<ShownToast>()
 
 const stacks = new Set<symbol>()
 

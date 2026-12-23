@@ -2,7 +2,7 @@
 
 import type { ToastManagerAddOptions } from '@base-ui/react/toast'
 import { readPillar } from '../../behavior/pillar'
-import { hasStack, toasts, type ToastProps } from './toast-manager'
+import { hasStack, toasts, type ShownToast, type ToastProps } from './toast-manager'
 
 export type { ToastAction, ToastProps } from './toast-manager'
 
@@ -24,8 +24,9 @@ export function toast(props: ToastProps): ToastHandle {
   }
 }
 
-function describe(props: ToastProps): ToastManagerAddOptions<ToastProps> {
+function describe(props: ToastProps): ToastManagerAddOptions<ShownToast> {
   const { title, description, tone, busy, onClose } = props
-  const stays = tone === 'danger' || busy
-  return { title, description, data: props, timeout: stays ? 0 : readPillar(document.documentElement, '--ts-motion-toast-stay'), onClose }
+  const root = document.documentElement
+  const [seen, stay] = [readPillar(root, '--ts-layout-seen'), readPillar(root, '--ts-motion-toast-stay')]
+  return { title, description, data: { ...props, seen }, timeout: tone === 'danger' || busy ? 0 : stay, onClose }
 }
