@@ -18,8 +18,12 @@
     min-inline-size: max(var(--ts-layout-tile), var(--anchor-width));
   }
 
+  [data-block='layer'][data-place='over'] {
+    --_beyond: 0px;
+  }
+
   [data-block='layer'][data-place='over'] > [data-part='content'] {
-    --_around: calc(var(--anchor-width) + 2 * var(--ts-fit-inset) + var(--ts-size-icon) + var(--ts-fit-gap));
+    --_around: calc(var(--anchor-width) + var(--_beyond));
     min-inline-size: var(--_around);
     max-inline-size: max(var(--ts-layout-narrow), var(--_around));
     max-block-size: var(--available-height);
