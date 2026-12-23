@@ -119,6 +119,10 @@
     mask-image: radial-gradient(circle at var(--_next) 50%, transparent var(--_reach), currentcolor calc(var(--_reach) + var(--ts-size-pixel) / 2));
   }
 
+  [data-block='media'][data-pile]:not(:last-child) > [data-part='window'] > [data-slot='fallback'] {
+    padding-inline-end: var(--ts-fit-near);
+  }
+
   [dir='rtl'] [data-block='media'][data-pile]:not(:last-child) {
     mask-image: radial-gradient(
       circle at calc(100% - var(--_next)) 50%,
