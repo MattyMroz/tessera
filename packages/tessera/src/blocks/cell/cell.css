@@ -30,6 +30,13 @@
     text-overflow: ellipsis;
   }
 
+  [data-block='cell'] > [data-slot='input'] {
+    flex: 1 1 0;
+    inline-size: 100%;
+    block-size: 100%;
+    font-size: var(--ts-type-typed-size);
+  }
+
   [data-block='cell'] > [data-slot='end'] {
     flex: none;
     color: var(--ts-color-quiet);

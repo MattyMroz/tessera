@@ -64,6 +64,19 @@
     flex: 1 1 var(--ts-layout-tile);
   }
 
+  [data-block='group'][data-axis='row']:not([data-columns]) > [data-block='box'][data-look='field'],
+  [data-block='group'][data-axis='row']:not([data-columns]) > [data-block='field'] {
+    inline-size: var(--ts-layout-input);
+  }
+
+  [data-block='group'][data-axis='row'] > [data-block='field'] {
+    align-self: start;
+  }
+
+  [data-block='group'][data-axis='row'] > [data-typed]:not(:first-child) {
+    margin-inline-start: 0;
+  }
+
   [data-block='group'][data-axis='column'] > [data-block='surface']:not([data-width]) {
     align-self: stretch;
   }

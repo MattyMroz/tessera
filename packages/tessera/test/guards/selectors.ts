@@ -16,9 +16,9 @@ const PART = 'data-part'
 const PLACE = 'data-place'
 const RING = 'data-ring'
 
-export const MECHANISM: ReadonlySet<string> = new Set(['data-block', SLOT, PART, PLACE, 'data-ground', RING, 'data-fade'])
+export const MECHANISM: ReadonlySet<string> = new Set(['data-block', SLOT, PART, PLACE, 'data-ground', RING, 'data-fade', 'dir'])
 
-export const CONTENTS: ReadonlySet<string> = new Set(['data-start', 'data-finish', 'data-square'])
+export const CONTENTS: ReadonlySet<string> = new Set(['data-start', 'data-finish', 'data-square', 'data-typed'])
 
 export const STATES: ReadonlySet<string> = new Set([
   'aria-pressed',
@@ -55,15 +55,18 @@ const WRITTEN_PART = /data-part['"]?\s*[=:]\s*["']([\w-]+)["']/g
 export function readMarks(source: Source): Mark[] {
   const own = source.path.split('/')[1] ?? ''
   const selectors = readSelectors(source).flatMap(({ text }) => splitAt(text, /,/).map((selector) => splitAt(selector.trim(), /[\s>+~]/)))
-  return selectors.flatMap((compounds) =>
-    compounds.flatMap((compound, index) =>
-      readAttributes(compound).map(({ attribute, value }) => ({
-        block: OWNER.exec(compound)?.[1] ?? (index === 0 || attribute === SLOT ? own : undefined),
+  return selectors.flatMap((compounds) => {
+    let around = own
+    return compounds.flatMap((compound, index) => {
+      const named = OWNER.exec(compound)?.[1]
+      around = named ?? around
+      return readAttributes(compound).map(({ attribute, value }) => ({
+        block: named ?? (index === 0 || attribute === SLOT ? around : undefined),
         attribute: attribute === RING ? PLACE : attribute,
         value,
-      })),
-    ),
-  )
+      }))
+    })
+  })
 }
 
 export function findForeignSelectors(source: Source, words: Words): string[] {

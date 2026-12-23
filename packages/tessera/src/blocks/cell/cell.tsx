@@ -1,18 +1,23 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import { ring } from '../ring/ring'
 import { isFilled } from './native'
 
 export type CellPlaces = {
   readonly icon?: ReactNode
   readonly children?: ReactNode
+  readonly input?: ReactNode
   readonly end?: ReactNode
   readonly iconEnd?: ReactNode
   readonly cells?: ReactNode
   readonly cellsEnd?: ReactNode
 }
 
-type CellProps = CellPlaces & { readonly input?: ReactNode; readonly cover?: ReactNode }
+type CellProps = CellPlaces & {
+  readonly cover?: ReactNode
+  readonly edge?: boolean | undefined
+}
 
 type Edge = 'cells' | 'icon' | undefined
 
@@ -27,7 +32,7 @@ export function edgesOf({ icon, iconEnd, cells, cellsEnd }: CellPlaces): Edges {
   }
 }
 
-export function Cell({ icon, children, end, iconEnd, cells, cellsEnd, input, cover }: CellProps) {
+export function Cell({ icon, children, input, end, iconEnd, cells, cellsEnd, cover, edge }: CellProps) {
   return (
     <span data-block="cell">
       {isFilled(cells) && (
@@ -46,6 +51,7 @@ export function Cell({ icon, children, end, iconEnd, cells, cellsEnd, input, cov
         </span>
       )}
       {isFilled(cover) && <span data-part="cover">{cover}</span>}
+      {edge && <span {...ring('edge')} />}
     </span>
   )
 }

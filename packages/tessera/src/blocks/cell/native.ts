@@ -1,6 +1,6 @@
 import type { ComponentPropsWithRef, CSSProperties, ElementType, ReactNode } from 'react'
 
-type Appearance = 'className' | 'style' | 'color' | 'title'
+type Appearance = 'className' | 'style' | 'color' | 'size' | 'title'
 
 type Axes = Readonly<Record<string, number | string | undefined>>
 

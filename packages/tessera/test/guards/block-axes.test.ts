@@ -12,8 +12,8 @@ const SOURCE = resolve(import.meta.dirname, '../../src')
 const OWN_ACCENT = 'custom'
 
 const LATER = [
-  ...['input', 'waiting', 'language'].map((thing) => `text.${thing}`),
-  ...['input', 'corner', 'height', 'shape', 'lines', 'axis', 'invalid'].map((thing) => `box.${thing}`),
+  ...['waiting', 'language'].map((thing) => `text.${thing}`),
+  ...['height', 'shape', 'axis'].map((thing) => `box.${thing}`),
   ...['look=check', 'look=dash', 'look=dot', 'look=number', 'frame', 'share', 'paint'].map((thing) => `mark.${thing}`),
   ...['bar', 'corner', 'joined', 'cut'].map((thing) => `surface.${thing}`),
   ...['snap', 'count'].map((thing) => `view.${thing}`),

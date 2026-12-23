@@ -11,4 +11,30 @@
   [data-ring='inside']:focus-visible {
     outline-offset: calc(var(--ts-focus-ring) * -1);
   }
+
+  [data-ring='edge'] {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    pointer-events: none;
+  }
+
+  :is([data-block='cell'], [data-block='text']):focus-within > [data-slot='input']:focus-within ~ [data-ring='edge'],
+  [data-block='box']:focus > [data-block='cell'] > [data-ring='edge'] {
+    box-shadow:
+      inset 0 0 0 var(--ts-focus-edge) var(--ts-focus-edge-color),
+      0 0 0 var(--ts-focus-glow) var(--ts-focus-glow-color);
+  }
+
+  [data-block='box'][data-invalid] > [data-block='cell'] > [data-ring='edge'] {
+    box-shadow: inset 0 0 0 var(--ts-focus-edge) var(--ts-color-danger);
+  }
+
+  [data-block='box'][data-invalid] > [data-block='cell']:focus-within > [data-slot='input']:focus-within ~ [data-ring='edge'],
+  [data-block='box'][data-invalid]:focus > [data-block='cell'] > [data-ring='edge'] {
+    box-shadow:
+      inset 0 0 0 var(--ts-focus-edge) var(--ts-color-danger),
+      0 0 0 var(--ts-focus-glow) var(--ts-state-danger-1);
+  }
 }

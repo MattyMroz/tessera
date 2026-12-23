@@ -71,7 +71,7 @@
     --_reach: var(--ts-fit-side);
   }
 
-  [data-fade]:dir(rtl) {
+  [dir='rtl'] [data-fade] {
     --_way: to left;
   }
 
