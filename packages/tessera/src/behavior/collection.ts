@@ -4,9 +4,7 @@ export type Typed = { readonly text: string; readonly at: number }
 
 export type Stroke = Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'altKey' | 'metaKey' | 'isComposing'>
 
-export const AXES = ['row', 'column', 'both'] as const
-
-export type Shape = { readonly axis: (typeof AXES)[number] } | { readonly columns: number }
+export type Shape = { readonly axis: 'row' | 'column' | 'both' } | { readonly columns: number }
 
 export type Walk = {
   readonly things: readonly Named[]

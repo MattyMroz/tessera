@@ -5,7 +5,7 @@ import { listAround, measureRow, measureWidth, overrideStyle, watchWidths, type 
 
 export type HidingOrder = readonly (readonly number[])[]
 
-export type OverflowRules = {
+type OverflowRules = {
   readonly more: HTMLElement
   readonly order?: HidingOrder | undefined
   readonly onChange: (hidden: readonly number[]) => void
@@ -37,7 +37,7 @@ export function keepWidestMore(before: RowSizes | undefined, now: RowSizes): Row
   return isSameRow ? { ...now, more: Math.max(before.more, now.more) } : now
 }
 
-export function followOverflow(row: HTMLElement, { more, order, onChange }: OverflowRules): () => void {
+function followOverflow(row: HTMLElement, { more, order, onChange }: OverflowRules): () => void {
   const list = row.querySelector<HTMLElement>(SLOT) ?? row
   let sizes: RowSizes | undefined
   let hidden: readonly number[] | undefined

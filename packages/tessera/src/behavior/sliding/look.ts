@@ -1,8 +1,6 @@
 import { listThings } from '../things'
 
-export const FOLLOWED = ['lit', 'chosen'] as const
-
-export type Followed = (typeof FOLLOWED)[number]
+export type Followed = 'lit' | 'chosen'
 
 export type Look<Thing> = { readonly marked: Thing | undefined; readonly open: Thing | undefined }
 
