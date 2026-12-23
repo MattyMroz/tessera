@@ -4,6 +4,7 @@ import { ScrollArea } from '@base-ui/react/scroll-area'
 import { useRef, type ReactNode } from 'react'
 import type { RowCount } from '../../behavior/long-list/place-rows'
 import { flag, type NativeProps } from '../cell/native'
+import { ring } from '../ring/ring'
 import { fade } from './fade'
 import { LongListContext } from './view-rows'
 
@@ -31,7 +32,7 @@ export function View({ axis, snap, count, children, ...rest }: ViewProps) {
   const content = <ScrollArea.Content style={way === 'y' || snap ? AS_WIDE_AS_THE_VIEW : undefined}>{children}</ScrollArea.Content>
   return (
     <ScrollArea.Root {...native} data-block="view" data-axis={way} data-snap={flag(snap)}>
-      <ScrollArea.Viewport ref={scroller} {...('tabIndex' in rest && { tabIndex })} data-part="content" {...(way !== 'both' && fade(way))}>
+      <ScrollArea.Viewport ref={scroller} {...('tabIndex' in rest && { tabIndex })} data-part="content" {...ring('inside')} {...(way !== 'both' && fade(way))}>
         {count === undefined ? content : <LongListContext value={{ count, scroller }}>{content}</LongListContext>}
       </ScrollArea.Viewport>
       {BARS[way].map((side) => (

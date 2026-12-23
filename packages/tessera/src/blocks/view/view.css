@@ -153,6 +153,10 @@
     [data-fade='y'] {
       animation-timeline: scroll(self block);
     }
+
+    [data-fade]:focus-visible {
+      animation-name: none;
+    }
   }
 
   @keyframes tessera-fade {
