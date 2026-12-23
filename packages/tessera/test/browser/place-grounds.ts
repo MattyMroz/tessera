@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import type { Claim } from './number-words'
 import { show, type Color, type Value } from './pillar-values'
-import { readPixels, type Point } from './pixels'
+import { readPixels, type Point } from './picture'
 
 type Place = { readonly name: string; readonly mode: string; readonly points: readonly Point[] }
 
@@ -11,7 +11,7 @@ const CLOSE = 2
 const SEEN = 'transparent'
 const COMPUTED = '--ts-own-ground'
 const INK = '--ts-color-ink'
-const SOLID = /^--ts-(?:depth-tile|state-\d-solid)$/
+const SOLID = /^--ts-(?:depth-(?:tile|raised)|state-\d-solid)$/
 
 export function pickSolids(claims: readonly Claim[]): Claim[] {
   return claims.filter(({ variable }) => SOLID.test(variable))

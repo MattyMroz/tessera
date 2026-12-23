@@ -22,7 +22,7 @@ type Question = {
   readonly letterSize: number
 }
 
-const PROPERTIES = ['tab-size', 'text-indent', 'color', 'box-shadow', 'transition-duration', 'transition-timing-function'] as const
+const PROPERTIES = ['tab-size', 'text-indent', 'scale', 'color', 'box-shadow', 'transition-duration', 'transition-timing-function'] as const
 const UNITS = { length: 'px', number: '', percent: '%', time: 'ms' } as const
 const CLOSE = { length: 0.001, number: 0.000001, percent: 0.001, time: 0.001 } as const
 const CLOSE_COLOR = 0.002
@@ -69,7 +69,7 @@ function computeTexts({ choices, styles, properties, letterSize }: Question): Te
   }
   const host = body.appendChild(document.createElement('div'))
   host.style.cssText = `color: rgb(1 2 3); font-size: ${letterSize}px; tab-size: 12345; text-indent: -12345px`
-  const probe = host.appendChild(document.createElement('i'))
+  const probe = host.appendChild(document.createElement('div'))
   probe.setAttribute('data-block', '')
   const compute = (property: string, style: string): string => {
     probe.removeAttribute('style')
@@ -89,6 +89,7 @@ function toValue(texts: Texts): Value {
   const { 'tab-size': bare, 'text-indent': indent, color } = texts
   if (bare !== undefined && !Number.isNaN(Number(bare))) return { kind: 'number', amount: Number(bare) }
   if (indent !== undefined) return { kind: indent.endsWith('%') ? 'percent' : 'length', amount: Number.parseFloat(indent) }
+  if (texts.scale !== undefined) return { kind: 'number', amount: Number(texts.scale) }
   if (color !== undefined) return { kind: 'color', color: toColor(color) }
   if (texts['box-shadow'] !== undefined) return { kind: 'shadow', text: texts['box-shadow'] }
   if (texts['transition-duration'] !== undefined) return { kind: 'time', amount: Number.parseFloat(texts['transition-duration']) * 1000 }

@@ -1,6 +1,7 @@
 import { resolve } from 'node:path'
 import type { BunPlugin } from 'bun'
-import { nameOfDemo, type Demos } from './stage'
+import { nameOfDemo } from './demo-names'
+import type { Demos } from './stage'
 
 const SOURCE = resolve(import.meta.dirname, '../../src')
 const LOAD_SCENE = ['load', resolve(import.meta.dirname, 'load.tsx')] as const

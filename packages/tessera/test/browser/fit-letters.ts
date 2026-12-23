@@ -1,0 +1,73 @@
+import type { Page } from '@playwright/test'
+import { round, type Finding } from './findings'
+import { colorAt, takePicture, type Picture } from './picture'
+
+type Letter = {
+  readonly left: number
+  readonly right: number
+  readonly top: number
+  readonly bottom: number
+  readonly middle: number
+}
+
+const LABELS = "[data-block='cell']:not([data-covered]) > [data-slot='label'], [data-block='group'][data-axis='row'] > [data-block='text']"
+const STEM = 'I'
+const FAINT = 0.08
+const FARTHEST = 0.5
+const EXACT = 0.01
+
+export async function writeStems(page: Page): Promise<string[]> {
+  return page.locator(LABELS).evaluateAll((labels, stem) => {
+    return labels.map((label) => {
+      const name = `"${label.textContent?.trim().slice(0, 30)}" in ${label.closest('[data-demo]')?.getAttribute('data-demo')}`
+      const texts = document.createTreeWalker(label, NodeFilter.SHOW_TEXT)
+      let letter = stem
+      for (let text = texts.nextNode(); text; text = texts.nextNode()) {
+        text.textContent = letter
+        letter = ''
+      }
+      return name
+    })
+  }, STEM)
+}
+
+export async function findCrookedLetters(page: Page, names: readonly string[], step: string): Promise<Finding[]> {
+  const letters = await page.locator(LABELS).evaluateAll(measureLetters)
+  const scale = await page.evaluate(() => devicePixelRatio)
+  const picture = await takePicture(page)
+  const inks = letters.map((letter, index) => ({ name: names[index], away: (findMiddleOfInk(picture, letter, scale) ?? Number.NaN) - letter.middle }))
+  const crooked = inks.filter(({ away }) => !(Math.abs(away) <= FARTHEST + EXACT)).toSorted((first, second) => Math.abs(second.away) - Math.abs(first.away))
+  const [farthest] = crooked
+  if (!farthest) return []
+  return [{ what: `the letters of ${crooked.length} of ${inks.length} labels stand more than ${FARTHEST}px from the middle at ${step}`, where: `farthest ${farthest.name}, by ${round(farthest.away)}px` }]
+}
+
+function findMiddleOfInk(picture: Picture, { left, right, top, bottom }: Letter, scale: number): number | undefined {
+  const [first, last] = [Math.floor(left * scale), Math.ceil(right * scale)]
+  const [above, below] = [Math.floor(top * scale), Math.ceil(bottom * scale)]
+  const center = Math.round((above + below) / 2)
+  const ground = brightnessAt(picture, first - 1, center)
+  const strengthAt = (x: number, y: number): number => Math.abs(brightnessAt(picture, x, y) - ground)
+  const columns = Array.from({ length: last - first }, (_, index) => first + index)
+  const stem = columns.reduce((best, x) => (strengthAt(x, center) > strengthAt(best, center) ? x : best), first)
+  const full = strengthAt(stem, center)
+  const covers = Array.from({ length: below - above }, (_, index) => Math.min(1, strengthAt(stem, above + index) / full))
+  const [start, end] = [covers.findIndex((cover) => cover > FAINT), covers.findLastIndex((cover) => cover > FAINT)]
+  if (full === 0 || start === -1) return undefined
+  return (2 * above + (start + 1 - (covers[start] ?? 0)) + (end + (covers[end] ?? 0))) / 2 / scale
+}
+
+function brightnessAt(picture: Picture, x: number, y: number): number {
+  const [red, green, blue] = colorAt(picture, x, y)
+  return red + green + blue
+}
+
+function measureLetters(labels: readonly Element[]): Letter[] {
+  return labels.map((label) => {
+    const words = document.createRange()
+    words.selectNodeContents(document.createTreeWalker(label, NodeFilter.SHOW_TEXT).nextNode() ?? label)
+    const { left, right, top, bottom } = words.getBoundingClientRect()
+    const host = (label.closest("[data-block='cell']") ?? label).getBoundingClientRect()
+    return { left: left + scrollX, right: right + scrollX, top: top + scrollY, bottom: bottom + scrollY, middle: (host.top + host.bottom) / 2 + scrollY }
+  })
+}

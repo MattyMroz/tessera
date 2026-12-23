@@ -1,0 +1,78 @@
+import type { Page } from '@playwright/test'
+import { compareLengths, round, type Finding } from './findings'
+
+type Part = { readonly slot: string; readonly left: number; readonly right: number }
+
+type Numbers = Readonly<Record<'size' | 'side' | 'icon' | 'gap' | 'inset' | 'stack', number>>
+
+export type Cell = {
+  readonly name: string
+  readonly look: string
+  readonly left: number
+  readonly right: number
+  readonly parts: readonly Part[]
+  readonly numbers: Numbers
+}
+
+const CLOSE = 0.05
+const ICONS: ReadonlySet<string> = new Set(['icon', 'iconEnd'])
+const CELLS: ReadonlySet<string> = new Set(['cells', 'cellsEnd'])
+
+export async function readCells(page: Page): Promise<Cell[]> {
+  return page.locator("[data-block='box'] > [data-block='cell']").evaluateAll(measureCells)
+}
+
+export function judgeCell(cell: Cell, where: string): Finding[] {
+  const { name, look, left, right, parts, numbers } = cell
+  const [first, last] = [parts[0], parts.at(-1)]
+  if (!first || !last) return [{ what: `${name} is empty`, where }]
+  const isAlone = parts.length === 1 && ICONS.has(first.slot)
+  const isClosed = ICONS.has(last.slot) && !isAlone
+  const start = first.left - left - sideAt(first, look, numbers, isAlone)
+  const end = right - last.right - sideAt(last, look, numbers, isAlone)
+  return [
+    ...(isAlone ? compareLengths(`${name} is not a square`, right - left, numbers.size, where) : []),
+    ...(isClosed ? compareLengths(`the last icon of ${name} is not at its end`, end, 0, where) : compareLengths(`the content of ${name} is not in the middle between its two sides`, start, end, where)),
+    ...(start < -CLOSE ? [{ what: `the content of ${name} stands too close to its start`, where: `by ${round(-start)}px ${where}` }] : []),
+    ...parts.slice(1).flatMap((part, index) => judgeGap(cell, parts[index] ?? part, part, where)),
+  ]
+}
+
+function sideAt({ slot }: Part, look: string, { size, side, icon, gap, inset }: Numbers, isAlone: boolean): number {
+  const centered = (size - icon) / 2
+  if (CELLS.has(slot)) return inset
+  if (!ICONS.has(slot)) return side
+  if (isAlone) return centered
+  if (look === 'field') return slot === 'icon' ? side : centered
+  return Math.max(side - gap, centered)
+}
+
+function judgeGap({ name, numbers: { gap, stack } }: Cell, before: Part, { slot, left }: Part, where: string): Finding[] {
+  const distance = left - before.right
+  if (slot === 'end') return compareLengths(`the end of ${name} does not stand --ts-fit-stack after its label`, distance, stack, where)
+  if (slot === 'label') return compareLengths(`the label of ${name} does not stand --ts-fit-gap after its icon`, distance, gap, where)
+  return distance >= gap - CLOSE ? [] : [{ what: `the ${slot} of ${name} stands closer than --ts-fit-gap to the thing before it`, where: `${round(distance)}px ${where}` }]
+}
+
+function measureCells(cells: readonly (HTMLElement | SVGElement)[]): Cell[] {
+  return cells.map((cell) => {
+    const root = cell.parentElement ?? cell
+    const { left, right } = root.getBoundingClientRect()
+    const read = (name: string): number => {
+      cell.style.setProperty('text-indent', `var(${name})`)
+      const length = Number.parseFloat(getComputedStyle(cell).textIndent)
+      cell.style.removeProperty('text-indent')
+      return length
+    }
+    const parts = [...cell.children].flatMap((part) => {
+      const slot = part.getAttribute('data-slot')
+      if (slot === null || slot === 'cover') return []
+      const { left: start, right: end } = part.getBoundingClientRect()
+      return [{ slot, left: start, right: end }]
+    })
+    const words = root.getAttribute('aria-label') ?? root.textContent?.trim().slice(0, 30)
+    const own = { size: read('--ts-own-size'), side: read('--ts-own-side'), icon: read('--ts-own-icon') }
+    const numbers = { ...own, gap: read('--ts-fit-gap'), inset: read('--ts-fit-inset'), stack: read('--ts-fit-stack') }
+    return { name: `box "${words}" in ${root.closest('[data-demo]')?.getAttribute('data-demo')}`, look: root.getAttribute('data-look') ?? '', left, right, parts, numbers }
+  })
+}
