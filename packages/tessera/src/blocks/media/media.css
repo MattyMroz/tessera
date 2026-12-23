@@ -45,6 +45,7 @@
     corner-shape: var(--ts-shape-form);
     overflow: clip;
     background-color: var(--ts-state-2);
+    box-shadow: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-thin-edge);
   }
 
   [data-block='media'][data-shape='circle'] > :is([data-part='window'], [data-part='shapes']) {

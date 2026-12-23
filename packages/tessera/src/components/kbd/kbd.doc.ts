@@ -6,7 +6,10 @@ export const doc: ElementDoc = {
   summary: 'The keys of a shortcut, each on its own small plate.',
   inRow: true,
   parts: { Kbd: { keys: 'The keys in the order they are held, as they stand on the keyboard.' } },
-  examples: [{ demo: 'Extremes', title: 'Edges', text: 'One letter, signs and a key with a long name.' }],
+  examples: [
+    { demo: 'InText', title: 'In text', text: 'The keys stand in the line and push nothing.' },
+    { demo: 'Extremes', title: 'Edges', text: 'One letter, signs and a key with a long name.' },
+  ],
   keyboard: [],
   sources: [{ title: 'uiarc kbd', url: 'https://uiarc.dev/components/kbd', took: 'Keys inside keys, as the browser expects a shortcut to be written.' }],
 }

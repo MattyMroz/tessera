@@ -23,6 +23,7 @@
     min-inline-size: 0;
     border-radius: var(--ts-size-rail);
     background-color: var(--ts-state-3);
+    box-shadow: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-thin-edge);
     overflow: clip;
   }
 
@@ -245,6 +246,7 @@
     margin-block: auto;
     border-radius: 50%;
     background-color: var(--ts-state-3);
+    box-shadow: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-thin-edge);
   }
 
   [data-block='bar'][aria-disabled='true'] > [data-part='window'] {

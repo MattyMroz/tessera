@@ -104,7 +104,7 @@
     --_rest: var(--ts-state-3);
     --_hover: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-full-hover), var(--ts-state-3));
     --_press: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-full-press), var(--ts-state-3));
-    --_edge: none;
+    --_edge: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-thin-edge);
     --_bend: none;
     --ts-place-chosen: var(--ts-color-knob);
     inline-size: var(--ts-size-switch);
@@ -229,7 +229,7 @@
 
   [data-block='mark'][data-frame='capsule']:is([data-disabled], [aria-disabled='true']) {
     --_rest: var(--ts-state-1);
-    --_edge: none;
+    --_edge: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-thin-edge);
     --_full: transparent;
     --ts-place-chosen: var(--ts-state-muted);
   }

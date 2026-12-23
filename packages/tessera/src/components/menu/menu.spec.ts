@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
-import { open } from '../../../test/browser/open'
+import { FINGER, open, withPage } from '../../../test/browser/open'
 
 function named(page: Page, name: string): Locator {
   return page.getByRole('button', { name, exact: true })
@@ -107,6 +107,20 @@ test('a check row keeps the menu open and a radio row moves the tick', async ({ 
   await expect(page.getByText('Sorted by size')).toBeVisible()
   await expect(page.getByRole('menu')).toBeVisible()
 })
+
+test('a row that a finger ticks keeps no highlight', ({ browser }) =>
+  withPage(browser, FINGER, async (page) => {
+    await open(page, 'menu/Preview')
+    await named(page, 'View').tap()
+    for (const name of ['Rulers', 'Grid']) {
+      const tapped = page.getByRole('menuitemcheckbox', { name })
+      const before = await tapped.getAttribute('aria-checked')
+      await tapped.tap()
+      await expect(tapped).toHaveAttribute('aria-checked', before === 'true' ? 'false' : 'true')
+      await expect(tapped.locator("[data-block='cell']")).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+      await expect(page.locator("[data-block='pill'][data-flying]")).toHaveCount(0)
+    }
+  }))
 
 test('all names of one menu start on one line', async ({ page }) => {
   await openEdit(page)
