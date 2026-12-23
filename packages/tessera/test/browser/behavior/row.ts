@@ -34,7 +34,7 @@ async function judgeWidths({ id, order, widths, rest }: Sweep): Promise<readonly
   const room = document.getElementById('room')
   const more = row?.querySelector('[data-more]')
   if (!row || !room || !(more instanceof HTMLElement)) throw new Error(`No row ${id}`)
-  const list = row.querySelector(':scope > [data-slot]') ?? row
+  const list = row.querySelector(':scope > [data-part]') ?? row
   const things = [...list.children].filter((child) => child instanceof HTMLElement).filter((child) => child !== more && !child.matches('[data-pill]'))
 
   const line = row.parentElement

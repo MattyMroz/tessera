@@ -12,7 +12,7 @@ type OverflowRules = {
 }
 
 const NOISE = 0.01
-const SLOT = ':scope > [data-slot]'
+const PART = ':scope > [data-part]'
 const LINE = ":is(hr, [role='separator'])"
 const ONE_LINE = { 'flex-wrap': 'nowrap' }
 
@@ -38,7 +38,7 @@ export function keepWidestMore(before: RowSizes | undefined, now: RowSizes): Row
 }
 
 function followOverflow(row: HTMLElement, { more, order, onChange }: OverflowRules): () => void {
-  const list = row.querySelector<HTMLElement>(SLOT) ?? row
+  const list = row.querySelector<HTMLElement>(PART) ?? row
   let sizes: RowSizes | undefined
   let hidden: readonly number[] | undefined
 
