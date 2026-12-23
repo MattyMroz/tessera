@@ -13,7 +13,8 @@ const OWN_PARAMETERS = new Set(['demo', 'dir', 'server'])
 type HarnessOptions = { readonly port: number; readonly from: 'src' | 'dist'; readonly style?: string | undefined }
 
 function attributesOf(search: URLSearchParams): string {
-  return [...search]
+  const choices = new Map([['mode', 'light'], ...search])
+  return [...choices]
     .filter(([name]) => !OWN_PARAMETERS.has(name))
     .map(([name, value]) => `data-${Bun.escapeHTML(name)}="${Bun.escapeHTML(value)}"`)
     .join(' ')

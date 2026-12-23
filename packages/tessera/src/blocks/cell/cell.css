@@ -1,0 +1,84 @@
+@layer tessera.blocks {
+  [data-block='cell'] {
+    position: relative;
+    display: flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ts-fit-gap);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: var(--ts-own-size);
+    padding-inline: var(--ts-own-side);
+    border-radius: calc(var(--ts-own-corner) * var(--ts-shape-curve));
+    corner-shape: var(--ts-shape-form);
+    white-space: nowrap;
+    scale: var(--ts-state-press-rest);
+  }
+
+  [data-block='cell'][data-start='cells'] {
+    padding-inline-start: var(--ts-fit-inset);
+  }
+
+  [data-block='cell'][data-finish='cells'] {
+    padding-inline-end: var(--ts-fit-inset);
+  }
+
+  [data-block='cell'][data-finish='icon'] {
+    padding-inline-end: calc((var(--ts-own-size) - var(--ts-own-icon)) / 2);
+  }
+
+
+  [data-block='cell'] > [data-slot='icon'] {
+    display: grid;
+    flex: none;
+    inline-size: var(--ts-own-icon);
+    block-size: var(--ts-own-icon);
+  }
+
+  [data-block='cell'] > [data-slot='label'] {
+    min-inline-size: 0;
+    margin-block: round((1cap - 1lh) / 2, var(--ts-size-pixel));
+    overflow-x: clip;
+    text-overflow: ellipsis;
+  }
+
+  [data-block='cell'] > [data-slot='end'] {
+    flex: none;
+    margin-inline-start: calc(var(--ts-fit-stack) - var(--ts-fit-gap));
+    color: var(--ts-color-quiet);
+    font-size: var(--ts-type-caption-size);
+    font-weight: var(--ts-type-caption-weight);
+    letter-spacing: var(--ts-type-caption-spacing);
+  }
+
+  [data-block='cell'] > [data-slot='cells'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ts-fit-inset);
+    max-inline-size: 100%;
+  }
+
+  [data-block='cell'][data-covered] > [data-slot='label'] {
+    color: transparent;
+  }
+
+  [data-block='cell'] > [data-slot='cover'] {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  [data-slot='icon'] > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    stroke-width: var(--ts-size-stroke);
+  }
+
+  [data-slot='icon'] > svg > * {
+    vector-effect: non-scaling-stroke;
+  }
+}

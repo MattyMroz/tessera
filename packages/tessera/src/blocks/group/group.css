@@ -1,0 +1,98 @@
+@layer tessera.blocks {
+  [data-block='group'] {
+    --_gap: var(--ts-fit-near);
+    display: flex;
+    align-items: center;
+    gap: var(--_gap);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  [data-block='group'][data-axis='column'] {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  [data-block='group'][data-gap='seam'] {
+    --_gap: var(--ts-fit-seam);
+  }
+
+  [data-block='group'][data-gap='inset'] {
+    --_gap: var(--ts-fit-inset);
+  }
+
+  [data-block='group'][data-gap='gap'] {
+    --_gap: var(--ts-fit-gap);
+  }
+
+  [data-block='group'][data-gap='stack'] {
+    --_gap: var(--ts-fit-stack);
+  }
+
+  [data-block='group'][data-gap='section'] {
+    --_gap: var(--ts-fit-section);
+  }
+
+  [data-block='group'][data-gap='pad'] {
+    --_gap: var(--ts-fit-pad);
+  }
+
+  [data-block='group'][data-wrap] {
+    flex-wrap: wrap;
+  }
+
+  [data-block='group'][data-spread] {
+    justify-content: space-between;
+  }
+
+  [data-block='group'][data-align='start'] {
+    align-items: start;
+  }
+
+  [data-block='group'][data-align='center'] {
+    align-items: center;
+  }
+
+  [data-block='group'][data-align='end'] {
+    justify-content: end;
+  }
+
+  [data-block='group'][data-align='stretch'] {
+    align-items: stretch;
+  }
+
+  [data-block='group'][data-columns] {
+    display: grid;
+    grid-template-columns: var(--ts-axis-columns);
+    align-items: stretch;
+  }
+
+  [data-block='group'][data-span] {
+    grid-column: span var(--ts-axis-span);
+  }
+
+  @container (max-width: 7.5em) {
+    [data-block='group'][data-below='side'] {
+      flex-direction: column;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: stretch;
+    }
+  }
+
+  @container (max-width: 15em) {
+    [data-block='group'][data-below='medium'] {
+      flex-direction: column;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: stretch;
+    }
+  }
+
+  @container (max-width: 22.5em) {
+    [data-block='group'][data-below='wide'] {
+      flex-direction: column;
+      grid-template-columns: minmax(0, 1fr);
+      align-items: stretch;
+    }
+  }
+}

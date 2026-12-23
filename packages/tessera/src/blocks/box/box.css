@@ -1,0 +1,126 @@
+@layer tessera.blocks {
+  [data-block='box'] {
+    --_rest: transparent;
+    --_hover: var(--ts-state-1);
+    --_press: var(--ts-state-2);
+    --_chosen: var(--ts-state-2-solid);
+    --_edge: none;
+    --_ink: var(--ts-color-ink);
+    position: relative;
+    display: inline-grid;
+    grid-template-columns: minmax(0, 1fr);
+    box-sizing: border-box;
+    min-inline-size: var(--ts-own-size);
+    max-inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--ts-own-corner) * var(--ts-shape-curve));
+    corner-shape: var(--ts-shape-form);
+    background: none;
+    color: var(--_ink);
+    font-family: var(--ts-type-family);
+    font-size: var(--ts-type-label-size);
+    font-weight: var(--ts-type-label-weight);
+    line-height: var(--ts-type-label-line);
+    letter-spacing: var(--ts-type-label-spacing);
+    text-align: start;
+    text-decoration: none;
+    appearance: none;
+    cursor: var(--ts-state-cursor);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  [data-block='box'] > [data-block='cell'] {
+    background-color: var(--_rest);
+    box-shadow: var(--_edge);
+    transition:
+      background-color var(--ts-motion-out) var(--ts-motion-fade),
+      scale var(--ts-motion-move) var(--ts-motion-spring);
+  }
+
+  [data-block='box'][data-look='solid'] {
+    --_rest: var(--ts-color-accent);
+    --_hover: color-mix(in srgb, var(--ts-color-full-mix) var(--ts-state-full-hover), var(--ts-color-accent));
+    --_press: color-mix(in srgb, var(--ts-color-full-mix) var(--ts-state-full-press), var(--ts-color-accent));
+    --_ink: var(--ts-color-on-accent);
+  }
+
+  [data-block='box'][data-look='soft'] {
+    --_rest: var(--ts-state-1);
+    --_hover: var(--ts-state-2);
+    --_press: var(--ts-state-3);
+    --_chosen: var(--ts-state-3-solid);
+    --_edge: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-fill-edge);
+  }
+
+  [data-block='box'][data-look='raised'] {
+    --_rest: var(--ts-depth-tile);
+    --_hover: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-1), var(--ts-depth-tile));
+    --_press: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-2), var(--ts-depth-tile));
+    --_edge: var(--ts-depth-tile-shadow);
+  }
+
+  [data-block='box'][data-tone='danger'] {
+    --_hover: var(--ts-state-danger-1);
+    --_press: var(--ts-state-danger-2);
+    --_ink: var(--ts-color-danger);
+  }
+
+  [data-block='box'][data-tone='danger'][data-look='soft'] {
+    --_rest: var(--ts-state-danger-1);
+    --_hover: var(--ts-state-danger-2);
+    --_press: var(--ts-state-danger-3);
+  }
+
+  [data-block='box']:is([data-look='solid'], [data-look='soft'], [data-look='raised']):not([data-hug], [data-square])::before {
+    content: '';
+    grid-area: 1 / 1;
+    inline-size: calc(var(--ts-own-size) * 2.5);
+    max-inline-size: 100%;
+  }
+
+  [data-block='box'][data-square] {
+    inline-size: var(--ts-own-size);
+  }
+
+  [data-block='box'][data-square] > [data-block='cell'] {
+    padding-inline: 0;
+  }
+
+  @media (hover: hover) {
+    [data-block='box']:hover > [data-block='cell'] {
+      background-color: var(--_hover);
+      transition-duration: 0s, var(--ts-motion-move);
+    }
+  }
+
+  [data-block='box'][aria-haspopup][aria-expanded='true'] > [data-block='cell'] {
+    background-color: var(--_hover);
+  }
+
+  [data-block='box']:is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-current]:not([aria-current='false']), [data-chosen]) {
+    --_rest: var(--_chosen);
+    --_hover: var(--_chosen);
+  }
+
+  [data-block='box'][data-pressing] > [data-block='cell'] {
+    background-color: var(--_press);
+    scale: var(--ts-state-press-scale);
+    transition-duration: 0s, var(--ts-motion-press);
+  }
+
+  [data-block='box']:is(:disabled, [aria-disabled='true'], [data-disabled]):not([data-busy]) {
+    --_rest: var(--ts-state-1);
+    --_hover: var(--ts-state-1);
+    --_edge: none;
+    --_ink: var(--ts-state-muted);
+    cursor: default;
+  }
+
+  [data-block='box'][data-look='ghost']:is(:disabled, [aria-disabled='true'], [data-disabled]):not([data-busy]) {
+    --_rest: transparent;
+    --_hover: transparent;
+  }
+}
