@@ -10,7 +10,7 @@ import { MODES, open, openStill, showWholePage } from './open'
 import { takePicture } from './picture'
 
 const LIMITS = readLimits()
-const DEMO = 'pillars/fit/Levels'
+const DEMO = 'places/Levels'
 const OWN_ACCENTS = ['#000000', '#ffffff', '#ffff00', '#0000ff', '#ff0000', '#808080', 'oklch(0.74 0.1 200)', 'oklch(0.76 0.1 200)', 'hsl(120 100% 20%)']
 const WITH_SHADOW = ['card', 'popup', 'window']
 const WHITE_FROM = 0.5
