@@ -329,6 +329,7 @@ Zmienione przez prowadzącego 23.12 z powodem, właściciel może to cofnąć je
 - Róg wewnętrzny zawsze o margines mniejszy → nie mniej niż połowa zewnętrznego, według Haza, którego właściciel wskazał 22.12.
 - Puszczenie batona 224 ms → 240 ms, bo to jeden z czterech wspólnych czasów; różnica to jedna klatka.
 - Powierzchnie i pola bez żadnej krawędzi → w ciemnym trybie włosowa krawędź światła, bo ma ją wzór uiarc.dev i dziewięć z trzynastu zmierzonych produktów, a cienia na czerni nie widać.
+- Wybrany kafelek zawsze wypukły i biały → tylko w szarym torze, a w liście, wśród narzędzi i w torze bez tła krok drabinki stanów, bo biały kafelek na białym by zniknął (zasada G4).
 
 Bez decyzji właściciela: Breadcrumb jako linki czy przyciski (R21:55; prowadzący: linki), siła włączonego Toggle (R21:56; prowadzący: krok 2 drabinki stanów), ostrzeżenie „raczej żółty” (OR:32), akcent na dużych płaszczyznach (OR:35), wybrana pigułka w ciemnym trybie szara czy biała (LB:97), wyrównanie tekstu do etykiety przycisku `ghost` (OR:34), układ, o którym chciał jeszcze mówić (R23:24).
 
