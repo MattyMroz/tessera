@@ -7,22 +7,55 @@
     --ts-type-caption-weight: 400;
     --ts-type-group-weight: 500;
     --ts-type-group-spacing: 0.05em;
-    --ts-type-code-weight: 400;
+    --ts-type-code-weight: 350;
     --ts-type-code-spacing: 0em;
     --ts-type-title-weight: 600;
     --ts-type-lead-weight: 400;
     --ts-type-heading-weight: 600;
     --ts-type-display-weight: 600;
     --ts-type-hero-weight: 600;
-    --ts-type-hero-size: clamp(36px, 28px + 2vw, 56px);
-    --ts-type-hero-line: round(var(--ts-type-hero-size) * 1.08, var(--ts-size-pixel));
     --ts-type-hero-spacing: -0.022em;
-    --ts-type-underline-offset: 0.25em;
+    --ts-type-underline-offset: 0.3em;
     --_ts-type-typed: 0;
 
     @media (pointer: coarse) {
       --_ts-type-typed: 16;
     }
+  }
+
+  :root,
+  [data-mode='light'] {
+    --ts-type-grade: 0;
+    --ts-type-grade-on-ink: -50;
+    --_ts-type-dark-letters-on-ink: 0;
+    --_ts-type-grade-of-dark-letters: 0;
+  }
+
+  [data-mode='dark'] {
+    --ts-type-grade: -50;
+    --ts-type-grade-on-ink: 50;
+    --_ts-type-dark-letters-on-ink: 1;
+    --_ts-type-grade-of-dark-letters: 50;
+  }
+
+  [data-accent='ink'] {
+    --_ts-type-dark-letters: initial;
+  }
+
+  [data-accent]:not([data-accent='ink']) {
+    --_ts-type-dark-letters: 0;
+  }
+
+  [data-accent]:is([data-accent='amber'], [data-accent='yellow'], [data-accent='lime']) {
+    --_ts-type-dark-letters: 1;
+  }
+
+  :root,
+  [data-mode],
+  [data-accent] {
+    --ts-type-grade-on-accent: calc(
+      var(--_ts-type-dark-letters, var(--_ts-type-dark-letters-on-ink)) * (50 + var(--_ts-type-grade-of-dark-letters)) - 50
+    );
   }
 
   :root,
@@ -68,5 +101,8 @@
     --ts-type-display-size: calc(var(--_ts-type-display) * 1px);
     --ts-type-display-line: round((var(--_ts-type-display) + 8) * 1px, var(--ts-size-pixel));
     --ts-type-display-spacing: calc((0.185 * exp(-0.1745 * var(--_ts-type-display)) - 0.0223) * 1em);
+
+    --ts-type-hero-size: max(clamp(36px, 28px + 2vw, 56px), var(--_ts-type-display) * 1.25px);
+    --ts-type-hero-line: round(var(--ts-type-hero-size) * 1.08, var(--ts-size-pixel));
   }
 }

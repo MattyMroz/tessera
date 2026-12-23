@@ -90,7 +90,7 @@
     --ts-size-switch: round(var(--ts-size-inner) * 1.75, var(--ts-size-pixel));
     --ts-size-thumb-edge: round(var(--ts-size-inner) / 8, var(--ts-size-pixel));
     --ts-size-thumb: calc(var(--ts-size-inner) - 2 * var(--ts-size-thumb-edge));
-    --ts-size-stroke: calc(var(--ts-size-cell) * 3 / 64);
+    --ts-size-stroke: calc((var(--ts-size-number) / 4 + 6) * 3px / 28);
     --ts-size-scroll: var(--_ts-size-quarter);
     --ts-size-label-min: round(var(--ts-size-cell) * 2.5, var(--ts-size-pixel));
     --ts-size-touch: calc(var(--_ts-size-step) * 1px + 8px);

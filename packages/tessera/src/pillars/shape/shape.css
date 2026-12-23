@@ -1,6 +1,6 @@
 @layer tessera.pillars {
   :root,
-  [data-corners='full'] {
+  [data-corners] {
     --ts-shape-part: 0.5;
     --ts-shape-curve: 1;
     --ts-shape-form: round;
@@ -8,6 +8,11 @@
 
   [data-corners='lg'] {
     --ts-shape-part: 0.3125;
+
+    @supports (corner-shape: squircle) {
+      --ts-shape-curve: 1.6;
+      --ts-shape-form: squircle;
+    }
   }
 
   [data-corners='md'] {
@@ -20,20 +25,6 @@
 
   [data-corners='none'] {
     --ts-shape-part: 0;
-    --ts-shape-curve: 1;
-    --ts-shape-form: round;
-  }
-
-  [data-corners='lg'],
-  [data-corners='md'],
-  [data-corners='sm'] {
-    --ts-shape-curve: 1;
-    --ts-shape-form: round;
-
-    @supports (corner-shape: squircle) {
-      --ts-shape-curve: 1.6;
-      --ts-shape-form: squircle;
-    }
   }
 
   :root,

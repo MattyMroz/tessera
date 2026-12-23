@@ -1,0 +1,14 @@
+@layer tessera.blocks {
+  [data-ring] {
+    outline: none;
+  }
+
+  [data-ring]:focus-visible {
+    outline: var(--ts-focus-ring) solid var(--ts-focus-ring-color);
+    outline-offset: var(--ts-focus-away);
+  }
+
+  [data-ring='inside']:focus-visible {
+    outline-offset: calc(var(--ts-focus-ring) * -1);
+  }
+}

@@ -1,3 +1,4 @@
+import { Tessera } from '@mattymroz/tessera/tessera'
 import { StrictMode, useEffect, type ComponentType, type ReactNode } from 'react'
 
 type DemoFile = Readonly<Record<string, ComponentType>>
@@ -40,7 +41,9 @@ export async function stageOf(demos: Demos, wanted: string, onMount: () => void 
   if (shown.length === 0) throw new Error(`Nothing to show for ${wanted}`)
   return (
     <StrictMode>
-      <Stage shown={shown} onMount={onMount} />
+      <Tessera>
+        <Stage shown={shown} onMount={onMount} />
+      </Tessera>
     </StrictMode>
   )
 }
