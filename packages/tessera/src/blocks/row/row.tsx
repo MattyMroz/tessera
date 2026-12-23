@@ -92,7 +92,7 @@ export function Rows<Tag extends ElementType = 'div'>({ as, columns, height, chi
   return (
     <Root
       {...rest}
-      {...writeAxes(rest, { columns: columns && writeRowColumns(columns) })}
+      {...writeAxes(rest, { columns: writeRowColumns(columns) })}
       data-part="rows"
       data-columns={flag(columns !== undefined)}
       data-height={height}
