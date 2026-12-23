@@ -273,27 +273,30 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 - **B1.** Podstawa jest biało-czarna: główny baton jest czarny na jasnym i jasny na ciemnym. [W]
 - **B2.** Role:
 
-| Rola          | Jasny      | Ciemny         | Co                                                                         |
-| ------------- | ---------- | -------------- | -------------------------------------------------------------------------- |
-| `ink`         | #141417    | #f2f2f2        | tusz: treść, ikony, główny baton, włączony znak                            |
-| `quiet`       | #60606a    | #b4b4b4        | opis, podpowiedź, skrót, wartość pusta, napis i ikona niewybranego kafelka |
-| `on-ink`      | #ffffff    | #141414        | napis na tuszu                                                             |
-| `accent`      | tusz       | tusz           | główny baton, włączony znak, postęp; tusz albo barwa z B6                  |
-| `on-accent`   | `on-ink`   | `on-ink`       | napis na akcencie, według B6                                               |
-| `line`        | #e1e1e6    | 7 % bieli      | linia między treścią                                                       |
-| `mark-edge`   | 50 % tuszu | 42 % bieli     | krawędź pustego znaku (Checkbox, Radio)                                    |
-| `fill-edge`   | brak       | 6 % bieli      | krawędź każdego wypełnienia, w każdym stanie                               |
-| `success`     | #1b9247    | #52d678        | znak sukcesu                                                               |
-| `warning`     | #db640e    | #ffbf4b        | znak ostrzeżenia                                                           |
-| `info`        | #256fde    | #59a4ff        | znak informacji                                                            |
-| `danger`      | #ad2626    | #ff7a7a        | znak, napis i płytka błędu i rzeczy niszczącej                             |
-| `danger-edge` | brak       | 24 % czerwieni | krawędź czerwonej płytki, zamiast `fill-edge`                              |
-| `thin-edge`   | brak       | brak           | krawędź rzeczy cienkiej (B3); widać ją tylko w wymuszonych kolorach        |
-| `knob`        | #ffffff    | #f2f2f2        | kciuk Switcha; `on-ink` tylko na włączonym w tuszu                         |
-| `on-chosen`   | tusz       | tusz           | napis wybranego kafelka i wiersza; w wymuszonych kolorach systemowy        |
-| `series-1`    | akcent     | akcent         | pierwsza seria wykresu i część miernika                                    |
-| `series-2`    | 70 % tuszu | 70 % tuszu     | druga; więcej niż trzy to osobny wykres                                    |
-| `series-3`    | 50 % tuszu | 50 % tuszu     | trzecia                                                                    |
+| Rola          | Jasny           | Ciemny         | Co                                                                         |
+| ------------- | --------------- | -------------- | -------------------------------------------------------------------------- |
+| `ink`         | #141417         | #f2f2f2        | tusz: treść, ikony, główny baton, włączony znak                            |
+| `quiet`       | #60606a         | #b4b4b4        | opis, podpowiedź, skrót, wartość pusta, napis i ikona niewybranego kafelka |
+| `on-ink`      | #ffffff         | #141414        | napis na tuszu                                                             |
+| `accent`      | tusz            | tusz           | główny baton, włączony znak, postęp; tusz albo barwa z B6                  |
+| `on-accent`   | `on-ink`        | `on-ink`       | napis na akcencie, według B6                                               |
+| `line`        | #e1e1e6         | 7 % bieli      | linia między treścią                                                       |
+| `mark-edge`   | 50 % tuszu      | 42 % bieli     | krawędź pustego znaku (Checkbox, Radio)                                    |
+| `fill-edge`   | brak            | 6 % bieli      | krawędź każdego wypełnienia, w każdym stanie                               |
+| `success`     | #1b9247         | #52d678        | znak sukcesu                                                               |
+| `warning`     | #db640e         | #ffbf4b        | znak ostrzeżenia                                                           |
+| `info`        | #256fde         | #59a4ff        | znak informacji                                                            |
+| `danger`      | #ad2626         | #ff7a7a        | znak, napis i płytka błędu i rzeczy niszczącej                             |
+| `danger-edge` | brak            | 24 % czerwieni | krawędź czerwonej płytki, zamiast `fill-edge`                              |
+| `error-edge`  | 100 % czerwieni | 24 % czerwieni | krawędź pola i toru z błędem, dopóki nie ma tam fokusu                     |
+| `selection`   | 18 % tuszu      | 18 % tuszu     | tło zaznaczonego tekstu; litery zostają w swoim kolorze                    |
+| `thin-edge`   | brak            | brak           | krawędź rzeczy cienkiej (B3); widać ją tylko w wymuszonych kolorach        |
+| `knob`        | #ffffff         | #f2f2f2        | kciuk Switcha; `on-ink` tylko na włączonym w tuszu                         |
+| `knob-off`    | #ffffff         | 40 % tuszu     | kciuk nieaktywnego Switcha, gdy jest wyłączony                             |
+| `on-chosen`   | tusz            | tusz           | napis wybranego kafelka i wiersza; w wymuszonych kolorach systemowy        |
+| `series-1`    | akcent          | akcent         | pierwsza seria wykresu i część miernika                                    |
+| `series-2`    | 70 % tuszu      | 70 % tuszu     | druga; więcej niż trzy to osobny wykres                                    |
+| `series-3`    | 50 % tuszu      | 50 % tuszu     | trzecia                                                                    |
 
 - **B3.** Wypełnienie (pole, tor, baton `soft`, powierzchnia `flat`, Badge, Kbd) to krok 1 drabinki stanów (S1), a rzecz cienka (szyna, tor wyłączonego Switcha, szkielet) krok 3. Wypełnienie jest jedno i ma krycie, więc na każdym podłożu odcina się tak samo. Powód: trzy podobne szarości obok siebie wyglądają na pomyłkę. W tooltipie, który sam jest w tuszu, cichy tekst i wypełnienie mają kolory przeciwnego trybu.
 - **B4.** Tekst ma dwa stopnie: tusz i cichy. Progi, które liczy test na każdym podłożu, na którym rola może stać:
@@ -395,12 +398,12 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | pełny akcent z białym napisem                | akcent    | domieszka czerni   | domieszka czerni       |                       |
 | pełny akcent z ciemnym napisem               | akcent    | domieszka bieli    | domieszka bieli        |                       |
 
-- **S2.** Czerwień zmienia barwę kroków, nie ich liczbę: `soft` ma płytkę zawsze, `ghost` i wiersz dopiero pod kursorem, a napis jest czerwony zawsze.
+- **S2.** Czerwień zmienia barwę kroków, nie ich liczbę: `soft` ma płytkę zawsze, `ghost` i wiersz dopiero pod kursorem, a napis jest czerwony zawsze. Opis i skrót obok niego są ciche, jak wszędzie.
 - **S3.** Hover jest zawsze słabszy od wyboru i jedzie pod nim. [W] Wybór jest kolorem kryjącym, policzonym z podłoża, więc przejeżdżający hover go nie przyciemnia. Hover pojawia się od razu i gaśnie w czasie `out`; wiersz bez jadącego podświetlenia gaśnie od razu. [W] Hover elementu z tonem ma jego ton. [W] Rzecz, która po kliknięciu nic nie robi (Badge, Tag, Kbd), pod kursorem stoi. Na dotyku hovera nie ma, a dotknięty wiersz nie zostaje podświetlony; miejsce fokusu widać tam dopiero, gdy prowadzi klawiatura.
 - **S4.** Niewybrany kafelek i zakładka mają napis i ikonę ciche, a pod kursorem i po wyborze w tuszu. Na poziomie `tile`, w kroku 3 i na wypełnieniu, które leży na kroku 2 albo mocniejszym, cały napis jest w tuszu, bo cichy nie miałby kontrastu. Nazwa wiersza menu, listy, drzewa i Nav jest zawsze w tuszu. Rzecz, z której otwarto okienko, wygląda jak pod kursorem, dopóki okienko stoi.
 - **S5.** Wciśnięcie ugina wnętrze: tło, ikonę i napis razem. [W: „Cały baton ma się skalować”] Zewnętrzne pudełko stoi, więc klik przy brzegu nie ginie, a okienko i tooltip nie skaczą. Uginają się batony, znaki i próbki; Switch stoi, a rozciąga się jego kciuk. [W] Lista rozwijana [W], sklejone batony, wiersze i kafelki toru tylko zmieniają kolor. Wciśnięcie kończy się razem z puszczeniem, także gdy otwiera się okienko. [W]
-- **S6.** Nieaktywny (`disabled`) ma napis i znak `muted`. Wypełnienie, jeśli je ma, to krok 1; `solid`, `raised` i czerwony też dostają krok 1 z samą krawędzią wypełnienia, bez cienia, żeby nie były mocniejsze od aktywnych. Przezroczystość całego elementu jest zakazana.
-- **S7.** Błąd pola: czerwona krawędź i płytka, czerwony komunikat pod spodem, wpisana wartość zostaje w tuszu; fokus dodaje poświatę.
+- **S6.** Nieaktywny (`disabled`) ma napis i znak `muted`. Wypełnienie, jeśli je ma, to krok 1; `solid`, `raised` i czerwony też dostają krok 1 z samą krawędzią wypełnienia, bez cienia, żeby nie były mocniejsze od aktywnych. Z tego samego powodu tor nieaktywnego Switcha to krok 2 z kciukiem `knob-off`, a włączony ma tor `muted`, więc nadal widać, czy jest włączony. Przezroczystość całego elementu jest zakazana.
+- **S7.** Błąd pola i toru: krawędź `error-edge` i czerwona płytka, czerwony komunikat pod spodem, a wartość zostaje w tuszu. Znak (Checkbox, Radio, Switch) ma krawędź `danger`, bo sama płytka tej wielkości ginie. Fokus daje polu pełną czerwień i poświatę.
 - **S8.** Zajęty: spinner w miejscu ikony, a gdy ikony nie ma, pośrodku zamiast napisu; ukryty napis trzyma szerokość i nazwę. Drugi klik nic nie robi. Czeka na dane: szkielet w kształcie treści. W ręku: poziom `popup`, a miejsce po rzeczy zostaje.
 - **S9.** Nad rzeczą do klikania kursor to strzałka w aplikacji i rączka na stronie; link w tekście ma zawsze rączkę [W], a link, który wygląda jak baton albo wiersz, ma kursor batona. Nad tekstem do pisania stoi kursor tekstowy, nad krawędzią do ciągnięcia i nad liczbą, którą ciągnie się w bok, podwójna strzałka. [W] Suwak ma zawsze zwykłą strzałkę. [W: „łapka jest jednak do dupy”]
 
