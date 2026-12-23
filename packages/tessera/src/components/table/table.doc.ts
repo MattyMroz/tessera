@@ -21,7 +21,8 @@ export const doc: ElementDoc = {
       chooseLabel: 'The name of the checkbox of a row, made for each item. It turns choosing on.',
       chooseAllLabel: 'The name of the checkbox over all rows.',
       actions: 'Controls at the end of a row, made for each item. They show under the pointer and with the focus.',
-      onSelect: 'Runs with the item when its row is pressed. What stands in the first column becomes a button.',
+      href: 'The address of an item, made for each one. The whole row goes there, and what stands in the first column becomes a link.',
+      onSelect: 'Runs with the item when its row is pressed. What stands in the first column becomes a button, unless href makes it a link.',
     },
   },
   examples: [

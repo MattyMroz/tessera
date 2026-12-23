@@ -4,7 +4,7 @@ import ArrowDown from 'lucide-react/icons/arrow-down'
 import ArrowUp from 'lucide-react/icons/arrow-up'
 import { flag } from '../../blocks/cell/native'
 import { Mark } from '../../blocks/mark/mark'
-import { Row, ROW_MAIN, RowColumn } from '../../blocks/row/row'
+import { Row, RowColumn, RowMain } from '../../blocks/row/row'
 import { Checkbox } from '../checkbox/checkbox'
 import type { TableColumn, TableItem } from './table-columns'
 import { findNextSort, readChoice, type Marks, type TableSort } from './table-order'
@@ -66,9 +66,9 @@ function Title<Item extends TableItem>({ column: { id, title, numeric, compare }
   return (
     <RowColumn role="columnheader" numeric={numeric} aria-sort={direction ?? 'none'} data-chosen={flag(direction !== undefined)}>
       {numeric && arrow}
-      <button {...ROW_MAIN} type="button" onClick={() => onOrder(findNextSort(order, id))}>
+      <RowMain type="button" onClick={() => onOrder(findNextSort(order, id))}>
         {title}
-      </button>
+      </RowMain>
       {!numeric && arrow}
     </RowColumn>
   )

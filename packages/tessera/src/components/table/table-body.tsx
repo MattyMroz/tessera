@@ -3,13 +3,14 @@
 import type { MouseEvent, ReactNode } from 'react'
 import { findHeir } from '../../behavior/focus-after-removal'
 import { comesFromControl } from '../../behavior/inner-controls'
+import { useLinkTag } from '../../behavior/link-scope'
 import { useRowFocus, type RowFocus } from '../../behavior/row-focus'
 import { listControls } from '../../behavior/things'
 import { PRESSED } from '../../blocks/cell/cell'
 import { flag, isFilled } from '../../blocks/cell/native'
 import { Group } from '../../blocks/group/group'
 import { Pill } from '../../blocks/pill/pill'
-import { Row, ROW_MAIN, RowColumn, RowEmpty, RowGroup } from '../../blocks/row/row'
+import { Row, RowColumn, RowEmpty, RowGroup, RowMain } from '../../blocks/row/row'
 import { Text } from '../../blocks/text/text'
 import { Checkbox } from '../checkbox/checkbox'
 import type { TableColumn, TableItem } from './table-columns'
@@ -20,6 +21,7 @@ type Shared<Item extends TableItem> = {
   readonly marks: Marks
   readonly chooseLabel: ((item: Item) => string) | undefined
   readonly actions: ((item: Item) => ReactNode) | undefined
+  readonly href: ((item: Item) => string) | undefined
   readonly onSelect: ((item: Item) => void) | undefined
 }
 
@@ -50,8 +52,9 @@ export function TableBody<Item extends TableItem>({ rows, empty, ...shared }: Ta
 
 type LineProps<Item extends TableItem> = Shared<Item> & { readonly item: Item; readonly focus: RowFocus }
 
-function Line<Item extends TableItem>({ item, columns, marks, chooseLabel, actions, onSelect, focus }: LineProps<Item>) {
+function Line<Item extends TableItem>({ item, columns, marks, chooseLabel, actions, href, onSelect, focus }: LineProps<Item>) {
   const isChosen = marks.chosen.has(item.id)
+  const opens = href !== undefined || onSelect !== undefined
   const own = actions?.(item)
   const choose = chooseLabel && ((isOn: boolean): void => marks.choose([item.id], isOn))
   const press = (event: MouseEvent<HTMLElement>): void => {
@@ -61,7 +64,7 @@ function Line<Item extends TableItem>({ item, columns, marks, chooseLabel, actio
     <Row
       ref={(row: HTMLElement | null) => focus.attach(item.id, row)}
       role="row"
-      {...((onSelect !== undefined || choose !== undefined) && PRESSED)}
+      {...((opens || choose !== undefined) && PRESSED)}
       data-chosen={flag(isChosen)}
       actions={isFilled(own) && <Group role="cell">{own}</Group>}
       onClick={press}
@@ -76,10 +79,10 @@ function Line<Item extends TableItem>({ item, columns, marks, chooseLabel, actio
           )}
           {columns.map(({ id, cell, numeric }, index) => (
             <RowColumn key={id} role={index === 0 ? 'rowheader' : 'cell'} numeric={numeric}>
-              {index === 0 && onSelect ? (
-                <button {...ROW_MAIN} type="button" onClick={() => onSelect(item)}>
+              {index === 0 && opens ? (
+                <Opener address={href?.(item)} onPress={() => onSelect?.(item)}>
                   {cell(item)}
-                </button>
+                </Opener>
               ) : (
                 cell(item)
               )}
@@ -88,6 +91,18 @@ function Line<Item extends TableItem>({ item, columns, marks, chooseLabel, actio
         </>
       }
     />
+  )
+}
+
+type OpenerProps = { readonly address: string | undefined; readonly onPress: () => void; readonly children: ReactNode }
+
+function Opener({ address, onPress, children }: OpenerProps) {
+  const link = useLinkTag()
+  const way = address === undefined ? ({ as: 'button', type: 'button' } as const) : { as: link, href: address }
+  return (
+    <RowMain {...way} onClick={onPress}>
+      {children}
+    </RowMain>
   )
 }
 

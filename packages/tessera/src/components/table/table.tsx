@@ -38,6 +38,7 @@ type TableOwn<Item extends TableItem> = TableChoice<Item> & {
   readonly defaultSort?: TableSort | null | undefined
   readonly onSortChange?: ((sort: TableSort | null) => void) | undefined
   readonly actions?: ((item: Item) => ReactNode) | undefined
+  readonly href?: ((item: Item) => string) | undefined
   readonly onSelect?: ((item: Item) => void) | undefined
 }
 
@@ -46,19 +47,19 @@ export type TableProps<Item extends TableItem> = NativeProps<'div', TableOwn<Ite
 const NONE: readonly string[] = []
 
 export function Table<Item extends TableItem>(props: TableProps<Item>) {
-  const { label, columns, items, empty, sort, defaultSort, onSortChange, actions, onSelect, ...others } = props
+  const { label, columns, items, empty, sort, defaultSort, onSortChange, actions, href, onSelect, ...others } = props
   const { chooseLabel, chooseAllLabel, chosenItems, defaultChosenItems, onChosenItemsChange, ...rest } = others
   const [order, setOrder] = useControlled<TableSort | null>(sort, defaultSort ?? null, onSortChange)
   const [chosen, setChosen] = useControlled(chosenItems, defaultChosenItems ?? NONE, onChosenItemsChange)
   const rows = sortItems(items, order, columns.find(({ id }) => id === order?.column)?.compare)
   const choose = (ids: readonly string[], isOn: boolean): void => setChosen(chooseItems(chosen, ids, isOn))
   const marks = { chosen: new Set(chosen), choose }
-  const hasControls = [chooseLabel, actions, onSelect, ...columns.map(({ compare }) => compare)].some((given) => given !== undefined)
+  const hasControls = [chooseLabel, actions, href, onSelect, ...columns.map(({ compare }) => compare)].some((given) => given !== undefined)
   return (
     <View axis="both" {...(hasControls && { tabIndex: -1 })}>
       <Rows {...rest} {...BARE} role="table" aria-label={label} columns={listWidths(columns, chooseLabel !== undefined)} height="bar">
         <TableHead columns={columns} order={order} onOrder={setOrder} ids={items.map(({ id }) => id)} marks={marks} chooseAllLabel={chooseAllLabel} />
-        <TableBody rows={rows} columns={columns} empty={empty} marks={marks} chooseLabel={chooseLabel} actions={actions} onSelect={onSelect} />
+        <TableBody rows={rows} columns={columns} empty={empty} marks={marks} chooseLabel={chooseLabel} actions={actions} href={href} onSelect={onSelect} />
       </Rows>
     </View>
   )

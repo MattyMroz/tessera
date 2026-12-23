@@ -2,7 +2,7 @@
 
 import { Mark } from '@mattymroz/tessera/blocks/mark'
 import { Pill } from '@mattymroz/tessera/blocks/pill'
-import { Row, ROW_MAIN, ROW_PANEL, RowColumn, RowEmpty, RowGroup, Rows, RowSection, RowTitle } from '@mattymroz/tessera/blocks/row'
+import { Row, ROW_PANEL, RowColumn, RowEmpty, RowGroup, RowMain, Rows, RowSection, RowTitle } from '@mattymroz/tessera/blocks/row'
 import { Split } from '@mattymroz/tessera/blocks/split'
 import { View } from '@mattymroz/tessera/blocks/view'
 import { Button } from '@mattymroz/tessera/button'
@@ -145,7 +145,7 @@ export function Columns() {
               <>
                 <RowColumn>{null}</RowColumn>
                 <RowColumn>
-                  <button {...ROW_MAIN}>Name</button>
+                  <RowMain>Name</RowMain>
                 </RowColumn>
                 <RowColumn>State</RowColumn>
                 <RowColumn numeric>Chapters</RowColumn>
@@ -167,7 +167,7 @@ export function Columns() {
                       <Mark look="check" frame="square" aria-checked={state === 'On hold'} />
                     </RowColumn>
                     <RowColumn>
-                      <button {...ROW_MAIN}>{name}</button>
+                      <RowMain>{name}</RowMain>
                     </RowColumn>
                     <RowColumn>{state}</RowColumn>
                     <RowColumn numeric>{chapters}</RowColumn>
@@ -188,10 +188,10 @@ export function TwoControls() {
       <Rows>
         <Pill look="hover" />
         <Row data-press="" icon={<File />} end="Today" actions={<Button variant="ghost" icon={<Trash2 />} label="Delete the page" />}>
-          <button {...ROW_MAIN}>The whole row opens the page</button>
+          <RowMain>The whole row opens the page</RowMain>
         </Row>
         <Row data-press="" icon={<File />} end="Monday" actions={<Button variant="soft">Restore</Button>}>
-          <button {...ROW_MAIN}>Page 2</button>
+          <RowMain>Page 2</RowMain>
         </Row>
         <RowEmpty>Nothing else</RowEmpty>
       </Rows>

@@ -6,11 +6,10 @@ import { Cell, edgesOf, type CellPlaces } from '../cell/cell'
 import { flag, isFilled, writeAxes, type NativeProps, type PolymorphicProps } from '../cell/native'
 import { ring } from '../ring/ring'
 import { Text } from '../text/text'
+import { isWords } from '../text/words'
 import { writeRowColumns, type RowColumns } from './row-columns'
 
 export const ROW_HEIGHTS = ['cell', 'bar'] as const
-
-export const ROW_MAIN = { 'data-part': 'main' } as const
 
 export const ROW_PANEL = { 'data-slot': 'panel', 'data-place': 'free' } as const
 
@@ -132,18 +131,26 @@ export function RowSection<Tag extends ElementType = 'div'>({ as, panel, childre
 }
 
 export function RowColumn({ numeric, children, ...rest }: RowColumnProps) {
-  const isWords = typeof children === 'string' || typeof children === 'number'
   return (
     <span {...rest} data-slot="column" data-place="in" data-numeric={flag(numeric)}>
-      {isWords ? <span data-part="words">{children}</span> : children}
+      {isWords(children) ? <span data-part="words">{children}</span> : children}
     </span>
+  )
+}
+
+export function RowMain<Tag extends ElementType = 'button'>({ as, children, ...rest }: RowPartProps<Tag>) {
+  const Root: ElementType = as ?? 'button'
+  return (
+    <Root {...rest} data-part="main">
+      {children}
+    </Root>
   )
 }
 
 export function RowEmpty({ children, ...rest }: RowPartProps) {
   return (
     <div {...rest} data-part="empty">
-      {typeof children === 'string' ? <Text quiet>{children}</Text> : children}
+      {isWords(children) ? <Text quiet>{children}</Text> : children}
     </div>
   )
 }

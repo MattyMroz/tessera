@@ -8,6 +8,7 @@ import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Mark } from '../../blocks/mark/mark'
 import { Row, ROW_PANEL, RowGroup, RowSection } from '../../blocks/row/row'
 import { Text } from '../../blocks/text/text'
+import { isWords } from '../../blocks/text/words'
 import type { HeadingProps } from '../heading/heading'
 
 export type SectionWords = {
@@ -29,7 +30,7 @@ export function Section({ value, level, title, icon, end, disabled, children, ..
   )
   const panel = (
     <BaseAccordion.Panel {...ROW_PANEL}>
-      {typeof children === 'string' ? (
+      {isWords(children) ? (
         <Text as="p" quiet>
           {children}
         </Text>
