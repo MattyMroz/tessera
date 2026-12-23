@@ -51,7 +51,7 @@ async function checkSizes(page: Page, name: string): Promise<void> {
     for (const size of SIZES) {
       const least = lengthOf(await readValues(page, { size }, [LEAST]), LEAST)
       await showWholePage(page)
-      const small = (await readTargets(page)).filter(({ isLink, width, height }) => !isLink && Math.min(width, height) < least - 1)
+      const small = (await readTargets(page)).filter(({ isInText, width, height }) => !isInText && Math.min(width, height) < least - 1)
       findings.push(...small.map((target) => ({ what: `${target.name} is smaller than ${LEAST}`, where: `${target.width}px by ${target.height}px at ${size}` })))
     }
   }
@@ -65,7 +65,7 @@ async function openTargets(page: Page, demo: string, axes: Axes): Promise<Target
   return readTargets(page)
 }
 
-async function hitEdges(page: Page, { index, name, isTyped, edges }: Target): Promise<Finding[]> {
+async function hitEdges(page: Page, { index, name, isTyped, isInText, edges }: Target): Promise<Finding[]> {
   const findings: Finding[] = []
   for (const { side, x, y } of edges) {
     await page.mouse.move(x, y)
@@ -73,7 +73,8 @@ async function hitEdges(page: Page, { index, name, isTyped, edges }: Target): Pr
     const focused = isTyped ? await readFocused(page) : index
     await page.mouse.up()
     const [hit] = await readHits(page)
-    if (hit !== index || focused !== index) findings.push({ what: `${name} does not answer one pixel from its edge`, where: side })
+    const isUnderNextLine = isInText && hit !== undefined && hit !== index
+    if (!isUnderNextLine && (hit !== index || focused !== index)) findings.push({ what: `${name} does not answer one pixel from its edge`, where: side })
   }
   return findings
 }

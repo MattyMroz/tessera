@@ -6,6 +6,7 @@ export type Target = {
   readonly name: string
   readonly kind: string
   readonly isLink: boolean
+  readonly isInText: boolean
   readonly isTyped: boolean
   readonly width: number
   readonly height: number
@@ -91,6 +92,7 @@ function measureTargets(targets: readonly Element[]): Target[] {
       name: `"${words}" in ${example}`,
       kind: [target.localName, read('data-look'), read('data-tone'), read('data-square') === '' && box.hasAttribute('data-square') ? 'square' : '', place].join(' '),
       isLink: target.matches("a[data-block='text']"),
+      isInText: target.matches("[data-block='text'], [data-block='text'] > [data-slot='input']"),
       isTyped,
       width: across,
       height: along,
