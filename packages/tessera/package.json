@@ -35,6 +35,7 @@
   "scripts": {
     "build": "tsdown",
     "dev": "bun --watch --conditions=source test/browser/serve.ts",
+    "perf": "tsdown && bun test/perf/run.ts",
     "test:browser": "playwright test",
     "typecheck": "bun node_modules/typescript7/bin/tsc -p tsconfig.json"
   },

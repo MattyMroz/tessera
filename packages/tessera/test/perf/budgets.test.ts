@@ -1,0 +1,32 @@
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
+import { expect, test } from 'vitest'
+import { BUDGETS, findBreaches, type Budget } from './budgets'
+import { describeBreach } from './sentences'
+
+const SPECIFICATION = readFileSync(resolve(import.meta.dirname, '../../../../docs/specification.md'), 'utf8')
+const NOTHING_EXCUSED: ReadonlySet<string> = new Set()
+
+function limitsOf(rule: string): readonly number[] {
+  const [, text] = new RegExp(`\\n- \\*\\*${rule}\\.\\*\\*(.*)\\n`).exec(SPECIFICATION) ?? []
+  return (text?.match(/\d+/g) ?? []).map(Number)
+}
+
+test.each(Object.entries<Budget>(BUDGETS).filter(([, { limit }]) => limit > 1))('the limit of %s stands in the specification', (_, { limit, rule }) => {
+  expect(limitsOf(rule)).toContain(limit)
+})
+
+test('a number over its limit is a breach and a number at its limit is not', () => {
+  const [breach, ...others] = findBreaches('load', { modeChange: 16.1, sizeChange: 32, hoverCommits: 0 }, NOTHING_EXCUSED)
+  expect(breach).toEqual({ subject: 'load', name: 'modeChange', value: 16.1, limit: 16 })
+  expect(others).toEqual([])
+})
+
+test('a size that the element explains is not a breach, but its renders still are', () => {
+  const breaches = findBreaches('slider', { ownCode: 4.7, hoverCommits: 1 }, new Set(['ownCode']))
+  expect(breaches.map(({ name }) => name)).toEqual(['hoverCommits'])
+})
+
+test('a breach names the rule, the thing and both numbers', () => {
+  expect(describeBreach({ subject: 'slider', name: 'ownCode', value: 4.72, limit: 3 })).toBe('OVER Q5 slider: its own code after gzip 4.7 kB, limit 3.0 kB')
+})
