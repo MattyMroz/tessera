@@ -9,6 +9,7 @@ type Thing = {
   readonly height: string
   readonly isGrowing: boolean
   readonly isPiled: boolean
+  readonly isSign: boolean
   readonly left: number
   readonly right: number
   readonly top: number
@@ -28,6 +29,7 @@ export type Group = {
 const GROUPS = "[data-block='group'][data-axis]:not([data-columns])"
 const PIXEL = '--ts-size-pixel'
 const PILED_BY = '--ts-fit-near'
+const [BETWEEN_THINGS, AFTER_A_SIGN] = ['near', 'stack']
 const HEIGHTS: Readonly<Record<string, string>> = { cell: '--ts-size-cell', inner: '--ts-size-inner', line: '--ts-type-body-line', tall: '--ts-size-tall' }
 const GAPS = ['seam', 'inset', 'gap', 'near', 'stack', 'section', 'pad'].map((gap) => `--ts-fit-${gap}`)
 const ONE_LINE: ReadonlySet<string> = new Set(['box', 'track', 'bar', 'bare field'])
@@ -45,18 +47,20 @@ export function judgeGroup(group: Group, look: Look, where: string): Finding[] {
 }
 
 function judgeRow({ things, gap, isSpread }: Group, look: Look, where: string): Finding[] {
-  const wanted = lengthOf(look, `--ts-fit-${gap}`) - (things.some(({ isPiled }) => isPiled) ? lengthOf(look, PILED_BY) : 0)
+  const closer = things.some(({ isPiled }) => isPiled) ? lengthOf(look, PILED_BY) : 0
   return splitLines(things).flatMap((line) => {
     const tallest = line.reduce((first, second) => (second.bottom - second.top > first.bottom - first.top ? second : first))
     const middle = (tallest.top + tallest.bottom) / 2
     return line.flatMap((thing, index) => {
       const before = line[index - 1]
+      const name = gap === BETWEEN_THINGS && before?.isSign ? AFTER_A_SIGN : gap
+      const wanted = lengthOf(look, `--ts-fit-${name}`) - closer
       const distance = before ? thing.left - before.right : wanted
       const isPushed = isSpread && thing === things.at(-1) && distance >= wanted
       return [
         ...judgeHeight(thing, tallest.top, look, where),
         ...compareLengths(`the middle of ${thing.name} is not the middle of its row`, (thing.top + thing.bottom) / 2, middle, where),
-        ...(isPushed ? [] : compareLengths(`${thing.name} does not stand --ts-fit-${gap} after the thing before it`, distance, wanted, where)),
+        ...(isPushed ? [] : compareLengths(`${thing.name} does not stand --ts-fit-${name} after the thing before it`, distance, wanted, where)),
       ]
     })
   })
@@ -108,13 +112,15 @@ function measureGroups(groups: readonly Element[]): Group[] {
     const shown = group.getAttribute('data-shown')?.split(' ') ?? []
     const isPlaced = (thing: Element): boolean => thing.checkVisibility() && !['absolute', 'fixed'].includes(getComputedStyle(thing).position) && !thing.hasAttribute('aria-owns')
     const things = [...group.children].filter(isPlaced).map((thing, index) => {
-      const { left, right, top, bottom } = thing.getBoundingClientRect()
+      const { top, bottom } = thing.getBoundingClientRect()
+      const { left, right } = (thing.querySelector(':scope > input') ?? thing).getBoundingClientRect()
+      const isSign = thing.matches("[data-look='bare'], [data-block='mark'][data-frame]")
       const isBare = thing.matches("[data-block='field']:not(:has([data-look='rail'], > :is([data-part='head'], [data-slot='label'], [data-slot='hint'], [data-slot='error']:not(:empty))))")
       const block = isBare ? 'bare field' : (thing.getAttribute('data-block') ?? '')
       const words = thing.getAttribute('aria-label') ?? thing.textContent?.trim().slice(0, 30)
       const name = shown[index] ?? `${block} "${words}" in ${example}`
       const [height, isGrowing] = [thing.getAttribute('data-height') ?? 'cell', thing.getAttribute('data-lines') === 'many']
-      return { name, block, height, isGrowing, isPiled: thing.hasAttribute('data-pile'), left, right, top, bottom, start: startOf(thing) }
+      return { name, block, height, isGrowing, isPiled: thing.hasAttribute('data-pile'), isSign, left, right, top, bottom, start: startOf(thing) }
     })
     const { left } = group.getBoundingClientRect()
     const read = (axis: string): string => group.getAttribute(`data-${axis}`) ?? ''

@@ -23,8 +23,6 @@
   [data-block='field'] > [data-part='head'] > * {
     --ts-place-first: 0;
     --ts-place-last: 0;
-    display: grid;
-    justify-items: start;
   }
 
   [data-block='field'] > [data-part='head'] > [data-slot='label'] {
@@ -34,6 +32,9 @@
   }
 
   [data-block='field'] > [data-part='head'] > [data-slot='label'] > [data-block='text'] {
+    display: block;
+    inline-size: fit-content;
+    max-inline-size: 100%;
     overflow-wrap: break-word;
   }
 
@@ -41,12 +42,12 @@
     --ts-place-size: var(--ts-size-inner);
     --ts-place-corner: var(--ts-shape-inner);
     --ts-place-side: var(--ts-fit-gap);
+    display: grid;
     justify-items: end;
     max-inline-size: 100%;
     margin-inline-start: auto;
     text-align: end;
   }
-
 
   [data-block='field'] > [data-slot='control'] {
     --ts-place-first: 0;
