@@ -13,7 +13,7 @@ export const doc: ElementDoc = {
       value: 'How much is done, or null when nobody knows.',
       min: 'Where the job starts.',
       max: 'Where the job ends.',
-      variant: 'A rail in ten parts, or one whole line.',
+      variant: 'A rail in ten parts that fill one by one, or one whole line.',
       format: 'Writes the number for the reader.',
     },
   },

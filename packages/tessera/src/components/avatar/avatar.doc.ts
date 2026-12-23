@@ -10,7 +10,7 @@ export const doc: ElementDoc = {
       label: 'The name of the person. The initials come from it.',
       src: 'The address of the picture. The initials stand there until it comes, and stay when it never does.',
       icon: 'A sign instead of initials, for a team.',
-      size: 'Its own step. Without it the avatar is as high as the controls beside it.',
+      size: 'Its own step; the smallest one shows one letter. Without it the avatar is as high as the controls beside it.',
       status: 'A dot in a cut on the edge, with the word that says what it means.',
     },
     AvatarGroup: {
