@@ -1,3 +1,4 @@
+import { basename } from 'node:path'
 import { SymbolFlags, type Signature, type Type } from 'typescript7/sync'
 import { isFunctionDeclaration, type FunctionDeclaration } from 'typescript7/ast'
 import { findDeclaration, followAlias, type Code } from './code.ts'
@@ -8,15 +9,16 @@ export type Part = {
   readonly signature: Signature
 }
 
-export function isComponent({ name }: Part): boolean {
+export function isComponent({ name }: Pick<Part, 'name'>): boolean {
   return /^[A-Z]/.test(name)
 }
 
 export function readParts(code: Code, file: string): readonly Part[] {
   const { checker } = code
   const module = checker.getSymbolOfSourceFile(file)
-  if (!module) return []
-  return checker.getExportsOfModule(module).flatMap((exported) => {
+  const exports = module ? checker.getExportsOfModule(module) : []
+  const parts = exports.filter((exported) => isComponent(exported) || exported.name === basename(file, '.tsx'))
+  return parts.flatMap((exported) => {
     const symbol = followAlias(code, exported)
     const [signature] = symbol.flags & SymbolFlags.Value ? checker.getTypeOfSymbol(symbol).getCallSignatures() : []
     if (!signature) return []

@@ -17,16 +17,17 @@ export type SelectSection = {
 
 type FromBase = Pick<Base.Root.Props<string>, 'name' | 'required'> & Pick<Base.Positioner.Props, 'side'>
 
-export type SelectProps = FromBase & {
+export type SelectProps<Value extends string = string> = FromBase & {
   readonly items: readonly (SelectItem | SelectSection)[]
   readonly placeholder: string
-  readonly value?: string | null
-  readonly onValueChange?: (value: string) => void
+  readonly value?: Value | null
+  readonly defaultValue?: Value
+  readonly onValueChange?: (value: Value) => void
 }
 
-export function Select({ items, placeholder, value, onValueChange, side, ...root }: SelectProps) {
+export function Select<Value extends string = string>({ items, placeholder, value, onValueChange, side, ...root }: SelectProps<Value>) {
   return (
-    <Base.Root<string>
+    <Base.Root<Value>
       {...root}
       value={value ?? null}
       onValueChange={(next) => {

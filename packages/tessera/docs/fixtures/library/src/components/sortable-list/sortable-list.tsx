@@ -10,11 +10,13 @@ export type SortableItem = {
   readonly ring?: (typeof RING_PLACES)[number]
 }
 
-export type SortableListProps = {
+type Order =
+  | { readonly order: readonly string[]; readonly onOrderChange?: (order: readonly string[]) => void }
+  | { readonly order?: never; readonly onOrderChange?: (order: readonly string[]) => void }
+
+export type SortableListProps = Order & {
   readonly label: string
   readonly items: readonly SortableItem[]
-  readonly order?: readonly string[]
-  readonly onOrderChange?: (order: readonly string[]) => void
   readonly momentLabel: (item: SortableItem, moment: Moment, place: number) => string
 }
 

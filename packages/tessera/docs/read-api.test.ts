@@ -45,7 +45,7 @@ test('a default is the value after ??, also a constant or one written in a helpe
 })
 
 test('props of Base UI are listed, and native attributes only when they have a sentence', () => {
-  expect(Object.keys(listProps(select, 'type'))).toEqual(['items', 'placeholder', 'value', 'onValueChange', 'side', 'name', 'required'])
+  expect(Object.keys(listProps(select, 'type'))).toEqual(['items', 'placeholder', 'value', 'defaultValue', 'onValueChange', 'side', 'name', 'required'])
   expect(listProps(button, 'type').onClick).toBe('MouseEventHandler<HTMLButtonElement>')
   expect(button.parts.map(({ takesNative }) => takesNative)).toEqual([true])
   expect(menu.parts.map(({ takesNative }) => takesNative)).toEqual([false, false, false])
@@ -55,6 +55,16 @@ test('an element with a tag of choice lists the attributes of its usual tag and 
   expect(listProps(text, 'type')).toEqual({ children: 'ReactNode', as: 'ElementType', quiet: 'boolean', id: 'string' })
   expect(listProps(text, 'default').as).toBe("'p'")
   expect(text.parts.map(({ takesNative, generics }) => [takesNative, generics])).toEqual([[true, undefined]])
+})
+
+test('a prop that two shapes write in the same way has one type', () => {
+  expect(listProps(sortableList, 'type')).toMatchObject({ order: 'readonly string[]', onOrderChange: '(order: readonly string[]) => void' })
+  expect(listProps(sortableList, 'required')).toMatchObject({ order: 'never', onOrderChange: 'never' })
+})
+
+test('a generic keeps its name, so the props that share it are seen', () => {
+  expect(listProps(select, 'type')).toMatchObject({ value: 'Value | null', defaultValue: 'Value', onValueChange: '(value: Value) => void' })
+  expect(select.parts[0]?.generics).toBe('Value extends string = string')
 })
 
 test('types of the library that a prop names are written out, with the types they name', () => {

@@ -76,9 +76,13 @@ function writeType(checker: Checker, type: Type): string {
   const members = type.isUnionType() ? type.getTypes().filter(({ flags }) => !(flags & TypeFlags.Undefined)) : [type]
   const [only, ...others] = members
   if (!only) return writeWith(checker, type, FULL_TEXT)
-  if (others.length === 0) return writeWith(checker, only.isTypeParameter() ? (only.getConstraint() ?? only) : only, FULL_TEXT)
+  if (others.length === 0) return writeWith(checker, readTagLimit(only) ?? only, FULL_TEXT)
   const values = members.flatMap((member) => (member.isStringLiteralType() ? quote(member.value) : member.isNumberLiteralType() ? String(member.value) : []))
   return values.length === members.length ? values.join(' | ') : writeWith(checker, type, FULL_TEXT).replace(/ \| undefined$/, '')
+}
+
+function readTagLimit(type: Type): Type | undefined {
+  return type.isTypeParameter() && type.getDefault()?.isStringLiteralType() ? type.getConstraint() : undefined
 }
 
 function writeWith(checker: Checker, type: Type, flags: TypeFormatFlags): string {
