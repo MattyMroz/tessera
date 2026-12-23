@@ -30,20 +30,8 @@
     color: var(--ts-color-quiet);
   }
 
-  [data-block='mark'][data-tone='danger'] {
-    color: var(--ts-color-danger);
-  }
-
-  [data-block='mark'][data-tone='success'] {
-    color: var(--ts-color-success);
-  }
-
-  [data-block='mark'][data-tone='warning'] {
-    color: var(--ts-color-warning);
-  }
-
-  [data-block='mark'][data-tone='info'] {
-    color: var(--ts-color-info);
+  [data-block='mark'][data-tone] {
+    color: var(--ts-axis-tone);
   }
 
   [data-block='mark'][data-paint] {
@@ -74,11 +62,22 @@
     overflow: clip;
   }
 
+  [data-block='mark'][data-share] {
+    position: relative;
+    border-radius: var(--ts-shape-mark);
+    touch-action: pan-y;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   [data-block='mark'][data-share] svg {
     inline-size: var(--_size);
     block-size: var(--_size);
     fill: currentcolor;
     stroke: var(--ts-color-thin-edge);
+  }
+
+  [data-block='mark'][data-disabled] > [data-part='full'] {
+    color: var(--ts-state-muted);
   }
 
   [data-block='mark'] [data-part='dot'] {
@@ -110,11 +109,11 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  [data-block='mark'][data-frame][data-press] {
+  [data-block='mark'][data-press]:not([data-disabled]) {
     cursor: var(--ts-state-cursor);
   }
 
-  [data-block='mark'][data-frame][data-press]::after {
+  [data-block='mark'][data-press]::after {
     content: '';
     position: absolute;
     inset: calc((var(--_size) - max(var(--_size), var(--ts-size-target))) / 2);

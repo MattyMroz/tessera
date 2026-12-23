@@ -27,7 +27,7 @@ export function Mark({ look, frame, height, quiet, tone, share, paint, children,
   return (
     <span
       {...rest}
-      {...writeAxes(rest, { share, paint, accent: paint })}
+      {...writeAxes(rest, { tone: tone && `var(--ts-color-${tone})`, share, paint, accent: paint })}
       data-block="mark"
       data-look={look}
       data-frame={frame}
