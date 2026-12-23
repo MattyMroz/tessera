@@ -24,6 +24,7 @@
     min-block-size: 0;
     outline: none;
     overscroll-behavior: contain;
+    scroll-padding: var(--ts-fit-side);
   }
 
   [data-block='view'][data-axis='x'] > [data-part='content'] {

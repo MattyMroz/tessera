@@ -38,6 +38,17 @@ export function Sizes() {
   )
 }
 
+export function Extremes() {
+  return (
+    <Group gap="gap">
+      <Icon tone="warning" label="Careful">
+        <TriangleAlert />
+      </Icon>
+      <Text>A sentence that is long enough to stand in a few lines beside one small icon, which keeps its size</Text>
+    </Group>
+  )
+}
+
 export function Tones() {
   return (
     <Group>

@@ -3,8 +3,10 @@
     --_chosen: var(--ts-place-chosen, var(--ts-state-2-solid));
     --_quiet-chosen: currentcolor;
     --_bend: var(--ts-state-press-scale);
-    --_off: var(--ts-state-1);
-    --_off-edge: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-fill-edge);
+    --_off-chosen: var(--ts-state-1);
+    --_off-chosen-edge: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-fill-edge);
+    --_off: var(--_off-chosen);
+    --_off-edge: var(--_off-chosen-edge);
     --_beside: max(var(--ts-own-side) - var(--ts-fit-gap), var(--_centered));
     display: inline-grid;
     grid-template-columns: minmax(0, 1fr);

@@ -1,4 +1,4 @@
-import { listThings } from '../things'
+import { DISABLED, listThings } from '../things'
 
 export type Followed = 'lit' | 'chosen'
 
@@ -7,7 +7,7 @@ export type Look<Thing> = { readonly marked: Thing | undefined; readonly open: T
 export type Step = 'stay' | 'appear' | 'fly' | 'leave'
 
 export const LIT = 'data-lit'
-export const HIGHLIGHTED = '[data-highlighted]'
+export const HIGHLIGHTED = `[data-highlighted]:not(${DISABLED})`
 
 export const STATES: Readonly<Record<Followed, readonly string[]>> = {
   lit: [LIT, 'data-highlighted', 'aria-expanded', 'data-open', 'data-flown'],

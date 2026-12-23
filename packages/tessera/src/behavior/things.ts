@@ -1,6 +1,7 @@
 const GROUP = ":is([role='group'], [role='radiogroup'], [role='rowgroup'], [role='grid'] > [role='row'])"
 const USABLE = ":is(a[href], button, input, select, textarea, [tabindex], [role='option'])"
-const DISABLED = ":is(:disabled, [aria-disabled='true'], [data-disabled])"
+
+export const DISABLED = ":is(:disabled, [aria-disabled='true'], [data-disabled])"
 
 export function listThings(host: Element, state?: string): readonly Element[] {
   const thing = `${state ?? '*'}:not(${GROUP})`

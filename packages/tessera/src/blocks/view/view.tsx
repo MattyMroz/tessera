@@ -19,10 +19,11 @@ const ORIENTATIONS = { x: 'horizontal', y: 'vertical' } as const
 const AS_WIDE_AS_THE_VIEW = { minWidth: 0 } as const
 
 export function View({ axis, children, ...rest }: ViewProps) {
+  const { tabIndex, ...native } = rest
   const way = axis ?? 'y'
   return (
-    <ScrollArea.Root {...rest} data-block="view" data-axis={way}>
-      <ScrollArea.Viewport data-part="content" {...(way !== 'both' && fade(way))}>
+    <ScrollArea.Root {...native} data-block="view" data-axis={way}>
+      <ScrollArea.Viewport {...('tabIndex' in rest && { tabIndex })} data-part="content" {...(way !== 'both' && fade(way))}>
         <ScrollArea.Content style={way === 'y' ? AS_WIDE_AS_THE_VIEW : undefined}>{children}</ScrollArea.Content>
       </ScrollArea.Viewport>
       {BARS[way].map((side) => (

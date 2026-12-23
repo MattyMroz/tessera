@@ -69,6 +69,7 @@
 
   [data-place] {
     --ts-place-ink: initial;
+    --ts-place-quiet: initial;
     --ts-place-bend: initial;
     --ts-place-under: initial;
     --ts-place-out: initial;
