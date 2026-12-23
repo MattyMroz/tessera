@@ -8,7 +8,7 @@ export const doc: ElementDoc = {
   parts: {
     ToggleGroup: {
       label: 'The name of the choice for screen readers, when no Field gives it.',
-      value: 'The chosen value, when the app keeps it.',
+      value: 'The chosen value, when the app keeps it. Null means that nothing is chosen.',
       defaultValue: 'The value chosen at the start, when the group keeps it itself.',
       onValueChange: 'Runs with the new value after every choice.',
       share: 'Equal tiles, or content, where every tile is as wide as its name.',

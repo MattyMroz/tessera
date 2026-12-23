@@ -14,6 +14,7 @@ type InlineEditOwn = {
   readonly value?: string | undefined
   readonly defaultValue?: string | undefined
   readonly onValueChange?: ((value: string) => void) | undefined
+  readonly type?: undefined
 }
 
 export type InlineEditProps = NativeProps<'input', InlineEditOwn>

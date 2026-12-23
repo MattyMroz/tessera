@@ -8,7 +8,7 @@ export const doc: ElementDoc = {
   parts: {
     RadioGroup: {
       label: 'The name of the choice for screen readers, when no Field gives it.',
-      value: 'The chosen value, when the app keeps it.',
+      value: 'The chosen value, when the app keeps it. Null means that nothing is chosen.',
       defaultValue: 'The value chosen at the start.',
       onValueChange: 'Runs with the new value after every choice.',
       name: 'The name under which a form sends the value.',

@@ -4,9 +4,11 @@ type Appearance = 'className' | 'style' | 'color' | 'size' | 'title'
 
 type OfFields = 'defaultChecked' | 'defaultValue'
 
+type OneName<Own> = 'label' extends keyof Own ? { readonly 'aria-label'?: undefined } : unknown
+
 type Axes = Readonly<Record<string, number | string | undefined>>
 
-export type NativeProps<Tag extends ElementType, Own> = Own & Omit<ComponentPropsWithRef<Tag>, keyof Own | Appearance | OfFields>
+export type NativeProps<Tag extends ElementType, Own> = Own & OneName<Own> & Omit<ComponentPropsWithRef<Tag>, keyof Own | Appearance | OfFields>
 
 export type PolymorphicProps<Tag extends ElementType, Own> = { readonly as?: Tag | undefined } & NativeProps<Tag, Own>
 

@@ -43,6 +43,20 @@ test('toggle-group without a choice starts at its first tile and chooses it with
   await expect(first).toBeChecked()
 })
 
+test('toggle-group and radio group led by the app can have nothing chosen, at the start and again', async ({ page }) => {
+  const said: string[] = []
+  page.on('console', (message) => message.type() === 'error' && said.push(message.text()))
+  await open(page, 'forms/Cleared')
+  await expect(page.getByRole('radio', { checked: true })).toHaveAccessibleName('Solo')
+  await tileIn(page, 'Rhythm', 'Week').click()
+  await expect(tileIn(page, 'Rhythm', 'Week')).toBeChecked()
+  await page.getByRole('button', { name: 'Clear' }).click()
+  await expect(page.getByRole('radio', { checked: true })).toHaveCount(0)
+  await tileIn(page, 'Rhythm', 'Week').click()
+  await expect(tileIn(page, 'Rhythm', 'Week')).toBeChecked()
+  expect(said).toEqual([])
+})
+
 test('toggle-group in a narrow place brings the chosen tile into view', async ({ page }) => {
   await page.setViewportSize({ width: 150, height: 600 })
   await open(page, 'toggle-group/InRow')

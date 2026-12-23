@@ -147,6 +147,26 @@ export function Choices() {
   )
 }
 
+export function Cleared() {
+  const [plan, setPlan] = useState<'solo' | 'team' | null>('solo')
+  const [rhythm, setRhythm] = useState<'day' | 'week' | null>(null)
+  const clear = (): void => {
+    setPlan(null)
+    setRhythm(null)
+  }
+  return (
+    <Group axis="column">
+      <RadioGroup label="Plan" value={plan} onValueChange={setPlan}>
+        {PLANS}
+      </RadioGroup>
+      <ToggleGroup label="Rhythm" value={rhythm} onValueChange={setRhythm}>
+        {RHYTHMS}
+      </ToggleGroup>
+      <Button onClick={clear}>Clear</Button>
+    </Group>
+  )
+}
+
 export function Mistakes() {
   return (
     <Group as="form" axis="column">

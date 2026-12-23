@@ -13,8 +13,8 @@ import { Track, type TrackProps } from '../../blocks/track/track'
 
 type ToggleGroupOwn<Value extends string> = {
   readonly label?: string | undefined
-  readonly value?: Value | undefined
-  readonly defaultValue?: Value | undefined
+  readonly value?: Value | null | undefined
+  readonly defaultValue?: Value | null | undefined
   readonly onValueChange?: ((value: Value) => void) | undefined
   readonly share?: TrackProps['share']
   readonly name?: string | undefined

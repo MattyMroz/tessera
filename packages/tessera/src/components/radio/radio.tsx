@@ -19,8 +19,8 @@ export type RadioProps = NativeProps<'span', RadioOwn>
 
 type RadioGroupOwn<Value extends string> = {
   readonly label?: string | undefined
-  readonly value?: Value | undefined
-  readonly defaultValue?: Value | undefined
+  readonly value?: Value | null | undefined
+  readonly defaultValue?: Value | null | undefined
   readonly onValueChange?: ((value: Value) => void) | undefined
   readonly name?: string | undefined
   readonly required?: boolean | undefined

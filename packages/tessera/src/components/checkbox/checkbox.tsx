@@ -23,18 +23,20 @@ type CheckboxOwn = ChoiceWords & {
 
 export type CheckboxProps = NativeProps<'span', CheckboxOwn>
 
-type CheckboxGroupOwn = {
+type CheckboxGroupOwn<Value extends string> = {
   readonly label?: string | undefined
-  readonly chosenItems?: readonly string[] | undefined
-  readonly defaultChosenItems?: readonly string[] | undefined
-  readonly onChosenItemsChange?: ((items: readonly string[]) => void) | undefined
+  readonly chosenItems?: readonly Value[] | undefined
+  readonly defaultChosenItems?: readonly Value[] | undefined
+  readonly onChosenItemsChange?: ((items: readonly Value[]) => void) | undefined
   readonly disabled?: boolean | undefined
   readonly children: ReactNode
 }
 
-export type CheckboxGroupProps = NativeProps<'div', CheckboxGroupOwn>
+export type CheckboxGroupProps<Value extends string = string> = NativeProps<'div', CheckboxGroupOwn<Value>>
 
-const NOTHING: readonly string[] = []
+type Chooser = { choose(items: readonly string[]): void }
+
+const NOTHING: readonly never[] = []
 
 export function Checkbox({ label, children, description, mixed, checked, defaultChecked, onCheckedChange, disabled, ...rest }: CheckboxProps) {
   const isOff = useOff(disabled)
@@ -63,16 +65,18 @@ export function Checkbox({ label, children, description, mixed, checked, default
   )
 }
 
-export function CheckboxGroup({ label, chosenItems, defaultChosenItems, onChosenItemsChange, disabled, children, ...rest }: CheckboxGroupProps) {
+export function CheckboxGroup<Value extends string = string>(props: CheckboxGroupProps<Value>) {
+  const { label, chosenItems, defaultChosenItems, onChosenItemsChange, disabled, children, ...rest } = props
   const group = useRef<HTMLDivElement>(null)
-  const [chosen, choose] = useFormValue(group, chosenItems, defaultChosenItems ?? NOTHING, onChosenItemsChange)
+  const [chosen, choose] = useFormValue<readonly Value[]>(group, chosenItems, defaultChosenItems ?? NOTHING, onChosenItemsChange)
+  const chooser: Chooser = { choose }
   return (
     <BaseCheckboxGroup
       {...rest}
       {...BARE}
       aria-label={label}
       value={[...chosen]}
-      onValueChange={(items) => choose(items)}
+      onValueChange={(items) => chooser.choose(items)}
       disabled={useOff(disabled)}
       render={<Group ref={group} axis="column" gap="seam" />}
     >
