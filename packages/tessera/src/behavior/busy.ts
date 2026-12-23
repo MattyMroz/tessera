@@ -2,9 +2,9 @@ import { useEffect, useEffectEvent, useRef, useState } from 'react'
 
 export type BusyTimes = { readonly wait: number; readonly stay: number }
 
-export function countBusyTime(busy: boolean, shownAt: number | undefined, now: number, { wait, stay }: BusyTimes): number | undefined {
-  if (busy) return shownAt === undefined ? wait : undefined
-  return shownAt === undefined ? undefined : Math.max(0, shownAt + stay - now)
+export function countBusyTime(busy: boolean, shownAt: number | undefined, now: number, readTimes: () => BusyTimes): number | undefined {
+  if (busy) return shownAt === undefined ? readTimes().wait : undefined
+  return shownAt === undefined ? undefined : Math.max(0, shownAt + readTimes().stay - now)
 }
 
 export function useBusySign(busy: boolean, readTimes: () => BusyTimes): boolean {
@@ -12,7 +12,7 @@ export function useBusySign(busy: boolean, readTimes: () => BusyTimes): boolean 
   const shownAt = useRef<number>(undefined)
 
   const turnSign = useEffectEvent((): ReturnType<typeof setTimeout> | undefined => {
-    const time = countBusyTime(busy, shownAt.current, performance.now(), readTimes())
+    const time = countBusyTime(busy, shownAt.current, performance.now(), readTimes)
     if (time === undefined) return undefined
     return setTimeout(() => {
       shownAt.current = busy ? performance.now() : undefined

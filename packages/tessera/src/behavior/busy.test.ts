@@ -1,7 +1,7 @@
-import { describe, expect, test } from 'vitest'
-import { countBusyTime } from './busy'
+import { describe, expect, test, vi } from 'vitest'
+import { countBusyTime, type BusyTimes } from './busy'
 
-const TIMES = { wait: 240, stay: 480 }
+const readTimes = (): BusyTimes => ({ wait: 240, stay: 480 })
 
 describe('countBusyTime', () => {
   test.each([
@@ -12,6 +12,15 @@ describe('countBusyTime', () => {
     ['a work that ends before the wait changes nothing', false, undefined, undefined],
     ['a work that starts again under its sign changes nothing', true, 700, undefined],
   ])('%s', (_, busy, shownAt, time) => {
-    expect(countBusyTime(busy, shownAt, 1000, TIMES)).toBe(time)
+    expect(countBusyTime(busy, shownAt, 1000, readTimes)).toBe(time)
+  })
+
+  test.each([
+    ['that nobody waits for', false, undefined],
+    ['that is already under its sign', true, 700],
+  ])('a thing %s does not ask for the times', (_, busy, shownAt) => {
+    const read = vi.fn(readTimes)
+    countBusyTime(busy, shownAt, 1000, read)
+    expect(read).not.toHaveBeenCalled()
   })
 })
