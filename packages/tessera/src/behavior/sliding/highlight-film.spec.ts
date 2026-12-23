@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { takeFilm, test, type Film, type Line } from '../../../test/browser/behavior/film'
 import { openScene } from '../../../test/browser/behavior/open-scene'
+import { readBox } from '../../../test/browser/behavior/pill'
 
 const TRACK: Line = { selector: '#track', axis: 'x', paint: 'red' }
 const LIST: Line = { selector: '.view', axis: 'y', paint: 'red' }
@@ -86,8 +87,8 @@ for (const [host, axis, last] of [
   test(`a mouse that sweeps over ${host} carries one highlight`, async ({ filmed: page }) => {
     await openScene(page, 'sliding')
     await page.locator(host).evaluate((element) => element.querySelectorAll('[aria-checked]').forEach((tile) => tile.setAttribute('aria-checked', 'false')))
-    const boxes = await page.locator(`${host} button`).evaluateAll((all) => all.map((thing) => thing.getBoundingClientRect().toJSON()))
-    const [first, end] = [boxes[0], boxes[last]]
+    const things = page.locator(`${host} button`)
+    const [first, end] = [await readBox(things.first()), await readBox(things.nth(last))]
     await page.mouse.move(first.x + 20, first.y + 12)
     await page.waitForTimeout(100)
     const film = await takeFilm(page, { selector: host, axis, paint: 'blue' }, async () => {
