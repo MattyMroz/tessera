@@ -12,6 +12,7 @@ const IN_CODE = /var\(\s*(--[\w-]+)|['"`](--ts-[\w-]+)['"`]/g
 const PRIVATE = /^--_/
 const OF_THE_PLACE = /^--ts-(?:place|own)-/
 const STEM = /-$/
+const GIVEN_BY_BASE_UI: ReadonlySet<string> = new Set(['--anchor-width', '--available-height'])
 
 export function findUndefinedVariables(sources: readonly Source[], written: ReadonlySet<string>): string[] {
   const styles = sources.filter(({ path }) => STYLES.test(path))
@@ -25,7 +26,7 @@ export function findUndefinedVariables(sources: readonly Source[], written: Read
   const nobody = ({ path, name }: Use): string => (!PRIVATE.test(name) ? 'no pillar declares it' : IN_BLOCKS.test(path) ? 'no block declares it' : 'this pillar does not declare it')
   return sources
     .flatMap(usesIn)
-    .filter((use) => !(own.get(use.path)?.has(use.name) || written.has(use.name) || isKnown(use)))
+    .filter((use) => !(own.get(use.path)?.has(use.name) || written.has(use.name) || GIVEN_BY_BASE_UI.has(use.name) || isKnown(use)))
     .map((use) => `${use.path}:${use.line}: ${use.name} is used, but ${nobody(use)}`)
 }
 

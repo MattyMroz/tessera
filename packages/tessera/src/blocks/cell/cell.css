@@ -3,6 +3,130 @@
     display: none !important;
   }
 
+  :is([data-block='box'], [data-block='row']) {
+    --_rest: transparent;
+    --_hover: var(--ts-state-1);
+    --_press: var(--ts-state-2);
+    --_lit: var(--_rest);
+    --_over: initial;
+    --_edge: none;
+    --_strong: var(--ts-color-ink);
+    --_quiet: var(--ts-color-quiet);
+    --_ink: var(--ts-place-ink, var(--_strong));
+    --_grade: var(--ts-type-grade);
+    --_centered: calc((var(--ts-own-size) - var(--ts-own-icon)) / 2);
+    --_start: var(--ts-own-side);
+    --_finish: var(--ts-own-side);
+    position: relative;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: calc(var(--ts-own-corner) * var(--ts-shape-curve));
+    corner-shape: var(--ts-shape-form);
+    background: none;
+    color: var(--_ink);
+    font: calc(var(--_weight, var(--ts-type-label-weight)) + var(--_grade)) var(--ts-type-label-size) / var(--ts-type-label-line)
+      var(--ts-type-family);
+    letter-spacing: var(--ts-type-label-spacing);
+    text-align: start;
+    text-decoration: none;
+    appearance: none;
+    cursor: var(--ts-state-cursor);
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :is([data-block='box'], [data-block='row']) > [data-block='cell'] {
+    background-color: var(--_over, var(--_rest));
+    box-shadow: var(--_edge);
+    transition:
+      background-color var(--ts-place-out, var(--ts-motion-out)) var(--ts-motion-fade),
+      scale var(--ts-motion-move) var(--ts-motion-spring);
+  }
+
+  :is([data-block='box'], [data-block='row'])[data-tone='danger'] {
+    --_hover: var(--ts-state-danger-1);
+    --_press: var(--ts-state-danger-2);
+    --_strong: var(--ts-color-danger);
+    --_quiet: currentcolor;
+    --_ink: var(--_strong);
+  }
+
+  :is([data-block='box'], [data-block='row'])[data-press] {
+    --_lit: var(--ts-place-under, var(--_hover));
+  }
+
+  @media (hover: hover) {
+    :is([data-block='box'], [data-block='row']):hover {
+      --_ink: var(--_strong);
+    }
+
+    :is([data-block='box'], [data-block='row']):hover > [data-block='cell'] {
+      background-color: var(--_over, var(--_lit));
+      transition-duration: 0s, var(--ts-motion-move);
+    }
+  }
+
+  :is([data-block='box'], [data-block='row']):is([data-lit], [data-highlighted], [data-open]),
+  :is([data-block='box'], [data-block='row'])[aria-expanded='true']:where([aria-haspopup]) {
+    --_rest: var(--_hover);
+    --_lit: var(--_hover);
+    --_off: var(--_hover);
+    --_ink: var(--_strong);
+  }
+
+  :is([data-block='box'], [data-block='row'])[data-flown~='lit'] {
+    --_rest: transparent;
+    --_lit: transparent;
+    --_off: transparent;
+  }
+
+  :is([data-block='box'], [data-block='row']):is(
+      [aria-pressed='true'],
+      [aria-checked='true'],
+      [aria-selected='true'],
+      [aria-current='true'],
+      [aria-current='page'],
+      [aria-current='step'],
+      [data-chosen]
+    ) {
+    --_over: var(--_chosen);
+    --_edge: var(--ts-place-chosen-edge, none);
+    --_quiet: var(--_quiet-chosen);
+    --_ink: var(--ts-place-chosen-ink, var(--_strong));
+  }
+
+  :is([data-block='box'], [data-block='row'])[data-flown~='chosen'] {
+    --_over: transparent;
+    --_edge: none;
+    --_ink: var(--_strong);
+  }
+
+  :is([data-block='box'], [data-block='row'])[data-covered] {
+    --_ink: var(--ts-place-chosen-ink, var(--_strong));
+  }
+
+  :is([data-block='box'], [data-block='row'])[data-pressing] > [data-block='cell'] {
+    background-color: var(--_over, var(--_press));
+    scale: var(--ts-place-bend, var(--_bend));
+    transition-duration: 0s, var(--ts-motion-press);
+  }
+
+  :is([data-block='box'], [data-block='row']):is(:disabled, [aria-disabled='true'], [data-disabled]):not([aria-busy='true']) {
+    --_rest: var(--_off);
+    --_lit: var(--_off);
+    --_edge: var(--_off-edge);
+    --_quiet: currentcolor;
+    --_ink: var(--ts-state-muted);
+    --_grade: var(--ts-type-grade);
+    cursor: default;
+  }
+
+  :is([data-block='box'], [data-block='row'])[data-disabled] > [data-block='cell'] > [data-slot='label'] > [data-block='text'] {
+    color: inherit;
+  }
+
   [data-block='cell'] {
     position: relative;
     display: flex;

@@ -1,0 +1,30 @@
+@layer tessera.blocks {
+  [data-block='split'] {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ts-fit-near);
+    box-sizing: border-box;
+    margin: 0;
+    border: 0;
+  }
+
+  [data-block='split'][data-axis='row']::before,
+  [data-block='split'][data-axis='row'][data-labelled]::after {
+    content: '';
+    flex: 1 1 0;
+    block-size: var(--ts-size-pixel);
+    background-color: var(--ts-color-line);
+  }
+
+  [data-block='split'] > [data-slot='label'] {
+    flex: none;
+  }
+
+  [data-block='split'][data-axis='column'] {
+    align-self: center;
+    inline-size: var(--ts-size-pixel);
+    block-size: var(--ts-size-icon);
+    background-color: var(--ts-color-line);
+  }
+}

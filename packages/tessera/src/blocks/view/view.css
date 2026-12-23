@@ -10,10 +10,12 @@
 
   [data-block='surface'] > [data-part='content'] > [data-block='group'] > [data-block='view'] {
     max-inline-size: none;
+    margin-block: calc(var(--ts-place-first, 0) * var(--ts-fit-pad) * -1) calc(var(--ts-place-last, 0) * var(--ts-fit-pad) * -1);
     margin-inline: calc(var(--ts-fit-pad) * -1);
   }
 
   [data-block='surface'] > [data-part='content'] > [data-block='group'] > [data-block='view'] > [data-part='content'] {
+    padding-block: calc(var(--ts-place-first, 0) * var(--ts-fit-pad)) calc(var(--ts-place-last, 0) * var(--ts-fit-pad));
     padding-inline: var(--ts-fit-pad);
   }
 

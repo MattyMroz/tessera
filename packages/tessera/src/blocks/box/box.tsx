@@ -48,6 +48,7 @@ export function Box<Tag extends ElementType = 'span'>(props: BoxProps<Tag>) {
       data-axis={axis}
       {...edgesOf(places)}
       data-square={flag(isSquare(places))}
+      data-typed={flag(isFilled(input))}
       data-hug={flag(hug)}
       data-busy={flag(busy)}
       data-invalid={flag(invalid)}

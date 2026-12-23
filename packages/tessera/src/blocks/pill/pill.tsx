@@ -7,7 +7,7 @@ import { followHighlight, type HighlightPace } from '../../behavior/sliding/high
 
 export const PILL_LOOKS = ['hover', 'chosen', 'raised', 'full', 'knob'] as const
 
-export type PillProps = { readonly look: (typeof PILL_LOOKS)[number] }
+export type PillProps = { readonly look: (typeof PILL_LOOKS)[number]; readonly tone?: 'danger' | undefined }
 
 function readPace(element: Element): HighlightPace {
   return {
@@ -23,7 +23,7 @@ function bringIntoView(thing: Element, host: HTMLElement): void {
   keepInView(host, thing, readPillar(host, '--ts-fit-side'))
 }
 
-export function Pill({ look }: PillProps) {
+export function Pill({ look, tone }: PillProps) {
   const pill = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
@@ -38,7 +38,7 @@ export function Pill({ look }: PillProps) {
   }, [look])
 
   return (
-    <span ref={pill} data-block="pill" data-look={look} aria-hidden="true">
+    <span ref={pill} data-block="pill" data-look={look} data-tone={tone} aria-hidden="true">
       <span data-part="frame">
         <span data-part="fill" />
       </span>

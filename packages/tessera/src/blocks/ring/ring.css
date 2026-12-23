@@ -1,5 +1,6 @@
 @layer tessera.blocks {
-  [data-ring] {
+  [data-ring],
+  [data-block='box'][data-look='field'] {
     outline: none;
   }
 

@@ -18,7 +18,7 @@ const RING = 'data-ring'
 
 export const MECHANISM: ReadonlySet<string> = new Set(['data-block', SLOT, PART, PLACE, 'data-ground', RING, 'data-fade', 'data-press', 'dir', 'hidden'])
 
-export const CONTENTS: ReadonlySet<string> = new Set(['data-start', 'data-finish', 'data-square', 'data-typed'])
+export const CONTENTS: ReadonlySet<string> = new Set(['data-start', 'data-finish', 'data-square', 'data-typed', 'data-described', 'data-labelled'])
 
 export const STATES: ReadonlySet<string> = new Set([
   'aria-pressed',
@@ -49,6 +49,7 @@ export const STATES: ReadonlySet<string> = new Set([
 
 const ATTRIBUTE = /\[\s*([\w-]+)\s*(?:[~|^$*]?=\s*(?:"([^"]*)"|'([^']*)'|([\w-]+))\s*[is]?\s*)?\]/g
 const OWNER = /\[data-block=['"]?([\w-]+)['"]?\]/
+const EITHER = ':is('
 const NOT_A_NAME = /:(?:nth-[\w-]+|dir|lang)\([^)]*\)|::?[\w-]+/g
 const NAME = /[.#][\w-]+|(?<![\w-])[a-z][\w-]*/gi
 const GLYPH = 'svg'
@@ -58,15 +59,19 @@ export function readMarks(source: Source): Mark[] {
   const own = source.path.split('/')[1] ?? ''
   const selectors = readSelectors(source).flatMap(({ text }) => splitAt(text, /,/).map((selector) => splitAt(selector.trim(), /[\s>+~]/)))
   return selectors.flatMap((compounds) => {
-    let around = own
+    let around: readonly string[] = [own]
     return compounds.flatMap((compound, index) => {
-      const named = OWNER.exec(compound)?.[1]
-      around = named ?? around
-      return readAttributes(compound).map(({ attribute, value }) => ({
-        block: named ?? (index === 0 || attribute === SLOT ? around : undefined),
-        attribute: attribute === RING ? PLACE : attribute,
-        value,
-      }))
+      const before = around
+      const branches = readBranches(compound)
+      const named = branches.flatMap((branch) => OWNER.exec(branch)?.[1] ?? [])
+      around = named.length > 0 ? named : before
+      return branches.flatMap((branch) => {
+        const owner = OWNER.exec(branch)?.[1]
+        return readAttributes(branch).flatMap(({ attribute, value }) => {
+          const blocks = owner !== undefined ? [owner] : index === 0 || attribute === SLOT ? before : [undefined]
+          return blocks.map((block) => ({ block, attribute: attribute === RING ? PLACE : attribute, value }))
+        })
+      })
     })
   })
 }
@@ -103,6 +108,17 @@ function readParts(source: Source): string[] {
       return readAttributes(compound).flatMap(({ attribute, value }) => (attribute === PART && value !== undefined ? [`${owner}.${value}`] : []))
     })
   })
+}
+
+function readBranches(compound: string): readonly string[] {
+  if (!compound.startsWith(EITHER) || !OWNER.test(compound)) return [compound]
+  let depth = 1
+  let end = EITHER.length
+  while (depth > 0 && end < compound.length) {
+    depth += compound[end] === '(' ? 1 : compound[end] === ')' ? -1 : 0
+    end += 1
+  }
+  return splitAt(compound.slice(EITHER.length, end - 1), /,/).map((branch) => `${branch.trim()}${compound.slice(end)}`)
 }
 
 function readSelectors(source: Source): Selector[] {
