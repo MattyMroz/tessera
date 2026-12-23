@@ -75,6 +75,11 @@ export async function readFocused(page: Page): Promise<number> {
 }
 
 function listGaps(lists: readonly Element[], targets: string): string[] {
+  const nameOf = (thing: Element | undefined): string => `"${thing?.getAttribute('aria-label') ?? thing?.textContent?.trim().slice(0, 20)}"`
+  const placedBefore = (thing: Element): Element | null => {
+    const before = thing.previousElementSibling
+    return before && ['absolute', 'fixed'].includes(getComputedStyle(before).position) ? placedBefore(before) : before
+  }
   return lists.flatMap((list) => {
     const things = [...list.children].filter((thing) => thing.matches(targets) && thing.checkVisibility())
     return things.slice(1).flatMap((thing, index) => {
@@ -82,8 +87,8 @@ function listGaps(lists: readonly Element[], targets: string): string[] {
       const isBeside = after.left >= before.right
       const [across, down] = isBeside ? [(before.right + after.left) / 2, (after.top + after.bottom) / 2] : [(after.left + after.right) / 2, (before.bottom + after.top) / 2]
       const isApart = isBeside ? after.left > before.right : after.top > before.bottom
-      return isApart && thing.previousElementSibling === things[index] && !document.elementFromPoint(across, down)?.closest(targets)
-        ? [`nothing answers between "${things[index]?.textContent?.trim().slice(0, 20)}" and "${thing.textContent?.trim().slice(0, 20)}"`]
+      return isApart && placedBefore(thing) === things[index] && !document.elementFromPoint(across, down)?.closest(targets)
+        ? [`nothing answers between ${nameOf(things[index])} and ${nameOf(thing)}`]
         : []
     })
   })
