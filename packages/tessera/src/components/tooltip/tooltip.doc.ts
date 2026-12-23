@@ -10,7 +10,7 @@ export const doc: ElementDoc = {
       label: 'What it says.',
       shortcut: 'The keys that do the same, for example Mod+K. Mod is Ctrl, and Command on a Mac.',
       side: 'The side of the thing where it stands. It moves to the other side when there is no room.',
-      children: 'The thing it is about, one element.',
+      children: 'The thing it is about, one element. A menu, a window and a select take it on their button.',
     },
   },
   examples: [

@@ -8,11 +8,15 @@ import { Field } from '@mattymroz/tessera/field'
 import { Group } from '@mattymroz/tessera/group'
 import { Input } from '@mattymroz/tessera/input'
 import { Menu, MenuItem } from '@mattymroz/tessera/menu'
+import { Select } from '@mattymroz/tessera/select'
 import { Slider } from '@mattymroz/tessera/slider'
 import { Text } from '@mattymroz/tessera/text'
+import { Tooltip } from '@mattymroz/tessera/tooltip'
 import Ellipsis from 'lucide-react/icons/ellipsis'
 import X from 'lucide-react/icons/x'
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
+
+const LANGUAGES = [{ id: 'en', title: 'English' }]
 
 const RULES = Array.from({ length: 30 }, (_, index) => `Rule ${index + 1}. Every page is read by two people.`)
 
@@ -152,6 +156,30 @@ export function OnButtons() {
       <Button variant="soft" onClick={() => opener.current?.focus()}>
         Focus the window
       </Button>
+      <Tooltip label="A window with one word" shortcut="W">
+        <Dialog trigger={<Button>Window</Button>} title="Word" closeLabel="Close" />
+      </Tooltip>
+      <Tooltip label="What the readers see">
+        <Select label="Language" items={LANGUAGES} placeholder="Choose" />
+      </Tooltip>
+      <Menu
+        trigger={
+          <Tooltip label="Everything else">
+            <Button>More</Button>
+          </Tooltip>
+        }
+      >
+        <MenuItem onSelect={() => undefined}>Copy</MenuItem>
+      </Menu>
+      <Tooltip label="One letter a week">
+        <Checkbox>Letters</Checkbox>
+      </Tooltip>
+      <Tooltip label="Remove">
+        <Button icon={<X />} label="Remove" />
+      </Tooltip>
+      <Tooltip label="Save">
+        <Dialog trigger={<Button>Save</Button>} title="Saving" closeLabel="Close" />
+      </Tooltip>
     </Group>
   )
 }

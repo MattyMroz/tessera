@@ -20,10 +20,11 @@ export type TipMarks = {
 const NAMED = '[data-tip], [data-square][aria-label]'
 const WITH_OPEN_POPUP = "[aria-haspopup][aria-expanded='true']"
 const CONTROL = "[data-block='box'], [data-block='row']"
+const WORDS_OF_SIGN = 'label'
 
 export function findTip(target: EventTarget | null): Tip | undefined {
   if (!(target instanceof Element)) return undefined
-  const named = target.closest(NAMED)
+  const named = target.closest(NAMED) ?? target.closest(WORDS_OF_SIGN)?.querySelector(NAMED)
   const cut = findCutText(target)
   if (cut && !(named && cut.element.contains(named))) return { anchor: cut.element.closest<HTMLElement>(CONTROL) ?? cut.element, label: cut.text, side: 'top' }
   return named instanceof HTMLElement && !named.matches(WITH_OPEN_POPUP) ? readTip(named) : undefined

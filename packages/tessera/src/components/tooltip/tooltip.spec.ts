@@ -81,6 +81,20 @@ test('the keyboard shows it at once and Escape hides it without closing the wind
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
+test('what comes under a still pointer does not take the tooltip of the keyboard away, and a moved pointer does', async ({ page }) => {
+  await open(page, 'tooltip/Preview')
+  await page.mouse.move(AWAY.x, AWAY.y)
+  await page.keyboard.press('Tab')
+  await expect(tipOf(page)).toHaveText('DeleteDel')
+  await page.locator('#root').dispatchEvent('pointerover', { pointerType: 'mouse', buttons: 0 })
+  await page.waitForTimeout(400)
+  await expect(tipOf(page)).toHaveText('DeleteDel')
+  await page.mouse.move(AWAY.x + 40, AWAY.y)
+  await expect(tipOf(page)).toHaveCount(0)
+  await named(page, 'Mute').hover()
+  await expect(tipOf(page)).toHaveText('MuteM')
+})
+
 test('a control with only a sign says its name', async ({ page }) => {
   await open(page, 'tooltip/Names')
   await page.getByRole('radio', { name: 'In the middle of the line' }).hover()
@@ -98,11 +112,30 @@ test('a label that is cut is shown whole over its control', async ({ page }) => 
   expect(button.y - tip.y - tip.height).toBeCloseTo(8, 0)
 })
 
-test('gives its words and its keys to readers', async ({ page }) => {
+test('gives its words and its keys to readers, and never says the name of the thing twice', async ({ page }) => {
+  await open(page, 'popups/OnButtons')
+  await expect(named(page, 'More')).toHaveAccessibleDescription('Everything else')
+  await expect(named(page, 'Window')).toHaveAttribute('aria-keyshortcuts', 'W')
+  for (const name of ['Remove', 'Save']) await expect(named(page, name)).toHaveAccessibleDescription('')
   await open(page, 'tooltip/Preview')
-  const copy = named(page, 'Copy link')
-  await expect(copy).toHaveAttribute('aria-description', 'Copy link')
-  await expect(copy).toHaveAttribute('aria-keyshortcuts', 'Control+Shift+C')
+  await expect(named(page, 'Copy link')).toHaveAttribute('aria-keyshortcuts', 'Control+Shift+C')
+})
+
+test('stands on the button of a window, a select and a menu, and over the words of a checkbox', async ({ page }) => {
+  await open(page, 'popups/OnButtons')
+  await named(page, 'Window').hover()
+  await expect(tipOf(page)).toHaveText('A window with one wordW')
+  await page.getByRole('combobox', { name: 'Language' }).hover()
+  await expect(tipOf(page)).toHaveText('What the readers see')
+  await page.getByText('Letters').hover()
+  await expect(tipOf(page)).toHaveText('One letter a week')
+  await named(page, 'More').hover()
+  await expect(tipOf(page)).toHaveText('Everything else')
+  await named(page, 'More').click()
+  await expect(page.getByRole('menuitem', { name: 'Copy' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await named(page, 'Window').click()
+  await expect(page.getByRole('dialog', { name: 'Word' })).toBeVisible()
 })
 
 test('a thing that goes away takes nothing with it, whether its tooltip waits or stands', async ({ page }) => {
