@@ -58,7 +58,7 @@ Udało się, gdy właściciel patrzy na dowolny ekran złożony z elementów i n
 | przykład                                      | `<nazwa>.demo.tsx`            | strona, testy, zrzuty                                                        |
 | wyjątek elementu (pomiar DOM, limit rozmiaru) | jego `doc.ts`, z powodem      | testy                                                                        |
 | wybory wyglądu i wartości domyślne            | `theme/choices.ts`            | skrypt motywu, panel Appearance; strażnik porównuje je z selektorami filarów |
-| kolejność plików CSS                          | `tessera.css`                 | budowanie; strażnik porównuje ją z folderami                                 |
+| kolejność plików CSS i filarów na stronie     | `tessera.css`                 | budowanie, menu demo; strażnik porównuje ją z folderami                      |
 | decyzje właściciela                           | `docs/decisions/owner.md`     | ta specyfikacja                                                              |
 | wzory pokazane na stronie elementu            | `<element>.doc.ts`            | sekcja „Inspiracja” na stronie elementu                                      |
 
@@ -780,14 +780,14 @@ tessera/
 
 W środku każdego folderu:
 
-| Plik               | Filar                        | Klocek              | Element                            |
-| ------------------ | ---------------------------- | ------------------- | ---------------------------------- |
-| `<nazwa>.css`      | liczby i wzory               | wygląd z filarów    | nie istnieje                       |
-| `<nazwa>.tsx`      | nie istnieje                 | znacznik i typ osi  | kod i typ propsów                  |
-| `<nazwa>.doc.ts`   | tytuł i kolejność na stronie | jedno zdanie        | zdania, klawiatura, wzory, wyjątki |
-| `<nazwa>.demo.tsx` | żywy pokaz                   | rysunek z wymiarami | przykłady                          |
-| `<nazwa>.test.ts`  | nie istnieje                 | nie istnieje        | czysta logika, gdy jest            |
-| `<nazwa>.spec.ts`  | nie istnieje                 | nie istnieje        | klawisze i wartość, gdy jest co    |
+| Plik               | Filar                                            | Klocek              | Element                            |
+| ------------------ | ------------------------------------------------ | ------------------- | ---------------------------------- |
+| `<nazwa>.css`      | liczby i wzory                                   | wygląd z filarów    | nie istnieje                       |
+| `<nazwa>.tsx`      | nie istnieje                                     | znacznik i typ osi  | kod i typ propsów                  |
+| `<nazwa>.doc.ts`   | tytuł, po zdaniu o filarze i o dwóch przykładach | jedno zdanie        | zdania, klawiatura, wzory, wyjątki |
+| `<nazwa>.demo.tsx` | żywa próbka, dobry i zły przykład                | rysunek z wymiarami | przykłady                          |
+| `<nazwa>.test.ts`  | nie istnieje                                     | nie istnieje        | czysta logika, gdy jest            |
+| `<nazwa>.spec.ts`  | nie istnieje                                     | nie istnieje        | klawisze i wartość, gdy jest co    |
 
 - **F1.** Nowy element to nowy folder: eksport, strona i testy czytają listę z dysku, bez generatora i bez rejestru. Pliki `doc`, `demo`, `test` i `spec` nie trafiają do paczki, a dokument dla konsumenta powstaje przy budowaniu.
 - **F2.** Element, który potrzebuje pomocniczego modułu, trzyma go w swoim folderze pod nazwą rzeczy, którą robi. Folderów `utils`, `helpers`, `lib` i `common` nie ma.

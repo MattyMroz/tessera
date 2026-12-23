@@ -1,4 +1,4 @@
-import type { ElementDoc, Example } from '../src/doc.ts'
+import type { ElementDoc, Example, PillarDoc } from '../src/doc.ts'
 
 export type Need = 'always' | 'sometimes' | 'never'
 
@@ -50,7 +50,13 @@ export type BlockApi = {
   readonly parts: readonly BlockPartApi[]
 }
 
+export type PillarApi = PillarDoc & {
+  readonly name: string
+  readonly values: readonly string[]
+}
+
 export type Api = {
   readonly elements: readonly ElementApi[]
   readonly blocks: readonly BlockApi[]
+  readonly pillars: readonly PillarApi[]
 }
