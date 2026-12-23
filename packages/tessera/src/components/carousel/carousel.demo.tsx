@@ -1,10 +1,10 @@
 'use client'
 
-import { Media } from '@mattymroz/tessera/blocks/media'
 import { Button } from '@mattymroz/tessera/button'
 import { Card } from '@mattymroz/tessera/card'
 import { Carousel, type CarouselProps } from '@mattymroz/tessera/carousel'
 import { Group } from '@mattymroz/tessera/group'
+import { Picture } from '@mattymroz/tessera/picture'
 import { Text } from '@mattymroz/tessera/text'
 import { useState } from 'react'
 
@@ -27,7 +27,7 @@ const VOLUME = Array.from({ length: 4 }, () => COVERS).flat()
 function Cover({ title, sky, moon, land }: (typeof COVERS)[number]) {
   const shapes = `<path fill='${sky}' d='M0 0h320v180H0z'/><circle cx='232' cy='52' r='20' fill='${moon}'/><path fill='${land}' d='m0 148 88-72 52 44 36-26 144 64v22H0z'/>`
   const picture = `<svg xmlns='http://www.w3.org/2000/svg' width='320' height='180' viewBox='0 0 320 180' preserveAspectRatio='xMidYMid slice'>${shapes}</svg>`
-  return <Media ratio={WIDE} photo={<img src={`data:image/svg+xml,${encodeURIComponent(picture)}`} alt={title} />} />
+  return <Picture src={`data:image/svg+xml,${encodeURIComponent(picture)}`} alt={title} ratio={WIDE} />
 }
 
 export function Preview() {
