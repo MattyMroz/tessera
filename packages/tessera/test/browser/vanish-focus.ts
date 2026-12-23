@@ -1,6 +1,7 @@
+import { passTime, type Table } from './bench-table'
 import type { Bench, Seen } from './bench/bench'
 import type { Finding } from './findings'
-import { passTime, putBack, takeAway, type Table } from './vanish-ways'
+import { putBack, takeAway } from './vanish-ways'
 
 const PLACE_IN_SLOT = /(?:\.[^./]+)+$/
 const SENTENCE = 'text'

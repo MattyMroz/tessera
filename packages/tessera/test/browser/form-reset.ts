@@ -1,6 +1,7 @@
+import type { Table } from './bench-table'
 import type { Control } from './bench/values'
 import type { Finding } from './findings'
-import { changeByHand, press, standAlone, TICKED, type Specimen, type Table } from './form-hands'
+import { changeByHand, press, standAlone, TICKED, type Specimen } from './form-hands'
 
 type Look = { readonly shown: string; readonly sent: string; readonly mistake: string | undefined }
 

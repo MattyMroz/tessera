@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test'
+import type { Table } from './bench-table'
 import type { Finding } from './findings'
-import { changeByHand, emptyByHand, press, standAlone, type Specimen, type Table } from './form-hands'
+import { changeByHand, emptyByHand, press, standAlone, type Specimen } from './form-hands'
 import { colorAt, takePicture } from './picture'
 
 const HINT = 'The hint of the field'

@@ -1,17 +1,10 @@
-import type { JSHandle, Page } from '@playwright/test'
-import type { Bench } from './bench/bench'
-import type { Point } from './bench/places'
-import { onBench, openBench } from './open-bench'
-
-export type Table = { readonly page: Page; readonly bench: JSHandle<Bench> }
-
-export type Thing = { readonly path: string; readonly point: Point }
+import { CALM, comeTo, passTime, type Table, type Thing } from './bench-table'
 
 export type Way = { readonly how: string; readonly act: (table: Table, thing: Thing) => Promise<void> }
 
 const UNDER_THE_CURSOR = [100, 250, 380, 700]
 const AFTER_OPENING = [0, 100, 250, 700]
-const CALM = 700
+
 const HELD = 20
 const A_SHORT_PRESS = 70
 
@@ -66,25 +59,6 @@ export const OPENINGS: readonly Way[] = AFTER_OPENING.map((time) => ({
   },
 }))
 
-export async function passTime({ page, bench }: Table, time: number): Promise<void> {
-  try {
-    await page.clock.runFor(time)
-  } catch (error) {
-    await bench.evaluate((one, words) => one.note(words), String(error))
-  }
-}
-
-export async function openTable(page: Page, demo: string): Promise<Table> {
-  const [of = '', list] = demo.split('#')
-  await page.clock.resume()
-  await openBench(page, of)
-  await page.clock.pauseAt((await page.evaluate(() => Date.now())) + CALM)
-  const table = { page, bench: await onBench(page) }
-  if (list === undefined) return table
-  await page.getByRole('button', { name: list }).or(page.getByRole('combobox', { name: list })).click()
-  await passTime(table, CALM)
-  return table
-}
 
 export async function takeAway(table: Table, path: string): Promise<void> {
   await table.bench.evaluate((one, gone) => one.remove(gone), path)
@@ -102,10 +76,4 @@ async function holdSpace(table: Table, { path }: Thing): Promise<boolean> {
   await table.page.keyboard.down('Space')
   await passTime(table, A_SHORT_PRESS)
   return true
-}
-
-async function comeTo(table: Table, [x, y]: Point): Promise<void> {
-  await table.page.mouse.move(0, 0)
-  await passTime(table, CALM)
-  await table.page.mouse.move(x, y)
 }

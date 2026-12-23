@@ -1,10 +1,8 @@
-import type { JSHandle, Page } from '@playwright/test'
-import type { Bench } from './bench/bench'
+import type { Page } from '@playwright/test'
+import type { Table } from './bench-table'
 import type { Standing } from './bench/stand'
 import type { Control } from './bench/values'
 import { settle } from './open'
-
-export type Table = { readonly page: Page; readonly bench: JSHandle<Bench> }
 
 export type Specimen = { readonly path: string; readonly name: string; readonly canBeRequired: boolean }
 
@@ -24,6 +22,13 @@ const HANDS: Readonly<Record<string, Hand>> = {
   spinbutton: step,
   textbox: write,
   combobox: choose,
+}
+
+export async function listSpecimens({ bench }: Table, name: string): Promise<Specimen[]> {
+  return bench.evaluate((one, element) => {
+    const own = one.list().filter((seen) => seen.element === element && seen.isShown && seen.hasValue && one.controlsOf(seen.path).some(({ isOff }) => !isOff))
+    return [...new Map(own.map((seen) => [seen.kind, seen])).values()].map(({ path, name: part, canBeRequired }) => ({ path, name: part, canBeRequired }))
+  }, name)
 }
 
 export async function standAlone({ page, bench }: Table, standing: Standing): Promise<void> {

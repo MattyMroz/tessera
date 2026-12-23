@@ -1,12 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
+import { findThings, openTable, type Table, type Thing } from './bench-table'
 import type { Bench } from './bench/bench'
 import { ELEMENT_NAMES, opensList, pagesOf } from './demo-names'
 import { gather, type Finding } from './findings'
 import { passFocus } from './vanish-focus'
-import { HOVERS, OPENINGS, openTable, PRESSES, putBack, type Table, type Thing, type Way } from './vanish-ways'
+import { HOVERS, OPENINGS, PRESSES, putBack, type Way } from './vanish-ways'
 import { takeOffWaiting, type Waiting } from './waiting'
-
-type Case = Thing & { readonly name: string }
 
 const TRIGGER = '[aria-haspopup]:not(:disabled)'
 const WAITING: readonly Waiting[] = []
@@ -31,7 +30,7 @@ for (const name of ELEMENT_NAMES) {
   })
 }
 
-async function vanishAll(page: Page, name: string, ways: readonly Way[], findCases: (table: Table, name: string) => Promise<Case[]>): Promise<string[]> {
+async function vanishAll(page: Page, name: string, ways: readonly Way[], findCases: (table: Table, name: string) => Promise<Thing[]>): Promise<string[]> {
   const findings: Finding[] = []
   await page.clock.install()
   for (const demo of pagesOf(name).filter((one) => ways !== OPENINGS || !opensList(one))) {
@@ -59,15 +58,7 @@ function judgePage(bench: Bench): string[] {
   return [...said, ...(isLocked ? ['the page does not scroll any more'] : []), ...(isHidden ? ['the page answers nobody any more'] : [])]
 }
 
-async function findThings({ bench }: Table, name: string): Promise<Case[]> {
-  return bench.evaluate((one, element) => {
-    const own = one.list().filter((seen) => seen.element === element && seen.isShown)
-    const kinds = new Map(own.toReversed().map((seen) => [seen.kind, seen]))
-    return [...kinds.values()].toReversed().flatMap((seen) => one.pointsOf(seen.path).map((point) => ({ path: seen.path, name: seen.name, point })))
-  }, name)
-}
-
-async function findOwners({ bench }: Table, name: string): Promise<Case[]> {
+async function findOwners({ bench }: Table, name: string): Promise<Thing[]> {
   return bench.evaluate(
     (one, { element, trigger }) =>
       [...document.querySelectorAll(trigger)].flatMap((node) => {

@@ -1,6 +1,7 @@
 import { Field } from '@mattymroz/tessera/field'
-import { cloneElement, useState, type CSSProperties, type SubmitEvent } from 'react'
+import { cloneElement, useState } from 'react'
 import { KEPT, Marked, type Given } from './marked'
+import { PageForm } from './page-form'
 import { findValueProps } from './values'
 
 export type Standing = {
@@ -8,35 +9,36 @@ export type Standing = {
   readonly isLed?: boolean
   readonly isEmpty?: boolean
   readonly isRequired?: boolean
+  readonly hasWords?: boolean
   readonly field?: { readonly hint?: string; readonly error?: string; readonly disabled?: boolean }
 }
 
-export const SAID: string[] = []
-export const SENT: string[] = []
-
-const REFUSED = { resets: false }
-const PLACE: CSSProperties = { display: 'grid', inlineSize: 480 }
+const SAID: string[] = []
 const NOTHING: Readonly<Record<string, unknown>> = { checked: false, chosenItems: [] }
 
-export function Stand({ path, isLed, isEmpty, isRequired, field }: Standing) {
+export function Stand({ path, isLed, isEmpty, isRequired, hasWords, field }: Standing) {
   const instance = KEPT.get(path)
   const names = instance && findValueProps(instance.part)
   const props: Given = instance?.element.props ?? {}
   const [value, setValue] = useState(names && !isEmpty ? (props[names.first] ?? props[names.led]) : undefined)
   if (!instance || !names) throw new Error(`${path} has no value`)
   const change = (next: unknown): void => {
-    SAID.push(`${names.change}(${JSON.stringify(next)})`)
+    say(names.change, next)
     if (isLed) setValue(next)
   }
+  const commit = names.change.replace(/Change$/, 'Commit')
   const kept = isLed ? { [names.led]: value ?? NOTHING[names.led], [names.first]: undefined } : { [names.led]: undefined, [names.first]: value }
+  const least = props['min'] ?? 0
   const setting = {
     ...(field && instance.part.props.includes('bare') && { bare: true }),
     ...('defaultOpen' in props && { defaultOpen: false }),
     ...(isRequired && { required: true }),
+    ...(hasWords && instance.part.props.includes('format') && { format: (one: unknown) => (one === least ? 'Off' : String(one)) }),
+    ...(instance.part.props.includes(commit) && { [commit]: (next: unknown) => say(commit, next) }),
   }
   const thing = <Marked {...instance} element={cloneElement(instance.element, { ...kept, ...setting, [names.change]: change })} />
   return (
-    <form data-bench="" style={PLACE} onSubmit={send} onReset={(event) => REFUSED.resets && event.preventDefault()}>
+    <PageForm>
       {field ? (
         <Field label="The name of the field" {...field}>
           {thing}
@@ -44,22 +46,14 @@ export function Stand({ path, isLed, isEmpty, isRequired, field }: Standing) {
       ) : (
         thing
       )}
-      <button type="submit">Send</button>
-      <button type="reset">Reset</button>
-    </form>
+    </PageForm>
   )
 }
 
-export function refuseResets(isRefused: boolean): void {
-  REFUSED.resets = isRefused
+function say(who: string, next: unknown): void {
+  SAID.push(`${who}(${JSON.stringify(next)})`)
 }
 
-export function readForm(): readonly (readonly [name: string, value: string])[] {
-  const form = document.querySelector('form[data-bench]')
-  return form instanceof HTMLFormElement ? [...new FormData(form)].map(([name, value]) => [name, typeof value === 'string' ? value : value.name]) : []
-}
-
-function send(event: SubmitEvent<HTMLFormElement>): void {
-  event.preventDefault()
-  SENT.push(JSON.stringify(readForm()))
+export function takeSaid(): readonly string[] {
+  return SAID.splice(0)
 }
