@@ -58,7 +58,7 @@
   }
 
   [data-block='pill'][data-look='chosen'],
-  [data-block='pill'][data-look='chosen'] ~ * {
+  [data-block='pill'][data-look='chosen'] ~ :not([data-part='group']) {
     --ts-place-chosen: var(--ts-state-2-solid);
     --ts-place-chosen-ink: var(--ts-color-on-chosen);
     --ts-place-chosen-quiet: currentcolor;

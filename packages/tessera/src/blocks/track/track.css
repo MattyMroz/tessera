@@ -109,7 +109,7 @@
     display: flex;
   }
 
-  [data-block='track'][data-share='content'] > [data-part='tiles'] > * {
+  [data-block='track'][data-share='content'] :is([data-part='tiles'], [data-part='group']) > * {
     flex: none;
   }
 
@@ -131,7 +131,7 @@
     overflow: visible;
   }
 
-  [data-block='track'][data-columns] > [data-part='tiles'] > :not([data-block], [data-part]) {
+  [data-block='track'] > [data-part='tiles'] > [data-part='group'] {
     display: contents;
   }
 
@@ -141,13 +141,12 @@
     overflow: visible;
   }
 
-  [data-block='track'] > [data-part='tiles'] > [data-block='box'] {
+  [data-block='track'] :is([data-part='tiles'], [data-part='group'], [data-slot='more']) > [data-block='box'] {
     inline-size: auto;
     min-inline-size: max(var(--ts-own-size), var(--ts-size-target) - var(--ts-fit-seam));
   }
 
-  [data-block='track'] > :is([data-part='tiles'], [data-slot='more']) > [data-block='box']:not([data-finish='cells'])::after,
-  [data-block='track'] > [data-part='tiles'] > :not([data-block], [data-part]) > [data-block='box']::after,
+  [data-block='track'] :is([data-part='tiles'], [data-part='group'], [data-slot='more']) > [data-block='box']:not([data-finish='cells'])::after,
   [data-block='track'] [data-part='main']::after {
     content: '';
     position: absolute;
@@ -193,13 +192,13 @@
     }
   }
 
-  [data-block='track'][data-columns] > [data-part='tiles'] > :not([data-block], [data-part]) > [data-block='box'] {
+  [data-block='track'][data-columns] [data-part='group'] > [data-block='box'] {
     --_weight: var(--ts-type-body-weight);
     inline-size: var(--ts-own-size);
     min-inline-size: 0;
   }
 
-  [data-block='track'][data-columns] > [data-part='tiles'] > :not([data-block], [data-part]) > [data-block='box'] > [data-slot='corner'] {
+  [data-block='track'][data-columns] [data-part='group'] > [data-block='box'] > [data-slot='corner'] {
     inset-inline: 0;
     justify-content: center;
   }
@@ -214,7 +213,7 @@
     margin-inline: calc(var(--ts-fit-seam) - var(--_brim)) var(--_brim);
   }
 
-  [data-block='track'][data-share='content'] > [data-part='tiles'] > [data-look='field'] {
+  [data-block='track'][data-share='content'] :is([data-part='tiles'], [data-part='group']) > [data-look='field'] {
     flex: 0 1 auto;
     inline-size: var(--ts-layout-input);
     min-inline-size: var(--ts-size-label-min);

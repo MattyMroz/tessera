@@ -9,6 +9,8 @@ export const TRACK_SHARES = ['equal', 'content'] as const
 
 export const TILE_MAIN = { 'data-part': 'main' } as const
 
+export const TILE_GROUP = { 'data-part': 'group' } as const
+
 type TrackOwn = {
   readonly look: (typeof TRACK_LOOKS)[number]
   readonly share?: (typeof TRACK_SHARES)[number] | undefined

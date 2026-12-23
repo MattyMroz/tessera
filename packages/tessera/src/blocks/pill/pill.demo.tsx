@@ -4,7 +4,7 @@ import { Box } from '@mattymroz/tessera/blocks/box'
 import { Pill } from '@mattymroz/tessera/blocks/pill'
 import { ring } from '@mattymroz/tessera/blocks/ring'
 import { Surface } from '@mattymroz/tessera/blocks/surface'
-import { Track } from '@mattymroz/tessera/blocks/track'
+import { TILE_GROUP, Track } from '@mattymroz/tessera/blocks/track'
 import { useState } from 'react'
 
 const TILES = ['One', 'Two', 'Three'] as const
@@ -70,7 +70,7 @@ export function Range() {
       <Pill look="hover" />
       <Pill look="full" range />
       {weeks.map((week) => (
-        <div key={week[0]} role="row">
+        <div key={week[0]} {...TILE_GROUP} role="row">
           {week.map((day) => (
             <Box key={day} as="button" look="ghost" role="gridcell" data-press="" aria-selected={day >= 5 && day <= 17} data-chosen={day === 5 || day === 17 ? '' : undefined}>
               {day}

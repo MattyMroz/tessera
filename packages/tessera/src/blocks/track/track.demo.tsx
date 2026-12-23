@@ -4,7 +4,7 @@ import { Box } from '@mattymroz/tessera/blocks/box'
 import { Pill } from '@mattymroz/tessera/blocks/pill'
 import { Split } from '@mattymroz/tessera/blocks/split'
 import { Surface } from '@mattymroz/tessera/blocks/surface'
-import { Track, TRACK_SHARES } from '@mattymroz/tessera/blocks/track'
+import { TILE_GROUP, Track, TRACK_SHARES } from '@mattymroz/tessera/blocks/track'
 import Bold from 'lucide-react/icons/bold'
 import Ellipsis from 'lucide-react/icons/ellipsis'
 import Italic from 'lucide-react/icons/italic'
@@ -61,7 +61,7 @@ export function Grid() {
   return (
     <Track look="none" columns={7}>
       {[1, 8].map((first) => (
-        <div key={first}>
+        <div key={first} {...TILE_GROUP}>
           {Array.from({ length: 7 }, (_, index) => (
             <Box key={index} look="ghost">
               {first + index}
