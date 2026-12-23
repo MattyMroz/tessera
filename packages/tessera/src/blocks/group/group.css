@@ -48,10 +48,6 @@
     align-items: stretch;
   }
 
-  [data-block='group'][data-axis='row'] > [data-block='text'] {
-    scale: var(--ts-state-press-rest);
-  }
-
   [data-block='group'][data-axis='row'] > * {
     --ts-place-line: 0;
   }

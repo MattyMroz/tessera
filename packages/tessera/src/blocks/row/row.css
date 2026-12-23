@@ -42,7 +42,6 @@
     white-space: nowrap;
   }
 
-
   [data-part='rows'] > [data-block='split'] {
     grid-column: 1 / -1;
     margin-block: calc(var(--ts-fit-inset) - var(--ts-fit-seam));
