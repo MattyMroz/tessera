@@ -5,7 +5,7 @@ import X from 'lucide-react/icons/x'
 import type { ReactElement, ReactNode } from 'react'
 import { isFilled } from '../../blocks/cell/native'
 import { Group } from '../../blocks/group/group'
-import { Layer } from '../../blocks/layer/layer'
+import { Layer, LAYER_CONTENT } from '../../blocks/layer/layer'
 import { Message } from '../../blocks/message/message'
 import { Surface, type SurfaceProps } from '../../blocks/surface/surface'
 import { Text } from '../../blocks/text/text'
@@ -35,7 +35,7 @@ export function Dialog({ trigger, open, defaultOpen, onOpenChange, ...content }:
       <BaseDialog.Portal>
         <BaseDialog.Backdrop render={<Layer place="center" scrim />} />
         <BaseDialog.Viewport render={<Layer place="center" />}>
-          <BaseDialog.Popup data-slot="content">
+          <BaseDialog.Popup {...LAYER_CONTENT}>
             <DialogWindow {...content} />
           </BaseDialog.Popup>
         </BaseDialog.Viewport>

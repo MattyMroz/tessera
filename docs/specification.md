@@ -115,14 +115,14 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 - **R7.** Rozmiar ustawia tylko kontener: motyw, Group i powierzchnia. Kontrolka nie ma propa `size`. [W: „Nie może być, że jeden baton jest większy, drugi jest mniejszy”] Własny rozmiar mają tylko rzeczy, które nie trzymają rzędu: Avatar, Picture, Icon, Spinner.
 - **R8.** Na dotyku (`pointer: coarse`) H to `touch`, a tekst do pisania nie jest mniejszy niż w `md` na dotyku, bo iPhone powiększa stronę po wejściu w mniejszy.
 - **R9.** Żaden cel nie jest mniejszy niż `target`. [W: przy dotyku; WCAG 2.5.8] Znak z napisem jest klikalny w całej komórce, a mniejszy znak ma niewidoczne pole trafienia. Kafelek z samą ikoną jest tak szeroki, żeby razem ze szczeliną miał `target`. Wyjątek z nazwy: para strzałek w Number field, bo to samo robią pisanie, klawisze i ciągnięcie.
-- **R10.** Sama ikona to kwadrat H × H. Baton z wypełnieniem ma co najmniej `label-min`, ale nigdy więcej niż rodzic; wyłącza to `hug`. Baton `ghost` ma szerokość treści. Kafelki jednego toru są równe, chyba że tor ma `share="content"`. [W]
+- **R10.** Sama ikona to kwadrat H × H. Baton z wypełnieniem ma co najmniej `label-min`, ale nigdy więcej niż rodzic; w torze i w polu ma szerokość treści, a gdzie indziej wyłącza to `hug`. Baton `ghost` ma szerokość treści. Kafelki jednego toru są równe, chyba że tor ma `share="content"`. [W]
 - **R11.** W batonie szerszym niż jego treść ikona i napis stoją razem pośrodku, a ikona na końcu przy końcu.
 
 **Jak to wygląda:** baton, pole, lista rozwijana i przełącznik w jednym rzędzie mają jedną górną i jedną dolną krawędź, a ich napisy stoją na jednej linii, w każdym stopniu.
 
 **Wzór:** skala Radix Themes (24, 32, 40, 48).
 
-**Kto pilnuje:** test umowy (tabela) i `fit.spec`: wszystkie elementy jednoliniowe w jednym rzędzie, każda para, każdy stopień, każde rogi, dotyk, prawdziwa skala 100, 125 i 150 %. Wysokość: różnica 0 px. Środek liter: do 0,5 px.
+**Kto pilnuje:** test umowy (tabela) i `fit.spec`: wszystkie elementy jednoliniowe w jednym rzędzie, każda para, każdy stopień, każde rogi, dotyk, prawdziwa skala 100, 125 i 150 %. Wysokość: różnica 0 px. Środek liter: do 0,5 px, a przy 150 % do 0,7, bo Chromium gubi tam pół piksela nad literą.
 
 ## 2. Zgranie (`fit`)
 
@@ -223,7 +223,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | `display` | ¾ H + 4                     | 22 / 30 | 28 / 36 | 34 / 42 | 40 / 48 | 600     | tytuł strony, sekcja strony internetowej                                                        |
 | `hero`    | 36 do 56 z szerokością okna |         |         |         |         | 600     | raz na stronie internetowej [W]; co najmniej 1¼ `display`, bo na telefonie były równe           |
 
-- **P2.** Linię i odstęp liter liczą wzory:
+- **P2.** Linię i odstęp liter liczą wzory. Linia napisu kontrolki zostawia nad sobą i pod sobą tyle samo pełnych pikseli ekranu, więc przy 125 % ma w `md` 19,2 zamiast 20: z resztą nieparzystą litery stały o pół piksela za nisko.
 
 | Co                                     | Wzór                                     |
 | -------------------------------------- | ---------------------------------------- |
@@ -775,7 +775,7 @@ W środku każdego folderu:
 | `<nazwa>.doc.ts`   | tytuł i kolejność na stronie | jedno zdanie        | zdania, klawiatura, wzory, wyjątki |
 | `<nazwa>.demo.tsx` | żywy pokaz                   | rysunek z wymiarami | przykłady                          |
 | `<nazwa>.test.ts`  | nie istnieje                 | nie istnieje        | czysta logika, gdy jest            |
-| `<nazwa>.spec.ts`  | nie istnieje                 | nie istnieje        | zachowanie w przeglądarce          |
+| `<nazwa>.spec.ts`  | nie istnieje                 | nie istnieje        | klawisze i wartość, gdy jest co    |
 
 - **F1.** Nowy element to nowy folder: eksport, strona i testy czytają listę z dysku, bez generatora i bez rejestru. Pliki `doc`, `demo`, `test` i `spec` nie trafiają do paczki, a dokument dla konsumenta powstaje przy budowaniu.
 - **F2.** Element, który potrzebuje pomocniczego modułu, trzyma go w swoim folderze pod nazwą rzeczy, którą robi. Folderów `utils`, `helpers`, `lib` i `common` nie ma.

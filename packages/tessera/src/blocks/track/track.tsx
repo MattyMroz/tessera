@@ -43,7 +43,7 @@ export function Track<Tag extends ElementType = 'div'>(props: TrackProps<Tag>) {
       data-wrap={flag(wrap)}
       data-hug={flag(hug)}
     >
-      <div data-slot="tiles" {...PLACES[look]} {...fade('x')}>
+      <div data-part="tiles" {...PLACES[look]} {...fade('x')}>
         {children}
       </div>
       {more}

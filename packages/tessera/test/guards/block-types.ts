@@ -9,6 +9,7 @@ const PROPS = /(?:Props|Places)$/
 const OWN_FILE = /\/(?:src\/blocks|test\/guards\/fixtures)\//
 const TAG = 'as'
 const CONTENT = /\bReactNode\b|\bReactElement\b/
+const REFUSED = 'undefined'
 
 export function readBlockTypes(files: ReadonlyMap<string, string>): Map<string, Omit<Block, 'name'>> {
   using api = new API({ cwd: PACKAGE })
@@ -26,7 +27,9 @@ function readType(checker: Checker, file: string): Omit<Block, 'name'> {
   for (const symbol of props.length > 0 ? props : exported.flatMap((one) => parametersOf(checker, one))) {
     if (symbol.name === TAG || !OWN_FILE.test(symbol.declarations[0]?.path ?? '')) continue
     const type = checker.getTypeOfSymbol(symbol)
-    if (CONTENT.test(checker.typeToString(type))) places.add(symbol.name)
+    const written = checker.typeToString(type)
+    if (written === REFUSED) continue
+    if (CONTENT.test(written)) places.add(symbol.name)
     else axes.set(symbol.name, readDomain(type))
   }
   return { places, axes }

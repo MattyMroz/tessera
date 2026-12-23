@@ -20,9 +20,10 @@
     box-shadow: var(--ts-depth-popup-shadow);
   }
 
-  [data-block='track'] > [data-slot='tiles'] {
+  [data-block='track'] > [data-part='tiles'] {
     --ts-place-ink: var(--ts-color-quiet);
     --ts-place-bend: var(--ts-state-press-rest);
+    --ts-place-least: 0px;
     position: relative;
     display: grid;
     flex: 1 1 auto;
@@ -39,54 +40,54 @@
     scrollbar-width: none;
   }
 
-  [data-block='track'][data-look='none'] > [data-slot='tiles'] {
+  [data-block='track'][data-look='none'] > [data-part='tiles'] {
     padding: 0;
   }
 
-  [data-block='track'][data-share='content'] > [data-slot='tiles'] {
+  [data-block='track'][data-share='content'] > [data-part='tiles'] {
     grid-auto-columns: max-content;
   }
 
-  [data-block='track'][data-axis='column'] > [data-slot='tiles'] {
+  [data-block='track'][data-axis='column'] > [data-part='tiles'] {
     grid-auto-flow: row;
     grid-auto-columns: minmax(0, 1fr);
     overflow: visible;
   }
 
-  [data-block='track'][data-columns] > [data-slot='tiles'] {
+  [data-block='track'][data-columns] > [data-part='tiles'] {
     grid-template-columns: repeat(var(--ts-axis-columns), minmax(0, 1fr));
     grid-auto-flow: row;
     overflow: visible;
   }
 
-  [data-block='track'][data-wrap] > [data-slot='tiles'] {
+  [data-block='track'][data-wrap] > [data-part='tiles'] {
     display: flex;
     flex-wrap: wrap;
     overflow: visible;
   }
 
-  [data-block='track'] > [data-slot='tiles'] > [data-block='box'] {
+  [data-block='track'] > [data-part='tiles'] > [data-block='box'] {
     inline-size: auto;
     min-inline-size: max(var(--ts-own-size), var(--ts-size-target) - var(--ts-fit-seam));
   }
 
-  [data-block='track'] > [data-slot='tiles'] > [data-block='box']::after {
+  [data-block='track'] > [data-part='tiles'] > [data-block='box']::after {
     content: '';
     position: absolute;
     inset-block: calc(var(--ts-fit-inset) * -1);
     inset-inline: calc(var(--ts-fit-seam) / -2);
   }
 
-  [data-block='track'][data-look='none'] > [data-slot='tiles'] > [data-block='box']::after {
+  [data-block='track'][data-look='none'] > [data-part='tiles'] > [data-block='box']::after {
     inset-block: 0;
   }
 
-  [data-block='track'][data-joint] > [data-slot='tiles'] > [data-block='box']:not(:first-of-type) > [data-block='cell'] {
+  [data-block='track'][data-joint] > [data-part='tiles'] > [data-block='box']:not(:first-of-type) > [data-block='cell'] {
     border-start-start-radius: var(--ts-shape-joint);
     border-end-start-radius: var(--ts-shape-joint);
   }
 
-  [data-block='track'][data-joint] > [data-slot='tiles'] > [data-block='box']:not(:last-of-type) > [data-block='cell'] {
+  [data-block='track'][data-joint] > [data-part='tiles'] > [data-block='box']:not(:last-of-type) > [data-block='cell'] {
     border-start-end-radius: var(--ts-shape-joint);
     border-end-end-radius: var(--ts-shape-joint);
   }

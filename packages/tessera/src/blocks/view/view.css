@@ -8,23 +8,31 @@
     min-block-size: 0;
   }
 
-  [data-block='surface'] > [data-slot='content'] > [data-block='group'] > [data-block='view'] {
+  [data-block='surface'] > [data-part='content'] > [data-block='group'] > [data-block='view'] {
     max-inline-size: none;
     margin-inline: calc(var(--ts-fit-pad) * -1);
   }
 
-  [data-block='surface'] > [data-slot='content'] > [data-block='group'] > [data-block='view'] > [data-slot='content'] {
+  [data-block='surface'] > [data-part='content'] > [data-block='group'] > [data-block='view'] > [data-part='content'] {
     padding-inline: var(--ts-fit-pad);
   }
 
-  [data-block='view'] > [data-slot='content'] {
+  [data-block='view'] > [data-part='content'] {
     box-sizing: border-box;
     min-block-size: 0;
     outline: none;
     overscroll-behavior: contain;
   }
 
-  [data-block='view'] > [data-slot='bar'] {
+  [data-block='view'][data-axis='x'] > [data-part='content'] {
+    overscroll-behavior-block: auto;
+  }
+
+  [data-block='view'][data-axis='y'] > [data-part='content'] {
+    overscroll-behavior-inline: auto;
+  }
+
+  [data-block='view'] > [data-part='bar'] {
     display: flex;
     justify-content: center;
     box-sizing: border-box;
@@ -34,27 +42,27 @@
     user-select: none;
   }
 
-  [data-block='view'] > [data-slot='bar'][data-orientation='vertical'] {
+  [data-block='view'] > [data-part='bar'][data-axis='y'] {
     inline-size: calc(var(--ts-size-scroll) + 2 * var(--ts-fit-seam));
   }
 
-  [data-block='view'] > [data-slot='bar'][data-orientation='horizontal'] {
+  [data-block='view'] > [data-part='bar'][data-axis='x'] {
     flex-direction: column;
     block-size: calc(var(--ts-size-scroll) + 2 * var(--ts-fit-seam));
   }
 
-  [data-block='view'] > [data-slot='bar']:is([data-scrolling], [data-hovering]) {
+  [data-block='view'] > [data-part='bar']:is([data-scrolling], [data-hovering]) {
     opacity: 1;
     transition-duration: 0s;
   }
 
-  [data-block='view'] > [data-slot='bar'] > [data-slot='thumb'] {
+  [data-block='view'] > [data-part='bar'] > [data-part='thumb'] {
     flex: 1 1 auto;
     border-radius: var(--ts-size-scroll);
     background-color: var(--ts-state-3);
   }
 
-  [data-block='view'] > [data-slot='bar']:hover > [data-slot='thumb'] {
+  [data-block='view'] > [data-part='bar']:hover > [data-part='thumb'] {
     background-color: var(--ts-state-muted);
   }
 
@@ -63,7 +71,7 @@
     --_reach: var(--ts-fit-side);
   }
 
-  [dir='rtl'] [data-fade] {
+  [data-fade]:dir(rtl) {
     --_way: to left;
   }
 

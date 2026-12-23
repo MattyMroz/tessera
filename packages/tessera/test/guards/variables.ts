@@ -11,13 +11,17 @@ const IN_STYLES = /var\(\s*(--[\w-]+)/g
 const IN_CODE = /var\(\s*(--[\w-]+)|['"`](--ts-[\w-]+)['"`]/g
 const PRIVATE = /^--_/
 const OF_THE_PLACE = /^--ts-(?:place|own)-/
+const STEM = /-$/
 
 export function findUndefinedVariables(sources: readonly Source[], written: ReadonlySet<string>): string[] {
   const styles = sources.filter(({ path }) => STYLES.test(path))
   const own = new Map(styles.map((source) => [source.path, new Set(declaredIn(source))]))
   const known = new Set(styles.filter(({ path }) => IN_PILLARS.test(path)).flatMap(declaredIn))
   const shared = new Set(styles.filter(({ path }) => IN_BLOCKS.test(path)).flatMap(declaredIn))
-  const isKnown = ({ path, name }: Use): boolean => (PRIVATE.test(name) ? IN_BLOCKS.test(path) && shared.has(name) : known.has(name))
+  const isKnown = ({ path, name }: Use): boolean => {
+    if (PRIVATE.test(name)) return IN_BLOCKS.test(path) && shared.has(name)
+    return STEM.test(name) ? [...known].some((one) => one.startsWith(name)) : known.has(name)
+  }
   const nobody = ({ path, name }: Use): string => (!PRIVATE.test(name) ? 'no pillar declares it' : IN_BLOCKS.test(path) ? 'no block declares it' : 'this pillar does not declare it')
   return sources
     .flatMap(usesIn)
@@ -43,7 +47,8 @@ export function findSharedVariables(sources: readonly Source[]): string[] {
 
 function declaredIn(source: Source): string[] {
   const { declarations, preludes } = readSheet(source)
-  return [...declarations.map(({ property }) => property).filter((property) => property.startsWith('--')), ...preludes.flatMap(({ text }) => REGISTERED.exec(text)?.[1] ?? [])]
+  const standing = declarations.filter(({ property, around }) => property.startsWith('--') && !around.some((prelude) => prelude.startsWith('@keyframes')))
+  return [...standing.map(({ property }) => property), ...preludes.flatMap(({ text }) => REGISTERED.exec(text)?.[1] ?? [])]
 }
 
 function usesIn({ path, text }: Source): Use[] {

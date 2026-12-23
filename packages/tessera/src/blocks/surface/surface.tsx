@@ -48,7 +48,7 @@ export function Surface<Tag extends ElementType = 'div'>(props: SurfaceProps<Tag
       data-accent={name}
     >
       {isFilled(media) && <div data-slot="media">{media}</div>}
-      <div data-slot="content" data-place="free" data-ground={GROUNDS[level]}>
+      <div data-part="content" data-place="free" data-ground={GROUNDS[level]}>
         <PlaceScope mode={mode} accent={accent} size={size}>
           <Group axis="column" gap="pad">
             {wrapWords(children)}

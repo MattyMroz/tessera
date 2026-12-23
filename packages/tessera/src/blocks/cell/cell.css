@@ -46,8 +46,7 @@
     max-inline-size: 100%;
   }
 
-
-  [data-block='cell'] > [data-slot='cover'] {
+  [data-block='cell'] > [data-part='cover'] {
     position: absolute;
     inset: 0;
     display: grid;
