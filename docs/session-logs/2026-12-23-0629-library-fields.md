@@ -1,11 +1,11 @@
 ---
 kind: session
 status: in-progress
-updated: 2026-12-23T06:29:04Z
+updated: 2026-12-23T06:43:16Z
 transcript: C:/Users/MattyMroz/.claude/projects/c--Users-MattyMroz-Desktop-PROJECTS-tessera/830dd584-267c-4e2e-827d-0940b9bed8c1.jsonl
 ---
 
-# Punkt wznowienia: budowa nowej Tessery, faza 3, krok 3 (pola) prawie zamknięty
+# Punkt wznowienia: budowa nowej Tessery, faza 3, kroki 1–4 zbudowane, następny krok 5
 
 Zastępuje wszystkie wcześniejsze zapisy, także `2026-12-23-0545-library-patterns.md` i te z `{G}/docs/session-logs/`, które wskazuje hook po kompaktowaniu; czyta się tylko ten.
 
@@ -44,7 +44,9 @@ Kolejność nakazana przez właściciela: specyfikacja → obalanie → plan →
 - `1785535`, `42f0163`, `1fcf740`: dołączone `feat/lint` (do `59573ff`), `feat/contract` (do `b27b13f`), `feat/behavior` (do `84b6367`).
 - `d3c17ab`: `data-part` dla części, które klocek rysuje sam; opisy i pokazy 12 klocków; parzystość linii napisu; okno na pełnych pikselach; `--ts-place-least`.
 - `0aada0d`: Input, Field, Inline edit z demo, opisem i testami; klocek `field`; `ring('edge')`; miejsce `input` w `cell` i `text`.
-- Obrazy: `{G}/tmp/build/fields/{first,states,edit}.png`.
+- `8cff52e`: tekst pola na linii napisu batona w każdej skali (wzór z `ascent` i `descent`), trzy błędy ze `states`, decyzje w `docs/decisions/log.md`, T4, T6 i T16 w planie, Q2 i Q4 w specyfikacji.
+- Następny commit po nim: Checkbox (z CheckboxGroup), Radio (z RadioGroup), Switch na klocku `mark` (`check`, `dash`, `dot`, `frame`), `pill` z wyglądem `knob`, `box` z wyglądem `bare`, `behavior/off-scope.tsx` (`OffScope`, `useOff`), wspólny `components/checkbox/choice.tsx`.
+- Obrazy: `{G}/tmp/build/fields/{first,states,edit,sizes,true-dark}.png`, `{G}/tmp/build/marks/{first,second,film-switch,film-check}.png`. Pomiar liter: `{S}/input-ink.mjs`.
 
 ## Głos użytkownika
 
@@ -69,10 +71,10 @@ Kolejność nakazana przez właściciela: specyfikacja → obalanie → plan →
 ## Stan pracy
 
 - DONE: faza 0; filary; klocki `cell, box (bez height, shape, axis), ring, mark (ikona, spinner), text (bez waiting, language), group, track (bez more), pill (hover, chosen, raised, full), view (bez snap, count), surface (bez bar, corner, joined, cut), message, layer (anchor, center), field`; elementy Button, Text, Heading, Link, Icon, Spinner, Group, Tessera, Toggle group, Card, Alert, Dialog, Input, Field, Inline edit. Lista braków osi stoi w `LATER` w `test/guards/block-axes.test.ts`.
-- PARTIAL, krok 3: obrazy `md` w obu trybach obejrzane i dobre. Do poprawy z oglądania: nieaktywny Inline edit wygląda jak zwykły tekst (ma być `muted`, S6); placeholder w ciemnym trybie Inline edit ma barwny nalot od wygładzania podpikselowego w warstwie `isolation` (sprawdzić na prawdziwych 125 %, `{S}/true-scale.mjs`). Nieobejrzane: `aside` w szerokiej karcie, `sm`, `lg`, `xl`, rogi `lg`, `md`, `sm`, `none`, dotyk, od prawej.
-- NOT STARTED: kroki 4–8 fazy 3 (Checkbox, Radio, Switch; Badge, Avatar, Tag, Kbd, Tooltip; Menu, Select; Slider, Progress; osie bez wzorca), bramka „Oddanie” dla wszystkich wzorców (drugi krytyk, dist, osiem błędów celowych, budżet), fazy 4–7.
+- Kroki 1–4 zbudowane i obejrzane (`md` w obu trybach, pola także w `sm`, `lg`, `xl` i trzech rodzajach rogów, znaki także z żółtym akcentem). Nieobejrzane: dotyk, od prawej, znaki w innych stopniach i rogach, hover i pierścień znaków.
+- NOT STARTED: kroki 5–8 fazy 3 (Badge, Avatar, Tag, Kbd, Tooltip; Menu, Select; Slider, Progress; osie bez wzorca), wymuszone kolory Windows (B10, reguła dla wszystkich klocków naraz), bramka „Oddanie” dla wszystkich wzorców (drugi krytyk, dist, osiem błędów celowych, budżet), fazy 4–7.
 
-## Decyzje podjęte przy budowie (do `docs/decisions/log.md` przy najbliższym commicie dokumentów; poprzednie są w zapisie `2026-12-23-0545-library-patterns.md`, sekcja „Decyzje podjęte przy budowie”)
+## Decyzje podjęte przy budowie (wszystkie do `8cff52e` są już w `docs/decisions/log.md`; niżej skrót, a na końcu decyzje kroku 4 do dopisania)
 
 - `data-slot` ma tylko miejsce z tabeli, a część, którą klocek rysuje dla siebie, `data-part`; elementy dostają je stałą z klocka (`TYPED` z `text`, `LAYER_CONTENT` z `layer`, `ring()`, `fade()`), nigdy nie piszą atrybutu same. Dopisać do T4.
 - Stany w T6 uzupełnione: `aria-busy`, `data-flown`, `data-covered`, `data-flying`, `data-scrolling`, `data-hovering`. Dopisać do T6.
@@ -86,12 +88,11 @@ Kolejność nakazana przez właściciela: specyfikacja → obalanie → plan →
 - Pole nad rzędem: Field obejmuje cały rząd (`Group columns={['fill','hug']}`), a pola obok siebie stoją w siatce; Field nie staje w rzędzie z batonem (`inRow: false`).
 - Kolumna nazw przy `aside` ma stałą szerokość `tile`, więc kontrolki zaczynają się na jednej linii bez wspólnej siatki.
 - Inline edit jest zawsze polem, które wygląda jak tekst wokół; Enter i wyjście zapisują, Escape oddaje. Wielkość bierze z `Text` albo `Heading`, w którym stoi.
-- **Q4 do zmiany:** `--ts-type-grade` (0 → −50 w ciemnym) układa tekst od nowa, więc zmiana trybu na 500 kontrolkach trwa 22–75 ms zamiast 16. P7 zostaje, bo wygląd ciemnego trybu jest ważniejszy; próg w specyfikacji i `test/perf/budgets.ts` podnieść do 50 ms (250 ms przy ×4) z tym powodem.
-- **Q2 do zmiany:** wciśnięcie kontrolki formularza Base UI renderuje raz, bo daje jej fokus; dopisać wyjątek.
+- Krok 4, do dopisania w `log.md`: znak z napisem to `box` z `look="bare"` i `lines="many"` jako `<label>`, a sam znak nosi rolę i fokus; nazwę daje zawsze `aria-labelledby`, bo w Field Base UI podpisuje każdy znak nazwą pola; wyłączenie z grupy i z Field niesie `OffScope`, z którego mają czytać też kontrolki spoza Base UI (Slider, Date field, Dropzone); kciuk Switcha to `Pill look="knob"` między dwoma miejscami; tor Switcha zmienia kolor od razu, bo przy przenikaniu biały kciuk ginął na białym torze; ptaszek odsłania `clip-path`, nie `stroke-dashoffset`.
 
 ## Weryfikacja
 
-- `bun run typecheck` -> 0; `bunx eslint src test` -> 0; `bunx vitest run` -> 408 z 409 (jeden test lintera z typami przekroczył 5 s przy zajętej maszynie: podnieść mu limit czasu).
+- `bun run typecheck` -> 0; `bunx eslint src test` -> 0; `bunx vitest run` -> 412 passed; `bunx playwright test src/components` -> 74 passed (Chromium i WebKit), po znakach.
 - `bun run build` (paczka i `next build`) -> 0, przed polami.
 - Playwright: `src/components/{input,field,inline-edit,link}` -> 26 passed (Chromium i WebKit). Pełny przebieg przed poprawkami: 323 passed, 65 failed, z czego prawdziwe błędy naprawione, a reszta to stare założenia testu `fit` (poprawia `ab96…`).
 - Nie uruchomiono: przebieg na `HARNESS_FROM=dist` z powierzchniami i polami, `next build` po polach, Firefox, prawdziwy dotyk, `bun run perf` po polach.
@@ -112,7 +113,6 @@ Kolejność nakazana przez właściciela: specyfikacja → obalanie → plan →
 
 ## Następny krok
 
-1. Dokończyć krok 3: nieaktywny Inline edit w `muted`, próba placeholdera na prawdziwych 125 %, arkusz rozmiarów i rogów pól oraz `aside` w szerokiej karcie, limit czasu testu lintera; commit.
-2. Dopisać decyzje z tej listy i z poprzedniego zapisu do `docs/decisions/log.md`, T4, T6 i T16 w planie, Q2 i Q4 w specyfikacji i `test/perf/budgets.ts`; commit.
-3. Krok 4: znaki w `mark` (`check`, `dash`, `dot`, `frame` square, circle, capsule) i Checkbox (z Radio i Switch); potem kroki 5–8 według planu.
-4. Po raporcie `ab96…`: dołączyć testy przekrojowe, puścić całość, naprawić prawdziwe błędy.
+1. Krok 5: `box` z `height` (inner, line), `shape` (label, key) i `axis`; klocki `media` i `swap`; Badge, Tag, Kbd, Avatar, Tooltip (lot okienka według D6, ucięte napisy T14 z `behavior/cut-text` od `ac7f…`). Wzory: `sed -n '/### Badge/,/### Status dot/p'`, `### Kbd`, `### Tooltip`, `### Avatar` w `docs/research/patterns.md`.
+2. Kroki 6–8 według planu, potem pilot Listbox i paczki.
+3. Po raporcie `ab96…`: dołączyć testy przekrojowe, puścić całość, naprawić prawdziwe błędy.

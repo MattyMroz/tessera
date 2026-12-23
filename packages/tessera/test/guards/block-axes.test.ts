@@ -14,13 +14,15 @@ const OWN_ACCENT = 'custom'
 const LATER = [
   ...['waiting', 'language'].map((thing) => `text.${thing}`),
   ...['height', 'shape', 'axis'].map((thing) => `box.${thing}`),
-  ...['look=check', 'look=dash', 'look=dot', 'look=number', 'frame', 'share', 'paint'].map((thing) => `mark.${thing}`),
+  ...['look=number', 'share', 'paint'].map((thing) => `mark.${thing}`),
   ...['bar', 'corner', 'joined', 'cut'].map((thing) => `surface.${thing}`),
   ...['snap', 'count'].map((thing) => `view.${thing}`),
   ...['place=side', 'place=corner', 'place=sticky', 'side', 'align', 'stack'].map((thing) => `layer.${thing}`),
   ...['range', 'look=folder', 'look=line'].map((thing) => `pill.${thing}`),
   'track.more',
 ]
+
+const DRAWN_BY_THE_BLOCK = ['mark.look']
 
 const SIGN_TABLE = [
   '# Klocki',
@@ -63,7 +65,8 @@ test('the table, the type and the stylesheet of every built block agree', () => 
     const type = types.get(block.name)
     return type && styles ? compare(block, type, styles, LATER) : []
   })
-  expect(problems).toEqual([])
+  const isDrawn = (problem: string): boolean => DRAWN_BY_THE_BLOCK.some((axis) => problem.startsWith(`${axis}: no rule for`))
+  expect(problems.filter((problem) => !isDrawn(problem))).toEqual([])
 })
 
 test('a block that asks for the look of a thing inside names an axis and a value from the table', () => {

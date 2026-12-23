@@ -16,8 +16,9 @@ test.each(Object.entries<Budget>(BUDGETS).filter(([, { limit }]) => limit > 1))(
 })
 
 test('a number over its limit is a breach and a number at its limit is not', () => {
-  const [breach, ...others] = findBreaches('load', { modeChange: 16.1, sizeChange: 32, hoverCommits: 0 }, {})
-  expect(breach).toEqual({ subject: 'load', name: 'modeChange', value: 16.1, limit: 16 })
+  const { limit } = BUDGETS.modeChange
+  const [breach, ...others] = findBreaches('load', { modeChange: limit + 0.1, sizeChange: BUDGETS.sizeChange.limit, hoverCommits: 0 }, {})
+  expect(breach).toEqual({ subject: 'load', name: 'modeChange', value: limit + 0.1, limit })
   expect(others).toEqual([])
 })
 

@@ -34,8 +34,13 @@
     --ts-place-chosen-edge: var(--ts-depth-tile-shadow);
   }
 
-  [data-block='pill'][data-look='raised'] {
+  [data-block='pill']:is([data-look='raised'], [data-look='knob']) {
     filter: var(--ts-depth-tile-drop);
+  }
+
+  [data-block='pill'][data-look='knob'] [data-part] {
+    border-radius: var(--ts-size-thumb);
+    corner-shape: round;
   }
 
   [data-block='pill'][data-look='full'],

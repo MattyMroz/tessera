@@ -6,7 +6,7 @@ import { flag, isFilled, type PolymorphicProps } from '../cell/native'
 import { Mark } from '../mark/mark'
 import { ring } from '../ring/ring'
 
-export const BOX_LOOKS = ['solid', 'soft', 'raised', 'ghost', 'field'] as const
+export const BOX_LOOKS = ['solid', 'soft', 'raised', 'ghost', 'field', 'bare'] as const
 export const BOX_HEIGHTS = ['cell', 'inner', 'line', 'tall'] as const
 export const BOX_SHAPES = ['cell', 'label', 'key'] as const
 
