@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 import { flag } from '../cell/native'
 import { Pill } from '../pill/pill'
 
-export const MARK_LOOKS = ['check', 'dash', 'dot', 'icon', 'spinner'] as const
+export const MARK_LOOKS = ['check', 'dash', 'dot', 'icon', 'number', 'spinner'] as const
 
 export type MarkLook = (typeof MARK_LOOKS)[number]
 

@@ -1,55 +1,43 @@
 'use client'
 
-import { Progress as BaseProgress } from '@base-ui/react/progress'
-import { toShare } from '../../behavior/range'
 import { Bar } from '../../blocks/bar/bar'
-import { BARE, type NativeProps } from '../../blocks/cell/native'
+import type { NativeProps } from '../../blocks/cell/native'
 import { Field, type FieldProps } from '../../blocks/field/field'
 import { Text } from '../../blocks/text/text'
+import { ProgressRoot, type ProgressOwn } from './progress-root'
 
 export const PROGRESS_VARIANTS = ['parts', 'line'] as const
 
-type ProgressOwn = Pick<FieldProps, 'aside'> & {
-  readonly label: string
-  readonly value: number | null
-  readonly min?: number | undefined
-  readonly max?: number | undefined
+type ProgressLook = Pick<FieldProps, 'aside'> & {
   readonly variant?: (typeof PROGRESS_VARIANTS)[number] | undefined
   readonly bare?: boolean | undefined
-  readonly format?: ((value: number) => string) | undefined
-  readonly children?: undefined
 }
 
-export type ProgressProps = NativeProps<'div', ProgressOwn>
+export type ProgressProps = NativeProps<'div', ProgressOwn & ProgressLook>
 
 const PARTS = 10
 
-export function Progress({ label, value, min, max, variant, bare, aside, format, ...rest }: ProgressProps) {
-  const range = { min: min ?? 0, max: max ?? 100 }
-  const share = value === null ? 0 : toShare(value, range)
-  const words = value === null ? undefined : (format?.(value) ?? `${Math.round(share * 100)}%`)
+export function Progress({ variant, bare, aside, ...rest }: ProgressProps) {
+  const { label, value } = rest
   const parts = variant === 'line' || value === null ? undefined : PARTS
-  const number = (
-    <Text quiet numeric>
-      {words}
-    </Text>
-  )
   return (
-    <BaseProgress.Root
+    <ProgressRoot
       {...rest}
-      {...BARE}
-      {...range}
-      value={value}
-      aria-label={label}
-      getAriaValueText={() => words ?? label}
-      render={
+      draw={({ share, words }) => (
         <Field
           aside={aside}
           label={!bare && <Text kind="label">{label}</Text>}
-          value={!bare && words !== undefined && number}
+          value={
+            !bare &&
+            words !== undefined && (
+              <Text quiet numeric>
+                {words}
+              </Text>
+            )
+          }
           control={<Bar look="rail" to={share} parts={parts} unknown={value === null} />}
         />
-      }
+      )}
     />
   )
 }
