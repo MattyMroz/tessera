@@ -1,14 +1,9 @@
 @layer tessera.blocks {
   [data-block='bar'] {
-    --_way: 1;
     position: relative;
     box-sizing: border-box;
     inline-size: 100%;
     min-inline-size: 0;
-  }
-
-  [dir='rtl'] [data-block='bar'] {
-    --_way: -1;
   }
 
   [data-block='bar'][data-look='rail'] {
@@ -49,7 +44,7 @@
     margin-inline-start: calc(var(--ts-axis-from) * -1 * (100% + var(--ts-fit-seam)));
     border-radius: inherit;
     background-color: var(--ts-color-accent);
-    translate: round((var(--ts-axis-to, 0) - 1) * var(--_way) * (100% + var(--ts-size-pixel)), var(--ts-size-pixel)) 0;
+    translate: round((var(--ts-axis-to, 0) - 1) * var(--ts-layout-way) * (100% + var(--ts-size-pixel)), var(--ts-size-pixel)) 0;
     transition: translate var(--ts-motion-move) var(--ts-motion-spring);
   }
 
@@ -90,7 +85,7 @@
     block-size: 100%;
     border-radius: calc(var(--ts-place-corner) * var(--ts-shape-curve));
     corner-shape: var(--ts-shape-form);
-    translate: round(var(--ts-axis-from, 0) * var(--_way) * (100% - var(--ts-place-size)), var(--ts-size-pixel)) 0;
+    translate: round(var(--ts-axis-from, 0) * var(--ts-layout-way) * (100% - var(--ts-place-size)), var(--ts-size-pixel)) 0;
     transition: translate var(--ts-motion-move) var(--ts-motion-spring);
     overflow: clip;
   }
@@ -103,7 +98,7 @@
     corner-shape: inherit;
     background-color: var(--ts-depth-tile);
     box-shadow: var(--ts-depth-tile-light);
-    translate: round((1 - var(--ts-axis-to, 0) + var(--ts-axis-from, 0)) * var(--_way) * (var(--ts-place-size) - 100%), var(--ts-size-pixel)) 0;
+    translate: round((1 - var(--ts-axis-to, 0) + var(--ts-axis-from, 0)) * var(--ts-layout-way) * (var(--ts-place-size) - 100%), var(--ts-size-pixel)) 0;
     transition: translate var(--ts-motion-move) var(--ts-motion-spring);
   }
 
@@ -184,11 +179,11 @@
 
   @keyframes tessera-pass {
     from {
-      translate: calc(var(--_way) * -100%) 0;
+      translate: calc(var(--ts-layout-way) * -100%) 0;
     }
 
     to {
-      translate: calc(var(--_way) * 100% * 2) 0;
+      translate: calc(var(--ts-layout-way) * 100% * 2) 0;
     }
   }
 }

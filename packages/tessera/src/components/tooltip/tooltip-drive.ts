@@ -1,3 +1,4 @@
+import { isRightToLeft } from '../../behavior/direction'
 import { readPillar } from '../../behavior/pillar'
 import type { Pace } from '../../behavior/sliding/flight'
 import { createRide, type Ride } from '../../behavior/sliding/ride'
@@ -59,5 +60,9 @@ export function readRidePace(anchor: Element): Pace {
 
 export function readAnchorPlace(anchor: Element): Place {
   const read = (axis: string): string | null | undefined => anchor.closest(`[data-${axis}]`)?.getAttribute(`data-${axis}`)
-  return { mode: CHOICES.mode.find((mode) => mode === read('mode')), size: CHOICES.size.find((size) => size === read('size')) }
+  return {
+    mode: CHOICES.mode.find((mode) => mode === read('mode')),
+    size: CHOICES.size.find((size) => size === read('size')),
+    dir: isRightToLeft(anchor) ? 'rtl' : 'ltr',
+  }
 }

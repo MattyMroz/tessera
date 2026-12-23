@@ -20,7 +20,7 @@ type LayerOwn = {
 export type LayerProps = LayerOwn & Omit<ComponentPropsWithRef<'div'>, keyof LayerOwn>
 
 export function Layer({ place, side, scrim, children, ...rest }: LayerProps) {
-  const { mode, accent, size } = usePlace()
+  const { mode, accent, size, dir } = usePlace()
   const { name, own } = writeAccent(accent)
   const Root: ElementType = 'div'
   return (
@@ -28,6 +28,7 @@ export function Layer({ place, side, scrim, children, ...rest }: LayerProps) {
       {...rest}
       {...writeAxes(rest, { accent: own })}
       {...(side && { 'data-side': side })}
+      dir={rest.dir ?? dir}
       data-block="layer"
       data-place={place}
       data-scrim={flag(scrim)}

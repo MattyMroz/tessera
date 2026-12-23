@@ -1,6 +1,6 @@
 'use client'
 
-import type { ElementType, ReactNode } from 'react'
+import type { ElementType, HTMLAttributes, ReactNode } from 'react'
 import { writeAccent, type Accent } from '../../theme/accent'
 import { PlaceScope } from '../../theme/place'
 import { flag, writeAxes, type PolymorphicProps } from '../cell/native'
@@ -11,7 +11,7 @@ export const GROUP_ALIGNS = ['start', 'center', 'end', 'stretch'] as const
 export const THRESHOLDS = ['side', 'medium', 'wide'] as const
 export const SIZES = ['sm', 'md', 'lg', 'xl'] as const
 
-type GroupOwn = {
+type GroupOwn = Pick<HTMLAttributes<HTMLElement>, 'dir'> & {
   readonly axis?: 'row' | 'column' | undefined
   readonly gap?: (typeof GROUP_GAPS)[number] | undefined
   readonly columns?: Columns | undefined
@@ -27,7 +27,7 @@ type GroupOwn = {
 export type GroupProps<Tag extends ElementType = 'div'> = PolymorphicProps<Tag, GroupOwn>
 
 export function Group<Tag extends ElementType = 'div'>(props: GroupProps<Tag>) {
-  const { as, axis, gap, columns, span, align, spread, below, size, accent, children, ...rest } = props
+  const { as, axis, gap, columns, span, align, spread, below, size, accent, dir, children, ...rest } = props
   const Root: ElementType = as ?? 'div'
   const direction = axis ?? 'row'
   const { name, own } = writeAccent(accent)
@@ -35,6 +35,7 @@ export function Group<Tag extends ElementType = 'div'>(props: GroupProps<Tag>) {
     <Root
       {...rest}
       {...writeAxes(rest, { columns: columns && writeColumns(columns), span, accent: own })}
+      dir={dir}
       data-block="group"
       data-axis={direction}
       data-gap={gap ?? (direction === 'row' ? 'near' : 'stack')}
@@ -46,7 +47,7 @@ export function Group<Tag extends ElementType = 'div'>(props: GroupProps<Tag>) {
       data-size={size}
       data-accent={name}
     >
-      <PlaceScope size={size} accent={accent}>
+      <PlaceScope size={size} accent={accent} dir={dir}>
         {children}
       </PlaceScope>
     </Root>

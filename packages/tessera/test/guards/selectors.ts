@@ -16,7 +16,9 @@ const PART = 'data-part'
 const PLACE = 'data-place'
 const RING = 'data-ring'
 
-export const MECHANISM: ReadonlySet<string> = new Set(['data-block', SLOT, PART, PLACE, 'data-ground', RING, 'data-fade', 'data-press', 'dir', 'hidden'])
+export const MECHANISM: ReadonlySet<string> = new Set(['data-block', SLOT, PART, PLACE, 'data-ground', RING, 'data-fade', 'data-press', 'hidden'])
+
+export const DIRECTION = 'dir'
 
 export const CONTENTS: ReadonlySet<string> = new Set(['data-start', 'data-finish', 'data-square', 'data-typed', 'data-described', 'data-labelled'])
 

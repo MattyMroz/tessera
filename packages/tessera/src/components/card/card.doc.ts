@@ -17,6 +17,7 @@ export const doc: ElementDoc = {
       mode: 'Light or dark for this card alone, together with everything inside.',
       accent: 'The accent of everything inside.',
       size: 'The step of every control inside.',
+      dir: 'The way this card reads, ltr or rtl, when the page reads the other way.',
       children: 'The content.',
     },
   },

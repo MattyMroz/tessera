@@ -1,3 +1,5 @@
+import { isRightToLeft } from '../direction'
+
 export type RowSizes = { readonly room: number; readonly all: number; readonly more: number; readonly things: readonly number[] }
 
 export type WidthWatch = { readonly restart: () => void; readonly stop: () => void }
@@ -11,7 +13,7 @@ export function measureRow(row: HTMLElement, more: HTMLElement, things: readonly
   const fitRow = overrideStyle(row, NATURAL)
   const putMoreBack = overrideStyle(more, OUT_OF_ROW)
   const all = measureWidth(row)
-  const spans = measureSpans(things, getComputedStyle(row).direction === 'rtl')
+  const spans = measureSpans(things, isRightToLeft(row))
   putMoreBack()
   const withMore = measureWidth(row)
   fitRow()

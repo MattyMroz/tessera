@@ -1,3 +1,4 @@
+import { isRightToLeft } from '../direction'
 import { readPillar } from '../pillar'
 import { fromShare, toShare, type Range } from '../range'
 import { holdShare, moveGrip, placeOfLine, pullBeyond, shareUnder, stepBehind, type Way } from './way'
@@ -28,7 +29,7 @@ const WINDOW = "[data-part='window']"
 export function readWay(bar: HTMLElement): Way | undefined {
   const room = bar.querySelector(WINDOW)?.getBoundingClientRect()
   if (!room || room.width <= room.height) return undefined
-  const isMirrored = getComputedStyle(bar).direction === 'rtl'
+  const isMirrored = isRightToLeft(bar)
   const lines = [...bar.querySelectorAll(LINE)].map((line) => {
     const { left, width } = line.getBoundingClientRect()
     const place = line.parentElement?.getBoundingClientRect() ?? room

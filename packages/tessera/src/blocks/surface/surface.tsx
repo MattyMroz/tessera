@@ -1,6 +1,6 @@
 'use client'
 
-import type { ElementType, ReactNode } from 'react'
+import type { ElementType, HTMLAttributes, ReactNode } from 'react'
 import { writeAccent, type Accent } from '../../theme/accent'
 import type { Choices } from '../../theme/choices'
 import { PlaceScope } from '../../theme/place'
@@ -12,7 +12,7 @@ export const SURFACE_LEVELS = ['flat', 'canvas', 'card', 'popup', 'window'] as c
 export const SURFACE_INSETS = ['pad', 'inset', 'none'] as const
 export const SURFACE_WIDTHS = ['rail', 'tile', 'input', 'side', 'narrow', 'medium', 'wide', 'page', 'text'] as const
 
-type SurfaceOwn = {
+type SurfaceOwn = Pick<HTMLAttributes<HTMLElement>, 'dir'> & {
   readonly level: (typeof SURFACE_LEVELS)[number]
   readonly tone?: 'danger' | undefined
   readonly inset?: (typeof SURFACE_INSETS)[number] | undefined
@@ -30,13 +30,14 @@ export type SurfaceProps<Tag extends ElementType = 'div'> = PolymorphicProps<Tag
 const GROUNDS = { flat: 'fill', canvas: 'canvas', card: 'card', popup: 'popup', window: 'window' } as const
 
 export function Surface<Tag extends ElementType = 'div'>(props: SurfaceProps<Tag>) {
-  const { as, level, tone, inset, width, edge, size, mode, accent, media, children, ...rest } = props
+  const { as, level, tone, inset, width, edge, size, mode, accent, dir, media, children, ...rest } = props
   const Root: ElementType = as ?? 'div'
   const { name, own } = writeAccent(accent)
   return (
     <Root
       {...rest}
       {...writeAxes(rest, { width: width && `var(--ts-layout-${width})`, accent: own })}
+      dir={dir}
       data-block="surface"
       data-level={level}
       data-tone={tone}
@@ -49,7 +50,7 @@ export function Surface<Tag extends ElementType = 'div'>(props: SurfaceProps<Tag
     >
       {isFilled(media) && <div data-slot="media">{media}</div>}
       <div data-part="content" data-place="free" data-ground={GROUNDS[level]}>
-        <PlaceScope mode={mode} accent={accent} size={size}>
+        <PlaceScope mode={mode} accent={accent} size={size} dir={dir}>
           <Group axis="column" gap="pad">
             {wrapWords(children)}
           </Group>

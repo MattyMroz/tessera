@@ -1,6 +1,7 @@
 'use client'
 
 import type { KeyboardEvent, Ref } from 'react'
+import { isRightToLeft } from '../../behavior/direction'
 import { toShare } from '../../behavior/range'
 import type { Held } from '../../behavior/slide/hold-grip'
 import { moveGrip, valueByKey } from '../../behavior/slide/way'
@@ -27,7 +28,7 @@ export function SliderTrack({ ref, label, names, limits, values, words, isOff, h
   const track = { ref, look: 'well', dots: dots ? listStops(limits) : undefined, 'data-held': flag(held !== undefined), 'aria-disabled': off } as const
 
   const answerKey = (event: KeyboardEvent<HTMLElement>, grip: number): void => {
-    const isMirrored = getComputedStyle(event.currentTarget).direction === 'rtl'
+    const isMirrored = isRightToLeft(event.currentTarget)
     const next = isOff ? undefined : valueByKey(event.key, isMirrored, event.shiftKey, values[grip] ?? limits.min, limits)
     if (next === undefined) return
     event.preventDefault()

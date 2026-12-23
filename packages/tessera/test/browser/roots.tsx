@@ -1,5 +1,7 @@
 import { Button } from '@mattymroz/tessera/button'
+import { Card } from '@mattymroz/tessera/card'
 import { Group } from '@mattymroz/tessera/group'
+import { Input } from '@mattymroz/tessera/input'
 import { Link } from '@mattymroz/tessera/link'
 import { Menu, MenuItem } from '@mattymroz/tessera/menu'
 import { Tessera } from '@mattymroz/tessera/tessera'
@@ -38,5 +40,21 @@ export function Routed() {
         </Group>
       </Tessera>
     </GoContext>
+  )
+}
+
+export function Repainted() {
+  const [isOwn, paint] = useState(false)
+  const look = isOwn ? ({ accent: 'blue', size: 'lg', dir: 'rtl' } as const) : {}
+  return (
+    <Group axis="column">
+      <Button onClick={() => paint(!isOwn)}>Repaint</Button>
+      <Card {...look} mode={isOwn ? 'dark' : undefined}>
+        <Input label="In a card" />
+      </Card>
+      <Group {...look}>
+        <Input label="In a group" />
+      </Group>
+    </Group>
   )
 }

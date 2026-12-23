@@ -98,15 +98,7 @@
   [data-block='media'][data-cut] > [data-part='window'] {
     --_reach: calc(var(--ts-size-dot) / 2 + var(--ts-fit-seam));
     mask-image: radial-gradient(
-      circle at calc(100% - var(--ts-size-dot) / 2) calc(100% - var(--ts-size-dot) / 2),
-      transparent var(--_reach),
-      currentcolor calc(var(--_reach) + var(--ts-size-pixel) / 2)
-    );
-  }
-
-  [dir='rtl'] [data-block='media'][data-cut] > [data-part='window'] {
-    mask-image: radial-gradient(
-      circle at calc(var(--ts-size-dot) / 2) calc(100% - var(--ts-size-dot) / 2),
+      circle at calc(50% + var(--ts-layout-way) * (50% - var(--ts-size-dot) / 2)) calc(100% - var(--ts-size-dot) / 2),
       transparent var(--_reach),
       currentcolor calc(var(--_reach) + var(--ts-size-pixel) / 2)
     );
@@ -116,12 +108,8 @@
     --_reach: calc(var(--ts-own-size) / 2 + var(--ts-fit-seam));
     --_next: calc(var(--ts-own-size) + var(--ts-own-size) / 2 - var(--ts-fit-near) + var(--ts-fit-seam));
     margin-inline-end: calc(var(--ts-fit-near) * -1);
-    mask-image: radial-gradient(circle at var(--_next) 50%, transparent var(--_reach), currentcolor calc(var(--_reach) + var(--ts-size-pixel) / 2));
-  }
-
-  [dir='rtl'] [data-block='media'][data-pile]:not(:last-child) {
     mask-image: radial-gradient(
-      circle at calc(100% - var(--_next)) 50%,
+      circle at calc(50% + var(--ts-layout-way) * (var(--_next) - 50%)) 50%,
       transparent var(--_reach),
       currentcolor calc(var(--_reach) + var(--ts-size-pixel) / 2)
     );

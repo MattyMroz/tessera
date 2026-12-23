@@ -1,3 +1,4 @@
+import { isRightToLeft } from '../../behavior/direction'
 import { readPillar } from '../../behavior/pillar'
 
 export type SelectDrive = {
@@ -53,7 +54,7 @@ export function createSelectDrive(): SelectDrive {
     readAcross() {
       const words = measure(CHOSEN) ?? measure(ANY)
       if (!words) return 0
-      const isMirrored = value ? getComputedStyle(value).direction === 'rtl' : false
+      const isMirrored = value !== null && isRightToLeft(value)
       const [start, sign] = isMirrored ? (['right', -1] as const) : (['left', 1] as const)
       return (words.value[start] - words.field[start] - (words.row[start] - words.list[start])) * sign
     },

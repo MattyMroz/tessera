@@ -35,4 +35,15 @@
     --ts-layout-seen: 3;
     --ts-layout-shrink: 5%;
   }
+
+  :root,
+  [dir='ltr'] {
+    --ts-layout-way: 1;
+    --ts-layout-ahead: 90deg;
+  }
+
+  [dir='rtl'] {
+    --ts-layout-way: -1;
+    --ts-layout-ahead: -90deg;
+  }
 }

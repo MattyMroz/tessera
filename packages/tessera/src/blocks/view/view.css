@@ -71,12 +71,8 @@
   }
 
   [data-fade] {
-    --_way: to right;
+    --_way: var(--ts-layout-ahead);
     --_reach: var(--ts-fit-side);
-  }
-
-  [dir='rtl'] [data-fade] {
-    --_way: to left;
   }
 
   [data-fade='y'] {

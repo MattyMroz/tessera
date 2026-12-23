@@ -1,6 +1,7 @@
 'use client'
 
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from 'react'
+import { isRightToLeft } from '../direction'
 import { readPillar } from '../pillar'
 import { followSubmenus } from './follow-submenus'
 import { createSubmenus, type Submenus } from './submenus'
@@ -40,7 +41,7 @@ export function useSubmenu(): Submenu {
       else if (!LED_BY_THE_POINTER.has(reason)) submenus.close(trigger)
     },
     stepBack(event) {
-      const back = getComputedStyle(event.currentTarget).direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft'
+      const back = isRightToLeft(event.currentTarget) ? 'ArrowRight' : 'ArrowLeft'
       if (event.key !== back || !isOpen) return
       event.preventDefault()
       event.stopPropagation()

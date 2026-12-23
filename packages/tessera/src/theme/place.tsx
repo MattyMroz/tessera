@@ -1,14 +1,22 @@
 'use client'
 
+import { DirectionProvider } from '@base-ui/react/direction-provider'
 import { createContext, useContext, type ReactNode } from 'react'
 import type { Accent } from './accent'
 import type { Choices } from './choices'
+
+export const DIRECTIONS = ['ltr', 'rtl'] as const
+
+export type Direction = (typeof DIRECTIONS)[number]
 
 export type Place = {
   readonly mode?: Choices['mode']
   readonly accent?: Accent | undefined
   readonly size?: Choices['size']
+  readonly dir?: Direction | undefined
 }
+
+type PlaceScopeProps = Omit<Place, 'dir'> & { readonly dir?: string | undefined; readonly children: ReactNode }
 
 const WHOLE_PAGE: Place = {}
 
@@ -18,8 +26,17 @@ export function usePlace(): Place {
   return useContext(PlaceContext)
 }
 
-export function PlaceScope({ mode, accent, size, children }: Place & { readonly children: ReactNode }) {
+export function PlaceScope({ mode, accent, size, dir, children }: PlaceScopeProps) {
   const around = usePlace()
-  if (mode === undefined && accent === undefined && size === undefined) return children
-  return <PlaceContext value={{ mode: mode ?? around.mode, accent: accent ?? around.accent, size: size ?? around.size }}>{children}</PlaceContext>
+  const place = {
+    mode: mode ?? around.mode,
+    accent: accent ?? around.accent,
+    size: size ?? around.size,
+    dir: DIRECTIONS.find((direction) => direction === dir) ?? around.dir,
+  }
+  return (
+    <DirectionProvider direction={place.dir ?? 'ltr'}>
+      <PlaceContext value={place}>{children}</PlaceContext>
+    </DirectionProvider>
+  )
 }

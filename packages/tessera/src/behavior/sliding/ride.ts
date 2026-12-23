@@ -1,3 +1,4 @@
+import { isRightToLeft } from '../direction'
 import { drawFrames, measureSpare, planFlight, restOn, type Flight, type Pace, type Sides } from './flight'
 import { dropRun, readElapsed, startNow } from './runs'
 
@@ -28,8 +29,7 @@ export function createRide({ thing, frame, fill }: RidePieces): Ride {
     thing.style.removeProperty(REACH)
   }
   const fly = (next: Flight): void => {
-    const mirrored = getComputedStyle(thing).direction === 'rtl'
-    const frames = drawFrames(next, mirrored)
+    const frames = drawFrames(next, isRightToLeft(thing))
     const timing: KeyframeAnimationOptions = { duration: next.duration, easing: 'linear' }
     thing.style.setProperty(REACH, `${measureSpare(next) + next.to.height}px`)
     thing.setAttribute(FLYING, '')

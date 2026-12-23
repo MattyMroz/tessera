@@ -1,3 +1,4 @@
+import { isRightToLeft } from '../direction'
 import { createAim } from './aim'
 import { createCoverMarks } from './cover'
 import { planFlight, restOn, type Box, type Flight, type Pace } from './flight'
@@ -46,7 +47,7 @@ export function createTrip(host: HTMLElement, pieces: Pieces, { follows, marksCo
       aim.claim(to)
       copyTone(to, pieces.pill)
       const pace = readPace()
-      const mirrored = isMirrored(host)
+      const mirrored = isRightToLeft(host)
       const ride = planRide(host, from, to, seen, pace)
       if (!ride || (ride.flight.duration === 0 && (seen?.strength ?? FULL) === FULL)) return stop()
       aim.hold(ride.place)
@@ -56,7 +57,7 @@ export function createTrip(host: HTMLElement, pieces: Pieces, { follows, marksCo
     },
     leave(from) {
       const pace = readPace()
-      const mirrored = isMirrored(host)
+      const mirrored = isRightToLeft(host)
       const place = from?.isConnected && !rider.look() ? measurePlace(host, from) : undefined
       if (follows === 'chosen' || pace.out <= 0 || !from?.isConnected || (place && !isDrawn(place))) return stop()
       land()
@@ -82,8 +83,4 @@ function copyTone(thing: Element, pill: HTMLElement): void {
   const tone = thing.getAttribute(TONE)
   if (tone === null) pill.removeAttribute(TONE)
   else pill.setAttribute(TONE, tone)
-}
-
-function isMirrored(host: HTMLElement): boolean {
-  return getComputedStyle(host).direction === 'rtl'
 }

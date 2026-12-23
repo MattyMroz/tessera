@@ -1,6 +1,8 @@
 import { Button } from '@mattymroz/tessera/button'
 import { Group } from '@mattymroz/tessera/group'
+import { Slider } from '@mattymroz/tessera/slider'
 import { Text } from '@mattymroz/tessera/text'
+import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
 
 export function Preview() {
   return (
@@ -38,6 +40,19 @@ export function Grid() {
       <Button variant="soft">Page 2</Button>
       <Button variant="soft">Page 3</Button>
       <Button variant="soft">Page 4</Button>
+    </Group>
+  )
+}
+
+export function FromTheRight() {
+  return (
+    <Group axis="column" dir="rtl">
+      <ToggleGroup label="Pages" defaultValue="first">
+        <ToggleGroupItem value="first">First</ToggleGroupItem>
+        <ToggleGroupItem value="second">Second</ToggleGroupItem>
+        <ToggleGroupItem value="third">Third</ToggleGroupItem>
+      </ToggleGroup>
+      <Slider label="Brightness" defaultValue={62} />
     </Group>
   )
 }

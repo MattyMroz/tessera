@@ -29,15 +29,16 @@ function measureBars(bars: readonly Element[]): Bar[] {
     const [well, shown, whole, mark] = [bar, frame, tile, line].map((part) => part.getBoundingClientRect())
     if (!well || !shown || !whole || !mark) return []
     const [left, right] = [Math.max(shown.left, whole.left), Math.min(shown.right, whole.right)]
+    const [before, after] = getComputedStyle(bar).direction === 'rtl' ? [well.right - right, mark.left - left] : [left - well.left, right - mark.right]
     const isAlone = bar.querySelector("[data-slot='gripStart']") === null
     const square = readInside('--ts-place-size')
     return [
       { what: 'the height', given: well.height, wanted: read('--ts-own-size') },
       { what: 'the space over the tile', given: whole.top - well.top, wanted: read('--ts-fit-inset') },
       { what: 'the space under the tile', given: well.bottom - whole.bottom, wanted: read('--ts-fit-inset') },
-      { what: 'the space before the tile', given: isAlone ? left - well.left : read('--ts-fit-inset'), wanted: read('--ts-fit-inset') },
+      { what: 'the space before the tile', given: isAlone ? before : read('--ts-fit-inset'), wanted: read('--ts-fit-inset') },
       { what: 'the shortest tile', given: right - left > square - LOST_IN_WIDTH ? square : right - left, wanted: square },
-      { what: 'the space between the line and the end of the tile', given: right - mark.right, wanted: read('--ts-fit-near') },
+      { what: 'the space between the line and the end of the tile', given: after, wanted: read('--ts-fit-near') },
       { what: 'the width of the line', given: mark.width, wanted: read('--ts-fit-seam') },
       { what: 'the height of the line', given: mark.height, wanted: read('--ts-size-icon') },
       { what: 'the middle of the line', given: (mark.top + mark.bottom) / 2, wanted: (well.top + well.bottom) / 2 },

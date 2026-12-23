@@ -1,4 +1,5 @@
 import type { MouseEvent } from 'react'
+import { isRightToLeft } from './direction'
 
 type Press = Pick<MouseEvent<HTMLElement>, 'button' | 'clientX' | 'currentTarget' | 'preventDefault' | 'target'>
 
@@ -13,7 +14,7 @@ export function focusTyped(press: Press): void {
   typed.focus()
   if (typed.selectionStart === null) return
   const { left, width } = typed.getBoundingClientRect()
-  const isOnStart = press.clientX < left + width / 2 === (getComputedStyle(typed).direction === 'ltr')
+  const isOnStart = press.clientX < left + width / 2 !== isRightToLeft(typed)
   const at = isOnStart ? 0 : typed.value.length
   typed.setSelectionRange(at, at)
 }
