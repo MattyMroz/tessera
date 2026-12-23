@@ -13,6 +13,7 @@ export const doc: ElementDoc = {
       size: 'The step that every control starts from.',
       motion: 'Turns every movement on or off. A system that asks for less motion wins.',
       platform: 'An app keeps the arrow over its controls, a site shows the hand.',
+      toastLabel: 'The name of the place where toasts stand, for screen readers.',
       children: 'The whole app.',
     },
   },

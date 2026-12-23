@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "files": ["dist"],
+  "bin": {
+    "tessera-mcp": "./dist/mcp/serve.js"
+  },
   "sideEffects": ["**/*.css"],
   "exports": {
     "./*": {
