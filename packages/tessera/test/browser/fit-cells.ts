@@ -3,7 +3,7 @@ import { compareLengths, round, type Finding } from './findings'
 
 type Part = { readonly slot: string; readonly left: number; readonly right: number }
 
-type Numbers = Readonly<Record<'size' | 'side' | 'icon' | 'gap' | 'inset' | 'stack', number>>
+type Numbers = Readonly<Record<'size' | 'side' | 'icon' | 'gap' | 'inset' | 'least', number>>
 
 export type Cell = {
   readonly name: string
@@ -32,7 +32,7 @@ export function judgeCell(cell: Cell, where: string): Finding[] {
   const start = first.left - left - sideAt(first, look, numbers, isAlone)
   const end = right - last.right - sideAt(last, look, numbers, isAlone)
   return [
-    ...(isAlone ? compareLengths(`${name} is not a square`, right - left, numbers.size, where) : []),
+    ...(isAlone ? compareLengths(`${name} is not a square`, right - left, Math.max(numbers.size, numbers.least), where) : []),
     ...(isClosed ? compareLengths(`the last icon of ${name} is not at its end`, end, 0, where) : compareLengths(`the content of ${name} is not in the middle between its two sides`, start, end, where)),
     ...(start < -CLOSE ? [{ what: `the content of ${name} stands too close to its start`, where: `by ${round(-start)}px ${where}` }] : []),
     ...parts.slice(1).flatMap((part, index) => judgeGap(cell, parts[index] ?? part, part, where)),
@@ -48,10 +48,9 @@ function sideAt({ slot }: Part, look: string, { size, side, icon, gap, inset }: 
   return Math.max(side - gap, centered)
 }
 
-function judgeGap({ name, numbers: { gap, stack } }: Cell, before: Part, { slot, left }: Part, where: string): Finding[] {
+function judgeGap({ name, numbers: { gap } }: Cell, before: Part, { slot, left }: Part, where: string): Finding[] {
   const distance = left - before.right
-  if (slot === 'end') return compareLengths(`the end of ${name} does not stand --ts-fit-stack after its label`, distance, stack, where)
-  if (slot === 'label') return compareLengths(`the label of ${name} does not stand --ts-fit-gap after its icon`, distance, gap, where)
+  if (slot !== 'iconEnd') return compareLengths(`the ${slot} of ${name} does not stand --ts-fit-gap after the thing before it`, distance, gap, where)
   return distance >= gap - CLOSE ? [] : [{ what: `the ${slot} of ${name} stands closer than --ts-fit-gap to the thing before it`, where: `${round(distance)}px ${where}` }]
 }
 
@@ -73,7 +72,10 @@ function measureCells(cells: readonly (HTMLElement | SVGElement)[], places: type
     })
     const words = root.getAttribute('aria-label') ?? root.textContent?.trim().slice(0, 30)
     const own = { size: read('--ts-own-size'), side: read('--ts-own-side'), icon: read('--ts-own-icon') }
-    const numbers = { ...own, gap: read('--ts-fit-gap'), inset: read('--ts-fit-inset'), stack: read('--ts-fit-stack') }
-    return { name: `box "${words}" in ${root.closest('[data-demo]')?.getAttribute('data-demo')}`, look: root.getAttribute('data-look') ?? '', left, right, parts, numbers }
+    const least = root.closest("[data-block='track']") ? read('--ts-size-target') - read('--ts-fit-seam') : 0
+    const numbers = { ...own, gap: read('--ts-fit-gap'), inset: read('--ts-fit-inset'), least }
+    const example = root.closest('[data-demo]') ?? document.querySelector('[data-demo]')
+    const name = `box "${words}" in ${example?.getAttribute('data-demo')}`
+    return { name, look: root.getAttribute('data-look') ?? '', left, right, parts, numbers }
   })
 }

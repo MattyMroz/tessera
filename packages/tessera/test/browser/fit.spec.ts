@@ -1,35 +1,30 @@
 import { expect, test, type Page } from '@playwright/test'
-import { ELEMENT_NAMES, examplesOf } from './demo-names'
+import { ELEMENT_NAMES, examplesOf, pagesOf, standsInRow } from './demo-names'
 import { gather, type Finding } from './findings'
 import { judgeCell, readCells } from './fit-cells'
 import { readGaps } from './fit-corners'
 import { GROUP_NUMBERS, judgeGroup, readGroups } from './fit-groups'
 import { findCrookedLetters, writeStems } from './fit-letters'
-import { CORNERS, FINGER, open, SCREEN_SCALES, SIZES, withPage, withScreenScale, type Axes } from './open'
+import { judgeMessage, judgeSurface, readMessages, readSurfaces } from './fit-surfaces'
+import { CORNERS, FINGER, open, openStill, SCREEN_SCALES, SIZES, withPage, withScreenScale, type Axes } from './open'
 import { readValues } from './pillar-values'
 
 type Address = readonly [demo: string, axes: Axes]
 
-const EVERYTHING = '*/InRow'
+const COMPANY = ['button/InRow', 'toggle-group/InRow']
 const SHARP = 4
 const WIDEST = [
   { corners: 'full', widest: 0.5 },
   { corners: 'lg', widest: 0.8 },
 ] as const
 
+testOnScreens('elements: all of them fit beside each other', (page) => checkTogether(page, ELEMENT_NAMES))
+
 for (const name of ELEMENT_NAMES) {
-  const title = `${name} fits with everything in a row, in a column and inside`
-
-  test(title, ({ page }) => checkFit(page, name))
-
-  test(`${title} under a finger`, ({ browser }) => withPage(browser, FINGER, (page) => checkFit(page, name)))
-
-  for (const scale of SCREEN_SCALES.filter((one) => one !== 1)) {
-    test(`${title} on a screen of ${scale * 100}%`, async ({ browserName, baseURL }) => {
-      test.skip(browserName !== 'chromium', 'only Chromium takes the real scale of a screen')
-      await withScreenScale(scale, baseURL ?? '', (page) => checkFit(page, name))
-    })
-  }
+  testOnScreens(`${name} fits beside others and inside`, async (page) => {
+    await checkTogether(page, [name])
+    await checkAlone(page, name)
+  })
 }
 
 for (const { corners, widest } of WIDEST) {
@@ -46,30 +41,65 @@ for (const { corners, widest } of WIDEST) {
     }))
 }
 
-async function checkFit(page: Page, name: string): Promise<void> {
-  const findings: Finding[] = []
-  for (const [demo, axes] of addressesOf(name)) {
-    await open(page, demo, axes)
-    await page.evaluate(() => document.getAnimations().forEach((animation) => animation.cancel()))
-    for (const size of SIZES) for (const corners of CORNERS) findings.push(...(await measure(page, { size, corners })))
+function testOnScreens(title: string, check: (page: Page) => Promise<void>): void {
+  test(title, ({ page }) => check(page))
+
+  test(`${title} under a finger`, ({ browser }) => withPage(browser, FINGER, check))
+
+  for (const scale of SCREEN_SCALES.filter((one) => one !== 1)) {
+    test(`${title} on a screen of ${scale * 100}%`, async ({ browserName, baseURL }) => {
+      test.skip(browserName !== 'chromium', 'only Chromium takes the real scale of a screen')
+      await withScreenScale(scale, baseURL ?? '', check)
+    })
   }
-  await open(page, name)
-  const names = await writeStems(page)
-  for (const size of SIZES) {
-    await readValues(page, { size }, [])
-    findings.push(...(await findCrookedLetters(page, names, size)))
+}
+
+async function checkTogether(page: Page, names: readonly string[]): Promise<void> {
+  const findings: Finding[] = []
+  for (const [demo, axes] of placesFor(names)) {
+    await openStill(page, demo, axes)
+    findings.push(...(await measureSteps(page)))
   }
   expect(gather(findings)).toEqual([])
 }
 
-function addressesOf(name: string): Address[] {
-  if (!examplesOf(name).includes('InRow')) return [[name, {}]]
-  return [[EVERYTHING, { in: 'row' }], [EVERYTHING, { in: 'column' }], [name, {}]]
+function placesFor(names: readonly string[]): Address[] {
+  const inRow = names.filter((name) => examplesOf(name).includes('InRow')).map((name) => `${name}/InRow`)
+  const inCard = [...inRow, ...names.filter((name) => !standsInRow(name) && examplesOf(name).includes('Preview')).map((name) => `${name}/Preview`)]
+  const withCompany = (examples: readonly string[]): string => [...new Set([...COMPANY, ...examples])].join(',')
+  const rows = inRow.length > 0 ? [[withCompany(inRow), { in: 'row' }] as const, [withCompany(inRow), { in: 'column' }] as const] : []
+  return [...rows, ...(inCard.length > 0 ? [[withCompany(inCard), { in: 'card' }] as const] : [])]
+}
+
+async function checkAlone(page: Page, name: string): Promise<void> {
+  const findings: Finding[] = []
+  for (const demo of pagesOf(name)) {
+    await openStill(page, demo)
+    findings.push(...(await measureSteps(page)))
+    const names = await writeStems(page)
+    for (const size of names.length > 0 ? SIZES : []) {
+      await readValues(page, { size }, [])
+      findings.push(...(await findCrookedLetters(page, names, size)))
+    }
+  }
+  expect(gather(findings)).toEqual([])
+}
+
+
+async function measureSteps(page: Page): Promise<Finding[]> {
+  const findings: Finding[] = []
+  for (const size of SIZES) for (const corners of CORNERS) findings.push(...(await measure(page, { size, corners })))
+  return findings
 }
 
 async function measure(page: Page, step: Pick<Axes, 'size' | 'corners'>): Promise<Finding[]> {
   const where = `at ${step.size} with ${step.corners} corners`
   const look = await readValues(page, step, GROUP_NUMBERS)
-  const [groups, cells] = [await readGroups(page), await readCells(page)]
-  return [...groups.flatMap((group) => judgeGroup(group, look, where)), ...cells.flatMap((cell) => judgeCell(cell, where))]
+  const [groups, cells, surfaces, messages] = [await readGroups(page), await readCells(page), await readSurfaces(page), await readMessages(page)]
+  return [
+    ...groups.flatMap((group) => judgeGroup(group, look, where)),
+    ...cells.flatMap((cell) => judgeCell(cell, where)),
+    ...surfaces.flatMap((surface) => judgeSurface(surface, where)),
+    ...messages.flatMap((message) => judgeMessage(message, where)),
+  ]
 }

@@ -1,4 +1,5 @@
 import { chromium, type Browser, type BrowserContextOptions, type Page } from '@playwright/test'
+import { THEME } from '../../src/theme/choices'
 
 export const MODES = ['light', 'dark'] as const
 export const SIZES = ['sm', 'md', 'lg', 'xl'] as const
@@ -13,7 +14,7 @@ export type Axes = {
   readonly motion?: 'on' | 'off'
   readonly platform?: 'app' | 'site'
   readonly dir?: 'ltr' | 'rtl'
-  readonly in?: 'row' | 'column'
+  readonly in?: 'row' | 'column' | 'card'
 }
 
 const START_LIMIT = 10_000
@@ -38,6 +39,19 @@ export async function open(page: Page, demo: string, axes: Axes = {}): Promise<v
   page.on('pageerror', (error) => problems.push(String(error)))
   await page.goto(addressOf(demo, axes))
   await waitForStage(page, problems)
+}
+
+export async function openStill(page: Page, demo: string, axes: Axes = {}): Promise<void> {
+  await open(page, demo, axes)
+  await page.evaluate(async (hold) => {
+    document.documentElement.setAttribute(hold, '')
+    for (const animation of document.getAnimations()) {
+      if (animation.timeline !== document.timeline) continue
+      if (animation.effect?.getComputedTiming().endTime === Infinity) animation.cancel()
+      else animation.finish()
+    }
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
+  }, THEME.holdAttribute)
 }
 
 export async function withPage(browser: Browser, options: BrowserContextOptions, run: (page: Page) => Promise<void>): Promise<void> {

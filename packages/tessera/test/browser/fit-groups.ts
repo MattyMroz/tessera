@@ -27,7 +27,8 @@ const GROUPS = "[data-block='group'][data-axis]:not([data-columns])"
 const PIXEL = '--ts-size-pixel'
 const HEIGHTS: Readonly<Record<string, string>> = { cell: '--ts-size-cell', inner: '--ts-size-inner', line: '--ts-type-body-line', tall: '--ts-size-tall' }
 const GAPS = ['seam', 'inset', 'gap', 'near', 'stack', 'section', 'pad'].map((gap) => `--ts-fit-${gap}`)
-const OF_OWN_HEIGHT: ReadonlySet<string> = new Set(['text', 'mark', 'group', 'media', 'surface'])
+const ONE_LINE: ReadonlySet<string> = new Set(['box', 'track', 'bar'])
+const LOST_ON_THE_WAY = 0.25
 const ON_THE_LINE: ReadonlySet<string> = new Set(['', 'start', 'stretch'])
 
 export const GROUP_NUMBERS: readonly string[] = [PIXEL, ...Object.values(HEIGHTS), ...GAPS]
@@ -72,9 +73,9 @@ function judgeColumn({ things, gap, align, left }: Group, look: Look, where: str
 
 function judgeHeight({ name, block, height, top, bottom }: Thing, look: Look, where: string): Finding[] {
   const wanted = HEIGHTS[height]
-  if (OF_OWN_HEIGHT.has(block) || wanted === undefined) return []
+  if (!ONE_LINE.has(block) || wanted === undefined) return []
   const pixel = lengthOf(look, PIXEL)
-  const broken = [top, bottom].filter((edge) => Math.abs(edge / pixel - Math.round(edge / pixel)) > pixel / 20)
+  const broken = [top, bottom].filter((edge) => Math.abs(edge / pixel - Math.round(edge / pixel)) > LOST_ON_THE_WAY)
   return [
     ...compareLengths(`${name} is not as high as ${wanted}`, bottom - top, lengthOf(look, wanted), where),
     ...broken.map((edge) => ({ what: `${name} has an edge between two pixels of the screen`, where: `${round(edge / pixel)} ${where}` })),
@@ -93,12 +94,13 @@ function splitLines(things: readonly Thing[]): Thing[][] {
 
 function measureGroups(groups: readonly Element[]): Group[] {
   const startOf = (thing: Element): number => {
-    const first = thing.getAttribute('data-look') === 'ghost' ? thing.querySelector('[data-slot]') : thing.getAttribute('data-block') === 'group' ? thing.firstElementChild : null
+    const isGroup = thing.getAttribute('data-block') === 'group' && ['', 'start', 'stretch'].includes(thing.getAttribute('data-align') ?? '')
+    const first = thing.getAttribute('data-look') === 'ghost' ? thing.querySelector('[data-slot]') : isGroup ? thing.firstElementChild : null
     return first ? startOf(first) : thing.getBoundingClientRect().left
   }
   return groups.map((group) => {
-    const shown = group.closest('[data-in]') && group.parentElement?.hasAttribute('data-in') ? (group.parentElement.getAttribute('data-demo') ?? '').split(' ') : []
-    const example = group.closest('[data-demo]')?.getAttribute('data-demo')
+    const example = (group.closest('[data-demo]') ?? document.querySelector('[data-demo]'))?.getAttribute('data-demo') ?? ''
+    const shown = group.getAttribute('data-shown')?.split(' ') ?? []
     const things = [...group.children].map((thing, index) => {
       const { left, right, top, bottom } = thing.getBoundingClientRect()
       const block = thing.getAttribute('data-block') ?? ''

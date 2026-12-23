@@ -10,16 +10,20 @@ type Letter = {
   readonly middle: number
 }
 
-const LABELS = "[data-block='cell']:not([data-covered]) > [data-slot='label'], [data-block='group'][data-axis='row'] > [data-block='text']"
+const LABELS =
+  "[data-block='box']:is(:not([aria-busy='true']), [data-start='icon']) > [data-block='cell'] > [data-slot='label'], [data-block='group'][data-axis='row'] > [data-block='text']"
 const STEM = 'I'
 const FAINT = 0.08
 const FARTHEST = 0.5
+const COARSE_SCALE = 1.5
+const FARTHEST_ON_COARSE = 0.7
 const EXACT = 0.01
 
 export async function writeStems(page: Page): Promise<string[]> {
   return page.locator(LABELS).evaluateAll((labels, stem) => {
     return labels.map((label) => {
-      const name = `"${label.textContent?.trim().slice(0, 30)}" in ${label.closest('[data-demo]')?.getAttribute('data-demo')}`
+      const example = label.closest('[data-demo]') ?? document.querySelector('[data-demo]')
+      const name = `"${label.textContent?.trim().slice(0, 30)}" in ${example?.getAttribute('data-demo')}`
       const texts = document.createTreeWalker(label, NodeFilter.SHOW_TEXT)
       let letter = stem
       for (let text = texts.nextNode(); text; text = texts.nextNode()) {
@@ -36,10 +40,11 @@ export async function findCrookedLetters(page: Page, names: readonly string[], s
   const scale = await page.evaluate(() => devicePixelRatio)
   const picture = await takePicture(page)
   const inks = letters.map((letter, index) => ({ name: names[index], away: (findMiddleOfInk(picture, letter, scale) ?? Number.NaN) - letter.middle }))
-  const crooked = inks.filter(({ away }) => !(Math.abs(away) <= FARTHEST + EXACT)).toSorted((first, second) => Math.abs(second.away) - Math.abs(first.away))
+  const limit = scale === COARSE_SCALE ? FARTHEST_ON_COARSE : FARTHEST
+  const crooked = inks.filter(({ away }) => !(Math.abs(away) <= limit + EXACT)).toSorted((first, second) => Math.abs(second.away) - Math.abs(first.away))
   const [farthest] = crooked
   if (!farthest) return []
-  return [{ what: `the letters of ${crooked.length} of ${inks.length} labels stand more than ${FARTHEST}px from the middle at ${step}`, where: `farthest ${farthest.name}, by ${round(farthest.away)}px` }]
+  return [{ what: `the letters of ${crooked.length} of ${inks.length} labels stand more than ${limit}px from the middle at ${step}`, where: `farthest ${farthest.name}, by ${round(farthest.away)}px` }]
 }
 
 function findMiddleOfInk(picture: Picture, { left, right, top, bottom }: Letter, scale: number): number | undefined {

@@ -1,3 +1,4 @@
+import { Card } from '@mattymroz/tessera/card'
 import { Group } from '@mattymroz/tessera/group'
 import { Tessera } from '@mattymroz/tessera/tessera'
 import { StrictMode, useEffect, type ComponentType, type ReactNode } from 'react'
@@ -8,9 +9,9 @@ export type Demos = Readonly<Record<string, () => Promise<DemoFile>>>
 
 type Shown = { readonly key: string; readonly Demo: ComponentType }
 
-type Axis = 'row' | 'column' | undefined
+type Host = 'row' | 'column' | 'card' | undefined
 
-type StageProps = { readonly shown: readonly Shown[]; readonly axis: Axis; readonly onMount: () => void }
+type StageProps = { readonly shown: readonly Shown[]; readonly host: Host; readonly onMount: () => void }
 
 async function readShown(demos: Demos, wanted: string): Promise<Shown[]> {
   const [, folder, only] = /^(.+)\/([A-Z]\w*|\*)$/.exec(wanted) ?? []
@@ -23,16 +24,20 @@ async function readShown(demos: Demos, wanted: string): Promise<Shown[]> {
     .map(([key, Demo]) => ({ key: `${name}/${key}`, Demo }))
 }
 
-function Stage({ shown, axis, onMount }: StageProps) {
+function Stage({ shown, host, onMount }: StageProps) {
   useEffect(onMount, [onMount])
-  if (axis) {
+  if (host) {
+    const names = shown.map(({ key }) => key).join(' ')
+    const things = (
+      <Group axis={host === 'row' ? 'row' : 'column'} data-shown={names}>
+        {shown.map(({ key, Demo }) => (
+          <Demo key={key} />
+        ))}
+      </Group>
+    )
     return (
-      <main data-demo={shown.map(({ key }) => key).join(' ')} data-in={axis}>
-        <Group axis={axis}>
-          {shown.map(({ key, Demo }) => (
-            <Demo key={key} />
-          ))}
-        </Group>
+      <main data-demo={names} data-in={host}>
+        {host === 'card' ? <Card title="Everything in one card">{things}</Card> : things}
       </main>
     )
   }
@@ -43,9 +48,9 @@ function Stage({ shown, axis, onMount }: StageProps) {
   ))
 }
 
-function readAxis(axis: string | null): Axis {
-  if (axis === null || axis === 'row' || axis === 'column') return axis ?? undefined
-  throw new Error(`Nothing can stand in a ${axis}; known: row, column`)
+function readHost(host: string | null): Host {
+  if (host === null || host === 'row' || host === 'column' || host === 'card') return host ?? undefined
+  throw new Error(`Nothing can stand in a ${host}; known: row, column, card`)
 }
 
 export async function stageOf(demos: Demos, search: URLSearchParams, onMount: () => void = () => undefined): Promise<ReactNode> {
@@ -55,7 +60,7 @@ export async function stageOf(demos: Demos, search: URLSearchParams, onMount: ()
   return (
     <StrictMode>
       <Tessera>
-        <Stage shown={shown} axis={readAxis(search.get('in'))} onMount={onMount} />
+        <Stage shown={shown} host={readHost(search.get('in'))} onMount={onMount} />
       </Tessera>
     </StrictMode>
   )
