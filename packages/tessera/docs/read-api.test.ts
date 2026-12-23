@@ -4,6 +4,7 @@ import { findElement, listProps, readLibrary } from './fixtures/read-library.ts'
 const api = await readLibrary('library')
 
 const button = findElement(api, 'button')
+const hint = findElement(api, 'hint')
 const menu = findElement(api, 'menu')
 const select = findElement(api, 'select')
 const sortableList = findElement(api, 'sortable-list')
@@ -29,7 +30,7 @@ test('a prop is required always, never, or only where the other props do not all
     chosenItems: 'never',
     chooseLabel: 'sometimes',
   })
-  expect(listProps(menu, 'required', 1)).toEqual({ children: 'always', onSelect: 'sometimes', href: 'sometimes', icon: 'never', shortcut: 'never' })
+  expect(listProps(menu, 'required', 1)).toEqual({ children: 'always', onSelect: 'sometimes', href: 'sometimes', icon: 'never', tone: 'never', shortcut: 'never' })
 })
 
 test('values stand in the order in which the code lists them', () => {
@@ -42,6 +43,11 @@ test('a default is the value after ??, also a constant or one written in a helpe
   expect(listProps(button, 'default')).toMatchObject({ variant: "'solid'", busy: 'false', tone: undefined })
   expect(listProps(select, 'default')).toMatchObject({ side: "'bottom'", value: 'null' })
   expect(listProps(table, 'default')).toMatchObject({ sort: 'null', chosenItems: '[]', label: undefined })
+})
+
+test('a prop that an element passes on has the default of the component that takes it, and one it keeps has none', () => {
+  expect(listProps(menu, 'default', 1)).toMatchObject({ tone: "'neutral'", icon: undefined })
+  expect(listProps(hint, 'default')).toEqual({ children: undefined, tone: "'neutral'", level: undefined, head: undefined })
 })
 
 test('props of Base UI are listed, and native attributes only when they have a sentence', () => {
@@ -73,12 +79,13 @@ test('types of the library that a prop names are written out, with the types the
 })
 
 test('parts stand in the order of the document, and a part without props is not lost', () => {
-  expect(menu.parts.map(({ name, props }) => [name, props.length])).toEqual([['Menu', 4], ['MenuItem', 5], ['MenuLine', 0]])
+  expect(menu.parts.map(({ name, props }) => [name, props.length])).toEqual([['Menu', 4], ['MenuItem', 6], ['MenuLine', 0]])
 })
 
 test('blocks and elements come from imports that bring code, also through private files', () => {
   expect(api.elements.map(({ name, blocks, elements }) => [name, blocks, elements])).toEqual([
     ['button', ['ring', 'row'], []],
+    ['hint', ['row'], []],
     ['menu', ['row'], []],
     ['select', ['row'], []],
     ['sortable-list', ['row'], []],
@@ -97,8 +104,8 @@ test('a block has places for content and axes with values', () => {
       places: ['icon', 'children'],
       axes: [
         { name: 'tone', type: "'neutral' | 'danger'", values: ['neutral', 'danger'], required: 'never', default: "'neutral'" },
-        { name: 'level', type: 'number', required: 'never' },
-        { name: 'head', type: 'boolean', required: 'never' },
+        { name: 'level', type: 'number', required: 'never', default: '0' },
+        { name: 'head', type: 'boolean', required: 'never', default: 'false' },
       ],
     },
   ])

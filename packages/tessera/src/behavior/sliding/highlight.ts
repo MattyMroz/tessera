@@ -52,8 +52,8 @@ function findHost(pill: HTMLElement): HTMLElement {
 }
 
 function findPieces(pill: HTMLElement): Pieces {
-  const frame = pill.querySelector<HTMLElement>("[data-slot='frame']")
-  const fill = pill.querySelector<HTMLElement>("[data-slot='fill']")
+  const frame = pill.querySelector<HTMLElement>("[data-part='frame']")
+  const fill = pill.querySelector<HTMLElement>("[data-part='fill']")
   if (!frame || !fill) throw new Error('A pill needs a frame with a fill inside')
   return { pill, frame, fill }
 }

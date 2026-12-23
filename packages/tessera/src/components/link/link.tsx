@@ -1,3 +1,5 @@
+'use client'
+
 import type { ReactNode } from 'react'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { ring } from '../../blocks/ring/ring'

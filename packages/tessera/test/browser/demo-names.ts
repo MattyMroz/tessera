@@ -1,12 +1,26 @@
-import { readdirSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { nameOfDemo } from './stage'
 
 const SOURCE = resolve(import.meta.dirname, '../../src')
+const EXAMPLE = /^export function ([A-Z]\w*)/gm
 
-export const DEMO_NAMES: readonly string[] = readdirSync(SOURCE, { recursive: true, encoding: 'utf8' })
-  .filter((file) => file.endsWith('.demo.tsx'))
-  .map(nameOfDemo)
-  .toSorted()
+const FILES = readdirSync(SOURCE, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.demo.tsx'))
+
+const EXAMPLES: ReadonlyMap<string, readonly string[]> = new Map(
+  FILES.map((file) => [nameOfDemo(file), [...readFileSync(resolve(SOURCE, file), 'utf8').matchAll(EXAMPLE)].flatMap(([, example]) => example ?? [])]),
+)
+
+export const DEMO_NAMES: readonly string[] = [...EXAMPLES.keys()].toSorted()
 
 export const ELEMENT_NAMES: readonly string[] = DEMO_NAMES.filter((name) => !name.includes('/'))
+
+export function examplesOf(name: string): readonly string[] {
+  return EXAMPLES.get(name) ?? []
+}
+
+export function nameOfDemo(file: string): string {
+  return file
+    .replaceAll('\\', '/')
+    .replace(/^components\//, '')
+    .replace(/\/[^/]+$/, '')
+}

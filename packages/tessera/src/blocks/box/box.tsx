@@ -1,10 +1,12 @@
+'use client'
+
 import type { ElementType, ReactNode } from 'react'
 import { Cell, edgesOf, type CellPlaces } from '../cell/cell'
 import { flag, isFilled, type PolymorphicProps } from '../cell/native'
 import { Mark } from '../mark/mark'
 import { ring } from '../ring/ring'
 
-export const BOX_LOOKS = ['solid', 'soft', 'raised', 'ghost', 'field'] as const
+export const BOX_LOOKS = ['solid', 'soft', 'raised', 'ghost', 'field', 'bare'] as const
 export const BOX_HEIGHTS = ['cell', 'inner', 'line', 'tall'] as const
 export const BOX_SHAPES = ['cell', 'label', 'key'] as const
 
@@ -18,24 +20,24 @@ type BoxOwn = CellPlaces & {
   readonly hug?: boolean | undefined
   readonly busy?: boolean | undefined
   readonly invalid?: boolean | undefined
-  readonly input?: ReactNode
   readonly corner?: ReactNode
 }
 
 export type BoxProps<Tag extends ElementType = 'span'> = PolymorphicProps<Tag, BoxOwn>
 
-function isSquare({ icon, children, end, iconEnd, cells, cellsEnd }: CellPlaces, input: ReactNode): boolean {
-  return isFilled(icon) && ![children, end, iconEnd, cells, cellsEnd, input].some(isFilled)
+function isSquare({ icon, ...others }: CellPlaces): boolean {
+  return isFilled(icon) && !Object.values(others).some(isFilled)
 }
 
 export function Box<Tag extends ElementType = 'span'>(props: BoxProps<Tag>) {
   const { as, look, tone, height, shape, lines, axis, hug, busy, invalid, ...others } = props
-  const { icon, children, end, iconEnd, cells, cellsEnd, input, corner, ...rest } = others
+  const { icon, children, input, end, iconEnd, cells, cellsEnd, corner, ...rest } = others
   const Root: ElementType = as ?? 'span'
-  const places: CellPlaces = { icon: busy && isFilled(icon) ? <Mark look="spinner" /> : icon, children, end, iconEnd, cells, cellsEnd }
+  const places: CellPlaces = { icon: busy && isFilled(icon) ? <Mark look="spinner" /> : icon, children, input, end, iconEnd, cells, cellsEnd }
+  const isField = look === 'field'
   return (
     <Root
-      {...ring('around')}
+      {...(!isField && ring('around'))}
       {...rest}
       data-block="box"
       data-look={look}
@@ -45,13 +47,13 @@ export function Box<Tag extends ElementType = 'span'>(props: BoxProps<Tag>) {
       data-lines={lines}
       data-axis={axis}
       {...edgesOf(places)}
-      data-square={flag(isSquare(places, input))}
+      data-square={flag(isSquare(places))}
       data-hug={flag(hug)}
       data-busy={flag(busy)}
       data-invalid={flag(invalid)}
     >
-      <Cell {...places} input={input} cover={busy && !isFilled(icon) && <Mark look="spinner" />} />
-      {corner}
+      <Cell {...places} cover={busy && !isFilled(icon) && <Mark look="spinner" />} edge={isField} />
+      {isFilled(corner) && <span data-slot="corner">{corner}</span>}
     </Root>
   )
 }

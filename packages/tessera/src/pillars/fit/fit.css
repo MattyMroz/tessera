@@ -43,18 +43,26 @@
     --ts-place-size: var(--ts-size-cell);
     --ts-place-corner: var(--ts-shape-cell);
     --ts-place-side: var(--ts-fit-side);
+    --ts-place-least: var(--ts-size-label-min);
+    --ts-place-icon: var(--ts-size-icon);
+  }
+
+  [data-place] {
+    --ts-place-first: 0;
+    --ts-place-last: 0;
   }
 
   [data-block] {
     --ts-own-size: var(--ts-place-size);
     --ts-own-corner: var(--ts-place-corner);
     --ts-own-side: var(--ts-place-side);
-    --ts-own-icon: min(var(--ts-size-icon), var(--ts-own-size) - 2 * var(--ts-size-icon-edge));
+    --ts-own-icon: min(var(--ts-place-icon), var(--ts-own-size) - 2 * var(--ts-size-icon-edge));
   }
 
   [data-place='in'] {
     --ts-place-size: calc(var(--ts-own-size) - 2 * var(--ts-fit-inset));
     --ts-place-corner: round(max(var(--ts-own-corner) - var(--ts-fit-inset), var(--ts-own-corner) / 2), var(--ts-size-pixel));
     --ts-place-side: calc(var(--ts-own-side) - var(--ts-fit-inset));
+    --ts-place-least: 0px;
   }
 }

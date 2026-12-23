@@ -1,6 +1,8 @@
+'use client'
+
 import type { ElementType, ReactNode } from 'react'
 import { flag, writeAxes, type PolymorphicProps } from '../cell/native'
-import { fade } from '../view/view'
+import { fade } from '../view/fade'
 
 export const TRACK_LOOKS = ['well', 'float', 'none'] as const
 export const TRACK_SHARES = ['equal', 'content'] as const
@@ -41,7 +43,7 @@ export function Track<Tag extends ElementType = 'div'>(props: TrackProps<Tag>) {
       data-wrap={flag(wrap)}
       data-hug={flag(hug)}
     >
-      <div data-slot="tiles" {...PLACES[look]} {...fade('x')}>
+      <div data-part="tiles" {...PLACES[look]} {...fade('x')}>
         {children}
       </div>
       {more}

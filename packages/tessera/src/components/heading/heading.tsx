@@ -1,3 +1,5 @@
+'use client'
+
 import type { ReactNode } from 'react'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Text } from '../../blocks/text/text'

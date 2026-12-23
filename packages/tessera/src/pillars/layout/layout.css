@@ -28,6 +28,10 @@
   }
 
   :root {
+    --ts-layout-order-stuck: 1;
+    --ts-layout-order-open: 2;
+    --ts-layout-order-toast: 3;
+    --ts-layout-order-tip: 4;
     --ts-layout-seen: 3;
     --ts-layout-shrink: 5%;
   }

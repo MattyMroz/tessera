@@ -7,8 +7,8 @@ import { ASSET_ROUTE, readStyles } from './styles'
 
 const PACKAGE = resolve(import.meta.dirname, '../..')
 const ENTRY = resolve(import.meta.dirname, 'main.tsx')
-const PAGE_STYLE = 'body{margin:0;background:var(--ts-depth-page)}main{display:grid;justify-items:start;gap:24px;padding:24px}'
-const OWN_PARAMETERS = new Set(['demo', 'dir', 'server'])
+const PAGE_STYLE = 'body{margin:0;background:var(--ts-depth-page)}main{display:grid;justify-items:start;gap:24px;padding:24px}main[data-in]{grid-template-columns:minmax(0,1fr);justify-items:stretch}'
+const OWN_PARAMETERS = new Set(['demo', 'in', 'dir', 'server'])
 
 type HarnessOptions = { readonly port: number; readonly from: 'src' | 'dist'; readonly style?: string | undefined }
 
@@ -21,7 +21,7 @@ function attributesOf(search: URLSearchParams): string {
 }
 
 async function writePage(search: URLSearchParams, demos: Demos): Promise<string> {
-  const html = search.has('server') ? renderToString(await stageOf(demos, search.get('demo') ?? '')) : ''
+  const html = search.has('server') ? renderToString(await stageOf(demos, search)) : ''
   const direction = search.get('dir') === 'rtl' ? 'rtl' : 'ltr'
   return `<!doctype html><html lang="en" dir="${direction}" ${attributesOf(search)}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Tessera</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/tessera.css"><style>${PAGE_STYLE}</style></head><body><div id="root">${html}</div><script type="module" src="/main.js"></script></body></html>`
 }

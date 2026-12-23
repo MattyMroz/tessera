@@ -47,6 +47,7 @@ export function Preview() {
 - \`onSelect\`: \`() => void\`, required in some cases. Runs when the row is chosen.
 - \`href\`: \`string\`, required in some cases. Where the row leads, instead of running an action.
 - \`icon\`: \`ReactNode\`. A sign before the name.
+- \`tone\`: \`'neutral' | 'danger'\`, default \`'neutral'\`. Danger marks an action that destroys something.
 - \`shortcut\`: \`string\`. The keys that run the same action without the menu.
 
 ## MenuLine

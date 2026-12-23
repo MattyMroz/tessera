@@ -16,14 +16,14 @@ const STYLE = `
 
   [data-look] { position: absolute; display: none; pointer-events: none; }
   [data-look][data-flying] { display: block; }
-  [data-look] [data-slot] { position: absolute; inset: 0; border-radius: 12px; }
-  [data-look] [data-slot='frame'] { overflow: clip; }
+  [data-look] [data-part] { position: absolute; inset: 0; border-radius: 12px; }
+  [data-look] [data-part='frame'] { overflow: clip; }
 
   [data-look='hover'], [data-look='hover'] ~ * { --lit: #0000ff; }
   [data-look='chosen'], [data-look='chosen'] ~ * { --chosen: #ff0000; }
   [data-look='full'], [data-look='full'] ~ * { --chosen: #000000; --on-chosen: #ffffff; }
-  [data-look='hover'] [data-slot='fill'] { background: var(--lit); }
-  [data-look='chosen'] [data-slot='fill'], [data-look='full'] [data-slot='fill'] { background: var(--chosen); }
+  [data-look='hover'] [data-part='fill'] { background: var(--lit); }
+  [data-look='chosen'] [data-part='fill'], [data-look='full'] [data-part='fill'] { background: var(--chosen); }
 
   button:is([data-lit], [data-highlighted], [aria-haspopup][aria-expanded='true']):not([data-flown~='lit'], [aria-checked='true'], [aria-selected='true']) > .cell { background: var(--lit); }
   button:is([aria-checked='true'], [aria-selected='true']):not([data-flown~='chosen']) > .cell { background: var(--chosen); color: var(--on-chosen); }
@@ -37,7 +37,7 @@ const TILES = ['Daily', 'Every two weeks', 'Never', 'Monthly', 'On my own']
 const ROWS = ['New page', 'Rename', 'Duplicate', 'Move', 'Export', 'Print', 'Share', 'Archive', 'Pin', 'Lock']
 
 function writePill(look: string): string {
-  return `<span data-look="${look}" aria-hidden="true"><span data-slot="frame"><span data-slot="fill"></span></span></span>`
+  return `<span data-look="${look}" aria-hidden="true"><span data-part="frame"><span data-part="fill"></span></span></span>`
 }
 
 function writeThing(name: string, attributes: string): string {

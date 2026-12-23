@@ -1,0 +1,118 @@
+@layer tessera.blocks {
+  [data-block='message'] {
+    --_letters: var(--ts-type-title-size);
+    --_middle: round((var(--_letters) * var(--ts-type-cap) - var(--ts-size-cell)) / 2, var(--ts-size-pixel));
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    row-gap: var(--ts-fit-inset);
+    align-items: start;
+    min-inline-size: 0;
+  }
+
+  [data-block='message'][data-start='icon'] {
+    --_letters: var(--ts-type-label-size);
+  }
+
+  [data-block='message'] > [data-slot='icon'] {
+    display: grid;
+    grid-area: 1 / 1;
+    margin-block: round((var(--_letters) * var(--ts-type-cap) - var(--ts-size-icon)) / 2, var(--ts-size-pixel));
+    margin-inline-end: var(--ts-fit-gap);
+  }
+
+  [data-block='message'] > [data-part='titles'] {
+    display: contents;
+  }
+
+  [data-block='message'] > [data-part='titles'] > * {
+    --ts-place-first: 0;
+    --ts-place-last: 0;
+  }
+
+  [data-block='message'] > [data-part='titles'] > [data-slot='title'] {
+    --ts-place-first: 1;
+    grid-area: 1 / 2;
+  }
+
+  [data-block='message'] > [data-part='titles'] > :is([data-slot='description'], [data-slot='actions']) {
+    grid-column: 2 / -1;
+  }
+
+  [data-block='message'] > [data-part='titles'] > :last-child {
+    --ts-place-last: inherit;
+  }
+
+  [data-block='message'] [data-slot='actions'] {
+    display: flex;
+    flex: none;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ts-fit-near);
+  }
+
+  [data-block='message'] > [data-part='titles'] > [data-slot='actions'] {
+    margin-block-start: calc(var(--ts-fit-stack) - var(--ts-fit-inset));
+  }
+
+  [data-block='message'] > [data-slot='close'] {
+    display: flex;
+    grid-area: 1 / 3;
+    gap: var(--ts-fit-near);
+    align-items: center;
+    min-block-size: var(--ts-size-cell);
+    margin-block: var(--_middle);
+    margin-inline-start: var(--ts-fit-near);
+  }
+
+  [data-block='message'] > [data-slot='close'] > [data-block='box'] {
+    flex: none;
+    max-inline-size: none;
+  }
+
+  [data-block='message'] > [data-slot='close'] > [data-block='box'][data-look='ghost'] {
+    margin-inline-end: calc(var(--_finish) * -1);
+  }
+
+  [data-block='message'] > [data-slot='close'] > [data-block='box'][data-square] {
+    margin-inline-end: var(--_middle);
+  }
+
+  [data-block='message'][data-align='center'] {
+    justify-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    text-align: center;
+  }
+
+  [data-block='message'][data-align='center'] > [data-slot='icon'] {
+    grid-area: auto;
+    margin: 0;
+    margin-block-end: calc(var(--ts-fit-stack) - var(--ts-fit-inset));
+  }
+
+  [data-block='message'][data-align='center'] > [data-part='titles'] > * {
+    grid-area: auto;
+    justify-content: center;
+  }
+
+  [data-block='message'][data-flow='row'] {
+    display: flex;
+    align-items: center;
+  }
+
+  [data-block='message'][data-flow='row'] > [data-slot='icon'] {
+    margin-block: 0;
+  }
+
+  [data-block='message'][data-flow='row'] > [data-part='titles'] {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: var(--ts-fit-inset);
+    min-inline-size: 0;
+  }
+
+  [data-block='message'][data-flow='row'] > :is([data-slot='actions'], [data-slot='close']) {
+    margin-block: 0;
+    margin-inline-start: var(--ts-fit-near);
+  }
+}

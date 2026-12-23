@@ -1,3 +1,5 @@
+'use client'
+
 import type { ElementType, ReactNode } from 'react'
 import { BARE, type PolymorphicProps } from '../../blocks/cell/native'
 import { Text as TextBlock } from '../../blocks/text/text'
