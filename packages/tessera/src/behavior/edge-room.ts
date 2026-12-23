@@ -1,6 +1,7 @@
 import { useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react'
-import { createPageList } from './page-watch'
+import { createPageList, sharePageWatch } from './page-watch'
 import { readPillar } from './pillar'
+import { findScroller } from './scroll-away'
 
 const EDGE_KINDS = ['bar', 'float', 'corner', 'stack'] as const
 
@@ -13,18 +14,25 @@ type Port = { readonly top: number; readonly bottom: number }
 type Stander = { readonly layer: HTMLElement; readonly kind: EdgeKind; readonly side: EdgeSide }
 
 const ROOM = '--ts-axis-side'
+const LAYER = "[data-block='layer']"
 const THING = ':scope > [data-part="content"]:not([data-ending-style])'
 const LEAVING = 'data-ending-style'
-const SCROLLS = /auto|scroll|hidden/
-const PIXEL = 1
+const CLIPS = /auto|scroll|hidden/
 
 const standers = createPageList<Stander>()
 
+const watchScrolls = sharePageWatch((page: Document) => {
+  const listening = new AbortController()
+  page.addEventListener('scroll', () => settle(page), { capture: true, passive: true, signal: listening.signal })
+  return () => listening.abort()
+})
+
 export function findRoom(self: Taken, others: readonly Taken[], near: number): number {
+  const needs = self.to - self.from + 2 * near
   return others
     .filter(({ start, end }) => start < self.end && end > self.start)
     .toSorted((one, other) => one.from - other.from)
-    .reduce((room, { from, to }) => (from < room + near + PIXEL ? Math.max(room, to) : room), 0)
+    .reduce((room, { from, to }) => (from < room + needs ? Math.max(room, to) : room), 0)
 }
 
 export function useEdgeRoom(ref: Ref<HTMLDivElement> | undefined, kind: EdgeKind | undefined, side: string | undefined): Ref<HTMLDivElement> | undefined {
@@ -40,19 +48,25 @@ export function useEdgeRoom(ref: Ref<HTMLDivElement> | undefined, kind: EdgeKind
 function standAtEdge(stander: Stander): () => void {
   const { layer } = stander
   const page = layer.ownerDocument
+  const listening = new AbortController()
   const sizes = new ResizeObserver(() => settle(page))
   const follow = (): void => {
     sizes.disconnect()
     for (const thing of [layer, ...layer.children]) sizes.observe(thing, { box: 'border-box' })
     settle(page)
+    uncover(stander, page.activeElement)
   }
   const changes = new MutationObserver(follow)
   const leave = standers.add(page, stander)
+  const forgetScrolls = watchScrolls(page)
   changes.observe(layer, { childList: true, subtree: true, attributeFilter: [LEAVING] })
+  page.addEventListener('focusin', ({ target }) => requestAnimationFrame(() => uncover(stander, target)), { signal: listening.signal })
   follow()
   return () => {
+    listening.abort()
     changes.disconnect()
     sizes.disconnect()
+    forgetScrolls()
     leave()
     settle(page)
   }
@@ -81,17 +95,25 @@ function makeRoom(stander: Stander, others: readonly Stander[]): void {
   if (layer.style.getPropertyValue(ROOM) !== room) layer.style.setProperty(ROOM, room)
 }
 
+function uncover(stander: Stander, focused: EventTarget | null): void {
+  const { layer } = stander
+  const cover = findThing(stander)?.getBoundingClientRect()
+  if (!cover || !(focused instanceof HTMLElement) || !focused.matches(':focus-visible')) return
+  const seen = focused.closest('label') ?? focused
+  const { top, right, bottom, left } = seen.getBoundingClientRect()
+  const isUnder = focused.closest(LAYER) === (layer.parentElement?.closest(LAYER) ?? null)
+  const isCovered = left < cover.right && right > cover.left && top < cover.bottom && bottom > cover.top
+  if (isUnder && isCovered) seen.scrollIntoView({ block: 'center' })
+}
+
 function findThing({ layer, kind }: Stander): Element | null {
   if (layer.hasAttribute(LEAVING)) return null
   return kind === 'bar' ? layer : layer.querySelector(THING)
 }
 
 function findPort({ layer, kind }: Stander): Port {
-  const { body, documentElement } = layer.ownerDocument
-  for (let around = layer.parentElement; kind === 'float' && around && around !== body; around = around.parentElement) {
-    if (SCROLLS.test(getComputedStyle(around).overflowY)) return around.getBoundingClientRect()
-  }
-  return { top: 0, bottom: documentElement.clientHeight }
+  const around = kind === 'float' ? findScroller(layer, CLIPS) : undefined
+  return around?.getBoundingClientRect() ?? { top: 0, bottom: layer.ownerDocument.documentElement.clientHeight }
 }
 
 function measure(thing: Element, side: EdgeSide, port: Port): Taken {
