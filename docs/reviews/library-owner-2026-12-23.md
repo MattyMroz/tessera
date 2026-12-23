@@ -54,6 +54,22 @@ Dosłownie, w kolejności wypowiedzi:
 
 - Prowadzący napisał, że wraca do filarów i sześciu przepisów przyjętych 1 listopada. Odpowiedź: „Nie, nie wracasz. Robisz filary od nowa i na podstawie nich budujesz to, co ma być poprawnie zbudowane. […] nie interpretuj moich słów inaczej niż ja to ci mówię.” Skutek: filary powstają od zera, a elementy dopiero na nich. Stare filary i przepisy są najwyżej materiałem do porównania, nie podstawą.
 
+## Demo i struktura folderów
+
+- „Twoim zadaniem jest zrobienie kompletnej demo tessery, która będzie odporna na wszelkie błędy. Elementy będą matematycznie wyliczane, a specyfika tego problemu będzie poprawnie rozwiązana. Wymyśl, jaka ma być struktura folderowa, jak to ma wyglądać, gdzie są filary, gdzie są komponenty, jak ma wyglądać wszystko.” Skutek: sekcje „Struktura folderów”, „Odporność na błędy” i „Demo” w `docs/specification.md`.
+
+## Cel na noc (`/goal`)
+
+- „Nie wracaj do mnie, dopóki nie stworzysz poprawnych filarów i na podstawie tych filarów nie zrobisz kolejnych elementów, wszystkich elementów, wszystkie elementy mają być [zrobione] poprawne. I mają mieć jedno źródło prawdy. Jeżeli są dwa źródła prawdy, oznacza to, że cała tessera jest błędnie zrobiona. Nie akceptuję tego. Testy mają być poprawnie zrobione […] Iterujesz przez całą noc, aż dozrobisz tesserę jednolitym monolitem, które opiera się na filarach.”
+- „Masz zrobić wszystkie komponenty, które istnieją teraz, ale masz zrobić, żeby one wszystkie były spójne i poddawały się tym samym zasadom w każdej sytuacji, w każdej rozdzielczości, w każdym wszystkim. Po prostu za każdym razem ma być przewidywalny wynik. Czy to jest zaokrąglenie, czy to jest matematyka, czy to jest kolory, tło itd. […] Masz robić jeden styl kolorystyczny, jeden styl ruchu, jeden styl [wszystkich] rzeczy itd.”
+
+Skutek:
+
+- Zostaje wszystkie 87 istniejących elementów; żaden nie znika, a te, które robiły to samo, dzielą jeden kod.
+- Każda liczba, opis i lista stoi raz. Skrypt, strona i testy czytają ją ze źródła.
+- Jeden styl koloru (jedna szarość, jeden jasny, jeden ciemny) i jeden styl ruchu (jeden sliding, który da się tylko wyłączyć). Akcenty zostają jako wybór wartości, bo właściciel chciał wielu kolorów (22.12).
+- Prowadzący nie wraca z pytaniami ani szkicami; wraca z gotową całością.
+
 ## Co z tego wynika dla pracy
 
 - Kolejność jest poleceniem: specyfikacja → recenzja → próba obalenia → ocena subagentów → plan → trzy oceny planu → wzorzec → powielenie. Żaden etap nie rusza przed zamknięciem poprzedniego.

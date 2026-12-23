@@ -28,7 +28,14 @@ Cel z `/goal` (hook Stop ocenia go po każdej turze): „komplet wszystkich komp
 3. `tmp/spec/` (poza gitem): `decisions.md`, `anatomy-controls.md`, `anatomy-surfaces.md`, `references.md`, `dark.md` to raporty zbierających fakty; `target-light.png`, `target-dark.png`, `target.html` to docelowy wygląd narysowany przez prowadzącego.
 4. `docs/research/interface-rules-sources.md` (ON DEMAND): powody liczb.
 
-## Wykonawcy w toku (uruchomieni 01:01 czasu lokalnego, tylko odczyt)
+## Stan na 01:40 czasu lokalnego
+
+- Specyfikacja napisana i zapisana: commity `0bcb284` i `11cb603`. Sekcje: model, 10 filarów, 14 klocków, 82 elementy, struktura folderów, odporność na błędy, demo, oddanie. Otwarte: tryb ciemny (B8, G4).
+- Stopnie H to 16, 24, 32, 40, 48 (nie 24–40 co 4, jak niżej), bo ¾ i ⅛ wychodzą wtedy całkowite.
+- Runda 1 recenzji i obalania w toku, sześciu recenzentów (Opus), wyniki w `tmp/spec/`: `a847c20db785222da` → `review-owner.md`; `a5bde1b7d2de1ad5c` → `refute-geometry.md`; `a59f900cba8d25c36` → `refute-look.md`; `ab05fdbaf6328600c` → `refute-motion.md`; `a7eb2dcf43106bbbd` → `refute-parts.md`; `ac04fe894c6a8d8e2` → `refute-build.md`. Ciemny tryb: `a787f3d9f1bef2976` → `dark.md`.
+- Po nich: poprawić specyfikację, ocena przez nowych recenzentów, plan z trzema ocenami, potem pierwszy wzorzec (Button).
+
+## Wykonawcy pierwszej tury (uruchomieni 01:01, skończeni poza ciemnym trybem)
 
 - `ad5e0d5ab8a90990e` (Opus): decyzje właściciela → `tmp/spec/decisions.md`.
 - `ab3b5d6d6fd5f5d54` (Opus): anatomia kontrolek i pól → `tmp/spec/anatomy-controls.md`.
