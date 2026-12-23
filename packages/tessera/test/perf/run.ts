@@ -9,7 +9,7 @@ import { findBreaches, type Breach, type Numbers } from './budgets'
 import type { Bench } from './lab'
 import { measureElement, measureScene, type Measured } from './measure'
 import { describeBreach, describeElement, describeRatio, describeTimes } from './sentences'
-import { listElements, measureStyles, readExcused } from './sizes'
+import { listElements, measureStyles, readAllowed } from './sizes'
 
 type Results = Record<string, Measured>
 
@@ -58,7 +58,7 @@ function chooseNames(wanted: readonly string[]): readonly string[] {
 }
 
 async function judge(results: Results): Promise<readonly Breach[]> {
-  const found = await Promise.all(Object.entries(results).map(async ([subject, { numbers }]) => findBreaches(subject, numbers, await readExcused(subject))))
+  const found = await Promise.all(Object.entries(results).map(async ([subject, { numbers }]) => findBreaches(subject, numbers, await readAllowed(subject))))
   return found.flat()
 }
 

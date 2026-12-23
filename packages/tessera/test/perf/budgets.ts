@@ -27,11 +27,11 @@ export type Numbers = Readonly<Partial<Record<BudgetName, number>>>
 
 export type Breach = { readonly subject: string; readonly name: BudgetName; readonly value: number; readonly limit: number }
 
-export function findBreaches(subject: string, numbers: Numbers, excused: ReadonlySet<string>): readonly Breach[] {
+export function findBreaches(subject: string, numbers: Numbers, allowed: Numbers): readonly Breach[] {
   return listBudgets().flatMap((name) => {
     const value = numbers[name]
-    const { limit } = BUDGETS[name]
-    return value === undefined || value <= limit || excused.has(name) ? [] : [{ subject, name, value, limit }]
+    const limit = allowed[name] ?? BUDGETS[name].limit
+    return value === undefined || value <= limit ? [] : [{ subject, name, value, limit }]
   })
 }
 

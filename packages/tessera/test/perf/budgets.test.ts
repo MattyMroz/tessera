@@ -5,7 +5,6 @@ import { BUDGETS, findBreaches, type Budget } from './budgets'
 import { describeBreach } from './sentences'
 
 const SPECIFICATION = readFileSync(resolve(import.meta.dirname, '../../../../docs/specification.md'), 'utf8')
-const NOTHING_EXCUSED: ReadonlySet<string> = new Set()
 
 function limitsOf(rule: string): readonly number[] {
   const [, text] = new RegExp(`\\n- \\*\\*${rule}\\.\\*\\*(.*)\\n`).exec(SPECIFICATION) ?? []
@@ -17,14 +16,15 @@ test.each(Object.entries<Budget>(BUDGETS).filter(([, { limit }]) => limit > 1))(
 })
 
 test('a number over its limit is a breach and a number at its limit is not', () => {
-  const [breach, ...others] = findBreaches('load', { modeChange: 16.1, sizeChange: 32, hoverCommits: 0 }, NOTHING_EXCUSED)
+  const [breach, ...others] = findBreaches('load', { modeChange: 16.1, sizeChange: 32, hoverCommits: 0 }, {})
   expect(breach).toEqual({ subject: 'load', name: 'modeChange', value: 16.1, limit: 16 })
   expect(others).toEqual([])
 })
 
-test('a size that the element explains is not a breach, but its renders still are', () => {
-  const breaches = findBreaches('slider', { ownCode: 4.7, hoverCommits: 1 }, new Set(['ownCode']))
-  expect(breaches.map(({ name }) => name)).toEqual(['hoverCommits'])
+test('a size that the element explains moves the limit to the size it names, and moves no other limit', () => {
+  const listBroken = (ownCode: number) => findBreaches('slider', { ownCode, hoverCommits: 1 }, { ownCode: 5 }).map(({ name, limit }) => [name, limit])
+  expect(listBroken(4.7)).toEqual([['hoverCommits', 0]])
+  expect(listBroken(5.1)).toEqual([['hoverCommits', 0], ['ownCode', 5]])
 })
 
 test('a breach names the rule, the thing and both numbers', () => {

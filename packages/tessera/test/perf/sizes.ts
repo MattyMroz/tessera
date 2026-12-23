@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { minifySync } from 'rolldown/utils'
 import { read } from '../../src/eslint/nodes'
+import type { Numbers } from './budgets'
 
 const PACKAGE = resolve(import.meta.dirname, '../..')
 const DIST = join(PACKAGE, 'dist')
@@ -21,13 +22,14 @@ export function listElements(): readonly string[] {
   return existsSync(SOURCES) ? readdirSync(SOURCES).filter((name) => existsSync(join(SOURCES, name, `${name}.demo.tsx`))) : []
 }
 
-export async function readExcused(name: string): Promise<ReadonlySet<string>> {
+export async function readAllowed(name: string): Promise<Numbers> {
   const file = join(SOURCES, name, `${name}.doc.ts`)
-  if (!existsSync(file)) return new Set()
+  if (!existsSync(file)) return {}
   const module: unknown = await import(file)
   const exceptions = read(module, 'doc', 'exceptions')
-  const isLarge = Array.isArray(exceptions) && exceptions.some((one) => read(one, 'what') === 'size')
-  return new Set(isLarge ? ['ownCode'] : [])
+  const size: unknown = Array.isArray(exceptions) ? exceptions.find((one) => read(one, 'what') === 'size') : undefined
+  const ownCode = read(size, 'kilobytes')
+  return typeof ownCode === 'number' ? { ownCode } : {}
 }
 
 function listFiles(folder: string, ending: string): readonly string[] {
