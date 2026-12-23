@@ -6,7 +6,7 @@ updated: 2026-12-23
 
 # Specyfikacja: Tessera, standardy
 
-Stan: w toku, wersja 4, po dwóch rundach obalania.
+Stan: w toku, wersja 5, po trzech rundach obalania.
 
 Jedyne miejsce, w którym stoją zasady biblioteki. Znacznik **[W]** mówi, że zasada to słowa właściciela (cytat, data i plik: `docs/decisions/owner.md`). Wszystko bez znacznika to decyzja prowadzącego z upoważnienia („Ja chcę mieć jak najmniejszy udział”, 23.12), którą właściciel cofa jednym słowem.
 
@@ -60,7 +60,7 @@ Udało się, gdy właściciel patrzy na dowolny ekran złożony z elementów i n
 | wybory wyglądu i wartości domyślne            | `theme/choices.ts`            | skrypt motywu, panel Appearance; strażnik porównuje je z selektorami filarów |
 | kolejność plików CSS                          | `tessera.css`                 | budowanie; strażnik porównuje ją z folderami                                 |
 | decyzje właściciela                           | `docs/decisions/owner.md`     | ta specyfikacja                                                              |
-| wzory z adresami                              | `docs/research/patterns.md`   | wykonawcy, sekcja „Inspiracja” na stronie elementu                           |
+| wzory pokazane na stronie elementu            | `<element>.doc.ts`            | sekcja „Inspiracja” na stronie elementu                                      |
 
 Tabele w tej specyfikacji to umowa: test czyta je z tego pliku i porównuje z przeglądarką (liczby) albo z typami (miejsca i osie), więc nie mogą się rozejść. Liczba stoi tylko w tabeli i tylko w jednej, a zdania używają jej nazwy.
 
@@ -69,7 +69,7 @@ Tabele w tej specyfikacji to umowa: test czyta je z tego pliku i porównuje z pr
 - **M1.** Są trzy piętra: filar → klocek → element. Piętro czyta tylko piętra niższe. [W]
 - **M2.** Liczba, kolor i czas istnieją tylko w filarze. Klocek liczy z nich wzorem, element nie zna żadnej. [W] Wyjątek z nazwy: mnożnik progu szerokości (U2), bo zapytanie kontenera nie czyta zmiennej; test porównuje go z filarem.
 - **M3.** Element nie ma własnego pliku wyglądu, bez wyjątków. [W]
-- **M4.** Gdy elementowi czegoś brakuje, klocek dostaje oś albo miejsce nazwane od rzeczy, nie od elementu. Oś ma co najmniej dwóch użytkowników. Rzecz, którą rysuje jeden element (linie gałęzi drzewa, pole barw), jest miejscem klocka i stoi z powodem na jawnej liście w teście. W filarze i klocku nie ma selektora z nazwą elementu.
+- **M4.** Gdy elementowi czegoś brakuje, klocek dostaje oś albo miejsce nazwane od rzeczy, nie od elementu. Oś ma co najmniej dwóch użytkowników. Rzecz, którą rysuje jeden element (linie gałęzi drzewa, pole barw), jest miejscem klocka; ona i oś jednego użytkownika (stos toastów, dwa chwyty suwaka) stoją z powodem na jawnej liście w teście. W filarze i klocku nie ma selektora z nazwą elementu.
 - **M5.** Element rozstawia swoje klocki klockiem `group`, więc w folderze elementu nie ma pliku CSS.
 - **M6.** Rzecz raz zrobiona nie powstaje drugi raz. [W: „Nie rób podwójnych”] Kontrolka w środku elementu to zawsze gotowy element (Button, Menu, Calendar), nigdy drugi raz złożony klocek. Elementy, które różni tylko rola, nazwa albo jeden prop, mają jeden kod: 18 kodów niesie 63 nazwy. Import idzie w jedną stronę, bez pętli.
 - **M7.** Każda zasada ma strażnika: test, regułę lintera albo typ. Zasada bez strażnika jest życzeniem, a strażnik liczy się dopiero wtedy, gdy złapał błąd wstawiony celowo.
@@ -85,7 +85,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 
 **Dlaczego:** gdy wszystko jest ułamkiem jednej liczby, elementy są równe same z siebie, a proporcje zostają te same w każdym stopniu. Pięć na pięć zmierzonych bibliotek (shadcn, Radix, Primer, Mantine, uiarc) ma jedną wysokość pola, przycisku i przełącznika.
 
-- **R1.** H ma cztery stopnie: `sm`, `md`, `lg`, `xl`. Domyślny jest `md`. [W: „takie, jak jest updates daily”, czyli 32] Avatar, Icon i Spinner mają jeszcze `xs`, połowę z `md`.
+- **R1.** H ma cztery stopnie: `sm`, `md`, `lg`, `xl`. Domyślny jest `md`. [W: „takie, jak jest updates daily”, czyli 32] Avatar ma jeszcze `xs`, połowę z `md`.
 - **R2.** Wszystko inne jest wzorem z H:
 
 | Nazwa        | Wzór                    | sm    | md  | lg    | xl   | Co                                                                          |
@@ -97,7 +97,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | `icon-small` | `second` − 2 × 1⁄16 H   | 8     | 12  | 14    | 18   | ikona w `second`                                                            |
 | `dot`        | `icon` − 2 × ⅛ H        | 6     | 8   | 10    | 12   | kropka                                                                      |
 | `rail`       | ⅛ H                     | 3     | 4   | 5     | 6    | szyna postępu, kropka kroku                                                 |
-| `bar`        | H + 2 × ⅛ H             | 30    | 40  | 50    | 60   | pasek z kontrolkami, wiersz z kontrolką, toast                              |
+| `bar`        | H + 2 × ⅛ H             | 30    | 40  | 50    | 60   | wiersze listy, w której choć jeden trzyma kontrolkę wysokości H; toast      |
 | `tall`       | 1½ H                    | 36    | 48  | 60    | 72   | Tab bar                                                                     |
 | `switch`     | 1¾ `inner`              | 32    | 42  | 53    | 63   | szerokość toru Switcha                                                      |
 | `thumb`      | `inner` − 2 × ⅛ `inner` | 14    | 18  | 22    | 26   | kciuk Switcha                                                               |
@@ -109,8 +109,8 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 
 - **R3.** Większy stopień nigdy nie daje mniejszej wartości. [W: „po to są rozmiary, żeby dostosowywać”] Filar zaokrągla każdą długość poza kreską do piksela ekranu, więc nic nie rozmywa się także przy skali 125 i 150 % (monitor właściciela ma 125 %). Rzecz pośrodku innej to jej rozmiar minus dwa zaokrąglone marginesy, dlatego kafelek, ikona, kropka i kciuk stoją zawsze dokładnie pośrodku. [W: „kółko w radio jest krzywe”]
 - **R4.** Element jednoliniowy ma na zewnątrz dokładnie H: baton, pole, lista rozwijana, przełącznik, zakładki, pasek narzędzi, suwak, wiersz listy, menu i tabeli, nagłówek grupy. Krawędź leży w środku. [W] W rzędzie równa się kontrolka: nazwa pola stoi nad rzędem, podpowiedź pod nim.
-- **R5.** Wiersz z dwiema liniami to linia nazwy, zaraz pod nią linia opisu i `gap` z góry i z dołu, czyli 1½ H. Awatar i obraz mają w nim H, a w wierszu jednoliniowym `inner`.
-- **R6.** Etykieta (Badge, Tag, Kbd, licznik) ma wysokość linii tekstu, w którym stoi, także w polu i w wierszu, więc niczego nie rozpycha. Tag z krzyżykiem w polu jest kontrolką i ma `inner`.
+- **R5.** Wiersz z dwiema liniami to linia nazwy, zaraz pod nią linia opisu i `gap` z góry i z dołu. Awatar i obraz mają w nim H, a w wierszu jednoliniowym `inner`.
+- **R6.** Etykieta (Badge, Tag, Kbd, licznik) ma wysokość linii `body`, a w tekście `caption` jego linii, także w polu, w wierszu i obok tytułu, więc niczego nie rozpycha. Tag z krzyżykiem w polu jest kontrolką i ma `inner`.
 - **R7.** Rozmiar ustawia tylko kontener: motyw, Group i powierzchnia. Kontrolka nie ma propa `size`. [W: „Nie może być, że jeden baton jest większy, drugi jest mniejszy”] Własny rozmiar mają tylko rzeczy, które nie trzymają rzędu: Avatar, Picture, Icon, Spinner.
 - **R8.** Na dotyku (`pointer: coarse`) H to `touch`, a tekst do pisania nie jest mniejszy niż w `md` na dotyku, bo iPhone powiększa stronę po wejściu w mniejszy.
 - **R9.** Żaden cel nie jest mniejszy niż `target`. [W: przy dotyku; WCAG 2.5.8] Znak z napisem jest klikalny w całej komórce, a mniejszy znak ma niewidoczne pole trafienia. Kafelek z samą ikoną jest tak szeroki, żeby razem ze szczeliną miał `target`. Wyjątek z nazwy: para strzałek w Number field, bo to samo robią pisanie, klawisze i ciągnięcie.
@@ -151,11 +151,11 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 - **Z4. Jeden rząd:** wszystko ma H, litery stoją na jednej linii, między osobnymi kontrolkami jest `near`. [W]
 - **Z5. Jeden w drugim:** to, co stoi w torze albo w polu, stoi `inset` od górnej, dolnej i bocznej krawędzi, a jego bok to bok miejsca minus `inset`, nigdy wzór z własnej wysokości. Dlatego napis w kafelku stoi od brzegu toru dokładnie tak daleko jak napis batona od brzegu batona, na dowolną głębokość. Tagi i inne rzeczy obok siebie w polu dzieli `inset`.
 - **Z6. Linia treści:** przez powierzchnię idzie jedna pionowa linia z lewej i jedna z prawej, `pad` od brzegu. Stoją na niej tytuł, opis, pole, nagłówek grupy, komórka tabeli i pierwsza rzecz każdego wiersza. Górę i dół liczy się od liter, więc są równe bokom. [W: „by było symetrycznie do kontenera i średnicy zaokrąglenia”] Akcja i krzyżyk w nagłówku stoją środkiem na środku liter tytułu: krzyżyk tak samo daleko od boku jak od góry, a akcja z tłem kończy się na linii treści.
-- **Z7. Komórka bez tła** wystaje poza linię treści o S, więc jej tło po najechaniu stoi `inset` od brzegu powierzchni, a napis zostaje na linii. Dotyczy listy, krzyżyka w rogu i cichego batona stojącego wprost w kolumnie; w rzędzie cichy baton stoi jak każdy inny. Lista na końcu powierzchni wystaje tak samo w dół. Okienko z listą to ten sam układ bez tytułu.
-- **Z8. Jedna lista:** gdy choć jeden wiersz ma ikonę albo znak, napisy wszystkich wierszy zaczynają się w tym samym miejscu. Gdy żaden nie ma, stoją na linii treści. Znak wyboru w wierszu to ten sam znak co w Checkboxie i stoi w miejscu ikony, przed napisem. [W]
-- **Z9. Formularz:** każdy wiersz ma co najmniej H, także z checkboxem albo Switchem, więc odległości są równe. W Form (dane wysyłane razem) pod każdą kontrolką jest wolna linia na podpowiedź albo błąd, wliczona w odstęp: `gap`, linia, `inset`. Ustawienia zapisywane od razu to Group z `stack` i wolnej linii nie mają.
-- **Z10. Akcje** stoją przy prawej krawędzi, najważniejsza ostatnia. Poniżej progu `narrow` stoją jedna pod drugą na całą szerokość.
-- **Z11.** Dwie osobne kontrolki nigdy się nie stykają. [W] Albo dzieli je `near`, albo należą do jednego toru i dzieli je `seam`. Szczelina w torze i liście należy do sąsiada, więc podświetlenie nie mruga, a klik nie wpada w pustkę ([Haz](https://x.com/diegohaz/status/2129995311670051095)). Wyjątek z nazwy: para strzałek w Number field dzieli się bez szczeliny, bo nie ma na nią piksela.
+- **Z7. Komórka bez tła** wystaje poza linię treści o S, więc jej tło po najechaniu stoi `inset` od brzegu powierzchni, a napis zostaje na linii. Dotyczy listy i batona `ghost` stojącego wprost w kolumnie; w rzędzie `ghost` stoi jak każdy inny. Lista na początku i na końcu powierzchni wystaje tak samo w górę i w dół, więc okienko z samą listą ma `inset` z każdej strony. Na powierzchni bez tytułu krzyżyk stoi `inset` od góry i od boku.
+- **Z8. Jedna lista:** gdy choć jeden wiersz ma ikonę albo znak, napisy wszystkich wierszy zaczynają się w tym samym miejscu. Gdy żaden nie ma, stoją na linii treści. Znak wyboru w wierszu to ten sam znak co w Checkboxie i stoi w miejscu ikony, przed napisem. [W] Wszystkie jednoliniowe wiersze jednej listy mają tę samą wysokość: `bar`, gdy choć jeden trzyma kontrolkę wysokości H, inaczej H; Switch i znak mieszczą się w H. Przed nagłówkiem grupy, który nie jest pierwszy, stoi jeszcze `near`, więc nagłówek jest bliżej swoich wierszy niż cudzych.
+- **Z9. Formularz:** każdy wiersz ma co najmniej H, także z checkboxem albo Switchem, więc odległości są równe. W Form (dane wysyłane razem) pod każdą kontrolką jest wolna linia na podpowiedź albo błąd, wliczona w odstęp: `gap`, linia, `near`; po ostatnim polu samo `gap` i linia. Ustawienia zapisywane od razu to Group z `stack` i wolnej linii nie mają.
+- **Z10. Akcje** stoją przy prawej krawędzi, najważniejsza ostatnia. Poniżej progu `side` stoją jedna pod drugą na całą szerokość.
+- **Z11.** Dwie osobne kontrolki nigdy się nie stykają. [W] Albo dzieli je `near`, albo należą do jednego toru i dzieli je `seam`, albo stoją w jednym polu i dzieli je `inset`. Szczelina w torze i liście należy do sąsiada, więc podświetlenie nie mruga, a klik nie wpada w pustkę ([Haz](https://x.com/diegohaz/status/2129995311670051095)). Wyjątek z nazwy: para strzałek w Number field dzieli się bez szczeliny, bo nie ma na nią piksela.
 - **Z12.** Nic nie wychodzi poza rodzica. [W] Długi napis urywa się wielokropkiem i pokazuje całość pod kursorem, a na dotyku po przytrzymaniu; akapit łamie słowo w dowolnym miejscu; tor się przewija. Tooltip nigdy nie jest ucięty. [W]
 - **Z13.** Nic nie rusza się pod ręką. [W: „To skacze”] Po żadnej akcji kontrolka pod kursorem ani jej sąsiedzi nie zmieniają miejsca, chyba że to jest właśnie skutek akcji (rozwinięcie, przeciągnięcie) albo komunikat błędu jest dłuższy niż jedna linia. Zmieniające się słowo i liczba mają zarezerwowane miejsce na najdłuższą wartość.
 
@@ -163,7 +163,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 
 **Wzór:** Linear (ikony i nagłówki grup w kolumnie bocznej na jednej linii).
 
-**Kto pilnuje:** `fit.spec` (rząd, kolumna, zagnieżdżenie, linia treści), `edges.spec` (ramka 320 i 120 px), `still.spec` (po każdej akcji sąsiedzi stoją), `near.spec` (na każdym przykładzie i ekranie dwa osobne elementy nie stoją bliżej niż `near`), linter `no-touching-controls` w jednym pliku.
+**Kto pilnuje:** `fit.spec` (rząd, kolumna, zagnieżdżenie, linia treści), `edges.spec` (ramka 320 i 120 px), `still.spec` (po każdej akcji sąsiedzi stoją), `near.spec` (na każdym przykładzie i ekranie dwie osobne kontrolki poza jednym torem i jednym polem nie stoją bliżej niż `near`), linter `no-touching-controls` w jednym pliku.
 
 ## 3. Kształt (`shape`)
 
@@ -174,19 +174,19 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 - **K1.** Rogi mają pięć stopni, każdy to część wysokości k. Domyślny jest `full`, prawdziwa kapsuła. [W]
 - **K2.** Wszystkie rogi biblioteki (liczby dla `md`):
 
-| Róg       | Wzór                     | full | lg   | md   | sm  | none | Gdzie                                   |
-| --------- | ------------------------ | ---- | ---- | ---- | --- | ---- | --------------------------------------- |
-| k         |                          | ½    | 5⁄16 | 3⁄16 | ⅛   | 0    | część wysokości                         |
-| `cell`    | r = k · H                | 16   | 10   | 6    | 4   | 0    | komórka, także pole na wiele linii      |
-| `inner`   | max(r − `inset`, ½ r)    | 12   | 6    | 3    | 2   | 0    | komórka w komórce                       |
-| `surface` | R = r + min(`inset`, r)  | 20   | 14   | 10   | 8   | 0    | powierzchnia, także w innej powierzchni |
-| `picture` | max(R − `pad`, ½ R)      | 10   | 7    | 5    | 4   | 0    | obraz na linii treści powierzchni       |
-| `joint`   | min(`inset`, r)          | 4    | 4    | 4    | 4   | 0    | styk sklejonych komórek                 |
-| `mark`    | min(k, 5⁄16) · `icon`    | 5    | 5    | 3    | 2   | 0    | Checkbox                                |
-| `label`   | k · linia `caption` + 4  | 10   | 6    | 4    | 3   | 0    | Badge, Tag, licznik                     |
-| `key`     | min(k, 5⁄16) · jak wyżej | 6    | 6    | 4    | 3   | 0    | Kbd                                     |
-| `ring`    | r + 2 px, 0 przy 0       | 18   | 12   | 8    | 6   | 0    | wewnętrzny brzeg pierścienia fokusu     |
-| `curve`   |                          | 1    | 1,6  | 1,6  | 1,6 | 1    | mnożnik promienia w krzywej squircle    |
+| Róg       | Wzór                                         | full | lg   | md   | sm  | none | Gdzie                                   |
+| --------- | -------------------------------------------- | ---- | ---- | ---- | --- | ---- | --------------------------------------- |
+| k         |                                              | ½    | 5⁄16 | 3⁄16 | ⅛   | 0    | część wysokości                         |
+| `cell`    | r = k · H                                    | 16   | 10   | 6    | 4   | 0    | komórka, także pole na wiele linii      |
+| `inner`   | max(r − `inset`, ½ r)                        | 12   | 6    | 3    | 2   | 0    | komórka w komórce                       |
+| `surface` | R = r + min(`inset`, r)                      | 20   | 14   | 10   | 8   | 0    | powierzchnia, także w innej powierzchni |
+| `picture` | max(R − `pad`, ½ R)                          | 10   | 7    | 5    | 4   | 0    | obraz na linii treści powierzchni       |
+| `joint`   | min(`inset`, r)                              | 4    | 4    | 4    | 4   | 0    | styk sklejonych komórek                 |
+| `mark`    | min(k, 5⁄16) · `icon`                        | 5    | 5    | 3    | 2   | 0    | Checkbox                                |
+| `label`   | k · linia `body`                             | 10   | 6    | 4    | 3   | 0    | Badge, Tag, licznik                     |
+| `key`     | min(k, 5⁄16) · jak wyżej; w obu linia `body` | 6    | 6    | 4    | 3   | 0    | Kbd                                     |
+| `ring`    | r + `away`, 0 przy 0                         | 18   | 12   | 8    | 6   | 0    | wewnętrzny brzeg pierścienia fokusu     |
+| `curve`   |                                              | 1    | 1,6  | 1,6  | 1,6 | 1    | mnożnik promienia w krzywej squircle    |
 
 - **K3.** Zawsze koło: Radio, kropka, awatar osoby, próbka koloru, spinner. Zawsze kapsuła: Switch. [W]
 - **K4.** Przy `full` każdy róg jest łukiem koła, bo tylko wtedy okienko pasuje do kapsuły w środku. Przy `lg`, `md` i `sm` róg ma krzywą squircle tam, gdzie przeglądarka ją zna, z promieniem × `curve` (najwyżej ½ wysokości), żeby wyglądał tak samo duży. [W: squircle]
@@ -265,29 +265,31 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | `warning`   | #db640e    | #ffbf4b    | znak ostrzeżenia                                                           |
 | `info`      | #256fde    | #59a4ff    | znak informacji                                                            |
 | `danger`    | #ad2626    | #ff7a7a    | znak, napis i płytka błędu i rzeczy niszczącej                             |
+| `knob`      | #ffffff    | #f2f2f2    | kciuk wyłączonego Switcha; na włączonym `on-ink`                           |
 | `series-1`  | akcent     | akcent     | pierwsza seria wykresu i część miernika                                    |
 | `series-2`  | 70 % tuszu | 70 % tuszu | druga; więcej niż trzy to osobny wykres                                    |
 | `series-3`  | 50 % tuszu | 50 % tuszu | trzecia                                                                    |
 
-- **B3.** Wypełnienie (pole, tor, cichy baton, Badge, Kbd) to krok 1 drabinki stanów (S1), a rzecz cienka (szyna, tor wyłączonego Switcha, szkielet) krok 3. Wypełnienie jest jedno i ma krycie, więc na każdym podłożu odcina się tak samo. Powód: trzy podobne szarości obok siebie wyglądają na pomyłkę.
+- **B3.** Wypełnienie (pole, tor, baton `soft`, Badge, Kbd) to krok 1 drabinki stanów (S1), a rzecz cienka (szyna, tor wyłączonego Switcha, szkielet) krok 3. Wypełnienie jest jedno i ma krycie, więc na każdym podłożu odcina się tak samo. Powód: trzy podobne szarości obok siebie wyglądają na pomyłkę.
 - **B4.** Tekst ma dwa stopnie: tusz i cichy. Progi, które liczy test na każdym podłożu, na którym rola może stać:
 
 | Para                                      | Próg                             |
 | ----------------------------------------- | -------------------------------- |
 | tusz                                      | APCA Lc 75                       |
-| cichy i czerwony napis                    | 4,5 : 1 i APCA Lc 55             |
+| cichy                                     | 4,5 : 1 i APCA Lc 55             |
+| czerwony napis                            | 4,5 : 1                          |
 | pierścień, krawędź znaku i pola z fokusem | 3 : 1                            |
 | najechanie i wybór                        | 0,028 jasności OKLab             |
 | wciśnięcie                                | 0,02 jasności OKLab              |
 | sąsiednie poziomy w ciemnym               | 0,02 jasności OKLab albo krawędź |
 | akcent, na którym napis jest biały        | jasność OKLCH poniżej 0,75       |
-| każdy akcent, także własny                | jasność OKLCH od 0,55 do 0,82    |
+| każdy akcent poza czernią, także własny   | jasność OKLCH od 0,55 do 0,82    |
 
 - **B5.** Akcent tylko wypełnia: główny baton, włączony znak, postęp. Suwaka nie wypełnia. [W: „akcent strasznie dużo zabiera”] Litery, linie, pierścień i wybór są w tuszu, więc biblioteka jest czytelna przy każdym akcencie; samej barwy akcentu nie przyciemnia się dla WCAG. [W: „żywe kolory przed WCAG”]
 - **B6.** Akcentów jest dwadzieścia: czerń i dziewiętnaście barw z palety Tailwind 4 (stopień 500), do tego własny. [W: „Ja chcę mieć dużo kolorów do wybrania”] Napis na akcencie jest biały, a tylko na bardzo jasnym ciemny. [W: „białe lepiej wygląda”] Wybiera go jeden wzór w filarze, więc działa też dla własnego.
 - **B7.** Status niesie znak: kropka albo ikona, zawsze ta sama (`circle-check`, `triangle-alert`, `info`, `circle-alert`). Napis jest w tuszu, tło to zwykłe wypełnienie. [W: czerwony „wypala oczy”, Badge „radioaktywne”] Wyjątkiem jest błąd i rzecz niszcząca: czerwony napis na płytce. Pełnego czerwonego batona nie ma.
 - **B8.** Tryb jasny zostaje: „White jest, myślę, że poprawnie zrobiony”. [W] Tryb ciemny to wierne przełożenie uiarc.dev w wersji z 21.12, którą właściciel wskazał jako wzór strony. [W: „Nie wymyślaj tego samoistnie, tylko szukaj w internecie”] Pomiar i porównanie trzech wzorów: `docs/research/dark.md`.
-- **B9.** Fragment strony może mieć własny tryb i akcent; tekst, tło i cień idą wtedy za nim razem. [W: „tekst się nie zmienia, bo jest ustawiony na light mode”]
+- **B9.** Fragment strony może mieć własny tryb i akcent (daje je Group); tekst, tło i cień idą wtedy za nim razem. [W: „tekst się nie zmienia, bo jest ustawiony na light mode”]
 - **B10.** W wymuszonych kolorach Windows wypełnienie i powierzchnia dostają krawędź w kolorze tekstu, a wybór i włączony znak tło zaznaczenia.
 - **B11.** Składnia kodu ma barwy GitHuba:
 
@@ -326,6 +328,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 - **G2.** Powierzchni nie obwodzi ramka. [W] Krawędź w ciemnym to część głębi: cienia na czerni nie widać, więc tę samą pracę robi światło na brzegu. W jasnym jej nie ma. Linia dzieli tylko treść w jednej powierzchni.
 - **G3.** Światło pada z góry, więc cień ma zawsze przesunięcie w dół.
 - **G4.** Wybór ma trzy postacie i każda swój powód. W torze, gdzie zawsze coś jest wybrane: wypukły kafelek z cieniem, bez obrysu. [W] W liście i wśród narzędzi, gdzie wybrane jest jednym z wielu: krok drabinki stanów. Wartość w siatce (dzień): pełny tusz. Kreski akcentu z boku nie ma nigdy. [W]
+- **G5.** Nad przewijaną treścią i obrazem nic nie leży na samym wypełnieniu, bo treść by prześwitywała. Tor pływa tam na poziomie `popup`, rzecz przyklejona ma kryjące tło podłoża, a `tile` w ciemnym jest kolorem kryjącym, policzonym z podłoża.
 
 **Jak to wygląda:** kartę widać na stronie, okienko nad kartą i okno nad wszystkim, w obu trybach, bez żadnej ramki.
 
@@ -354,18 +357,19 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | `press-scale` | 0,97          | 0,97          | ugięcie                                      |
 | `muted`       | 40 % tuszu    | 40 % tuszu    | napis i znak wyłączony                       |
 
-| Co                                         | Spoczynek | Pod kursorem       | Wciśnięty              | Wybrany albo włączony |
-| ------------------------------------------ | --------- | ------------------ | ---------------------- | --------------------- |
-| bez wypełnienia: `ghost`, wiersz           | nic       | krok 1             | krok 2                 | krok 2, kryjący       |
-| z wypełnieniem: `soft`, pole, karta wyboru | krok 1    | krok 2             | krok 3, pole bez zmian | krok 3, kryjący       |
-| kafelek w torze                            | nic       | krok 1             | krok 2                 | poziom `tile`         |
-| `raised`                                   | `tile`    | `tile` i krok 1    | `tile` i krok 2        |                       |
-| pełny tusz                                 | tusz      | domieszka `on-ink` | domieszka `on-ink`     |                       |
-| pełny akcent                               | akcent    | domieszka czerni   | domieszka czerni       |                       |
+| Co                                           | Spoczynek | Pod kursorem       | Wciśnięty              | Wybrany albo włączony |
+| -------------------------------------------- | --------- | ------------------ | ---------------------- | --------------------- |
+| bez wypełnienia: `ghost`, wiersz, pusty znak | nic       | krok 1             | krok 2                 | krok 2, kryjący       |
+| tor wyłączonego Switcha                      | krok 3    | domieszka tuszu    | domieszka tuszu        |                       |
+| z wypełnieniem: `soft`, pole, karta wyboru   | krok 1    | krok 2             | krok 3, pole bez zmian | krok 3, kryjący       |
+| kafelek w torze                              | nic       | krok 1             | krok 2                 | poziom `tile`         |
+| `raised`                                     | `tile`    | `tile` i krok 1    | `tile` i krok 2        |                       |
+| pełny tusz                                   | tusz      | domieszka `on-ink` | domieszka `on-ink`     |                       |
+| pełny akcent                                 | akcent    | domieszka czerni   | domieszka czerni       |                       |
 
 - **S2.** Czerwień zmienia barwę kroków, nie ich liczbę: `soft` ma płytkę zawsze, `ghost` i wiersz dopiero pod kursorem, a napis jest czerwony zawsze.
 - **S3.** Hover jest zawsze słabszy od wyboru i jedzie pod nim. [W] Wybór jest kolorem kryjącym, policzonym z podłoża, więc przejeżdżający hover go nie przyciemnia. Hover pojawia się od razu i gaśnie w czasie `out`; wiersz bez jadącego podświetlenia gaśnie od razu. [W] Hover elementu z tonem ma jego ton. [W] Na dotyku hovera nie ma.
-- **S4.** Niewybrany kafelek i zakładka mają napis i ikonę ciche, a pod kursorem i po wyborze w tuszu. Na poziomie `tile` i w kroku 3 cały napis jest w tuszu, bo cichy nie miałby kontrastu. Nazwa wiersza menu, listy, drzewa i Nav jest zawsze w tuszu. Rzecz, z której otwarto okienko, wygląda jak pod kursorem, dopóki okienko stoi.
+- **S4.** Niewybrany kafelek i zakładka mają napis i ikonę ciche, a pod kursorem i po wyborze w tuszu. Na poziomie `tile`, w kroku 3 i na wypełnieniu w wybranym wierszu cały napis jest w tuszu, bo cichy nie miałby kontrastu. Nazwa wiersza menu, listy, drzewa i Nav jest zawsze w tuszu. Rzecz, z której otwarto okienko, wygląda jak pod kursorem, dopóki okienko stoi.
 - **S5.** Wciśnięcie ugina wnętrze: tło, ikonę i napis razem. [W: „Cały baton ma się skalować”] Zewnętrzne pudełko stoi, więc klik przy brzegu nie ginie, a okienko i tooltip nie skaczą. Uginają się batony, znaki i próbki. Lista rozwijana [W], sklejone batony, wiersze i kafelki toru tylko zmieniają kolor. Wciśnięcie kończy się razem z puszczeniem, także gdy otwiera się okienko. [W]
 - **S6.** Wyłączony ma napis i znak `muted`. Wypełnienie, jeśli je ma, to krok 1; `solid`, `raised` i czerwony też dostają krok 1 bez cienia, żeby nie były mocniejsze od włączonych. Przezroczystość całego elementu jest zakazana.
 - **S7.** Błąd pola: czerwona krawędź i płytka, czerwony komunikat pod spodem, wpisana wartość zostaje w tuszu; fokus dodaje poświatę.
@@ -453,7 +457,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | `side`   | zza swojego brzegu | panel boczny, toast            |
 | `rest`   | przezroczystość 0  | wszystko inne, w swoim miejscu |
 
-- **D5. Sliding** to jeden mechanizm dla wyboru, hovera i fokusu, w torze, liście, siatce i kalendarzu. [W] Lewa i prawa krawędź mają własne sprężyny: przednia rusza pierwsza, tylna ją goni. [W] Góra i dół mają jedną wspólną, więc w pionie podświetlenie jedzie sztywno. [W] Prędkość w obu kierunkach jest ta sama. Osobnych rodzajów nie ma, jest tylko włączony i wyłączony.
+- **D5. Sliding** to jeden mechanizm dla wyboru, hovera i fokusu, w torze, liście, siatce i kalendarzu. [W] Lewa i prawa krawędź mają własne sprężyny: przednia rusza pierwsza, tylna ją goni. [W] Góra i dół mają jedną wspólną, więc w pionie podświetlenie jedzie sztywno. [W] Tam i z powrotem jedzie tak samo szybko. Osobnych rodzajów nie ma, jest tylko włączony i wyłączony.
 - **D6.** Tak samo jedzie tooltip: tło rozciąga się jak podświetlenie, a napis stoi pośrodku i nie jest ściskany. [W: „działać tak, jak działa teraz ten sliding prawo-lewo”] Sztywno, za ręką, jedzie tylko rzecz przenoszona.
 - **D7.** Sliding przerwany w locie zaczyna nowy z miejsca i prędkości, które ma. Podświetlenie, które w szczelinie nie ma celu, zostaje na ostatnim, a po wyjściu z grupy gaśnie w miejscu. [W] Cel, który przesunął się sam (filtr, rozwinięcie), dostaje podświetlenie od razu.
 - **D8.** W ruchu zmienia się tylko położenie, skala, obrót i przezroczystość. Wypełnienie nie zmienia rozmiaru: przesuwa się jego krawędź. Wyjątki z nazwy: gaśnięcie koloru hovera, rysowanie ptaszka, rozmycie słowa. Rozmiar zmienia się w jednej klatce.
@@ -487,15 +491,15 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | `page`    | 36 H          | 864 | 1152 | 1440 | 1728 | treść strony                                                         |
 | `text`    | 65 znaków     |     |      |      |      | akapit                                                               |
 
-- **U2.** Element reaguje na szerokość treści powierzchni, w której stoi, nie okna przeglądarki. Progi to `narrow` (poniżej: jedna kolumna), `medium` (od niego: nazwa obok pola) i `wide` (od niego: dwie kolumny). Kontenerem jest karta, okno, panel, kolumna i okienko o stałej szerokości; jego `font-size` równa się H, a próg stoi w `em`, więc rośnie razem z H.
+- **U2.** Element reaguje na szerokość treści powierzchni, w której stoi, nie okna przeglądarki. Progi to `side` (poniżej: jedna kolumna), `medium` (od niego: nazwa obok pola) i `wide` (od niego: dwie kolumny). Kontenerem jest karta, okno, panel, kolumna i okienko o stałej szerokości; jego `font-size` równa się H, a próg stoi w `em`, więc rośnie razem z H.
 - **U3.** W kolumnie pole, lista rozwijana, suwak i tor wypełniają kolumnę, a baton ma szerokość treści. W rzędzie pole ma `input`, więc nie rośnie przy pisaniu.
 - **U4.** Kafle przekładają się same: kolumna ma co najmniej `tile`, odstęp `near`. \[W: wzór [@davidm_ml](https://x.com/davidm_ml/status/2131830099188371942)\]
 - **U5.** Panele stoją `near` od siebie i od brzegu okna i mają róg R. Wszystkie mają jeden kolor, inny ma tylko panel główny. [W]
 - **U6.** Całą aplikację układa się z liści: panel przenosi się do innego liścia, wyjmuje z zakładki, dzieli i zwija, a układ się zapisuje. [W] Podgląd miejsca pokazuje dokładnie to, co powstanie po puszczeniu. Krawędź do ciągnięcia ma magnes na ¼, ½ i ¾. [W]
-- **U7. Okienko** stoi `inset` od rzeczy, która je otwiera, wyrównane do jej początku, i co najmniej `near` od brzegu okna przeglądarki; gdy się nie mieści, przechodzi na drugą stronę i dostaje przewijanie. Menu ma szerokość treści od `tile` do `narrow`, ale nie mniejszą niż rzecz, która je otwiera; lista rozwijana co najmniej szerokość pola. Otwarcie nie rusza strony i nie chowa jej paska przewijania. [W]
+- **U7. Okienko** stoi `inset` od rzeczy, która je otwiera, wyrównane do jej początku, i co najmniej `near` od brzegu okna przeglądarki; gdy się nie mieści, przechodzi na drugą stronę i dostaje przewijanie. Menu ma szerokość treści od `tile` do `narrow`, ale nie mniejszą niż rzecz, która je otwiera; lista rozwijana zawsze zakrywa całe pole, także gdy przesuwa się w bok, żeby położyć tekst na tekście. Otwarcie nie rusza strony i nie chowa jej paska przewijania. [W]
 - **U8. Podmenu** zachodzi na menu o `inset`, a jego pierwszy wiersz leży na wysokości wiersza, który je otworzył. Droga kursora po skosie go nie zamyka. [W] Gdy obok nie ma miejsca, kładzie się na menu przesunięte o S; na dotyku otwiera je stuknięcie.
 - **U9. Kolejność warstw:** rzeczy przyklejone; okienka i okna w kolejności otwarcia, więc lista otwarta w oknie leży nad nim; toast; tooltip.
-- **U10. Toasty** stoją w prawym dolnym rogu, a poniżej progu `medium` pośrodku u dołu, `near` od brzegu:
+- **U10. Toasty** stoją w prawym dolnym rogu, a gdy okno przeglądarki jest węższe niż `medium`, pośrodku u dołu, `near` od brzegu (mierzy je kontener stosu):
 
 | Stos toastów | Wartość | Co                                                        |
 | ------------ | ------- | --------------------------------------------------------- |
@@ -538,26 +542,26 @@ Klocek to kawałek wyglądu, z którego składa się elementy. `cell` jest podst
 
 Miejsca i osie. Wykonawca elementu ich nie dodaje sam: brak zgłasza prowadzącemu, a tabela, typ i CSS zmieniają się jednym commitem.
 
-| Klocek    | Miejsca                                                                                              | Osie i wartości                                                                                                                                                                   |
-| --------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cell`    | `icon`, `label`, `end`, `iconEnd`, `cells`, `cellsEnd`                                               |                                                                                                                                                                                   |
-| `box`     | jak `cell`; `input`, `corner`                                                                        | `look`: solid, soft, raised, ghost, field; `tone`: danger; `height`: cell, inner, line, tall; `lines`: one, many; `axis`: row, column; `hug`; `busy`; `invalid`                   |
-| `track`   | kafelki, `more`                                                                                      | `look`: well, none; `share`: equal, content; `axis`: row, column; `columns`: liczba; `joint`; `wrap`                                                                              |
-| `row`     | jak `cell`; `toggle`, `description`, `actions`, `panel`, `branches`; lista: wiersze i nagłówek grupy | `tone`: danger; `level`: liczba; `columns`: liczba                                                                                                                                |
-| `surface` | treść, `media`, `bar`, `corner`                                                                      | `level`: flat, card, popup, window; `inset`: pad, inset, none; `width`: nazwa z U1; `joined`: top; `edge`: round, flush                                                           |
-| `message` | `icon`, `title`, `description`, `actions`, `close`                                                   | `flow`: row, column; `align`: start, center                                                                                                                                       |
-| `view`    | treść                                                                                                | `axis`: x, y, both; `snap`; `count`: liczba wierszy                                                                                                                               |
-| `layer`   | treść                                                                                                | `place`: anchor, center, side, bottom, corner, sticky; `scrim`; `stack`                                                                                                           |
-| `mark`    | ikona albo liczba                                                                                    | `look`: check, dash, dot, icon, number, spinner; `frame`: none, square, circle, capsule; `tone`: danger, success, warning, info; `size`: dot, icon, inner, cell; `part`: 0–1      |
-| `bar`     | `grip`, `dots`, `inside`                                                                             | `look`: rail, well; `shape`: line, ring; `axis`: row, column; `from`, `to`: 0–1; `parts`: liczba; `grips`: 1, 2; `unknown`                                                        |
-| `pill`    |                                                                                                      | `look`: hover, chosen, raised, folder, line; `range`                                                                                                                              |
-| `swap`    | treść                                                                                                | `longest`: napisy, na które rezerwuje miejsce; `flow`: fade, slide                                                                                                                |
-| `text`    | treść, `input`                                                                                       | `role`: nazwa z P1; `quiet`; `lines`: liczba; `numeric`; `link`; `hidden`; `language`                                                                                             |
-| `media`   | `photo`, `drawing`, `fallback`, `over`, `spectrum`                                                   | `ratio`; `fit`: cover, contain; `shape`: round, circle, none; `pile`; `cut`; `share`: 0–1                                                                                         |
-| `split`   | `label`, `grip`                                                                                      | `axis`: row, column; `drag`                                                                                                                                                       |
-| `group`   | dzieci                                                                                               | `axis`: row, column; `gap`: nazwa z Z1 albo Z2; `columns`: liczba, fit, pairs albo lista hug i fill; `align`: start, center, end, stretch; `spread`; `wrap`; `below`: nazwa progu |
-| `field`   | `label`, `value`, `control`, `hint`, `error`                                                         | `aside`                                                                                                                                                                           |
-| `ring`    |                                                                                                      | `place`: around, inside                                                                                                                                                           |
+| Klocek    | Miejsca                                                                                              | Osie i wartości                                                                                                                                                                                                                             |
+| --------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cell`    | `icon`, `label`, `end`, `iconEnd`, `cells`, `cellsEnd`                                               |                                                                                                                                                                                                                                             |
+| `box`     | jak `cell`; `input`, `corner`                                                                        | `look`: solid, soft, raised, ghost, field; `tone`: danger; `height`: cell, inner, line, tall; `shape`: cell, label, key; `lines`: one, many; `axis`: row, column; `hug`; `busy`; `invalid`                                                  |
+| `track`   | kafelki, `more`                                                                                      | `look`: well, float, none; `share`: equal, content; `axis`: row, column; `columns`: liczba; `joint`; `wrap`                                                                                                                                 |
+| `row`     | jak `cell`; `toggle`, `description`, `actions`, `panel`, `branches`; lista: wiersze i nagłówek grupy | `tone`: danger; `level`: liczba; `columns`: liczba                                                                                                                                                                                          |
+| `surface` | treść, `media`, `bar`, `corner`                                                                      | `level`: flat (krok 1), canvas, card, popup, window; `tone`: danger; `inset`: pad, inset, none; `width`: nazwa z U1; `joined`: top; `edge`: round, flush; `cut`                                                                             |
+| `message` | `icon`, `title`, `description`, `actions`, `close`                                                   | `flow`: row, column; `align`: start, center                                                                                                                                                                                                 |
+| `view`    | treść                                                                                                | `axis`: x, y, both; `snap`; `count`: liczba wierszy                                                                                                                                                                                         |
+| `layer`   | treść                                                                                                | `place`: anchor, center, side, corner, sticky; `side`: top, right, bottom, left; `align`: start, center, end; `scrim`; `stack`                                                                                                              |
+| `mark`    | ikona albo liczba                                                                                    | `look`: check, dash, dot, icon, number, spinner; `frame`: none, square, circle, capsule; `tone`: danger, success, warning, info; `size`: dot, icon, inner, cell; `part`: 0–1; `paint`: barwa z danych                                       |
+| `bar`     | `grip`, `dots`, `inside`                                                                             | `look`: rail, well; `shape`: line, ring; `axis`: row, column; `from`, `to`: 0–1; `parts`: liczba albo lista udziałów 0–1; `grips`: 1, 2; `unknown`                                                                                          |
+| `pill`    |                                                                                                      | `look`: hover, chosen, raised, full, folder, line; `range`                                                                                                                                                                                  |
+| `swap`    | treść                                                                                                | `longest`: napisy, na które rezerwuje miejsce; `flow`: fade, slide                                                                                                                                                                          |
+| `text`    | treść, `input`                                                                                       | `role`: nazwa z P1; `quiet`; `tone`: danger; `lines`: liczba; `numeric`; `link`; `hidden`; `waiting`; `language`                                                                                                                            |
+| `media`   | `photo`, `drawing`, `fallback`, `over`, `spectrum`                                                   | `ratio`; `fit`: cover, contain; `shape`: round, circle, none; `pile`; `cut`; `share`: 0–1                                                                                                                                                   |
+| `split`   | `label`, `grip`                                                                                      | `axis`: row, column; `drag`                                                                                                                                                                                                                 |
+| `group`   | dzieci                                                                                               | `axis`: row, column; `gap`: nazwa z Z1 albo Z2; `columns`: liczba, fit, pairs albo lista z hug, fill i udziałów 0–1; `span`: liczba; `align`: start, center, end, stretch; `spread`; `wrap`; `below`: nazwa progu; `size`, `mode`, `accent` |
+| `field`   | `label`, `value`, `control`, `hint`, `error`                                                         | `aside`                                                                                                                                                                                                                                     |
+| `ring`    |                                                                                                      | `place`: around, inside                                                                                                                                                                                                                     |
 
 - **C1.** Klocek zna swoje miejsce. Miejsce (wnętrze toru, pola, okienka) podaje, ile daje, a klocek w środku bierze z tego swoją wysokość, róg i bok, na dowolną głębokość. Element niczego nie podaje. Klocek i miejsce to zawsze dwa osobne znaczniki, bo na jednym zmienne wskazują same na siebie. Sprawdzone na prototypie w Chromium i WebKit.
 - **C2.** Komórka w liście, w torze i osobno ma ten sam napis, tę samą ikonę i ten sam bok od brzegu listy, toru i pudełka.
@@ -569,7 +573,7 @@ Miejsca i osie. Wykonawca elementu ich nie dodaje sam: brak zgłasza prowadzące
 
 # Elementy
 
-104 elementy. Każdy ma zdanie o wyglądzie; wzory z adresami i pułapkami: `docs/research/patterns.md`. W nawiasie stoją klocki. **Wzorzec** rodziny jest pogrubiony i powstaje pierwszy.
+104 elementy. Każdy ma zdanie o wyglądzie. Wzory z adresami i pułapkami na czas budowy leżą w `docs/research/patterns.md`; gdy rodzina powstanie, przechodzą do `doc.ts` i tam znikają. W nawiasie stoją klocki. **Wzorzec** rodziny jest pogrubiony i powstaje pierwszy.
 
 ## Batony
 
@@ -582,7 +586,7 @@ Miejsca i osie. Wykonawca elementu ich nie dodaje sam: brak zgłasza prowadzące
 ## Tory
 
 - **Toggle group** (`track`, `box`, `pill`): szara rynna, w niej równe kafelki; biały wypukły kafelek jedzie do wybranego. [W: „Tak powinno to wyglądać”]
-- Chip group: osobne kapsuły `soft`, które się zawijają; wybrana według S1, z ptaszkiem w miejscu ikony, jeśli ją ma; reszta chowa się pod „+3”.
+- Chip group (`group`, `box`): osobne kapsuły `soft` co `near`, które się zawijają; wybrana według S1, z ptaszkiem w miejscu ikony, jeśli ją ma; reszta chowa się pod „+3”.
 - Button group: batony sklejone w jedną kapsułę, `seam` i małe rogi w stykach, jedno wspólne podświetlenie.
 - Toolbar (`split`): pływający tor z ikonami i krótkimi kreskami między grupami; wybrane narzędzie według S1, bez białego kafelka. [W: „zblazowane”] Nadmiar chowa się w menu.
 - Selection bar (`layer`): tor przyklejony u dołu: liczba zaznaczonych, akcje, krzyżyk.
@@ -632,7 +636,7 @@ Miejsca i osie. Wykonawca elementu ich nie dodaje sam: brak zgłasza prowadzące
 
 - **Menu** (`surface`, `row`, `pill`, `layer`): biała karta, wiersze z ikoną, nazwą i cichym skrótem; jedno podświetlenie jedzie. [W] Linia między grupami idzie od linii treści do linii treści i ma `inset` z góry i z dołu. Zaznaczony wiersz ma ptaszka w miejscu ikony, bez tła.
 - Context menu: to samo Menu pod kursorem.
-- Menubar: rząd cichych batonów, z których każdy otwiera Menu; przy otwartym jedno podświetlenie. [W]
+- Menubar: rząd batonów `ghost`, z których każdy otwiera Menu; przy otwartym jedno podświetlenie. [W]
 - Listbox: lista z Menu stojąca w stronie, jeden albo wiele wyborów, sąsiednie wybrane sklejają się w blok.
 - Command (`view`): okno z polem u góry, listą pod spodem i podpowiedzią klawiszy; wysokość stoi przy pisaniu.
 - Tree: wiersze z szewronem, ikoną i cienkimi liniami gałęzi. [W: „bardzo ładnie wygląda”] Wcięcie to ikona i `gap`, więc szewron dziecka stoi pod ikoną rodzica, a linia pod środkiem szewronu; wcięcie przestaje rosnąć, gdy napisowi zostaje szerokość H. Klik w wiersz gałęzi wybiera i rozwija, klik w szewron tylko rozwija.
@@ -650,7 +654,7 @@ Miejsca i osie. Wykonawca elementu ich nie dodaje sam: brak zgłasza prowadzące
 - **Card** (`surface`, `message`): płaszczyzna; tytuł, opis, treść i akcje na jednej linii treści; akcja albo krzyżyk w rogu.
 - Alert: Card w wypełnieniu, z ikoną statusu przy pierwszej linii.
 - Banner: Alert na całą szerokość, w jednej linii.
-- Toast (`layer`): okienko z układem wiersza: ikona, zdanie, akcja `ghost` i krzyżyk w wysokości `bar`, z opisem wyższe o jego linię. [W: „podobają mi się”] Przy błędzie też zostaje białe.
+- Toast (`layer`): okienko z układem wiersza: ikona, zdanie, akcja `ghost` i krzyżyk w wysokości `bar`, z opisem wyższe o jego linię. Zdanie i opis łamią się najwyżej do dwóch linii, a toast rośnie, zamiast je uciąć. [W: „podobają mi się”] Przy błędzie też zostaje białe.
 - Empty state: ikona, tytuł, zdanie i jedna akcja pośrodku.
 - Stat: nazwa, duża liczba, zmiana ze strzałką.
 - Bento: siatka kart o różnych rozpiętościach, która przekłada się sama. [W]
@@ -659,7 +663,7 @@ Miejsca i osie. Wykonawca elementu ich nie dodaje sam: brak zgłasza prowadzące
 - Sheet: Dialog przyklejony do boku albo dołu, z uchwytem na telefonie.
 - Popover: okienko przy batonie z tytułem i dowolną treścią. [W: „Share”]
 - Preview card: okienko z obrazem i opisem po zatrzymaniu się na linku.
-- Tooltip (`box`, `swap`, `layer`): kapsuła `inner` w tuszu, `inset` pod elementem; na sąsiada przejeżdża według D6; klik, Enter i Spacja ją zamykają. [W] Wzór: [Grachev](https://x.com/23grach/status/2118005504228069731). Ten sam jeden Tooltip pokazuje ucięte napisy z Z12.
+- Tooltip (`box`, `swap`, `layer`): kapsuła `inner` w tuszu, `inset` pod elementem; na sąsiada przejeżdża według D6; klik, Enter i Spacja ją zamykają. [W] Wzór: [Grachev](https://x.com/23grach/status/2118005504228069731). Ten sam jeden Tooltip pokazuje ucięte napisy z Z12; najszerszy ma `narrow`, a dłuższy tekst łamie.
 
 ## Rama i układ
 
