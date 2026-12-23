@@ -524,7 +524,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | `medium`  | 15 H          | 360 | 480  | 600  | 720  | dialog, panel boczny                                                 |
 | `wide`    | 22½ H         | 540 | 720  | 900  | 1080 | duże okno, paleta poleceń                                            |
 | `page`    | 36 H          | 864 | 1152 | 1440 | 1728 | treść strony                                                         |
-| `text`    | 65 znaków     |     |      |      |      | akapit                                                               |
+| `text`    | 48 znaków     |     |      |      |      | akapit; znak to szerokość zera, więc w linii jest około 65 liter     |
 
 - **U2.** Element reaguje na szerokość treści powierzchni, w której stoi, nie okna przeglądarki. Progi to `side` (poniżej: jedna kolumna), `narrow` (od niego: nazwa obok pola), `medium` i `wide` (od niego: dwie kolumny). Kontenerem jest karta, okno, panel, kolumna i okienko o stałej szerokości; jego `font-size` równa się H, a próg stoi w `em`, więc rośnie razem z H.
 - **U3.** W kolumnie pole, lista rozwijana, suwak, przełącznik i zakładki w rynnie wypełniają kolumnę, a baton i każdy inny tor mają szerokość treści. W rzędzie pole i lista rozwijana mają `input`, więc nie rosną przy pisaniu ani po wyborze. Obok nazwy kolumna nazw ma `tile`, ale najwyżej `names` treści, i `stack` przerwy; pole, lista rozwijana i suwak wypełniają resztę, a rzecz od niej węższa (Switch, znak, baton, etykieta, krótki przełącznik, rząd takich rzeczy) stoi przy jej końcu, na linii treści. Kilka znaków jeden pod drugim zaczyna się tam, gdzie pola:

@@ -112,6 +112,10 @@
     color: var(--ts-color-danger);
   }
 
+  [data-block='text'][data-paragraph]:not([data-kind='code']) {
+    max-inline-size: var(--ts-layout-text);
+  }
+
   [data-block='text'][data-numeric] {
     font-variant-numeric: tabular-nums;
   }

@@ -41,6 +41,7 @@ export function Text<Tag extends ElementType = 'span'>(props: TextProps<Tag>) {
       data-spoken={flag(spoken)}
       data-drag={flag(drag)}
       data-typed={flag(isTyped)}
+      data-paragraph={flag(Root === 'p')}
     >
       {input}
       {children}

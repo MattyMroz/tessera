@@ -18,7 +18,7 @@ const RING = 'data-ring'
 
 export const MECHANISM: ReadonlySet<string> = new Set(['data-block', SLOT, PART, PLACE, 'data-ground', RING, 'data-fade', 'data-press', 'dir', 'hidden'])
 
-export const CONTENTS: ReadonlySet<string> = new Set(['data-start', 'data-finish', 'data-square', 'data-typed', 'data-described', 'data-labelled'])
+export const CONTENTS: ReadonlySet<string> = new Set(['data-start', 'data-finish', 'data-square', 'data-typed', 'data-described', 'data-labelled', 'data-paragraph'])
 
 export const STATES: ReadonlySet<string> = new Set([
   'aria-pressed',

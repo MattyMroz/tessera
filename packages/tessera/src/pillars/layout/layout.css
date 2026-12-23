@@ -23,7 +23,7 @@
     --ts-layout-medium: min(var(--ts-size-cell) * 15, var(--_ts-layout-room));
     --ts-layout-wide: min(var(--ts-size-cell) * 22.5, var(--_ts-layout-room));
     --ts-layout-page: min(var(--ts-size-cell) * 36, 100vw - 2 * var(--ts-fit-pad));
-    --ts-layout-text: min(65ch, var(--_ts-layout-room));
+    --ts-layout-text: min(48ch, var(--_ts-layout-room));
     --ts-layout-peek: var(--ts-fit-near);
   }
 
