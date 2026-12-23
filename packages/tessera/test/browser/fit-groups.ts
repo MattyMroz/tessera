@@ -8,6 +8,7 @@ type Thing = {
   readonly block: string
   readonly height: string
   readonly isGrowing: boolean
+  readonly isPiled: boolean
   readonly left: number
   readonly right: number
   readonly top: number
@@ -26,6 +27,7 @@ export type Group = {
 
 const GROUPS = "[data-block='group'][data-axis]:not([data-columns])"
 const PIXEL = '--ts-size-pixel'
+const PILED_BY = '--ts-fit-near'
 const HEIGHTS: Readonly<Record<string, string>> = { cell: '--ts-size-cell', inner: '--ts-size-inner', line: '--ts-type-body-line', tall: '--ts-size-tall' }
 const GAPS = ['seam', 'inset', 'gap', 'near', 'stack', 'section', 'pad'].map((gap) => `--ts-fit-${gap}`)
 const ONE_LINE: ReadonlySet<string> = new Set(['box', 'track', 'bar'])
@@ -43,7 +45,7 @@ export function judgeGroup(group: Group, look: Look, where: string): Finding[] {
 }
 
 function judgeRow({ things, gap, isSpread }: Group, look: Look, where: string): Finding[] {
-  const wanted = lengthOf(look, `--ts-fit-${gap}`)
+  const wanted = lengthOf(look, `--ts-fit-${gap}`) - (things.some(({ isPiled }) => isPiled) ? lengthOf(look, PILED_BY) : 0)
   return splitLines(things).flatMap((line) => {
     const tallest = line.reduce((first, second) => (second.bottom - second.top > first.bottom - first.top ? second : first))
     const middle = (tallest.top + tallest.bottom) / 2
@@ -110,7 +112,7 @@ function measureGroups(groups: readonly Element[]): Group[] {
       const words = thing.getAttribute('aria-label') ?? thing.textContent?.trim().slice(0, 30)
       const name = shown[index] ?? `${block} "${words}" in ${example}`
       const [height, isGrowing] = [thing.getAttribute('data-height') ?? 'cell', thing.getAttribute('data-lines') === 'many']
-      return { name, block, height, isGrowing, left, right, top: top + scrollY, bottom: bottom + scrollY, start: startOf(thing) }
+      return { name, block, height, isGrowing, isPiled: thing.hasAttribute('data-pile'), left, right, top: top + scrollY, bottom: bottom + scrollY, start: startOf(thing) }
     })
     const { left } = group.getBoundingClientRect()
     const read = (axis: string): string => group.getAttribute(`data-${axis}`) ?? ''
