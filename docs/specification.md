@@ -1,345 +1,468 @@
 ---
 kind: specification
 status: draft
-updated: 2026-12-22
+updated: 2026-12-23
 ---
 
-# Specyfikacja: Tessera v3
+# Specyfikacja: Tessera, standardy
 
-Dokument mówi, co ma być prawdą. Kolejność pracy jest w [plans/masterplan.md](plans/masterplan.md), drzewo repo w [structure.md](structure.md). Dowody są w `research/r1`–`r5` (stan 2026-10-30). Spec jest jedynym źródłem decyzji; `docs/decisions/` trzyma ich dziennik z powodami i pomiarami, a decyzje przebudowy z grudnia 2026 są w [decisions/library.md](decisions/library.md).
+Stan: w toku, wersja 2 do recenzji.
 
-Źródło każdego ustalenia w nawiasie: **[W]** właściciel, **[W-del]** prowadzący na prośbę właściciela („ja się ciebie pytam”), **[P]** propozycja prowadzącego z researchu, zatwierdzana razem z tą specyfikacją, **[R#]** raport researchu.
+Jedyne źródło ustaleń. Zastępuje specyfikację v3 z października (zostaje w historii gita). Znacznik przy ustaleniu mówi, czyje jest: **[W]** słowa właściciela, **[P]** decyzja prowadzącego z upoważnienia właściciela („Ja chcę mieć jak najmniejszy udział”, 23.12), którą właściciel cofa jednym słowem. Słowa właściciela z datami są w `docs/reviews/`.
 
 ## Cel
 
-Tessera v3 to system stylu i komponentów React, z którego aplikacje właściciela składają interfejs bez pisania własnych stylów. Element dodany raz działa poprawnie w każdej kompozycji: przycisk wygląda dobrze tak samo na stronie, w karcie, w popupie i w menu, bo nie ma własnego wyglądu, tylko bierze go ze wspólnych filarów.
+Biblioteka elementów React (`@mattymroz/tessera`), z której właściciel składa każdą swoją aplikację i stronę bez pisania stylów. Każdy element stoi na tych samych filarach, więc pasuje do każdego innego.
 
-## Użytkownik i intencja
+Najważniejsze: **elementy zgrywają się ze sobą.** Baton, pole, przełącznik i wiersz listy postawione obok siebie wyglądają jak jedna rzecz. Bez tego reszta nie ma sensu.
 
-- Właściciel (solo dev, Windows 11) i jego aplikacje: desktop MangaShift (Tauri 2 + React 19 + Vite), strona mangashift.com (Next.js 16, static export), później AniShift i kolejne projekty.
-- Intencja: „zrobić to raz, a dobrze, i już nigdy nie stylować od nowa”. Tesserę robimy dla siebie i własnych projektów; sprzedaż kiedyś możliwa, nie jest celem.
-- Priorytet nr 1: wydajność („jak światło”, setki elementów naraz bez zacięć). Priorytet nr 2: wygląd bez artefaktów. Wygląd jest poprawny dopiero wtedy, gdy właściciel tak oceni na żywo.
+Udało się, gdy właściciel patrzy na dowolny ekran złożony z elementów i nie ma się do czego przyczepić, a zbudowanie nowego elementu to złożenie gotowych części.
 
-## Stan wyjściowy
+## Powód
 
-- v2 jest zamrożona na branchu `refactor/tessera-motion` repo MangaShift (stan zamrożenia: commit `186fdcd37`, wypchnięty 2026-10-30) i nie wraca na `main`.
-- Desktop nie używa Tessery; używa starego `@mangashift/ui` w 165 plikach. Strona na `main` stoi na starym kicie; wersja strony na v2 istnieje tylko na branchu.
-- Diagnoza v2 \[R5\]: formuła kształtu w 3 implementacjach, dwa mechanizmy wykrywania rodzica (kontekst React i pomiar DOM), 71 ze 116 plików CSS z własnymi wartościami, tokeny per komponent w fundamencie (≥ 320 z 558 w `scale.css`), strażnik wartości oparty na kopii listy, ruch rozmiaru na wątku głównym, galeria większa niż biblioteka.
+23.12 właściciel odrzucił wszystkie 87 elementów: „One się tak trochę nie zgrywają razem”, „Kazałem ci budować na filarach”, „zamiast zrobić jedną rzecz porządnie, to zacząłeś robić 300 beznadziejnie”. Pomiar pokazał przyczynę:
 
-## Ustalenia
+- 62 elementy miały własny zestaw reguł wyglądu, bo wykonawcy dostali zakaz zmiany wspólnych plików i pusty plik na własne;
+- wiersz listy miał 24, 28, 34, 36, 37 albo 44 px, a pole 28 px stało obok przełącznika 37 px;
+- odstęp w powierzchni wynosił 9,5, 14,5, 18, 22,5 albo 26,5 px;
+- ten sam ruch góra-dół trwał 120, 200, 280 albo 320 ms.
 
-### Repo i dystrybucja
+## Nazwy
 
-- **U1.** v3 powstaje w nowym, osobnym repo `PROJECTS/tessera`. [W] Skutek: kod biblioteki znika z MangaShift po migracji konsumentów.
-- **U2.** Repo jest bun workspace: `packages/tessera` (jedyna paczka) i `apps/docs` (strona dokumentacji). Bez Turbo, Storybooka i strażnika buildu z v2. [P, R4]
-- **U3.** Tessera jest prawdziwą paczką `@mattymroz/tessera` instalowaną przez bun. [W] Na co dzień konsument linkuje lokalny folder (`link:`) i widzi zmiany bez publikacji. [P] Do migracji pierwszego konsumenta wersja `0.y.z` ręcznie. [P, R4]
-- **U4.** Standard repo (AGENTS.md, `.gitignore`, `.gitattributes`, hooki commitów, bramka agentowa, `standard.py`) pochodzi z presetów repo `agents` w obecnej wersji; są gotowe do użycia. [W, 31.10]
-- **U5.** Używamy najnowszych stabilnych wersji bibliotek; typecheck przez TypeScript 7. [W]
-- **U32.** Bez Figmy i narzędzi projektowych; źródłem wartości filarów jest kod: plik CSS filaru. Wyjątek: kolor ma dane w TypeScripcie i generator w `packages/tessera/scripts/`, bo paleta jest liczona (drabina czerni, trójki akcentów, akcent z jednego koloru); wygenerowany `pillars/color.css` leży w repo i test pilnuje zgodności z generatorem. Powód: ruch biblioteki (squishy, sliding) i tak powstaje i jest oceniany w kodzie, a generator dla każdego filaru byłby warstwą bez zysku. [W, 31.10; plan E2 D4]
-- **U26.** Repo na GitHubie: prywatne `MattyMroz/tessera`, push branchy dla CI dozwolony. [W, 31.10]
-
-### Platformy
-
-- **U27.** Biblioteka działa wszędzie: aktualne Chrome/Edge, Safari i Firefox oraz webview Tauri na każdym systemie. Linux bez gwarancji wyglądu. [W, 31.10]
-- **U28.** Desktop MangaShift na razie tylko na Windows (WebView2), więc to główny cel wyglądu i pomiarów. [W, 31.10]
-- **U29.** Strona mangashift.com zostaje taka, jaka jest (demo i zbieranie kontaktów); migracja strony na v3 nie jest teraz potrzebna. [W, 31.10]
-
-### Model systemu
-
-- **U6.** Trzy piętra: **filary** (wybory motywu → tokeny) → **przepisy** (łączą filary w wygląd) → **komponenty** (cienkie, bez własnego wyglądu; na stronie i w planach: elementy). Filar leży w `pillars/`; w testach i starszych dokumentach nazywa się silnikiem (`engine`). [W; foldery: W-del, 21.12]
-- **U7.** Dziesięć filarów: `color`, `type`, `motion`, `space`, `size`, `layout`, `shape`, `depth`, `state`, `focus`. Ikony, obramowanie, warstwy (z-index), materiał (blur) i neon są wejściami lub wyjściami tych filarów. Grubość kreski ikony to wyjście filaru `size` (`--ts-size-icon-stroke` na rozmiar, w jednostkach `viewBox` 24); przepisy `control` i `row` ustawiają ją na `<svg>` slotu ikony, więc atrybut ikony aplikacji przegrywa. Ikony Tessery i aplikacji pochodzą z jednego zestawu kreskowego na `viewBox` 24: lucide (`lucide-react` w `dependencies` paczki, wersja przez `catalog:` korzenia, import ikona po ikonie z `lucide-react/icons/<nazwa>`); wewnętrzne glify Tessery (wskaźnik zajętości, strzałka, zamknięcie) też, a ptaszek i minus rysuje jedna część `Mark` (`decisions/e3-marks.md`), więc biblioteka i aplikacja mają jedną kreskę. Ikona w komponencie nie dostaje propsów wyglądu: rozmiar daje slot, grubość przepis. Filar `layout` ma liczby układu, które należą do elementów: kafelki, proporcje obrazu i odstęp między panelami i wyspami; siatka strony i breakpointy zostają w Tailwindzie. \[R1; właściciel chciał „więcej silników” niż 5; `layout`: W, 22.12; grubość ikony: plan E2 D43; zestaw: W-del 01.11, plan E3 D76, `decisions/e3-icons.md`\]
-- **U8.** Filary tworzą graf bez cykli: `color`, `type`, `motion`, `space` → `size`, `layout` → `shape` → `depth` → `state`, `focus`. \[R1; `layout`: W, 22.12\]
-- **U9.** Każdy filar ma ten sam kształt: wejścia (atrybuty `data-*` i liczby `--ts-in-<filar>-*`) → wyprowadzenie (w buildzie albo w CSS) → wyjścia `--ts-<filar>-<rola>`. Publiczne API to wyjścia filarów oraz klucze rejestru wartości instancji `--ts-i-*` (`@property` z `inherits: false` w filarze `size`, lista kluczy w `parts/instance.ts`, liczone do B8; Q6). Prefiks `--ts-` oddziela Tesserę od przestrzeni nazw Tailwinda (`--color-*`, `--radius-*` …) i od starego kitu MangaShift. Filar czyta tylko wyjścia filarów, od których zależy. [W: „na jedno kopyto”; R1; prefiks W, 31.10; rejestr: plan E2 D39]
-- **U10.** Wspólnych przepisów jest sześć: `control`, `surface`, `row`, `indicator`, `focus`, `text`. Komponent, którego wygląd się z nich nie składa, ma własny plik `recipes/<nazwa>.css` pod tymi samymi regułami [W-del, 21.12]. `text` daje typografię tekstu poza kontrolką, z zamkniętą listą wariantów (`label`, `value`, `description`, `error`, `lead` (zdanie pod tytułem strony, 15 px) [W-del, 21.12], `title`, `screen-title`, `hero` (pierwszy napis strony internetowej, raz na stronę, 34 do 56 px zależnie od okna) \[W, 15.10; `decisions/library.md`\], `group-label` (nagłówek grupy poza Menu, wielkie szare litery W18, jedno źródło typografii z nagłówkiem grupy menu) od ekranu Ustawienia w E3, `kbd`, `display`) i modyfikatorem `data-numeric` (cyfry tabelaryczne). Wspólny słownik wariantów niesie spójność między komponentami: `solid`, `soft`, `outline`, `ghost`, `raised`, `field`; Badge w wariancie `ghost` to status bez tła z kropką w kolorze tonu. Pole tekstowe to wariant `field` przepisu `control`, nie osobny przepis. Oś tonu `data-tone` (`neutral`, `accent`, `danger`, `success`, `warning`, `info`) jest ortogonalna do wariantu w `control`, `row` i `surface`: ton ustawia lokalne `--_tint` i `--_on-tint`, warianty czytają tylko je; bez atrybutu `solid` ma ton `accent`, pozostałe warianty `neutral`. Odwrócona kontrolka (`inverse`) to `solid` z tonem `neutral`, nie osobny wariant. \[P, R1; `field`: plan E2 D19; `text`, `raised`, ton: plan E2 D29, D30; `screen-title`, `inverse`: plan E3 D55, D74; `group-label`, Badge `ghost`: plan E3 D56, D79\]
-- **U11.** Warstwy tokenów: L0 wartości surowe (tylko w buildzie), L1 wejścia motywu, L2 tokeny semantyczne (publiczne), L3 zmienne lokalne przepisu (prywatne). Nie ma publicznych tokenów komponentu. Skutek: zmiana wyglądu jednego elementu wymaga wariantu przepisu, nie nadpisania tokenu. [P, R1]
-- **U12.** Motyw (np. `mangashift`, `mangashift-site`) to zestaw wyborów filarów. Unikalny styl aplikacji żyje wyłącznie w motywie. [W: „z tego musi wyjść nasz styl”; P]
-- **U13.** Kaskada wyborów z v2 zostaje: domyślne → motyw → zapis użytkownika → system. [R5]
-- **U35.** Kompozycja bez stylów: komponent złożony to gospodarz i nazwane części, a ta sama rola ma w każdej rodzinie tę samą nazwę i slot (`…Title`/`title`, `…Description`/`description`, `…Actions`/`actions` dla stopki z przyciskami, `…Dismiss`/`close` dla „×”); układ, odstępy, wyrównanie i koncentryczność części dają przepisy, konsument niczego nie dostylowuje. Gospodarz ma jedną kolejność slotów i kolejność w DOM jest kolejnością obrazu, Tab i czytnika. Część w złym miejscu jest blokowana: poza gospodarzem albo w innej części rzuca błąd przy renderze, slot poza kolejnością rzuca błąd przy montażu i po każdym renderze gospodarza (`parts/slot.ts`); tam, gdzie część jest propsem (Alert, nagłówek karty, wiersz menu), blokuje typ. \[W, 01.11; W-del: `decisions/e3-slots.md`\] Biblioteka nie zawiera tekstu UI w żadnym języku: każda etykieta (`cancelLabel` okna potwierdzenia, `aria-label` „×” i inne) to wymagany prop, bez wartości domyślnej; komponent renderuje element o swojej roli (`button`/`a`, `label`, `p`, `role="group"`, `role="radiogroup"`, rola Alertu z propsa, `role="dialog"` z `aria-labelledby` na tytuł), a `onClick` stoi tylko na elemencie interaktywnym albo na kontenerze widżetu złożonego z rolą (np. `radiogroup`). Strażnicy: `test/guards/contracts.test.ts` (literały tekstu w JSX, atrybutach tekstowych, wartościach zapasowych i domyślnych etykiet; `onClick` na elemencie nieinteraktywnym) i `a11y.spec.ts` (element i rola każdego komponentu; jeden `h1`, kontur nagłówków bez przeskoków, `main` i `nav`, reguły axe `heading-order`, `landmark-one-main`, `region`, `page-has-heading-one`) [W, 01.11, S1–S3].
-
-### Technologia
-
-- **U14.** Styl to statyczny CSS ze zmiennymi. Tailwind v4 zostaje wyłącznie do układu w aplikacjach (flex, siatka, odstępy z tokenów); w aplikacjach zakazane są dowolne wartości wyglądu (`bg-[#…]`, `rounded-[…]`). Komponenty Tessery nie używają klas Tailwinda, więc konsument nie skanuje `node_modules`. [W-del]
-- **U15.** Paczka ma dwa wejścia CSS: `tessera.css` (tokeny, kolejność `@layer`, CSS komponentów w `@layer components`) i `tailwind.css` (`@theme inline`, most tokenów do utility aplikacji). [P, R4] `tailwind.css` powstaje z pierwszymi tokenami filarów (E2), bo wcześniej nie ma czego mostkować (Z8).
-- **U34.** Lint przez ESLint, nie Biome: reguły konsumenta Tessery są wtyczką ESLint, a dwa narzędzia lintu to dwa źródła prawdy. Formatowania kodu TS, CSS i JSON na razie nic nie wymusza (Biome robiłby to w presecie `agents`); decyzja o formaterze należy do właściciela (N17). [P, E1 31.10]
-- **U16.** Build: tsdown, tylko ESM, plik wyjściowy na plik źródłowy, `exports` bez zbiorczego `.`, `sideEffects` tylko dla CSS. `'use client'` tylko w plikach z hookami lub handlerami. [P, R4]
-- **U17.** Strona dokumentacji i konsumenci zewnętrzni czytają `dist` paczki (po React Compilerze), a jedna komenda `bun run dev` uruchamia równolegle `tsdown --watch` i `next dev`. Warunek `source` w `exports` służy tylko TypeScriptowi (`customConditions`). Powód: Turbopack w Next 16.4 nie obsługuje własnych warunków `exports` (tylko `browser`), a webpack albo alias do `src` dawałby wolniejszy dev albo drugie źródło prawdy obok `exports`. Laboratorium testuje dzięki temu dokładnie to, co dostaje konsument. \[P, E1 31.10: `decisions/e1-source-condition.md`\]
-- **U18.** Dostawcą zachowania (klawiatura, focus, a11y, pozycjonowanie) jest Base UI; Radix wypada. [W, 31.10] Base UI obsługuje dialog (z alert dialog), popover, menu, context menu, menubar, select, combobox, field, checkbox, radio, swatch, switch, tabs, accordion, toolbar, toggle, progress, avatar, separator i toast; własny kod obsługuje tooltip \[W, 08.11: `decisions/e3-choices.md`, „Tooltip od nowa”\], slider, scroll area (Base UI ustawia uchwyt skryptem przy każdym przewinięciu i skacze po kliknięciu w tor) [W-del, 21.12], tree, splitter i toggle group z pojedynczym wyborem, bo Base UI `RadioGroup` re-renderuje przy zmianie wyboru każdy element grupy, wbrew Q9 (recenzja E2, `decisions/e2-base-ui.md`, „Rewizja po recenzji”). Checkbox i Switch nie są natywne: natywny element spina się z `Field` tylko przez `@base-ui/react/internals/*`, bez gwarancji semver; Radio bierze części pola wyboru z W8 [plan E3 D59, D60, D69]. Prymityw Base UI, który nie daje zachowań z F15 albo przekracza budżet, dostaje własną implementację z udokumentowanym powodem (N7).
-
-### Dokumentacja i laboratorium
-
-- **U19.** Strona biblioteki i laboratorium to jedna aplikacja (`apps/docs`): jeden link lokalnego serwera deweloperskiego, zmiany widoczne po zapisie, zbudowana wyłącznie z Tessery. Pod `/`, `/docs`, `/components` i `/review` stoi strona biblioteki, a pod `/lab` laboratorium dla testów [W-del, 21.12]. Zastępuje galerię v2 i luźne pliki HTML. Wyjątki od „wyłącznie z Tessery”: strony filarów i `/lab/foundation` rysują próbki wyjść filarów stylem z `var(--ts-*)`, a `/lab/proposals` trzyma prototypy do wyboru z własnym CSS. Regułę `compositor-motion` konfigurują z podanym powodem trzy pliki testów, które czytają klatki (`lab`, `tooltip`, `sliding`). Dokładnej listy wyjątków lintu pilnuje `contracts.test.ts` (`LAB_BLOCKS`). [W; wyjątki: plan E2 D23]
-- **U20.** Wzorem strony biblioteki jest [uiarc.dev](https://uiarc.dev/components): trzy kolumny, czarno-biała, jasna i ciemna, „On this page” po prawej \[W, 21.12; `research/inspiration.md`\]. Strona komponentu pokazuje podgląd na żywo, co najmniej dwa warianty z plusami i minusami i jedną rekomendacją, przykłady z kodem do skopiowania, propsy i klawiaturę, a właściciel zapisuje przy niej ocenę \[`plans/library.md`\]. Strona jest złożona z Tessery, bez własnego CSS.
-- **U31.** Laboratorium ma boczny panel wyborów, tak jak v2 miała panel wyglądu; https://ui.shadcn.com/create to tylko przykład idei, nie wzór 1:1. W panelu są wszystkie wejścia filarów (więcej niż w shadcn, m.in. kolor i akcent, zestaw krojów, platforma, kształt i promień, gęstość, ruch, głębia, neon), a każda zmiana od razu przebudowuje wszystkie ekrany. Panel jest zbudowany z komponentów Tessery i zapisuje wybór jako motyw. [W, 31.10] W E2 panel zapisuje warstwę użytkownika (U13) dla osi: `mode`, `accent`, `neutral`, `corners`, `curve`, `density`, `size`, `motion`, `sliding`, `neon`, `material`, `platform`, `typeset`; zapis jako nazwany motyw przychodzi po E2. Nieznany klucz w zapisie odpada przez walidację osi, bez kodu migracji. [plan E2 D20, D21, D33; W, 01.11] Panel ma „Motion lab” (popover z komponentów Tessery): parametry ruchu (czas gaśnięcia hovera `hover-out`, czas pogoni `follow`, czas wyboru `choice`, czas sceny `scene`) zapisuje jako zmienne filaru `motion` w stylu `<html>` tylko w laboratorium, bez zapisu w motywie i bez zmian w paczce; „Reset motion” wraca do wartości filaru [W, 01.11, D1, D8]. Na stronie biblioteki te same wybory daje przycisk Appearance w górnym pasku i strona `/docs/theming` [W, 21.12: „gdzie ja mogę kolory zmieniać?”].
-- **U30.** Dokumentacja dla agentów to pliki markdown w paczce (`docs/<element>.md`) i `llms.txt` generowany z nich; bez MCP i CLI na start. [W, 31.10]
-- **U21.** Laboratorium pokazuje każde piętro (filary, przepisy, komponenty), ale ocenę właściciela dostają ekrany w kompozycji (U23); strony pięter służą diagnozie. [P]
-
-### Proces
-
-- **U22.** Budowa idzie wszerz: rundy wielu elementów naraz na wspólnych przepisach; poprawki w filarach i przepisach, nie w komponentach. [P, przyjęte w rozmowie]
-- **U23.** Element ocenia się w kompozycji, nie w izolacji. Status przed oceną właściciela to najwyżej „gotowe do oceny”. [W]
-- **U24.** Każdy etap zaczyna się od kontraktu w `docs/plans/` zaakceptowanego przez właściciela i kończy linkiem, instrukcją sprawdzenia i (przy ruchu) nagraniem obok poprzedniej wersji. [P, W: „pokazuj linki”]
-- **U33.** Limit rund wyglądu: gdy ekran albo wariant ruchu wraca z poprawkami drugi raz, następna runda pokazuje 3 wersje tej samej rzeczy obok siebie i właściciel wskazuje jedną; gdy żadna nie pasuje, stop kodu i najpierw ustalenie wyglądu na przykładach. [W, 31.10: „rozumiem o co chodzi”]
-- **U25.** Strażnicy powstają razem z regułą, jako biała lista z jawnymi wyjątkami z powodem. [W]
-
-## Decyzje wyglądu z wcześniejszych ustaleń właściciela (obowiązują)
-
-- **W1.** Skala kontrolek xs/sm/md/lg/xl: wysokość 16/20/24/28/36, font 10/11/12/13/15, ikona 10–18; domyślny `lg` (28). Jedna skala we wszystkich komponentach, bez aliasów. Obszar trafienia = pudełko kontrolki, bez rozszerzenia na zewnątrz. Przy `pointer: coarse` wysokość kontrolki interaktywnej ma co najmniej 24 px (xs i sm rosną do 24 px), a `min-width` przepisu `control` = wysokość, więc każda kontrolka interaktywna ma pudełko ≥ 24 × 24 px i spełnia WCAG 2.5.8 samym pudełkiem; przy myszy skala bez zmian. Kontrolka statyczna (Badge, Kbd, biała lista interaktywności w W8) nie jest celem trafienia i przy dotyku zachowuje wysokość swojego stopnia [plan E3 D56]. Znane ograniczenie gęstego trybu: przy myszy xs i sm nie spełniają WCAG 2.5.8 ani jego wyjątku odstępu, a ta specyfikacja 2.5.8 nie wymaga. [W, 01.11; plan E2 D38]
-- **W2.** Gęstość zmienia tylko kontenery z tekstem (karta, popover, dialog, alert: padding, gap, promień kontenera); nigdy rozmiar kontrolek, ich font ani wysokość wiersza. Wszystko, co zależy od rozmiaru, idzie za osią `size` i rośnie ściśle od `xs` do `xl` (żadne dwa rozmiary nie mają tej samej wartości): kontrolka (przycisk, pole, opcja, wiersz, Kbd, Badge), opakowanie kontrolek (tor ToggleGroup i ButtonGroup, grupa `joined`, menu: odstęp od dziecka = `--ts-size-wrap` = `round(wysokość / 8, 0,5 px)` + obrys, bez gęstości; promień = promień dziecka + ten odstęp) i etykieta przy kontrolce (tooltip: font, wysokość, padding boku i promień kontrolki danego stopnia). Odstęp ikona–tekst `--ts-size-gap` = `round(stopień / 4 − 2 px, 0,5 px)` (2 / 3 / 4 / 5 / 7 px). Kbd i Badge bez propa `size` biorą rozmiar otoczenia. Odstęp między pigułkami toru (`--ts-space-segment`, 2 px) zostaje stały \[W, 02.11, decyzje `decisions/e3-size-scale.md`; strażnik `scale.spec.ts`\]. Części okna dzieli 20 px, a części karty 12 px przy najmniejszej gęstości (`--ts-space-dialog`, `--ts-space-card-small`) [W, 21.12: „za małe paddingi pomiędzy elementami”].
-- **W3.** Kształt: jeden parametr dla wszystkich rozmiarów; kapsuła z prawdziwych półkoli; promień pośredni rośnie proporcjonalnie z wysokością. Squircle domyślnie (`corner-shape`, promień × 1,6, najwyżej 45% wysokości), a gdzie przeglądarka go nie wspiera (WebKit), zostaje zwykły łuk; zwykły łuk jako opcja. Radio = koło, switch = kapsuła. Promień zagnieżdżony koncentryczny. Tor jednego rzędu kontrolek (ToggleGroup, `data-surface="track"`) liczy promień od kontrolki: promień kontrolki + inset i kształt rogu kontrolki, więc boki toru idą równo z pigułką przy każdym `corners` i `curve` [W, 31.10]. Geometria pola wyboru, toru i kciuka wynika z wysokości rozmiaru w filarze `size` (`box` = ikona, `track-block` = wysokość × 6/7, odstęp kciuka = `track-block` / 8, więc `thumb` to 3/4 toru w każdym rozmiarze, `track-inline` = `track-block` + `thumb`, `rail` = wysokość / 7, nie mniej niż 2 px), a promienie z filaru `shape` (`box` w proporcji kontrolki, najwyżej 35 % pola, `track` kapsuła, `thumb` koło); przepis tylko je czyta. \[plan E2 D38; W, 03.11 i 07.11: `decisions/e3-choice-controls.md`, `decisions/e3-choices.md`\]
-- **W4.** Padding optyczny: baza + ¼ promienia (`min(promień, wysokość/2) × 0,25`). Ikona i tekst w wierszu mają jeden padding. Ta sama zasada obowiązuje powierzchnie z treścią (`data-surface=""`: karta, alert, popover, dialog, okno potwierdzenia, wyspa): `--ts-shape-inset` = odstęp `data-inset` + obrys + ¼ okrągłego odpowiednika promienia powierzchni (promień squircle ÷ 1,6), na wszystkich czterech bokach; z niego idzie padding i promień koncentryczny dzieci. Opakowania kontrolek, czyli tor (`track`), grupa sklejona (`joined`) i powierzchnia, której dziećmi są wiersze albo kontrolki (menu; dalej lista i popover z listą; wejście `data-content="controls"` filaru `shape`, które daje przepis albo komponent, bez liczb w komponencie), mają sam odstęp z rozmiaru (`--ts-size-wrap`, W2) i obrys, bez ¼ promienia i bez gęstości, bo dzieci są koncentryczne i niosą własny padding optyczny; ich promień to promień kontrolki + ten odstęp z kształtem rogu kontrolki [W, 01.11, ocena na żywo B9: „padding dookoła zdecydowanie za duży”; W, 02.11, R3, R10]. Tooltip ma geometrię kontrolki swojego stopnia (W2). Kontrolka w powierzchni z odstępem `--ts-shape-inset` co najmniej 16 px (karta, dialog, okno potwierdzenia, popover przy luźniejszej gęstości) zachowuje własny promień; promień koncentryczny `max(min(własny, inner), kapsuła)` obowiązuje tylko w ciasnych powierzchniach (odstęp poniżej 16 px), bo przy dużym odstępie wzór koncentryczny daje kwadratowe kontrolki (próg w jednym miejscu, filar `shape`, `--_ts-shape-loose-inset`) [W, 02.11, R12, inspiracja L938]. Tak samo powierzchnia luźno włożona w inną, na przykład alert w karcie w oknie, ma własny róg, nie większy niż róg rodzica \[W-del, 21.12: `decisions/library.md`, „Kształt”\]. Przy `corners="full"` każda jednowierszowa kontrolka, pigułka, tor i grupa sklejona to kapsuła także w powierzchni; wyjątki: segmenty grupy sklejonej (promień 0), „×” i akcja nagłówka (promień `--ts-shape-concentric`, W5) i pole wielowierszowe; powierzchnie (karta, alert, dialog, popup) mają promień filaru, nie kapsułę [W, 01.11, B11: „full nie jest taki full”]. Pole wielowierszowe (Textarea) ma pierwszą linię tak daleko od góry, jak tekst od boku [W, 01.11].
-- **W5.** Symetria optyczna \[W, 01.11\]: „jak w kontenerze jest tekst, ikona czy cokolwiek, musi mieć odpowiedni padding z góry i z boku, by było symetrycznie do kontenera i średnicy zaokrąglenia”. Każdy zaokrąglony kontener ma treść w równym odstępie optycznym od krawędzi: góra = dół, lewo = prawo, a w powierzchni także góra = bok. Odstęp mierzy się do prostokąta glifów: tekst od wysokości wersalików do linii bazowej, ikona i kontrolka od pudełka. Pionowo liczy się od obciętej linii tekstu: etykieta kontrolki i wiersza jest przycięta (`text-box: trim-both cap alphabetic`) z paddingiem `--ts-size-cap-pad` (połowa interlinii ponad wersaliki), więc stoi na środku w każdym rozmiarze; w powierzchni pierwsza i ostatnia linia tekstu na krawędzi jest przycięta (reguły w przepisie `text`), a ikona alertu stoi w rogu treści z pierwszą linią wyśrodkowaną na niej (`--ts-size-icon-cap-pad`). Przycisk zamknięcia w rogu (`DialogDismiss`, `PopoverDismiss`, slot `close` przepisu `surface`) i akcja nagłówka karty stoją `--ts-shape-inset` od górnej i bocznej krawędzi (promień `--ts-shape-concentric` filaru `shape`: w ciasnym rogu, odstęp poniżej 16 px, koncentryczny z rogiem, przy odstępie od 16 px własny promień kontrolki, W4, `decisions/e3-slots.md`), a tytuł jest wyśrodkowany pionowo na nich i nie wchodzi pod nie. Rozmiar „×” popupu wynika z linii tytułu, nie z osi `size`: tytuł i „×” mają stopień `TITLE_LINE_SIZE` (`sm`, wysokość 20 px = interlinia tytułu, `parts/popup-slots.ts`), więc tytuł jest wyżej w hierarchii od „×” w każdym rozmiarze \[W, 02.11, decyzja 5 `decisions/e3-size-scale.md`\]. Pola w karcie dzielą kolumny karty (`subgrid`): kontrolki zaczynają się w jednej linii i mają jedną szerokość, węższa grupa wyboru kończy się przy prawej krawędzi kolumny. Strażnik: `apps/docs/tests/symmetry.spec.ts` (oczekiwany odstęp powierzchni zależy od rodzaju treści: przy tekście odstęp + obrys + ¼ promienia, przy wierszach i kontrolkach sam odstęp + obrys (W4); ±0,5 px; tekst natywnego pola ±0,75 px przez zaokrąglenie metryk fontu w silniku przeglądarki, tekst w WebKit ±1 px przez przyciąganie do piksela).
-- **W6.** Kolor: każdy kolor palety ma nazwę w stylu Apple z wartością jasną i ciemną. `tint` akcentu ma jedną wartość (człon `base` rodziny) w obu trybach, a tryb zmienia tylko jego poświatę (`glow`). Statusy (`success`, `warning`, `danger`, `info`) mają osobny, spokojniejszy zestaw dla jasnego i dla ciemnego trybu (`STATUS_COLORS` w `packages/tessera/scripts/palette.ts`) [W, 21.12: czerwony „wypala oczy”, Badge „radioaktywne”]. Kolory kodu to cztery barwy o jednej jasności i jednym nasyceniu, różni je tylko odcień [W-del, 21.12]. Wartości ze źródeł (Apple, Radix), nie z własnych wzorów; tryb podstawowy Contrast (jasny: biel z czarnymi przyciskami, ciemny odwrotnie), kolorowy akcent jako opcja; kolor tekstu zależy od tła (pary `on-`): napis i znak na kolorowym wypełnieniu jest biały, a ciemny tylko tam, gdzie biel ma kontrast poniżej 2,2:1 (`amber`, `yellow`, `lime`), co liczy generator z jednego progu [W, 04.11: „białe lepiej wygląda”; W-del, 21.12]; ciemny tryb nie jaśniejszy niż `#101012`, jasny „biały jak mleko”. Pełne słowa właściciela: `MangaShift/docs/plans/ui-kit/research/owner-colour-intent.md`.
-- **W7.** Kolory akcentu i statusów przed WCAG; kontrast wymuszany tylko w rolach neutralnych. Etykieta na kolorowym wypełnieniu trzyma próg bieli z W6: na zielonym akcencie ma 2,2:1, na pomarańczowym 2,9:1 [W-del, 21.12]. Akcenty zostają żywe, statusy są spokojniejsze i osobne w każdym trybie (W6). Każdą parę kolorów mierzy `colors.test.ts`, a para słabsza niż próg jest nazwanym wyjątkiem z powodem w `theme/color-spec.ts` [W-del, 22.12].
-- **W8.** Drabinka stanów: atrament 8/12/16% (ciemny, czysty biały), 4/8/12% (jasny, czysty czarny) dla spoczynku, hover i wciśnięcia, w obu trybach krok 4 punktów; hover kontrolki (`soft`, `ghost`, `outline`, `raised`, trigger popupu) i wiersza menu różni się od spoczynku o co najmniej 0,028 jasności OKLab w obu trybach (jasny `soft` przy 4→7 % miał 0,024 i był „ledwo widoczny”; strażnik `scale.spec.ts`) \[W, 02.11, decyzja 9 `decisions/e3-size-scale.md`\]; akcent 8/16/24% + ramka 25%; wyłączenie: krycie 40 %. Jedna drabinka dla wszystkich kontrolek, pól i wierszy (filar `state`), nakładana jako krok rampy koloru: tło to `color-mix(in oklab, …)` atramentu stanu w proporcji ze szczebla drabinki z wypełnieniem wariantu, bez nakładki stanu. Wejście w stan (hover, wciśnięcie, wybór) dzieje się w jednej klatce; gaśnięcie hovera kontrolki stojącej pojedynczo (przycisk, trigger, pole, segment `joined`) idzie przejściem `background-color` płytki w czasie `--ts-motion-duration-hover-out` (150 ms, krzywa `--ts-motion-ease-hover`) i tylko przy wyjściu \[W, 02.11, `decisions/e3-motion.md`\]; opcja toru, wiersz menu, listy i drzewa gasną w jednej klatce, bo każde wyjście z czasem zostawia ogon za kursorem (N8, Q2: wyjątek B2). W `control` tło, obrys i cień wariantu maluje płytka (`::before`, jedyny pseudo-element przepisu); wciśnięcie skaluje przycisk razem z płytką i treścią, a kotwicy tylko jej sloty i płytkę (W20) \[W, 02.11, decyzja TE w `decisions/e3-motion.md`\]. Pigułka slidingu (W14) ma własne krycie: hover 10 % (jasny) / 12 % (ciemny), w szarym torze (`sunken`) i obok pigułki wyboru `active` 4 % w obu trybach (`--ts-state-indicator-track`), bo dwa równe wypełnienia zlewają się w kształt z dwoma garbami [W, 21.12: „podwójny jest ten garb”], tak że hover jest wyraźnie słabszy od pigułki wypukłej: różnica jasności OKLab hover ↔ zaznaczenie co najmniej 0,06 i hover ↔ tor co najmniej 0,02 w obu trybach (strażnik `toggle-group.spec.ts`) [W, 01.11, B8: „kolor hover i zaznaczonej praktycznie się zlewają”], active = akcent 16 % (w trybie Contrast atrament 10 % / 16 %). Płaskie wypełnienie zaznaczenia `--ts-state-selected-fill` (z kolorem `--ts-state-selected-fill-color`) daje pigułkę w wariancie `active` i tło stanu przy wielu wyborach; kolor błędu to `--ts-state-invalid-color`. Przepisy czytają stany z ARIA i natywnych pseudoklas, jedna zamknięta lista: zaznaczony `:is([aria-pressed='true'], [aria-selected='true'])` w `control` (Checkbox, Switch i Radio pokazują stan we własnych częściach, więc `aria-checked` i `:checked` nie dają tła kontrolki; opcja ToggleGroup z `aria-checked` pokazuje wybór pigułką) i `[aria-selected='true']` w `row`; bieżący `[aria-current]` poza `'false'`; wiersz maluje tło zaznaczenia i bieżącego tylko w kontenerze `[aria-multiselectable='true']`, bo jeden wybór w liście pokazuje pigułka (W14), a pozycja menu z `aria-checked` pokazuje ptaszek, nie tło; błąd `:is([aria-invalid='true'], :user-invalid)`; tylko do odczytu `[readonly]` (pole bez hover i wciśnięcia); wyłączony `:is(:disabled, [data-disabled], [aria-disabled='true'])` w `control` i `row`, a w komponentach `aria-disabled` i zajętość (`busy`) blokują też aktywację jak v2: element zostaje fokusowalny i w kolejności Tab, nie woła `onClick`, nie wysyła formularza, link nie nawiguje, a zajęty przycisk nie jest przyciemniony [plan E3 D55, D58]; atrybuty `data-*` Base UI tylko tam, gdzie ARIA nie ma odpowiednika [plan E3 D58]. Części stanu pól wyboru to sloty przepisu `control` z jednym źródłem reguł (wygląd, geometria, stany): `[data-slot='box']` (Checkbox; Radio = `box` z `role='radio'`, koło) oraz `[data-slot='track']` z pigułką `thumb` z W14 (Switch); geometria z `--ts-size-box`, `--ts-size-track-*`, `--ts-size-thumb` i `--ts-shape-box`/`track`/`thumb` (W3). Gospodarzem części bywa wiersz (drzewo trójstanowe), więc `row` tylko daje slotowi miejsce w swoim układzie, bez drugiej definicji części. Stan część czyta z gospodarza: zaznaczony `:is([aria-checked='true'], :checked)`, mieszany `:is([aria-checked='mixed'], :indeterminate)` (`box` wypełniony jak zaznaczony, znak minus; Switch nie ma stanu mieszanego, bo nie ma go ARIA; stan rodzica w grupie liczy `CheckboxGroup`). Gospodarz nie maluje tła zaznaczenia, a hover zaznaczonego pola wyboru zostaje: drabinka hover wyłącza się tylko tam, gdzie wybór maluje to samo tło kontrolki (`aria-pressed`, `aria-selected`). Znacznik (ptaszek, minus, kropka) to jedna część `Mark` przepisu `indicator`: ptaszek i minus rysują się kreską, a kropka rośnie skalą i w spoczynku nie ma transformacji, bo Chromium gubi wtedy ułamek piksela \[W, 04.11: `decisions/e3-marks.md`; W, 21.12\]. Kciuk Switcha to pigułka z W14, a jego miejsce w spoczynku daje przepis z wyjść filarów. W `forced-colors` zaznaczona część ma `Highlight`, a znacznik `HighlightText`. DOM części opisują `checkbox.md`, `radio.md` i `switch.md` w `packages/tessera/docs/`. [W-del, plan E3 D50, D51] Hover, kursor platformy i krok wciśnięcia przy `data-pressing` działają w `control` tylko na elementach interaktywnych z białej listy przepisu (`button`, `a[href]`, `input`, `select`, `textarea`, role `button`, `radio`, `tab`, `menuitem`, `[tabindex]` i pole z `[data-slot='input']`), a skalę wciśnięcia dostaje z nich tylko grupa „skala” i części kotwicy (W20); `<span data-recipe="control">` jest statyczny (Badge, Kbd, Tag w E3), z kursorem domyślnym. W kontekście odwróconym (tooltip, sekcja odwrócona) kontrolka statyczna bierze kolor etykiety i atramentu z `currentColor`, nie z `--ts-color-label`, więc jest czytelna na ciemnym tle tooltipa; wyjątkiem jest kontrolka statyczna `raised` (nasadka Kbd, wygląd rundy B), która ma własne tło poziomu `raised` i zostaje przy `--ts-color-label`; modyfikator `data-numeric` (cyfry tabelaryczne) działa też w `control` (licznik Badge, Kbd), jedną regułą bez kopii z `text` [plan E3 D56]. \[plan E2 D11, D12, D37; F6 po audycie `reviews/e2-foundation-gaps-2.md`, 01.11\]
-- **W9.** Pola bez ramki, tło z drabinki, z dwoma wyjątkami: pole w błędzie ma obrys `--ts-state-invalid-color`, a pole i tor w trybie `forced-colors` mają widoczny obrys: przezroczystą ramkę przepisu przeglądarka wymusza wtedy sama na kolor systemowy, bez reguły autora (Q19); w tym trybie kolor błędu przegrywa z systemowym, więc pole w błędzie ma obrys o grubości dwóch `--ts-shape-stroke` [W, 01.11; plan E2 D36, D37; F6]. Grupy kontrolek (`ButtonGroup`, `role="group"`): A osobne we wspólnym tle, czyli tor (`variant="track"`, `data-surface="track"`); B sklejone bez kresek (`variant="joined"`): wejście `data-surface="joined"` filaru `shape` daje dzieciom promień 0, a grupie promień kontrolki i przycięcie, segmenty mają fokus wewnątrz (`data-focus="inset"`), więc nie ginie w przycięciu; cień `raised` i poświatę `solid` maluje kontener grupy, a segmenty ich nie mają, bo pierścień cienia rysowałby kreskę na styku; split button = grupa B z przyciskiem i triggerem menu; bez pionowej orientacji (brak konsumenta) [plan E3 D55]. Segmenty (ToggleGroup) mają równe szerokości, czyli szerokość najszerszej opcji, a żadna opcja nie jest węższa niż wysoka; przy braku miejsca zwężają się razem i tną etykietę wielokropkiem [W, 31.10].
-- **W10.** Szkło (blur) tylko w panelach i popupach, nigdy w karcie.
-- **W11.** Neon w trzech trybach: off; mini (mała poświata na elementach niosących akcent: włączony switch, checkbox, primary, focus, aktywna ikona; pigułka suwaka jest biała, bez akcentu, więc bez poświaty: plan `e3-slider.md` S4); full (mini + orby w tle, 1:1 z `desktop/src/app/layout/neon-orbs.tsx`). Nigdy na tekście, nagłówkach i calloutach.
-- **W12.** Zero pionowych kresek akcentu z boku elementów (nagłówek, alert, aktywna pozycja, karta); stan aktywny pokazuje tło.
-- **W13.** Fonty wbudowane, nie jeden font: Inter i Cascadia Code dołączone do paczki, Mono = Cascadia Code; każdy wybór fontu pokazuje swoją nazwę swoim krojem.
-- **W19.** Typografia jako zestawy krojów \[W, 31.10\]: zestaw krojów (oś `typeset`; dziś `inter`: Inter + Cascadia Code) to kroje dobrane w pary, które ze sobą działają (np. tekst, nagłówki, display, mono), wybierany jak motyw. Oś `typeset` dotyczy tylko krojów; zachowania platformy niesie oś `platform` (W21) [W, 01.11; plan E2 D33]. Desktop używa jednego kroju głównego; strona może używać kilku, żeby odróżnić sekcje. Osobno presety zachowania tekstu (rozmiar, interlinia, rytm, szerokość wiersza) dla różnych rodzajów treści. Lista zestawów krojów i presetów rośnie w czasie; domyślny zwykły font nie wystarcza właścicielowi. Filar `type` daje rodzinę display osobno od nagłówków: krojem display piszą tylko warianty `display` i `screen-title`, a `title` zostaje krojem tekstu. Krój strony to nowa wartość osi `typeset` w E3, wybierana przez właściciela z trzech zestawów: K1 Bricolage Grotesque + Inter + Cascadia Code (rekomendowany), K2 Sora + Inter + Cascadia Code (obecna strona), K3 Inter Display (oś `opsz`) + Inter + Cascadia Code (bez nowej zależności) [plan E3 D70].
-- **W14.** Styl „wysp” i sliding zostają; wyspy, duże układy i nakładki nie mają obramowań, oddziela je wypełnienie i cień \[W, 31.10\]: żadna powierzchnia nie ma koloru obrysu (przepis `surface` rysuje ramkę grubości `--ts-shape-stroke` w kolorze `transparent`, którą `forced-colors` zamienia na obrys systemowy, Q19), a cień `raised` nie ma pierścienia `0 0 0 1px`: wypukłość pigułki, karty, przycisku `raised`, Kbd i grupy `joined` dają wypełnienie i miękki cień (strażnik `scale.spec.ts`) [W, 02.11, R11]; wyspę `base` oddziela od strony miękki cień w trybie jasnym i wypełnienie z 7 % atramentu w ciemnym, a strona (`surface` `page`) ma własne tło `--ts-color-background`; nakładki (`overlay`, `modal`: menu, popover, dialog) bez obrysu: w jasnym trybie oddziela je sam cień (biała nakładka, bez zabarwienia), w ciemnym cień i jaśniejsze wypełnienie, 14 % atramentu nad `raised-background` (krok 7 % ponad kartę `raised`), tak że nakładka nad kartą różni się od niej o co najmniej 0,04 jasności OKLab (strażnik `scale.spec.ts`; obrys systemowy w `forced-colors`: `edges.spec.ts`) \[W, 02.11, decyzja 7 `decisions/e3-size-scale.md`\]; powierzchnia z tonem (U10) też nie ma obrysu, tylko tło w kolorze tonu i cień poziomu [W, 01.11; plan E2 D30]. Sliding: jedna pigułka hover i jedna zaznaczenia, jeden mechanizm (`sliding/`) dla każdego wyboru jednej rzeczy z kilku [W, 21.12]. Pigułka się nie wciska [W, 31.10] i nie wyjeżdża za ściany kontenera. Pigułka nie jest stałą warstwą GPU: warstwę daje jej tylko trwająca animacja (Q4) [W, 01.11; plan E2 D31]. Standard pigułki \[W, 31.10\]:
-  - zaznaczenie jednego wyboru w segmentach i listach to domyślnie pigułka wypukła (`raised`: tło i cień poziomu `raised`, bez obramowania); hover jest płaski i słabszy od zaznaczenia (krycie z W8) i zawsze leży pod zaznaczeniem, także gdy przejeżdża nad nim (pigułka hover pierwsza w DOM) [W, 01.11, B7];
-  - opcje toru stoją `--ts-space-segment` (2 px, filar `space`, jak v2) od siebie, symetrycznie, więc pigułka hover nie styka się z zaznaczoną; szerokości opcji zostają równe, a tor koncentryczny [W, 01.11, B6];
-  - każda krawędź pigułki ma własną sprężynę: w poziomie przednia jedzie pierwsza, a tylna ją goni, więc pigułka po drodze się rozciąga; w pionie jedzie sztywno [W, 21.12]. Wybór: przednia 200 ms, tylna 420 ms (`--ts-motion-duration-lead`, `--ts-motion-duration-trail`), w pionie 320 ms (`--ts-motion-duration-climb`); hover: 120 i 260 ms (`--ts-motion-duration-follow-lead`, `--ts-motion-duration-follow-trail`), w pionie 280 ms (`--ts-motion-duration-follow-climb`) [W-del, 21.12]. Tempo w pionie jest wolniejsze, bo w menu i drzewie pigułka „strasznie szybko chodzi” [W, 22.12]. Ruch przejęty w locie zachowuje miejsce i prędkość;
-  - rodzaj slidingu to oś `sliding` motywu, ustawiana też na fragmencie strony (`data-sliding`) i na komponencie (prop `sliding`): `stretch` (jak wyżej, domyślny), `glide` (obie krawędzie razem), `bounce` (dojazd z odbiciem), `off` (bez jazdy) [W, 21.12: „ma różne włączniki, wyłączniki”];
-  - pigułka to okienko z jednym dłuższym wypełnieniem, oba tylko się przesuwają; trzy kawałki obok siebie, `clip-path` i skala środka odpadły \[W-del, 21.12: `decisions/library.md`, „Sliding”\];
-  - zakładki są domyślnie teczkami połączonymi z arkuszem, jak w Visual Studio Code (`folder`): pigułka ma wklęsłe łuki u podstawy i jedzie jak każda inna; `track` i `line` zostają jako warianty [W, 21.12];
-  - pigułka hover pojawia się od razu (bez przejścia) i gaśnie po zjechaniu z całego kontenera w czasie `--ts-motion-duration-hover-out` (150 ms) tylko przez `opacity`; wybrana opcja nie reaguje na hover, a opcja toru nie ma kroku wciśnięcia [W, 02.11]; przy `prefers-reduced-motion` pigułki przeskakują, przy `data-motion='off'` także gaśnięcie jest natychmiastowe;
-  - pigułka = jeden wybór w kontenerze; wiele wyborów (lista, drzewo) pokazuje tło stanu wiersza lub kontrolki (`--ts-state-selected-fill`, W8), nie pigułka [plan E2 D37];
-  - pigułka nie znika między elementami: nad separatorem, nagłówkiem grupy, odstępem i pozycją wyłączoną (także osiągniętą strzałkami) stoi na ostatniej pozycji;
-  - pigułka hover pokazuje prawdziwe podświetlenie, jedna reguła dla list i segmentów: po wyjściu kursora poza listę i po utracie fokusu przez okno pigułka hover znika (w segmentach zostaje pigułka zaznaczenia), a po powrocie pojawia się na pozycji pod kursorem [W, 31.10];
-  - otwarte podmenu: pigułka rodzica stoi na pozycji-rodzicu, także gdy kursor jest w podmenu; podmenu ma własną pigułkę;
-  - świeżo otwarta lista nie ma pigułki do pierwszego najechania albo strzałki;
-  - klawiatura po myszy rusza z pozycji pod kursorem (podświetlenie Base UI); po wyjściu kursora poza listę Base UI zdejmuje podświetlenie i strzałka startuje od pierwszej pozycji, jak natywne menu Windows i macOS [W, 31.10].
-- **W15.** Ekrany typu Start i Settings bez wysp: wyśrodkowane, luźne elementy.
-- **W16.** Zero animacji wejścia popupu z niczego (popover, menu, select, combobox). Wyjątki: dialog, toast, tooltip (pojawia się sam, bez kliknięcia) oraz animacje wejścia sekcji strony jako opcja części Tessery. Wejście tooltipa to prop `appear`: `grow` (rośnie od strzałki, dziś domyślne), `slide` (wjazd 4 px od wyzwalacza), `fade`, `none`; domyślne wybiera właściciel z czterech na stronie \[W, 21.12; `decisions/library.md`\]. Przelot okienka między triggerami (menubar, podmenu) jest ruchem i zostaje, jako jeden wspólny mechanizm. Dymek tooltipa w pasku poziomym rozciąga się jak pigułka (W14), a strzałka jedzie z przednią krawędzią [W, 21.12]; w pasku pionowym jedzie sztywno. Przelot tooltipa tylko w obrębie jednej grupy (`TooltipBar`); samotny tooltip otwiera się w miejscu, także obok innego otwartego tooltipa. Wejście toastu to prop `enter`: `slide` (wjazd od krawędzi z kryciem, domyślne), `fade`, `none`; idzie przez atrybut `data-starting-style` Base UI i zwykłe `transition`, bez `@starting-style` [plan E3 D69; właściciel 21.12: „fajne są te toasty”].
-- **W17.** Strona składa się wyłącznie z części Tessery: sekcje strony (hero, navbar, footer i inne), ich warianty i opcje są częścią Tessery, z testem i dokumentacją; aplikacja nie ma własnego CSS.
-- **W20.** Charakter ruchu biblioteki: „squishy” i „sliding” [W, 31.10]. Jeden mechanizm działa we wszystkich miejscach: listy i menu, drzewo, zakładki, toggle group, toolbar, menubar, nawigacja, radio, tabela, kalendarz, paginacja, pasek miniatur. Sliding: pigułka przesuwa się między elementami. Squishy: elementy uginają się przy kliknięciu; odbicie pigułki to rodzaj slidingu `bounce` (W14). Ugina się cały przycisk: płytka, tekst i ikony (grupa „skala”: `button` i `a[href]` bez roli oraz `[role='button']` z przepisem `control`, poza kotwicą, polem i elementem wyłączonym, `aria-disabled` albo `aria-busy`) [W, 02.11: „cały baton ma się skalować”]. Kotwica popupu, menu, tooltipa i podmenu, rozpoznawana po atrybutach Base UI (`aria-haspopup`, `aria-expanded`, `data-popup-open`, `data-tooltip-trigger`), ani jej przodek nie dostaje transformacji, bo `scale` na niej przesuwa popup (Floating UI liczy pozycję i `--anchor-width` z prostokąta po transformacji); uginają się jej sloty `icon` i `label` i płytka [W, 01.11, B1–B3; W, 02.11, TE4]. Pigułka (opcja w kontenerze z pigułką, wiersz menu) i pole się nie uginają. Technika TE \[W, 02.11, `decisions/e3-motion.md`\]: spoczynek `scale: var(--ts-motion-press-rest)` (0,99999, transformacja bez warstwy, więc spoczynek przyciąga do siatki pikseli tak samo jak ruch i tekst ani ikony nie przeskakują), przy `[data-pressing]` `will-change: scale` i przejście `--ts-motion-duration-press-in` (50 ms, `cubic-bezier(0, 0, 0.2, 1)`) do `--ts-motion-press-scale` (0,97), powrót `--ts-motion-duration-press-out` (224 ms, `cubic-bezier(0.2, 0, 0, 1)`) bez odbicia; `data-pressing` stawia jeden nasłuch na dokumencie (`behavior/press.ts`): lewy przycisk i dotyk, Space trzyma do `keyup`, Enter błyska na `--ts-motion-press-hold`, zjazd z prostokąta z chwili `pointerdown` puszcza, a powrót wciska znowu; strażniki `button.spec.ts`, `interaction.spec.ts`, `jump.spec.ts`. Oś `motion` ma dwie wartości: `on` (domyślna) i `off`. Czasy wynikają z kategorii filaru `motion`, nie z elementu: wyjście hovera 150 ms, pigułka według W14, przelot okienek i tooltip w pionie 100 ms (`ease-out`), kropka Radio i podmiana słowa 220 ms, wypełnienie suwaka i postępu 260 ms, scena (dialog i tło) 250 ms (`opacity`, `cubic-bezier(0.3, 0, 0, 1)`), wciśnięcie 50 / 224 ms; menu, lista rozwijana, podmenu i popover otwierają się i zamykają bez przejścia [W, 02.11]. Trzy tryby: zwykły; systemowe `prefers-reduced-motion` (kolor gaśnie dalej 150 ms, scena dalej 250 ms jako przenikanie, brak skali wciśnięcia, pigułki i przelot tooltipa przeskakują); `data-motion='off'` (wszystkie czasy 0, brak skali). Wejście filaru `data-motion-hold` na `<html>` (stawia je zmiana osi motywu na dwie klatki) zeruje czasy przejść, więc zmiana trybu kolorów albo akcentu nie animuje płytek kontrolek. Spinner (`--ts-motion-spin`) kręci się w każdym trybie jako informacja, że coś trwa (WCAG 2.3.3: ruch niezbędny); `sweep` i `pulse` stoją w `off` i przy ograniczeniu ruchu. \[W, 31.10; plan E2 D6; W, 02.11, `plans/e3-motion-timing.md`\]
-- **W18.** Nagłówki grup menu wielkimi szarymi literami. Tekst UI po angielsku.
-- **W21.** Kursor według platformy \[W, 31.10; oś: W, 01.11, plan E2 D33\]: filar `state` daje `--ts-state-cursor` według osi `platform`: `default` dla `desktop` (aplikacja) i `pointer` dla `web` (strona). Kontrolki (przyciski, segmenty, triggery) i pozycje list biorą ten kursor; elementy wyłączone, separatory i nagłówki grup mają `default`, pola `text`. Link (`<a href>`, także `Button` z `href`) ma zawsze kursor `pointer`, na każdej platformie [plan E3 D55].
-
-## Przenoszone z v2
-
-Ścieżki względem `MangaShift/tessera/packages/tessera/src/` na branchu `refactor/tessera-motion`. Przeniesienie = przepisanie na model v3, bez starych nazw.
-
-| Co                                  | Skąd                                                                                                                                                                                                                                                                    | Forma w v3                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
-| ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Kaskada wyborów motywu              | `lib/theme-data.ts`, `theme-store.ts`, `theme.ts`, `theme-bootstrap.ts`, `components/theme-provider.tsx`, `theme-script.tsx`, `src/vite/`                                                                                                                               | wejścia L1 filarów i motywy; 16 osi v2 weryfikowanych pod realnego konsumenta                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| Generator kolorów, fontów i docs    | `scripts/generate-colors.ts`, `generate-fonts.ts`, `generate-docs.ts`; wartości `styles/colors.css`, `ACCENT_SHADES`                                                                                                                                                    | filar `color` (rampy w buildzie), `type`, generator `docs/`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| Formuła kształtu z testami          | `lib/shape.ts`, `lib/shape.test.ts`                                                                                                                                                                                                                                     | stałe i formuła w `pillars/shape.css` (jedyne źródło, U32); przypadki z `shape.test.ts` jako oczekiwane wartości testu przeglądarkowego                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| Logika slidingu i odbicia od ściany | `_internal/floating-indicator.tsx`, `hooks/use-floating-indicator.ts`, `hooks/use-popup-slide.ts`                                                                                                                                                                       | `sliding/`, przepis `indicator` i wspólny przelot okienek; technika ruchu według Q2–Q4                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| Zachowanie komponentów              | `.tsx` komponentów bez warstwy wyglądu; `lib/popup-store.ts`, `virtual-list.ts`, `compose-refs.ts`, `input-modality.ts`, `hooks/use-collection.ts`, `use-virtual-list.ts`, `use-menubar-hotkey.ts`, `_internal/use-reorder.ts`, `scroll-across.ts`, `title-when-cut.ts` | zachowania z F15 zawsze; reszta tam, gdzie dostawca (N7) jej nie daje                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
-| Kontrakty zbudowanej paczki         | `test/dist/*`                                                                                                                                                                                                                                                           | `packages/tessera/test/package/`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
-| Reguły eslint konsumenta            | `eslint/no-local-css.ts`, `no-local-appearance.ts`, `no-literal-colors.ts`, `no-data-theme.ts`, `compositor-motion.ts`, `style-policy.ts`, `static-values.ts`                                                                                                           | E1: `no-local-css` (wejście CSS z importów `tailwindcss`, `tessera.css`, `tailwind.css`), `no-local-appearance` (tryb aplikacji), `no-literal-colors`, `compositor-motion`; bez `no-legacy-tokens`; E2: tryb komponentów `no-local-appearance` (blok `tessera/components` w `eslint.config.js`, bez `className`, budowania klas i `style` poza obiektem literalnym z kluczami rejestru `--ts-i-*` (Q6) w TSX komponentów) i wtyczka konsumenta dla laboratorium (`lab/tessera-consumer`, z wyjątkami D23: wyłączona `no-local-appearance` dla `/lab/foundation` i skonfigurowana `compositor-motion` dla testu pierwszej klatki); `no-data-theme` jeszcze nieprzepisana |
-| Strażnicy jakości                   | `test/focus-ring`, `icon-stroke`, `tabular-nums`, `no-entry-motion`, `motion-compositor` (+ format `motion-exceptions.ts`), `locale`, `registered-properties`, `generate-*`; sonda trace G3 z `apps/gallery/tests/motion-composited.spec.ts`                            | `test/guards/` i `apps/docs/tests/`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
-| Kierunek tekstu                     | `direction.tsx`                                                                                                                                                                                                                                                         | bez zmian semantyki; `locale/` i `LocaleProvider` z v2 nie są przenoszone: biblioteka nie ma wbudowanych napisów w żadnym języku, każdy napis podaje aplikacja (właściciel 01.11, `decisions/e3-owner-review-2026-11-01.md` R6)                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-
-Nie przenosimy: `styles/tokens.css`; tokenów komponentów i sekcji ze `scale.css`; helperów kształtu (`button-shape`, `measured-shape`, `surface-edges`, `control-shape-recipe`, `row-shape`, `tooltip-shape`, `shape-context`, `use-shape`); CSS komponentów; białej listy `test/css-values.test.ts`; warstwy legacy v1; galerii i `apps/_legacy`; strażnika buildu (`ensure-build`, `dev-host`); porównania zatrzymanych klatek G4.
-
-## Wymagania funkcjonalne
-
-### Filary
-
-- **F1.** Każdy z dziesięciu filarów to jeden plik `pillars/<filar>.css` o tym samym kształcie i sekcja na stronie laboratorium `/lab/foundation` z próbkami wszystkich wyjść w każdym trybie (przełącznik trybu w panelu). Oba tryby naraz na jednej stronie przychodzą z sekcją odwróconą (G10, E3). [plan E2 D2, W 31.10; plan E2 część 2]
-- **F2.** Filar `shape` jest jedynym źródłem promienia, także dla powierzchni na każdym poziomie głębi: formuła w jednym miejscu, wartości w jednym miejscu, a rodzic przekazuje promień i wcięcie dzieciom przez dziedziczone zmienne CSS, bez pomiaru DOM. W ciasnym opakowaniu promień zagnieżdżony = promień rodzica − odstęp rodzica, nie mniej niż minimum; przy odstępie od 16 px kontrolka ma własny promień, a powierzchnia własny róg, nie większy niż róg rodzica (W4). Mechanizm: `decisions/e0-concentric.md`.
-- **F3.** Filar `size` daje dla każdego rozmiaru: wysokość, odstęp ikona–tekst (`gap`, wzór ze stopnia, W2), odstęp opakowania od kontrolki (`wrap`, W2), odstęp krawędzi od wersalików jednej linii kontrolki (`cap-inset`, tooltip), ikonę, stopień tekstu, grubość kreski ikony (`icon-stroke`, U7), geometrię pola wyboru, toru i kciuka (`box`, `track-block`, `track-inline`, `thumb`, `rail`, W3) oraz wysokość co najmniej 24 px przy `pointer: coarse` dla kontrolek interaktywnych (`--ts-size-height`), a kontrolki statyczne zostają w swoim stopniu (`--ts-size-step`, wysokość stopnia bez minimum dotyku; W1, plan E3 D56); obszaru trafienia poza pudełkiem kontrolki nie ma. Padding kontrolki daje filar `shape`, bo padding optyczny zależy od promienia (W4). [plan E2; D38, D43]
-- **F4.** Filar `depth` daje dla każdego poziomu (`sunken`, `base`, `raised`, `overlay`, `modal`): tło, cień i materiał; obrysu nie daje żadnemu poziomowi (W14). Warstwy (z-index) są trzy, w kolejności `--ts-depth-layer-popup` (popup i okno modalne) < `--ts-depth-layer-toast` < `--ts-depth-layer-tooltip`; pozostałe poziomy leżą w zwykłym przepływie. Kolejność popupów i okien modalnych między sobą wynika z DOM: Base UI wkłada portal dziecka do węzła portalu rodzica, więc menu i popover otwarte z dialogu są nad nim, a dialog otwarty później przykrywa wcześniejszy popover. [plan E2 D42] Daje też jedną poświatę neonu zależną od trybu (W11), której używają wyłącznie przepisy elementów niosących akcent.
-- **F5.** Filar `color` generuje rampy w buildzie, a w runtime wybiera preset atrybutem; role mają nazwy według W6. Wyjątkiem jest własny akcent: aplikacja podaje w osi `accent` dowolny kolor CSS zamiast nazwy, a filar liczy z niego resztę ról akcentu w CSS (`data-accent="custom"`, wejście `--ts-in-color-accent`) [W, 22.12: „chcę mieć dużo kolorów do wybrania, nie tylko parę”]. Ten sam generator pisze `theme/accents.ts` z barwą `tint` każdego akcentu; konsument: Swatch, wybór koloru z krótkiego zestawu [W-del, 21.12].
-- **F6.** Filar `motion` daje wyjścia czasu i krzywej według kategorii (`duration-hover-out`, `duration-linger`, `duration-follow`, `duration-choice`, `duration-scene`, `duration-press-in`, `duration-press-out`, `duration-draw-in`, `duration-draw-out`, `ease-*`), sprężyny slidingu (`duration-lead`, `duration-trail`, `duration-climb`, `duration-fill`, `duration-follow-lead`, `duration-follow-trail`, `duration-follow-climb`, `slide-damping`), skalę wciśnięcia (`press-scale`, `press-rest`) i najkrótsze trzymanie (`press-hold`). Przepisy i kod JS biorą wartości ruchu wyłącznie z nich (JS czyta wyjścia raz po zmianie motywu); każde wyjście czasu ma konsumenta, a czas poza filarem jest zakazany (`contracts.test.ts`). Lot pigułki liczy `sliding/edges.ts` ze sprężyn krawędzi jako klatki WAAPI z `offset` (słowo `linear` między klatkami, nie funkcja `linear()`), więc Q5 obowiązuje bez zmian; przelot okienka to dwie klatki z krzywą filaru. Do tego cztery wyjścia pętli: `--ts-motion-spin`, `--ts-motion-sweep`, `--ts-motion-pulse` (nazwa klatek `ts-spin`, `ts-sweep`, `ts-pulse` albo `none`) i `--ts-motion-loop` (czas obiegu); przy `motion: off` i `prefers-reduced-motion` nazwy klatek `sweep` i `pulse` = `none`, a `spin` zostaje (W20). \[plan E2 D6, D7, D34; plan `e3-motion-timing.md`\]
-
-### Przepisy i komponenty
-
-- **F7.** Każdy komponent bierze wygląd z przepisów. CSS komponentu zawiera tylko rozmieszczenie jego części (`display`, `gap`, wyrównanie, `flex*`, kolejność, kolumny i wiersze siatki) z tokenami; nie zawiera rozmiaru, pozycji, koloru, promienia, cienia ani ruchu, a z liczb tylko `-1`, `0`, `1`, `100%` i `Nfr` (kolejność, wzrost, podział siatki). Wyjątek: warunek `@container` z progiem px z zamkniętej listy `CONTAINER_WIDTHS` (F17), wewnątrz tylko właściwości układu. [plan E2 D33]
-- **F8.** Focus ma jeden przepis (warianty: na zewnątrz, wewnątrz); żaden komponent nie deklaruje własnego `:focus-visible`. Pole (`field`) pokazuje fokus zawsze, gdy przeglądarka uzna je za `:focus-visible`, także po kliknięciu myszą: cienką linią i miękką poświatą zamiast obwódki [W, 21.12: „nie podoba mi się ta czarna obwódka”]; przyciski i segmenty mają pierścień, tylko przy modalności klawiatury. [W-del; plan E2 D32]
-- **F9.** Popup i powierzchnia biorą poziom z `depth`; przycisk w popupie ma ten sam wygląd co na stronie, poza koncentrycznym promieniem wynikającym z rodzica.
-- **F10.** Biblioteka ma komplet podstawowych komponentów w siedmiu grupach: Akcje, Pola, Nawigacja, Okna, Treść, Informacja zwrotna, Układ [W, 21.12: „wszystkie podstawowe elementy powinny być zrobione”]. Dziś jest ich 66 i lista rośnie [W, 22.12: „nie powinno być ich 90, z 80?”]. Nazwy i powód wyboru trzyma `plans/library.md`, „Elementy podstawowe”, a grupę każdego zapisuje jego `apps/docs/content/<nazwa>/doc.ts`. Każdy leży w folderze `components/<nazwa>/` i ma import `@mattymroz/tessera/<nazwa>` [W-del, 21.12].
-- **F11.** Laboratorium ma pięć ekranów testowych, razem pokrywających wszystkie przepisy: Nakładki w nakładkach (test „przycisk w popupie”, 2–3 poziomy), Skrajności `/lab/edges` (F19), Ustawienia (bez wysp, W15), Panel roboczy na wyspach, Wycinek strony w motywie `mangashift-site`. Każdy w trybie jasnym i ciemnym oraz przy skrajnych wyborach kształtu. Panel roboczy testuje się od 800 × 600 do 1920 × 1080 (minimalne okno desktopu); szerokość 320 px sprawdzają Skrajności, Ustawienia i Wycinek strony. Wycinek strony nie musi mieć sekcji odwróconej, bo strona jest tylko ciemna; sekcja odwrócona zostaje możliwością `ThemeScope` z testami [plan E3 D70, D81]. Scena `/lab/stress` (budżety B1–B8, pomiary T1–T5) to scena pomiarowa, nie ekran testowy: nie ocenia jej właściciel. \[Skrajności: plan E2 D46; `/lab/stress`: plan E3 D71\]
-- **F12.** Każdy komponent, także `Text` i `Heading`, ma plik `docs/<nazwa>.md` w paczce, stronę w bibliotece z co najmniej dwoma wariantami i jedną rekomendacją i sekcję na `/lab/edges`. Stoi też obok innych komponentów, poza własną stroną, bo błędy kształtu i koloru wychodzą dopiero w złożeniu \[W-del, 21.12: `decisions/library.md`, „Budowa”\]. Strony `/lab/stress` i `/lab/proposals` się do użyć nie liczą (pomiar i propozycje rundy). Strażnik: `contracts.test.ts`. [plan E3 D71]
-- **F16.** Popup mieści się w oknie: wysokość i szerokość ogranicza wartość `--available-height` i `--available-width` dostawcy (z marginesem strony popupu), treść się przewija (`overflow-y: auto`, `overscroll-behavior: contain`) bez natywnego paska i bez rynien (`scrollbar-width: none`) w popupie i dialogu, więc padding zostaje równy na czterech bokach (W5) także przy przewijaniu. Rynny `scrollbar-gutter: stable both-edges` (D35) odrzucone po ocenie właściciela \[W, 01.11\]: klasyczny pasek Windows poszerzał bok o 10 px, więc bok był wyraźnie większy niż góra. `ScrollArea` ma własny pasek nakładany na padding, bez rynien, bo rynny znów zrobiłyby bok większy niż góra (W5); pasek pojawia się od razu i gaśnie w 800 ms, jak w MangaShift [W-del, 21.12]. Popup i dialog zostają bez paska (N18). Tooltip łamie długi tekst do miary `measure-narrow`. Popup może mieć szerokość co najmniej triggera (`data-width="trigger"`, `--anchor-width`). Przepisy czytają tylko zmienne dostawcy z nazwanej listy z powodem (`VENDOR_VARIABLES`). [plan E2 D35] Menu nie jest modalne domyślnie (`modal={false}`, jak desktop i v2): modalne menu Base UI blokuje przewijanie przez `overflow: hidden` na `<body>`, co przy klasycznym pasku Windows przebudowuje układ całej strony przy każdym otwarciu; prop `modal` zostaje dla konsumenta (strażnik `menu.spec.ts`) [P, 01.11, B5].
-- **F17.** Kontenery: `container-type: inline-size` ma powierzchnia z `data-container` i zawsze `surface` w wariancie `page`; nie każda powierzchnia, bo popup o szerokości treści by się zwinął. Progi to zamknięta lista `CONTAINER_WIDTHS` (w E2 tylko `narrow` 400 px: próg wchodzi na listę razem z pierwszym konsumentem; kalibruje właściciel), jedyna forma warunku to `(inline-size < Npx)` albo `(inline-size >= Npx)`. Dialog ma szerokość treści, więc sam nie jest kontenerem: jego stopka pyta kontener strony, czyli reaguje na szerokość okna. [plan E2 D33]
-- **F19.** Skrajności i responsywność: każdy komponent ma sekcję `data-edge-component="<nazwa>"` na `/lab/edges` (1 znak, długi tekst, sama ikona, kontener 320 px i pełny); `contracts.test.ts` wymaga sekcji dla każdego komponentu, a test przeglądarkowy sprawdza każdą sekcję przy 320 px (brak poziomego przepełnienia, treść w granicach) oraz skrajności fundamentu: zoom 50–200 %, szerokości 320–1920 px, jasny i ciemny tryb, dotyk, kontrast, ograniczony ruch i `forced-colors`. [plan E2 D46]
-- **F20.** Przepełnienie, trzy przypadki. (1) Wnętrze grupy (`ButtonGroup`, `ToggleGroup`, `Tabs`, `Toolbar`) nigdy nie łamie się do drugiej linii. Lista `Tabs` i `Toolbar` przewijają się same, bez widocznego paska, a pigułka jedzie w treści przewijanej \[`packages/tessera/docs/toolbar.md`\]. `ButtonGroup` i `ToggleGroup` nie przewijają się same: opcje się zwężają, a gdy etykiety mają zostać całe, konsument składa grupę w `ScrollArea`. (2) Rząd niezależnych kontrolek (pole z przyciskiem, pasek wyszukiwania, przyciski procesu) to układ konsumenta, nie komponent Tessery: zawija się (`flex-wrap`, jak desktop) albo leży w `ScrollArea` konsumenta. (3) Paleta kolorów to `Swatch`: próbki zawijają się w kolejne linie, a pigułka jedzie między liniami \[`packages/tessera/docs/swatch.md`\]. W pionie tak samo: pionowa grupa przy braku wysokości leży w pionowej `ScrollArea` konsumenta. Menu „więcej” mają `Menubar` (`docs/decisions/e3-menus.md`): menu, które się nie mieszczą, chowają się pod „…” jako podmenu, i `Breadcrumb`: środek długiej ścieżki otwiera się spod „…” \[`packages/tessera/docs/breadcrumb.md`\]. [W-del, plan E3 D52, D78; W, 04.11]
-- **F21.** Odporność na overflow: żaden komponent w żadnym stanie nie wychodzi poza rodzica ani w poziomie, ani w pionie, także z ciągiem bez spacji (URL, ścieżka, hash), długim słowem, długą liczbą, w zagnieżdżeniu i w rodzicu węższym niż jego minimum. Każdy slot ma jawne zachowanie, w przepisach: etykieta kontrolki to jedna linia z wielokropkiem, a kontrolka nigdy nie jest szersza niż rodzic (`control`); tekst (tytuł, opis, błąd, alert, tooltip, każdy tekst w powierzchni) zawija się i łamie słowo dłuższe niż linia w dowolnym miejscu (`overflow-wrap: anywhere` w `text` i `surface`, bo `break-word` nie zmniejsza najmniejszej szerokości treści); stopka i akcja nagłówka mogą być węższe niż etykiety swoich przycisków; popupy, dialog i Textarea z `maxRows` przewijają się w pionie, nigdy w bok. Strażnik: sekcja Overflow na `/lab/edges` dla każdego komponentu i `edges.spec.ts` (jasny, ciemny, zoom 200 %, 320 px). \[W, 01.11; W-del: `decisions/e3-slots.md`\]
-
-### Zachowanie
-
-- **F15.** Zachowania wymyślone i przetestowane przez właściciela w desktopie przechodzą 1:1, każde z testem: pigułka slidingu zostaje na ostatnim wierszu przy separatorze (pełny standard pigułki w W14); trójkąt do podmenu (ukośny przejazd przez inne pozycje rodzica nie rusza jego pigułki z pozycji-rodzica i nie zamyka podmenu [W, 31.10]); natychmiastowe podmenu; przelot menubara i tooltipów między triggerami; pasek przewijania „lane”; checkbox w menu nie zamyka menu; Alt, F10 i Tab fokusują menubar; Tab przy otwartym menu przechodzi do następnego menu. Z E3 \[plan E3 D51, D54, D62, D67\]: klik w rodzica częściowo zaznaczonego w drzewie trójstanowym czyści zaznaczenie poddrzewa (jak desktop, v2 zaznaczała wszystko); okno potwierdzenia: w trakcie `onConfirm` akcja jest zajęta (`busy`) i okno się nie zamyka (Escape i „Cancel” bez skutku), odrzucona obietnica pokazuje `Alert` `danger` w oknie i zostawia je otwarte, treść jest zamrożona przy zamykaniu, „Cancel” stoi pierwszy w DOM; pasek „lane”: stan `rest` dopiero po końcu gaśnięcia (kciuk jedzie przez całe gaśnięcie), klik w tor przewija o stronę, kółko nad paskiem przewija obszar; klikalny `Item` ma nakładkę (`<a>` albo `<button>` na całym wierszu), a kontrolki w `trail` leżą nad nią, nie w przycisku. Źródło: `MangaShift/packages/ui/src`, desktop i v2.
-- **F18.** Zakres osi w popupach: popup w portalu dostaje osie poddrzewa triggera (`size`, `density`, `corners`, `curve`, `motion`, `sliding`). Jedna funkcja `copyScope` w `parts/scope.ts` kopiuje je z najbliższych przodków węzła zarejestrowanego przez trigger Tessery na element popupu przed malowaniem, niezależnie od sposobu otwarcia (kliknięcie, klawisz, sterowane `open`, `defaultOpen`); przez kontekst Reacta przechodzi tylko stały uchwyt do węzła triggera, nigdy wartość osi (Q8). Podmenu dziedziczy łańcuchem przez popup rodzica; okno modalne nie dziedziczy. Osie koloru (`mode`, `accent`, `neutral`) zostają na `<html>` do G10. [plan E2 D40]
-
-### Konsumpcja
-
-- **F13.** Desktop (Vite, `bun tauri dev` jako jedyna komenda właściciela) i strona (Next 16) z osobnych repo widzą zmianę TSX i CSS w Tesserze bez restartu, z jedną kopią Reacta; `next build` konsumenta przechodzi.
-- **F14.** Aplikacja konsumenta nie może dopisać własnego wyglądu: reguły eslint konsumenta działają w v3.
-
-## Wymagania jakościowe
-
-### Wydajność (twarde reguły)
-
-- **Q1.** Zero runtime CSS-in-JS.
-- **Q2.** Ruch tylko `transform`/`translate`/`scale`/`rotate`/`opacity`; `rotate` i `transform` nie na elementach SVG (opakowanie w element HTML). Każdy inny przypadek to nazwany wyjątek z powodem w jednym pliku; lista wyjątków ma maleć. Ruch w pętli (spinner, szkielet, pasek nieokreślony) idzie wyłącznie przez `@keyframes` filaru `motion` z zamkniętej listy (`ts-spin` = `rotate`, `ts-sweep` = `translate`, `ts-pulse` = `opacity`), tylko z właściwości kompozytora i z easingiem słowami kluczowymi (`linear`, `ease-in-out`); `motion: off` i `prefers-reduced-motion` zatrzymują `ts-sweep` i `ts-pulse`; `ts-spin` kręci się zawsze (W20). Nazwane wyjątki: przejście `background-color` płytki kontrolki przy wyjściu hovera (B2), `width` dymka tooltipa i `filter` jego tekstu w pasku \[W, 08.11: `decisions/e3-choices.md`\] i rysowanie ptaszka przez `stroke-dashoffset` \[W, 03.11: `decisions/e3-choice-controls.md`\]. Ruch liczony z geometrii (pigułka, przelot) zostaje w WAAPI. \[plan E2 D34; plan `e3-motion-timing.md`\]
-- **Q3.** Animowany element jest sztywną warstwą: zmienia się tylko położenie, przezroczystość albo jednolita skala bliska 1. Zmiana rozmiaru (`width`, `height`, `margin`, `grid-template-*`) dzieje się w jednej klatce, nigdy w ruchu. Pigułka slidingu rozciąga się w locie bez zmiany rozmiaru: okienko i wypełnienie tylko się przesuwają (W14). Slider tak samo: pigułka składa się z trzech części, dwóch końców o stałym kształcie i prostokątnego pasa między nimi; koniec jedzie `translate`, pas skaluje się w osi X (prostokąt nie ma zaokrągleń, które `scale` mógłby zgnieść), a droga końca ma `min-inline-size` z wyjść filaru `size`, więc nie zwija się do 0 w gospodarzu o szerokości treści. Przycięcie wypełnienia torem odpadło, bo ucinało cień białej pigułki \[plan `e3-slider.md` S1, `decisions/e3-slider.md`\].
-- **Q4.** Wskaźnik slidingu (pigułka) nie jest warstwą długiego życia: bez stałego `will-change`, warstwę daje mu tylko trwająca animacja WAAPI [W, 01.11; plan E2 D31]. Pozostałe elementy o długim życiu w ruchu (popup w przelocie, poświata, orby) są warstwą przez cały czas życia; ich liczba ma budżet B7. Wciśnięty przycisk jest warstwą tylko od `data-pressing` do końca powrotu (`will-change: scale` tylko przy `[data-pressing]`, TE), w spoczynku bez warstwy [W, 02.11].
-- **Q5.** Easing bez `linear()` i bez `playbackRate ≠ 1`, dopóki stabilny Safari wykonuje je na wątku głównym (U27).
-- **Q6.** Kod JS nie zapisuje zmiennych CSS na `:root`/`body` poza zmianą motywu. Zmienne zapisywane przez JS na pojedynczym elemencie są zarejestrowane przez `@property` z `inherits: false`: to rejestr wartości instancji `--ts-i-*` w filarze `size`, z listą kluczy `INSTANCE_KEYS` w `parts/instance.ts`. Zapis tylko przez `writeInstance(element, values)` z tego pliku albo przez `style` komponentu z obiektem literalnym o kluczach rejestru (pierwsza klatka statycznego eksportu); klucz pisze się na elemencie, który go czyta. Wartość z pomiaru DOM pisze się tylko w plikach z listy Q7; wartość z propsów może przyjść z każdego komponentu. Przepisy czytają klucze rejestru jak wyjścia filarów. Wcięcie drzewa nie przechodzi przez JS: przepis `row` liczy je z `aria-level` (lista `[aria-level='1']`…`[aria-level='7']`, głębiej = 7 × `--ts-space-indent`). Zmienne dziedziczone, które rodzic przekazuje dzieciom w CSS (F2), są dozwolone. [plan E2 D39]
-- **Q7.** Kształt i rozmiar nie przechodzą przez JS: bez `ResizeObserver` + `getComputedStyle` + `setProperty` do liczenia wyglądu. JS mierzy tylko tam, gdzie wymaga tego zachowanie (pozycjonowanie, wirtualizacja), na nazwanej liście plików (`MEASURING_FILES` w `packages/tessera/test/guards/contracts.test.ts`): wciśnięcie (`behavior/press.ts`: prostokąt kontrolki z chwili `pointerdown`, żeby zjazd kursora puszczał wciśnięcie; jeden odczyt na wciśnięcie), ucięta etykieta (`behavior/title-when-cut.ts`: tylko przy `pointerenter` i `focusin`, bez `ResizeObserver`), sliding (`sliding/`, także odczyt wyjść filaru ruchu przez `getComputedStyle`) i sterowniki obok komponentów (suwak, pole liczbowe, splitter, obszar przewijania, tooltip, menu i inne). Toast nie ma pliku pomiaru: wysokości kart mierzy dostawca. Pomiar to `getBoundingClientRect`, `offset*`, `ResizeObserver`, `getComputedStyle` i odczyt `scrollWidth`, `clientWidth`, `scrollHeight`, `clientHeight`, `scrollTop`, `scrollLeft`. `parts/scope.ts` (kopia atrybutów osi), `sliding/edges.ts` i `behavior/collection.ts` (czyste funkcje) nie mierzą. [plan E3 D53, D54, D55, D65, D69]
-- **Q8.** Wariant i motyw to atrybuty `data-*` + CSS, nie kontekst React. Zmiana motywu nie robi re-renderu komponentów.
-- **Q9.** Zmiana zaznaczenia w grupie nie re-renderuje wszystkich elementów grupy.
-- **Q10.** Zamknięty popup nie ma treści w DOM ani aktywnych listenerów pozycji. Nazwany wyjątek dostawcy: popup Base UI `Select` zostaje w DOM po pierwszym fokusie triggera (typeahead na zamkniętym polu, jak natywny select), niewidoczny i bez nasłuchów pozycji, co sprawdza osobny test [plan E3 D63].
-- **Q11.** Wrapper DOM istnieje tylko z powodu semantyki albo zachowania; dekoracja w pseudo-elementach.
-- **Q12.** Listy nieograniczonej długości są wirtualizowane; długie sekcje mają `content-visibility: auto`. Wirtualizacja idzie blokami wierszy obserwowanymi przez `IntersectionObserver` z marginesem jednego widoku, bez nasłuchu `scroll`; zamontowane są wiersze bloków w widoku i przypięte (aktywny, fokusowany), a pozycję wiersza liczy CSS z indeksu (`--ts-i-value` × wysokość z filaru), bez pikseli z JS [plan E3 D65].
-- **Q13.** Paczka jest kompilowana React Compilerem; testy biegną na wersji skompilowanej i nieskompilowanej: vitest na źródłach (`src`, bez kompilatora), Playwright i kontrakt paczki na `dist` (po kompilatorze).
-- **Q14.** Blur: nigdy animowany promień; na elementach ruchomych ≤ 10 px; najwyżej 2 `backdrop-filter` widoczne naraz.
-
-### Budżety
-
-Scena „stress”: 500 kontrolek, lista 200 elementów z tooltipami, 50 triggerów popupów, 3 grupy po 20 elementów ze wskaźnikiem. Budżety są bezwzględne: B1–B8 nie kalibruje pomiar v2, a T1–T5 porównują się z poprzednim pomiarem v3 (`bun run perf`); z v2 pochodzi tylko statycznie zmierzony próg CSS w B6. [plan E3 D72]
-
-Twarde bramki CI (liczniki, deterministyczne, Chromium headless, na zbudowanym `dist` z React Compilerem):
-
-| ID  | Budżet                                                                                                                                                                                                                                                                                                                                                           | Wartość                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| B1  | animacje poza listą wyjątków w scenach ruchu (trace)                                                                                                                                                                                                                                                                                                             | 0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| B2  | zdarzenia `Layout`/`Paint` animowanego poddrzewa między pierwszą a ostatnią klatką ruchu                                                                                                                                                                                                                                                                         | 0; nazwane wyjątki dostawcy mierzone osobno: wzrost listy Base UI `Select` w trybie `trigger` przy przewijaniu (plan E3 D63) odczyt `offsetHeight` przy dodaniu toastu (D69) i przejście koloru przy wyjściu hovera kontrolki (`Paint` samej płytki `::before` w czasie `--ts-motion-duration-hover-out`, bez `Layout`; mierzony w `budgets.spec.ts`); przelot tooltipa w pasku (`width` i `filter`, W16)                                                                                                                                                                                                                                                                                                                     |
-| B3  | commity komponentu na hover/press                                                                                                                                                                                                                                                                                                                                | ≤ 1                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| B4  | re-rendery komponentów przy zmianie motywu                                                                                                                                                                                                                                                                                                                       | 0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| B5  | węzły DOM kontrolki: wszystkie, także dostawcy (np. ukryty `input` Base UI), bez treści konsumenta; slot ikony z glifem liczy się jako 1                                                                                                                                                                                                                         | kontrolka w przypadku typowym ≤ 3, + 1 za każdy dodatkowy slot wypełniony przez konsumenta; Checkbox i Switch ≤ 4 (ukryty `input` Base UI, plan E3 D60), Input i Textarea ≤ 2 + sloty; liczby potwierdzają próby N7 rund C i D; zamknięty popup 0, z nazwanym wyjątkiem popupu `Select` po pierwszym fokusie (Q10)                                                                                                                                                                                                                                                                                                                                                                                                            |
-| B6  | rozmiar paczki: minify (`minifySync` z `rolldown/utils`, plik po pliku, więc importy zostają zewnętrzne: `react`, `@base-ui/*`, zestaw ikon, `../`) plików `dist`, potem gzip poziomu 9 (`node:zlib` `gzipSync`) konkatenacji pliku komponentu i jego prywatnych modułów; prywatny = moduł, który z grafu importów `dist` osiąga tylko ten jeden plik komponentu | komponent z prywatnymi modułami ≤ 3 kB = 3072 B (wyjątki: `slider` ≤ 7680 B, `number-field` i `splitter` ≤ 5632 B, `toolbar` ≤ 4352 B, `tooltip` ≤ 4096 B, `tree` ≤ 3328 B; próg jest miękki, właściciel 08.11, `decisions/e3-budgets.md`; wartości W-del, 21.12, `decisions/library.md`); moduły z ≥ 2 konsumentami (albo bez konsumenta) liczone osobno, w raporcie testu; moduł z publicznym kontraktem w `docs/` i drugim konsumentem, także w laboratorium, liczy się jako współdzielony (plan E3 D65); dostawca zachowania i zestaw ikon liczone osobno i zamrożone liczbą z tolerancją po N7; CSS paczki bez fontów i bez mostu `tailwind.css`, gzip poziomu 9 konkatenacji, ≤ ⌊80 707 B × 0,7⌋ = 56 494 B (v2 − 30 %) |
-| B7  | warstwy kompozytora poza korzeniem, które rysują (`drawsContent`) i mają pole > 0 (CDP `LayerTree`, Chromium; liczba i suma pól × DPR² × 4 B); budżet mierzy pamięć GPU, więc warstwa 0 × 0 bez rysowania (np. strażnik fokusu z `position: fixed`) się nie liczy                                                                                                | w spoczynku żadna nie należy do pigułki ani do treści nad nią; ≤ 12 przy aktywnej grupie i otwartym popupie przy DPR 1,5 (`/lab/overlays`) oraz w spoczynku i przy otwartym menu z działającą pętlą przy DPR 1 i 1,5 (`/lab/edges`); pętla dokłada dokładnie jedną warstwę: zbiór warstw z pętlą = zbiór w tym samym stanie bez pętli (reduced motion) + warstwa obrotu; nazwany wyjątek: przewijany obszar (przewijanie składane przez kompozytor, np. Textarea z `maxRows`) może mieć własną warstwę, także z powodem `Overlap` (`decisions/e2-layers.md`); spoczynkowa skala wciśnięcia (TE, W20) nie dokłada warstw, a warstwa wciśniętego przycisku istnieje tylko w czasie ruchu                                        |
-| B8  | publiczne zmienne semantyczne (licznik w teście)                                                                                                                                                                                                                                                                                                                 | ≤ 250                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-
-Pomiary czasowe (lokalnie na maszynie właściciela, komenda `bun run perf`, mediana z 5 przebiegów po jednym rozgrzewkowym, raport bez blokowania CI, porównanie z `apps/docs/perf/last.json`, zapis nowego punktu odniesienia `bun run perf:save`; regresja > 20% względem poprzedniego pomiaru wymaga decyzji; definicje pomiarów i wyniki w `decisions/e3-budgets.md`):
-
-| ID  | Pomiar                     | Cel                                                                                                                                                                                                                                      |
-| --- | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| T1  | ramki LoAF w scenach ruchu | 0 ramek > 50 ms                                                                                                                                                                                                                          |
-| T2  | hover/press                | ≤ 4 ms wątku głównego na 10 przycisków przy CPU 4x (po skali czasów 02.11 z gaśnięciem 150 ms: hover 68,6, press 116,7 ms; bez przejścia 28,1 i 98,2 ms; cel nadal niespełniony, wynik do decyzji właściciela, `decisions/e3-motion.md`) |
-| T3  | przełączenie motywu        | ≤ 16 ms (1x), ≤ 100 ms (4x)                                                                                                                                                                                                              |
-| T4  | INP na scenie              | ≤ 100 ms (4x)                                                                                                                                                                                                                            |
-| T5  | montaż sceny               | ≤ 300 ms (4x)                                                                                                                                                                                                                            |
-
-### Wygląd i platformy
-
-- **Q15.** Główny cel renderowania to Chromium (WebView2 na Windows). Każdy ekran testowy jest sprawdzany też w WebKit (Playwright).
-- **Q16.** Funkcja CSS dostępna tylko w jednym silniku przeglądarki (np. `corner-shape`, `clip-path` na kompozytorze) ma zapisaną wersję zapasową i nigdy nie jest jedyną techniką.
-- **Q17.** Każdy interaktywny element jest obsługiwalny klawiaturą i ma widoczny focus. axe sprawdza ekrany testowe; reguła kontrastu jest twarda dla ról neutralnych, a dla akcentów, statusów i etykiet na kolorowym wypełnieniu tylko informacyjna (W7).
-- **Q18.** Tekst w warstwie długiego życia traci ostry antyaliasing (LCD → szary). Teksty, które mają być ostre, nie leżą na takich warstwach; skutek wizualny ocenia właściciel w E0. Etykieta wciśniętego przycisku (TE) traci LCD tylko na czas ruchu, w spoczynku zostaje ostra; zmianę wygładzania w pierwszej klatce ruchu (do 0,42 px przesunięcia środka ciężkości przy DSF 1) właściciel przyjął 02.11 (`decisions/e3-motion.md`).
-- **Q19.** Tryb wymuszonych kolorów (`forced-colors`, motyw kontrastowy Windows) zachowuje każdy stan widocznym. Przepisy mają blok `@media (forced-colors: active)`, a słowa kolorów systemowych (`Canvas`, `CanvasText`, `ButtonFace`, `ButtonText`, `Highlight`, `HighlightText`, `GrayText`) występują tylko w nim. Pigułka zaznaczenia (`raised` i `active`) = `Highlight` z kryciem 1 (cień znika w tym trybie, więc wybór niesie kolor); pigułka hover: bez wypełnienia, obrys `ButtonText`; tekst wybranej opcji `HighlightText`; wyłączone `GrayText` z kryciem 1; tor i pole mają obrys, który przeglądarka wymusza sama z przezroczystej ramki przepisu (W9), a pole w błędzie obrys dwa razy grubszy niż poprawne; wybrana albo wciśnięta kontrolka zostaje `Highlight` z `HighlightText` także pod kursorem i przy wciśnięciu; fokus zostaje `outline`. `forced-color-adjust: none` tylko punktowo, gdy test pokaże nadpisanie jawnego koloru systemowego. Test w Chromium (emulacja Playwrighta wymusza kolory tylko tam); prawdziwy motyw Windows w WebView2 sprawdza właściciel. [plan E2 D36]
-
-## Inwarianty
-
-- **I1.** Komponent nie definiuje własnego koloru, promienia, cienia, czasu ruchu ani wartości liczbowej poza rozmieszczeniem z F7. W TSX komponentu nie ma literałów wyglądu (liczb poza `0`, `1`, `-1`, także w inicjatorach stałych, poza atrybutami geometrii SVG) ani atrybutów wyglądu SVG spoza białej listy (np. `strokeWidth`); pozycje typów (np. `level: 1 | 2 | 3 | 4`) to semantyka i są dozwolone. Czasy zachowania (nie ruchu) to nazwane stałe z listy `TIME_CONSTANTS` (`contracts.test.ts`). [plan E2 D43]
-- **I2.** Każda reguła wyglądu ma dokładnie jedno źródło (jedna formuła, jedno miejsce wartości).
-- **I3.** Konsument nie zmienia wyglądu inaczej niż przez wybory motywu i warianty przepisu.
-- **I4.** Kolejność warstw CSS (`@layer`) jest zdefiniowana w jednym wejściu paczki.
-
-## Ograniczenia
-
-- **O1.** Właściciel pracuje na Windows 11; testy przeglądarkowe tylko headless; Playwright lokalnie z 19 workerami, a pliki mierzące czas i klatki z jednym [W, 03.11]; testy lekkie, bo komputer się zacina.
-- **O2.** Zależności frontu tylko przez bun; `bunx vitest run`, nigdy `bun run test`.
-- **O3.** Pliki UTF-8 + LF; edycja tylko narzędziami Edit/Write, nigdy przez PowerShell ani skrypty.
-- **O4.** Kod, komentarze, nazwy i git po angielsku; Conventional Commits z zamkniętą listą scope'ów; zero śladów AI w commitach.
-- **O5.** Subagenci nie wykonują komend git; commit i push tylko na wyraźne słowo właściciela.
-- **O6.** `git worktree remove` na Windows wchodzi w junctiony i kasuje ich cel; przed usunięciem worktree albo katalogu z linkiem `link:` najpierw zdjąć linki.
-- **O7.** Minimalne wsparcie: Chromium i WebView2 w kanale Evergreen (aktualny), Safari i WKWebView 26.2 (macOS Sonoma z aktualizacją Safari, Sequoia, Tahoe 26.2). Poniżej brak `field-sizing`, `scrollbar-color` i `text-wrap: pretty`, więc starsze macOS są bez Tessery; `corner-shape` zostaje stopniowym ulepszeniem (W3, Q16). Decyzja dokumentu bez testu: WebKit Playwrighta jest powyżej progu. [W, 01.11; plan E2 D45]
-
-## Zakazane
-
-- **Z1.** Tokeny komponentu w fundamencie i lokalne zmienne wyglądu w CSS komponentu.
-- **Z2.** Biała lista wartości jako kopia pliku tokenów (strażnik rytualny z v2).
-- **Z3.** Warstwa zgodności z v1/v2, aliasy starych nazw, `legacy` w kodzie.
-- **Z4.** Animowanie `width`, `height`, `margin`, `box-shadow`, promienia blur, `grid-template-*` poza nazwanym wyjątkiem.
-- **Z5.** Pomiar DOM per kontrolka do liczenia kształtu.
-- **Z6.** Kopie DOM i kawałki wskaźnika lub popupu do udawania zmiany rozmiaru na kompozytorze (ślepa uliczka 30.10).
-- **Z7.** Wariant marketingowy w rdzeniu komponentu (np. „premium” w przycisku).
-- **Z8.** Puste foldery i pakiety „na zapas”.
-- **Z9.** Ogłaszanie „gotowe” bez oceny właściciela na żywo.
-- **Z10.** Zastąpienie zachowania z F15 innym, bo dostawca robi to inaczej.
+- **Filar:** reguły i liczby jednej sprawy (rozmiar, ruch…). Jedyne miejsce, w którym stoi liczba albo kolor.
+- **Klocek:** wspólna część wyglądu złożona z filarów (pudełko, tor, wiersz…). Lista klocków jest zamknięta.
+- **Element:** to, co konsument importuje. Składa klocki i dodaje zachowanie; własnego wyglądu nie ma.
+- **Komórka:** podstawowy kafelek biblioteki: wysokość H, z przodu ikona, potem napis, na końcu dodatek. Baton, pole, kafelek przełącznika i wiersz listy to komórki.
+- **H:** wysokość komórki. **r:** promień komórki. **R:** promień powierzchni. **S:** odległość napisu od brzegu komórki.
 
 ## Zakres
 
-- Repo `PROJECTS/tessera` ze standardem z presetów `agents`.
-- Dziesięć filarów, sześć wspólnych przepisów i przepisy komponentów, motywy `mangashift` i `mangashift-site`.
-- Komplet podstawowych komponentów (F10), potem zaawansowane (`plans/library.md`, „Zaawansowane, później”).
-- System liści: dokowanie paneli jako komponent Leaves, plan `plans/leaves.md` [W, 22.12].
-- Sekcje strony jako części Tessery (W17), przy migracji strony.
-- Strona biblioteki i laboratorium z ekranami testowymi, w tym ekranem „Skrajności” (U19, U20, F11, F19).
-- Strażnicy: struktura filarów, warstwy CSS, wydajność (B1–B8), kontrakt `dist`, a11y.
-- Migracja desktopu na v3.
+- Dziesięć filarów, trzynaście klocków, 81 elementów podstawowych z listy niżej, liście (układ całej aplikacji), strona biblioteki z dokumentacją, logo.
 
 ## Poza zakresem
 
-- Logowanie, płatności, baza danych i inne moduły aplikacji. [W: „na razie tego nie robimy”]
-- Komponenty bez konsumenta: czat (bubble, message, marker, attachment, questionnaire), wykresy.
+- Elementy zaawansowane (edytor, kreator reguł, graf gałęzi), przełączenie MangaShift na Tesserę, wydanie paczki, wysyłka na GitHuba bez słowa właściciela.
 
-## Odłożone
+# Model
 
-- **Komponenty zaawansowane** (wiersz ustawienia, pasek miniatur, oś czasu montażu i dalsze): po podstawowych, kolejność w `plans/library.md`.
-- **Migracja strony mangashift.com na v3:** strona zostaje, jaka jest (U29); wraca, gdy właściciel zechce ją zmienić.
-- **Premium i demo edytora:** poza rdzeniem; miejsce przy migracji strony.
-- **Publikacja w rejestrze, wersjonowanie, licencja:** przy migracji pierwszego konsumenta (N3).
+- **M1.** Są trzy piętra: filar → klocek → element. Piętro czyta tylko piętra niższe. [W]
+- **M2.** Liczba, kolor i czas istnieją tylko w filarze. Klocek liczy z nich wzorem, element nie zna żadnej. [W]
+- **M3.** Klocków jest trzynaście i lista jest zamknięta. Element nie ma własnego pliku wyglądu, bez wyjątków. [W]
+- **M4.** Gdy elementowi czegoś brakuje, klocek dostaje oś albo miejsce o nazwie rzeczy, nie elementu, dostępne dla wszystkich. W filarze i klocku nie ma selektora z nazwą elementu. Powód: sam zakaz pliku nie wystarczył, bo ponad jedna trzecia wspólnych plików opisywała pojedyncze elementy. [P]
+- **M5.** Element układa swoje klocki (kolejność, siatka) i nic więcej. [P]
+- **M6.** Rzecz raz zrobiona nie powstaje drugi raz: jeden baton, jeden znak wyboru, jeden ruch, jedno przeciąganie, jeden układ komunikatu. [W]
+- **M7.** Każda reguła z tej specyfikacji ma strażnika: test, który ją liczy na wszystkich elementach naraz. Reguła bez strażnika jest życzeniem. [P]
+- **M8.** Oś wyglądu istnieje, gdy zmienia ją właściciel albo aplikacja. Zostają: tryb, akcent, szarość, rogi, rozmiar, gęstość, ruch, rodzaj slidingu, platforma. Wypadają: krzywa rogu (jest jedna), zestaw krojów (jest jeden) i dwa z pięciu stopni gęstości. Neon i szkło wracają po przyjęciu podstaw. [P]
 
-Odłożone z części 2 E2 (audyt `reviews/e2-foundation-gaps.md`):
+# Filary
 
-| Co                                                                                                 | Kiedy                                                                                             | Powód                                                                                                                 |
-| -------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| Sekcja odwrócona (`mode` i `accent` na poddrzewie, G10), oba tryby naraz na `/lab/foundation` (F1) | E3, ekran „Wycinek strony”                                                                        | pierwszy konsument; mechanizm F18 przyjmie osie koloru, gdy element zakresu zapisze ich komplet                       |
-| Skalowanie tekstu Windows: px kontra ustawienie czcionki (G21)                                     | E5, pomiar w WebView2                                                                             | niewiadoma, czy WebView2 stosuje skalowanie tekstu systemu do treści; DPR i zoom sprawdza F19                         |
-| Obszar trafienia wierszy i obszar złożony (G22)                                                    | E3, lista i drzewo                                                                                | sąsiednie wiersze nachodziłyby na siebie; potrzebny wzór z wyjątkiem odstępu WCAG                                     |
-| `prefers-contrast` szerzej, `prefers-reduced-transparency` (G23)                                   | `prefers-reduced-transparency` w E3 (materiał `solid` w `depth`); szerszy `prefers-contrast` w E4 | `prefers-reduced-transparency` brak w WebKit; F19 sprawdza tylko istniejącą gałąź kontrastu (obrys 2 px); plan E3 D74 |
-| Pełne RTL: pigułka i przelot liczone logicznie, `DirectionProvider`, `direction.tsx` z v2 (G24)    | gdy pojawi się konsument RTL                                                                      | brak konsumenta; kolekcja daje kierunek strzałek                                                                      |
-| Typeahead w Tabs i wirtualizacja długich list (Q12, `virtual-list.ts` z v2)                        | nieustalone                                                                                       | Tree ma typeahead; żadna lista nie jest jeszcze wirtualizowana                                                        |
+Każdy filar ma ten sam opis: co robi, dlaczego, reguły, jak to wygląda, kto pilnuje.
 
-Odłożone w planie E3 (`plans/e3-first-round.md`):
+## 1. Rozmiar
 
-| Co                                                                  | Kiedy                                      | Powód                                                                                               |
-| ------------------------------------------------------------------- | ------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| Przeciąganie w drzewie                                              | nieustalone                                | osobna decyzja modelu (desktop kopiuje strony zamiast je przenosić); Tree nie ma przeciągania (D65) |
-| Ponowna kopia osi do otwartego popupu przy `ts-theme-change` (M-07) | przy pierwszym popupie długiego życia      | brak konsumenta: żaden popup E3 nie żyje długo przy zmiennej osi (D74)                              |
-| Pigułka hover po wierszach ustawień (`setting-row` `sliding`)       | z wierszem ustawienia (`plans/library.md`) | wymaga komponentu listy pól (D77)                                                                   |
-| Przełączniki ikon `aria-pressed="mixed"`                            | nieustalone                                | Toggle ma dwa stany (D81)                                                                           |
-| Szklany pasek kontekstowy                                           | z systemem liści (`plans/leaves.md`)       | zależy od dokowania paneli (D81)                                                                    |
-| Dowolny kolor kropki Badge                                          | nieustalone                                | kropka tylko w kolorach tonów (D56, D80)                                                            |
-| Pełnoekranowe menu strony                                           | z sekcjami strony (W17, U29)               | Wycinek strony ma hamburger z dialogiem poniżej 64rem (D81)                                         |
+**Co robi:** z jednej liczby H liczy wysokość i wnętrze każdej kontrolki i każdego wiersza.
 
-## Odrzucone
+**Dlaczego:** gdy wszystko jest prostym ułamkiem jednej liczby, elementy są równe same z siebie, a proporcje zostają te same w każdym stopniu. Pięć na pięć zmierzonych bibliotek (shadcn, Radix, Primer, Mantine, uiarc) ma jedną wysokość pola, przycisku i przełącznika.
 
-- Budowa v3 w monorepo MangaShift (blokuje rozwój aplikacji). [W]
-- Łatanie v2 (dwie próby nie zbiegły: 10.10 i 30.10).
-- Runtime CSS-in-JS. [R3]
-- Ruch na kompozytorze przez kawałki i kopie wskaźnika lub popupu (szwy, zły róg, inne tło; 30.10).
-- Porównanie zatrzymanych klatek (G4) jako dowód jakości ruchu (przepuściło artefakty widoczne na żywo; 30.10).
-- Osobne repo na każdy moduł (koszt utrzymania bez zysku dla jednej osoby).
-- Strażnik `tabular-nums` z v2 jako osobny strażnik: zastępuje go wariant `kbd` i modyfikator `data-numeric` przepisu `text` z testem. [plan E2 część 2]
-- Techniki CSS 2026, które nie zmniejszają złożoności albo nie mają wsparcia \[plan E2 D44\]: `interpolate-size` i `calc-size()` (brak w Safari, animacja rozmiaru łamie Q3); `if()` i typowane `attr()` (brak w stabilnym Safari); `@custom-media` (brak w Chromium i Safari, build go nie tłumaczy); `@scope` (zakres selektorów pilnuje strażnik, drugi mechanizm nic nie usuwa); `contrast-color()` (tylko biel albo czerń, pary `on-*` liczy build); CSS Anchor Positioning (walczy z pozycją Base UI). Przyjęte z tej samej oceny: `field-sizing: content`, `scrollbar-gutter: stable both-edges` ze `scrollbar-width: thin` (F16), `text-wrap` w przepisie `text`. `@starting-style` odrzucony także dla toastu: jego wejście (W16) idzie przez atrybut `data-starting-style` Base UI [plan E3 D69].
+- **R1.** H ma pięć stopni co 8 px: `xs` 16, `sm` 24, `md` 32, `lg` 40, `xl` 48. Domyślny jest `md`. [W: „takie, jak jest updates daily”, czyli 32 px] 32 px to też domyślna wysokość w shadcn, Radix i Primer, a skok o 8 px ma Radix. Powód skoku: różnica jest widoczna i zamierzona, a każdy ułamek H jest liczbą całkowitą. [P]
+- **R2.** Wszystko inne to ułamek H albo prosty wzór z H:
 
-## Warunki sukcesu
+| Część                                                             | Wzór    | xs  | sm  | **md** | lg  | xl  |
+| ----------------------------------------------------------------- | ------- | --- | --- | ------ | --- | --- |
+| komórka                                                           | H       | 16  | 24  | **32** | 40  | 48  |
+| środek: kafelek w torze, baton i tag w polu, tor Switcha, tooltip | ¾ H     | 12  | 18  | **24** | 30  | 36  |
+| ikona, znak wyboru                                                | ½ H     | 8   | 12  | **16** | 20  | 24  |
+| kropka                                                            | ¼ H     | 4   | 6   | **8**  | 10  | 12  |
+| szyna postępu, margines środka                                    | ⅛ H     | 2   | 3   | **4**  | 5   | 6   |
+| tekst                                                             | ¼ H + 6 | 10  | 12  | **14** | 16  | 18  |
+| linia tekstu                                                      | ½ H + 4 | 12  | 16  | **20** | 24  | 28  |
+| ikona od brzegu, rogi `full`                                      | ¼ H + 2 | 6   | 8   | **10** | 12  | 14  |
+| odstęp ikona–napis, rogi `full`                                   | ¼ H − 2 | 2   | 4   | **6**  | 8   | 10  |
+| napis od brzegu S, rogi `full`                                    | ½ H     | 8   | 12  | **16** | 20  | 24  |
+| napis po ikonie, od brzegu                                        | H       | 16  | 24  | **32** | 40  | 48  |
 
-- **S1.** Laboratorium pokazuje pięć ekranów testowych (z „Skrajnościami”) zbudowanych wyłącznie z Tessery; właściciel ocenia je na żywo jako spójne: przycisk, pole i wiersz wyglądają tak samo na stronie, w karcie i w popupie zagnieżdżonym 2–3 poziomy.
-- **S2.** Ruch na ekranach testowych jest płynny i bez artefaktów w ocenie właściciela, oglądany na żywo obok poprzedniej wersji.
-- **S3.** Bramki B1–B8 przechodzą w CI na scenie „stress”; pomiary T1–T5 są w raporcie `bun run perf` bez regresji ponad próg.
-- **S4.** Test warstw oblewa celowo dodany kolor, promień, cień, ruch i liczbę w CSS komponentu.
-- **S5.** Zachowania z F15 mają testy i przechodzą.
-- **S6.** Desktop i strona z osobnych repo spełniają F13 (pomiar w E0, potem test przy migracji).
-- **S7.** `bun run check` repo Tessery przechodzi dwa razy z rzędu na świeżym klonie, a CI jest zielone.
+- **R3.** Każda wartość rośnie ze stopniem [W: „po to są rozmiary, żeby dostosowywać”] i jest liczbą całkowitą, więc przy skali ekranu 100 % nic nie stoi na pół piksela. Wyjątek: kciuk Switcha, u którego proporcja jest ważniejsza od piksela. [W]
+- **R4.** Element jednoliniowy ma na zewnątrz dokładnie H: baton, pole, trigger listy, przełącznik segmentowy, zakładki, pasek narzędzi, suwak, wiersz listy, menu i tabeli, nagłówek grupy. Obrys leży w środku i nie dodaje się do wymiaru. [W]
+- **R5.** Znak mniejszy od H stoi pośrodku komórki H i nie zmienia rytmu. Checkbox i radio mają ½ H. Switch ma tor ¾ H i kciuk ¾ toru: 24 × 42 i 18, tyle samo co uiarc. [W: kciuk ¾ toru; P: tor]
+- **R6.** Etykieta w zdaniu (Badge, Kbd, Link) ma wysokość linii tekstu, w którym stoi: 20 px w `md`. Nie rozpycha wiersza. [P]
+- **R7.** Rozmiar dziedziczy się z kontenera. Elementy jednego rzędu nie dostają własnego `size`. [W: „Nie może być, że jeden baton jest większy, drugi jest mniejszy”]
+- **R8.** Na dotyku (`pointer: coarse`) każdy stopień przesuwa się o jeden w górę: `md` ma 40 px i tekst 16 px. Powód: palec potrzebuje większego celu (Apple i Primer: 44), a iPhone powiększa stronę po wejściu w pole z tekstem mniejszym niż 16 px. [P]
+- **R9.** Każdy cel ma co najmniej 24 × 24 px (WCAG 2.5.8). Znak z napisem jest klikalny w całej komórce, a mniejszy cel ma niewidoczne pole trafienia. `xs` służy etykietom i znakom, nie celom. [W: 24 px przy dotyku; P: także przy myszy]
+- **R10.** Sama ikona to kwadrat H × H. Baton z napisem ma co najmniej 2,5 H szerokości, wyłącza to `hug`. Kafelki jednego toru są równe. [W]
 
-## Nierozstrzygnięte
+**Jak to wygląda:** baton, pole, lista rozwijana i przełącznik w jednym rzędzie mają jedną górną i jedną dolną krawędź, a ich napisy stoją na jednej linii, w każdym z pięciu stopni.
 
-Decyzje właściciela:
+**Kto pilnuje:** test zgrania `fit.spec.ts`: wszystkie elementy jednoliniowe w jednym rzędzie, każda para, pięć stopni, pięć rodzajów rogów, dotyk. Różnica wysokości 0 px, środek liter do 0,5 px.
 
-- **N3. Paczka publiczna czy prywatna i licencja.** Fakty \[R4\]: publiczny npm za darmo i bez tokenów, ale kod widzi każdy; prywatny npm 7 USD/mies.; GitHub Packages wymaga tokenu przy każdej instalacji, też w CI i Cloudflare; licencja zastrzeżona na publicznym npm nie ukrywa kodu. Rekomendacja: do migracji pierwszego konsumenta nic nie publikujemy. Blokuje pierwsze wydanie.
+## 2. Zgranie
 
-- **N5. Wygląd ruchu** (właściciel wybiera po obejrzeniu na żywo w E0). Część o pigułce zamknięta: sprężyny krawędzi i okienko z wypełnieniem (W14), bez stałej warstwy (Q4). Część o ptaszku zamknięta: rysowanie kreską (`decisions/e3-marks.md`). Otwarte zostają: akordeon (dziś wysokość zmienia się w jednej klatce, a treść pojawia się w czasie sceny); głębia na Windows: obrys zamiast cienia czy jeden styl; szary antyaliasing tekstu w warstwach (Q18). Część o wciśnięciu przycisku zamknięta 02.11: TE, warstwa tylko na czas ruchu i spoczynkowa skala 0,99999 bez warstwy (W20, Q4; `decisions/e3-motion.md`).
+**Co robi:** mówi, gdzie elementy stoją względem siebie: obok, jeden w drugim i jeden pod drugim.
 
-- **N17. Formater kodu.** Lint robi ESLint (U34), ale TS, CSS i JSON nie mają formatera. Rekomendacja: Prettier tylko jako formater w hooku pre-commit, bez reguł lintu. Nie blokuje E2.
+**Dlaczego:** [W] „Ten filar nie ma być tylko do paddingów. Ma się dostosować do tego, jak te elementy ze sobą współgrają”. Równa wysokość nie wystarczy, gdy odstęp i krawędź wybiera każdy element sam.
 
-- **N16. Zamknięte: wygląd strony biblioteki.** Wzorem jest uiarc.dev, nie mangashift.com (U20) [W, 21.12].
+- **Z1.** Odstępów jest siedem i każdy ma jedno znaczenie. To, co należy do siebie, stoi bliżej niż to, co obce, bo siła grupy spada z odległością:
 
-- **N18. Pasek przewijania popupu i dialogu.** Od 01.11 popup i dialog przewijają się bez widocznego paska (F16), bo rynny poszerzały bok o 10 px przy klasycznym pasku Windows. Do decyzji: zostają bez paska czy dostają pasek `ScrollArea`, nakładany na padding bez rynien (jedyna wersja zgodna z W5). Cofnięcie to jedna reguła w `surface` i asercja w `edges.spec.ts`.
+| Nazwa     | Wzór        | md  | Między czym                                                     |
+| --------- | ----------- | --- | --------------------------------------------------------------- |
+| `seam`    | 2 px        | 2   | kafelki jednego toru, wiersze jednej listy, sklejone batony [W] |
+| `inset`   | ⅛ H         | 4   | brzeg toru, okienka i pola a to, co stoi w środku; tytuł i opis |
+| `gap`     | ¼ H − 2     | 6   | ikona i napis; nazwa, pole i podpowiedź                         |
+| `near`    | ¼ H         | 8   | osobne kontrolki w jednym rzędzie, akcje obok siebie            |
+| `stack`   | ½ H         | 16  | wiersze formularza, części jednej powierzchni                   |
+| `pad`     | `inset` + S | 20  | brzeg powierzchni a treść                                       |
+| `section` | 40 px       | 40  | sekcje strony                                                   |
 
-- **N19. Wybory z przebudowy.** Logo: żadna z czterech wersji nie przeszła, potrzebna nowa runda. Tooltip: nadal nie przekonuje właściciela, więc wygląd i ruch idą od nowa. Ciemny tryb: ma być jaśniejszy niż dziś, głębsza czerń odpadła [W, 22.12]. Do wyboru zostają: Breadcrumb jako linki czy przyciski, siła włączonego Toggle, w ciemnym trybie szara albo biała pigułka. Wersje stoją na stronie biblioteki, a stan w `reviews/library-owner-2026-12-22.md` i w `decisions/library.md`, „Czeka na właściciela”.
+- **Z2.** Gęstość zmienia tylko powierzchnie, kontrolek nie rusza nigdy \[W\]: `compact` ma `stack` 12, `default` 16, `spacious` 24 i `pad` większy o 8. [P: wartości]
+- **Z3. Jeden rząd:** wszystko ma H, litery stoją na jednej linii, między osobnymi kontrolkami jest `near`. [W]
+- **Z4. Jedna kolumna:** pudełka mają wspólną lewą i prawą krawędź. W liście, w której choć jeden wiersz ma ikonę albo znak, każdy napis zaczyna się w odległości H, a w liście bez ikon w odległości S. [P]
+- **Z5. Jeden w drugim:** kafelek w torze, baton, tag i licznik w polu mają ¾ H i stoją `inset` od górnej, dolnej i bocznej krawędzi. Drugi poziom, czyli krzyżyk w tagu, ma ½ H. [P]
+- **Z6. Linia treści:** w powierzchni treść stoi `pad` od każdej krawędzi. Górę liczy się od wersalików, nie od pudełka linii, więc góra i bok są równe. [W: „by było symetrycznie do kontenera i średnicy zaokrąglenia”]
+- **Z7. Komórka na linii treści:** `pad` to `inset` + S, więc wiersz listy postawiony `inset` od brzegu ma napis dokładnie pod tytułem powierzchni. Tak samo cichy baton i krzyżyk w rogu: ich tło wystaje poza linię, a napis albo znak stoi na niej. [P]
+- **Z8. Formularz:** każdy wiersz ma co najmniej H, także z checkboxem albo Switchem, więc odległości między wierszami są równe. [P]
+- **Z9. Akcje:** stoją przy prawej krawędzi, najważniejsza ostatnia, `near` między nimi. W kontenerze węższym niż 320 px stoją jedna pod drugą na całą szerokość. [P]
+- **Z10.** Dwie osobne kontrolki nigdy się nie stykają. Albo dzieli je `near`, albo należą do jednego toru i dzieli je `seam`. [W]
+- **Z11.** Szczelina między kafelkami i wierszami należy do sąsiada, więc podświetlenie nie mruga, a klik nie wpada w pustkę ([Haz, 7.12](https://x.com/diegohaz/status/2129995311670051095)). [P]
+- **Z12.** Nic nie wychodzi poza rodzica: długi napis urywa się wielokropkiem i pokazuje całość pod kursorem, akapit łamie słowo w dowolnym miejscu, tor się przewija. Sprawdzane w ramce 320 i 120 px. [W]
 
-Decyzje rozstrzygane pomiarem (właściciel tylko wtedy, gdy wynik zmienia wygląd):
+**Jak to wygląda:** przez kartę z tytułem, polami, listą i akcjami da się przeciągnąć jedną pionową linię z lewej i jedną z prawej, i dotyka ona każdej części.
 
-- **N7.** Które prymitywy Base UI zostają, a które dostają własny kod. Kryteria w kolejności: parytet zachowań F15 (z menubarem), koszt montażu 200 tooltipów i menu na WebView2, przelot tooltipa tylko przez `transform`. (E0 dla przelotu, E2 dla komponentów przekroju, E4 dla menubara)
-- **N8. Zamknięte: krok rampy.** Stany idą krokiem rampy koloru tła, nie nakładką z animowaną `opacity` (W8). Wiersz menu, listy i drzewa zmienia stan bez przejścia; kontrolka stojąca pojedynczo gaśnie 150 ms (wyjątek B2, W8), więc cel N8 obowiązuje dla wierszy, a dla kontrolek zastępuje go T2. Pomiar E3 (`decisions/e3-budgets.md`): przy CPU 4x hover wiersza z nakładką kosztował 24,5 ms wątku głównego i 5 warstw, głównie przez `Layerize` całej strony przy promocji nakładki na warstwę; z krokiem rampy 7–8 ms i 1 warstwa. Cel T2 (4 ms) nadal nie jest spełniony. (E3)
-- **N9.** Next czy Vite dla strony dokumentacji, przez pomiar HMR. Rekomendacja: Next 16 (sprawdza RSC i static export); przy Vite dochodzi mała fixture Next. (E0)
+**Kto pilnuje:** `fit.spec.ts` (rząd, kolumna, zagnieżdżenie, linia treści), `edges.spec.ts` (320 i 120 px), reguła lintera `no-touching-controls`.
+
+## 3. Kształt
+
+**Co robi:** liczy każdy róg z jednego wyboru `rogi`.
+
+**Dlaczego:** [W] „Tak powinny zaokrąglenia wszędzie działać […] zrobione matematycznie, kółka”. Gdy róg wewnętrzny nie ma wspólnego środka z zewnętrznym, szczelina między nimi jest w rogu grubsza niż na boku.
+
+- **K1.** Rogi mają pięć stopni, każdy to część wysokości: `full` ½, `lg` 5⁄16, `md` 3⁄16, `sm` ⅛, `none` 0. Domyślny jest `full`, prawdziwa kapsuła. [W]
+- **K2.** Są cztery przypadki i nie ma piątego (liczby dla `md`):
+
+| Gdzie                                       | Wzór                       | full | lg  | md  | sm  | none |
+| ------------------------------------------- | -------------------------- | ---- | --- | --- | --- | ---- |
+| komórka r                                   | k · H                      | 16   | 10  | 6   | 4   | 0    |
+| to, co stoi `inset` od brzegu komórki       | r − ⅛ H, nie mniej niż ½ r | 12   | 6   | 3   | 2   | 0    |
+| powierzchnia R: karta, okienko, okno, panel | r + ⅛ H                    | 20   | 14  | 10  | 8   | 0    |
+| powierzchnia albo obraz w powierzchni       | ½ R                        | 10   | 7   | 5   | 4   | 0    |
+
+Róg wewnętrzny to zewnętrzny minus odstęp, a gdy odstęp przekracza połowę promienia, zostaje połowa ([Haz, 29.11](https://x.com/diegohaz/status/2127073853612462480)). Kontrolka w karcie stoi daleko od rogu, więc ma zawsze swój róg.
+
+- **K3.** Treść zaczyna się tam, gdzie kończy się łuk: przy `full` napis stoi r od brzegu komórki, a treść R od brzegu powierzchni. Ogólnie S = ⅜ H + ¼ r, czyli 16, 14,5, 13,5, 13 i 12 px. [P]
+- **K4.** Ikona stoi pośrodku kwadratu H, a przy `full` przesuwa się o 2 px w stronę napisu, bo łuk zabiera jej miejsce od brzegu; przy mniejszych rogach przesunięcie maleje do zera. Napis po ikonie zaczyna się w odległości H zawsze. [P]
+- **K5.** Sklejone elementy mają na zewnątrz r, a w miejscu styku ⅛ H. Robi to klocek toru sam, element nie wie, że jest sklejony. [W: „automatyczne łączenia”]
+- **K6.** Radio, kropka, awatar osoby i spinner to zawsze koło, Switch to zawsze kapsuła. Checkbox ma róg 5 px przy `full` i `lg`, 3 przy `md`, 2 przy `sm`. [W: kształty; P: liczby]
+- **K7.** Zakładka teczkowa ma jeden promień dla rogu wypukłego i wklęsłej stopki, a gdy do brzegu arkusza jest mniej niż dwa promienie, stopka ma pół szczeliny (Haz, [6.12](https://x.com/diegohaz/status/2129685221671113043) i [15.11](https://x.com/diegohaz/status/2122014119511703753)). [W]
+- **K8.** Wycięcie wokół znaku ma wspólny środek ze znakiem i promień o `seam` większy. [P]
+- **K9.** Róg inny niż kapsuła ma krzywą squircle tam, gdzie przeglądarka ją zna, a zwykły łuk o tej samej wielkości gdzie indziej. [W]
+- **K10.** Linia ma jeden piksel ekranu przy każdej skali. [P]
+
+**Jak to wygląda:** szczelina między torem a kafelkiem i między okienkiem a wierszem ma tę samą grubość na boku i w rogu.
+
+**Kto pilnuje:** `fit.spec.ts` mierzy szczelinę w rogu i na boku (różnica do 0,5 px) dla każdej pary rodzic–dziecko i każdego stopnia rogów.
+
+## 4. Pismo
+
+**Co robi:** daje role tekstu. Element wybiera rolę, nigdy wielkość.
+
+**Dlaczego:** gdy każdy element dobiera wielkość sam, ten sam opis ma w dwóch miejscach dwie wielkości.
+
+- **P1.** Role:
+
+| Rola      | Wielkość / linia       | Grubość | Odstęp liter | Gdzie                             |
+| --------- | ---------------------- | ------- | ------------ | --------------------------------- |
+| `hero`    | 36–56 / 1,08           | 600     | −0,022 em    | raz na stronie internetowej [W]   |
+| `display` | 28 / 36                | 600     | −0,021 em    | tytuł strony                      |
+| `heading` | 20 / 28                | 600     | −0,017 em    | sekcja                            |
+| `title`   | 16 / 24                | 600     | −0,011 em    | karta, okno                       |
+| `lead`    | 16 / 24                | 400     | −0,011 em    | zdanie pod tytułem strony         |
+| `label`   | z H (14 / 20)          | 500     | −0,006 em    | napis kontrolki                   |
+| `body`    | z H (14 / 20)          | 400     | −0,006 em    | tekst, wartość pola, wiersz listy |
+| `caption` | 12 / 16                | 400     | 0            | podpis, podpowiedź, skrót, czas   |
+| `group`   | 12 / 16, wersaliki     | 500     | +0,04 em     | nagłówek grupy w liście [W]       |
+| `code`    | 13 / 20, Cascadia Code | 400     | 0            | kod                               |
+
+- **P2.** Do 16 px linia to 2 × wielkość − 8, powyżej wielkość + 8, więc zawsze jest parzysta. Odstęp liter liczy wzór autora kroju Inter: −0,0223 + 0,185 · e^(−0,1745 · wielkość) ([źródło](https://d.rsms.me/inter-website/v3/dynmetrics/)). [P]
+- **P3.** Mniej ważny tekst jest cichszy kolorem, nie mniejszy. Mniejszy jest tylko `caption`. [P]
+- **P4.** Tekst w komórce i na początku powierzchni jest przycięty do wersalików, więc odległość liczy się od liter. [P]
+- **P5.** Liczby, które się zmieniają albo stoją w kolumnie, mają cyfry równej szerokości i zmieniają się od razu. [W: „dla liczb ma być normalnie”]
+- **P6.** Akapit ma najwyżej 65 znaków w wierszu. [P]
+- **P7.** Kroje to Inter i Cascadia Code, dołączone do paczki. [W]
+
+**Kto pilnuje:** contracts (wielkość pisma tylko z roli), test nadpisanych odstępów WCAG 1.4.12.
+
+## 5. Barwa
+
+**Co robi:** daje role koloru. Element zna rolę („tekst”, „wypełnienie”), nigdy kolor.
+
+**Dlaczego:** tryb, akcent i szarość zmieniają się w jednym miejscu, a każda para tekst–tło ma policzony kontrast.
+
+- **B1.** Podstawa jest biało-czarna: główny baton jest czarny na jasnym i jasny na ciemnym. Kolor niesie znaczenie, nie ozdobę. [W]
+- **B2.** Jedna szarość wypełnia wszystko, co się klika albo wypełnia: pole, cichy baton, tor, Badge i Kbd. Powód: trzy podobne szarości obok siebie wyglądają na pomyłkę. [P]
+- **B3.** Tekst ma trzy stopnie: treść, cichy (opisy), blady (podpowiedź w pustym polu). Treść i cichy mają kontrast WCAG 4,5 : 1 oraz APCA Lc 75 i 60, blady co najmniej 3 : 1. [P]
+- **B4.** Akcentów jest dwadzieścia i dowolny własny. [W: dużo kolorów] Akcent wolno położyć na: głównym batonie, włączonym znaku, wypełnieniu postępu, linku, pierścieniu fokusu i wybranym wierszu (cienka barwa). Nigdzie indziej, bo „akcent strasznie dużo zabiera”. [P: lista miejsc]
+- **B5.** Żywy akcent wygrywa z kontrastem. Napis na nim jest biały, ciemny tylko na bardzo jasnym. [W]
+- **B6.** Statusy (błąd, ostrzeżenie, sukces, informacja) są spokojne: barwny tekst na tle z domieszką 8–10 % barwy, osobne wartości w każdym trybie. [W: czerwony „wypala oczy”, Badge „radioaktywne”]
+- **B7. Tryb jasny** zostaje taki, jaki jest: „White jest, myślę, że poprawnie zrobiony”. [W] Strona #fafafb, obszar pracy #f6f6f8, powierzchnia i okienko #ffffff, treść #141417, cichy #60606a, linia #e1e1e6.
+- **B8. Tryb ciemny** to wierne przełożenie jednego uznanego produktu na nasze role, z wartościami ze źródła. [W: „Nie wymyślaj tego samoistnie, tylko szukaj w internecie”] Wzór i wartości: zobacz „Otwarte”.
+- **B9.** Fragment strony może mieć własny tryb, akcent i szarość; bierze wtedy wszystkie trzy naraz. [P]
+
+**Kto pilnuje:** `colors.test.ts` liczy każdą parę w każdym trybie, szarości i akcencie.
+
+## 6. Głębia
+
+**Co robi:** mówi, co leży wyżej.
+
+**Dlaczego:** [W] „bez borders wygląda lepiej w dużych układach”. Bez ramek tylko wypełnienie i cień mówią, gdzie kończy się powierzchnia.
+
+- **G1.** Poziomy od najniższego: wypełnienie (tor, pole), obszar pracy (płótno, scena), strona, powierzchnia (karta, wyspa), kafelek (wybrany w torze, podniesiony baton), okienko, okno.
+- **G2.** Powierzchnie rozdziela wypełnienie i cień, nie ramka. Linia dzieli tylko treść w jednej powierzchni. [W]
+- **G3.** Światło pada z góry, więc cień ma zawsze przesunięcie w dół i dwie warstwy: bliską i daleką. Im wyżej, tym większe rozmycie. W trybie jasnym: powierzchnia 0 1 2 / 8 % i 0 2 8 / 6 %; kafelek 0 1 2 / 10 % i 0 2 6 / 5 %; okienko 0 1 3 / 8 % i 0 4 16 / 10 %; okno 0 4 12 / 8 % i 0 16 48 / 16 %. [W: jasny zostaje]
+- **G4.** Głębię w trybie ciemnym bierze się z tego samego wzoru co kolory (B8). [W]
+- **G5.** Wybór w torze pokazuje wypukła pigułka z cieniem, bez obrysu. Kreski akcentu z boku nie ma nigdy. [W]
+
+**Kto pilnuje:** `colors.test.ts` (sąsiednie poziomy różnią się o próg), css-layers (obrys tylko w `split` i `box look=outline`).
+
+## 7. Stany
+
+**Co robi:** pokazuje, co się dzieje z elementem, tak samo we wszystkich.
+
+**Dlaczego:** gdy każdy element ma własny hover, użytkownik uczy się każdego od nowa.
+
+- **S1.** Stan to krok koloru tej samej barwy, nigdy nakładka z przezroczystością ani nowy kolor:
+
+| Stan                        | Co widać                                         | Jasny                         |
+| --------------------------- | ------------------------------------------------ | ----------------------------- |
+| spoczynek                   | wypełnienie                                      | 4 % tuszu                     |
+| pod kursorem                | mocniejsze wypełnienie, od razu; gaśnie w 150 ms | 8 %                           |
+| wciśnięty                   | mocniejsze wypełnienie i skala 0,97              | 12 %                          |
+| wybrany w torze             | wypukły kafelek                                  | kafelek z G3                  |
+| wybrany w liście            | wypełnienie                                      | 10 % tuszu albo barwa akcentu |
+| pod kursorem obok wybranego | słabsze niż wybrany                              | 4 %                           |
+| wyłączony                   | krycie 40 %, bez reakcji                         |                               |
+| błąd                        | obrys i napis w barwie błędu                     |                               |
+| zajęty                      | spinner w miejscu ikony, szerokość stoi          |                               |
+| czeka na dane               | szkielet w kształcie treści                      |                               |
+| w ręku                      | cień okienka, miejsce po nim zostaje             |                               |
+
+- **S2.** Hover jest widoczny w każdym trybie i zawsze słabszy od wyboru. [W]
+- **S3.** Hover elementu z tonem ma jego ton. [W]
+- **S4.** Kursor to strzałka w aplikacji i rączka na stronie; link ma zawsze rączkę. [W]
+
+**Kto pilnuje:** `states.spec.ts`: każdy element w każdym stanie, kolejność mocy spoczynek < hover < wciśnięcie, hover < wybór.
+
+## 8. Fokus
+
+**Co robi:** pokazuje, gdzie jest klawiatura.
+
+**Dlaczego:** bez niego nie da się obsłużyć aplikacji klawiaturą, a za głośny przeszkadza myszą.
+
+- **O1.** Pierścień widać tylko po klawiaturze: 2 px, 2 px od elementu, róg o 2 px większy. Kontrast z tłem co najmniej 3 : 1 (WCAG 2.4.13). [P]
+- **O2.** Pole ma cichy fokus także po myszy: linia 1 px w środku i miękka poświata, bez czarnej obwódki. [W]
+- **O3.** W liście i torze fokus pokazuje ta sama jadąca pigułka, a pierścień stoi w środku kafelka. [P]
+- **O4.** Element złożony (pole z segmentami, karta wyboru) ma jeden pierścień na całości, nie na części. [P]
+- **O5.** Pierścienia nic nie przycina. [P]
+
+**Kto pilnuje:** `focus.spec.ts`: Tab przez wszystkie elementy, pierścień widoczny, nieprzycięty, 3 : 1.
+
+## 9. Ruch
+
+**Co robi:** daje każdemu rodzajowi ruchu jeden czas i jedną krzywą.
+
+**Dlaczego:** [W] „to jest inna szybkość niż sliding góra-dół w liście rozwijanej. To jest śmieszne”.
+
+- **D1.** Ruch ma jeden czas na rodzaj, wszędzie:
+
+| Ruch                                | Czas                                          | Uwagi                                                 |
+| ----------------------------------- | --------------------------------------------- | ----------------------------------------------------- |
+| hover się pojawia                   | 0                                             | [W]                                                   |
+| hover gaśnie                        | 150 ms                                        | [W]                                                   |
+| wciśnięcie i puszczenie             | 50 i 224 ms, skala 0,97                       | cały baton z napisem i ikoną [W]                      |
+| sliding w bok                       | przednia krawędź 200, tylna 420 ms            | przednia pierwsza, tylna ją goni [W]; czasy [P]       |
+| sliding góra-dół                    | 300 ms                                        | sztywno, bez rozciągania, jeden czas [W]; wartość [P] |
+| znak wyboru                         | 220 ms                                        | ptaszek się rysuje, kropka rośnie                     |
+| wypełnienie                         | 260 ms                                        | postęp, suwak po kliknięciu                           |
+| okno, panel boczny, toast, akordeon | 250 ms wejście, 150 ms wyjście                | krótkie wejście [W]; czasy [P]                        |
+| menu, lista, popover                | 0                                             | [W]                                                   |
+| podmiana słowa                      | 220 ms, z rozmyciem                           | [W]                                                   |
+| pasek przewijania znika             | 800 ms                                        | pojawia się od razu [W]                               |
+| spinner i szkielet                  | pokazują się po 200 ms, na co najmniej 400 ms | krótkie czekanie nie mruga [P]                        |
+
+- **D2.** Sliding to jeden mechanizm dla wyboru, hovera i fokusu, w torze, liście, siatce i kalendarzu. Kierunek bierze się z drogi pigułki, nie z ustawienia elementu, więc ruch w dół trwa tyle samo wszędzie. [W]
+- **D3.** Rodzaje slidingu: `stretch` (domyślny), `glide`, `bounce`, `off`; dla strony, fragmentu albo elementu. [W]
+- **D4.** W ruchu zmienia się tylko położenie, skala, obrót i przezroczystość. Wyjątki z nazwy: gaśnięcie koloru hovera, rysowanie ptaszka, rozmycie słowa. Rozmiar zmienia się w jednej klatce. [P]
+- **D5.** Ruch przerwany zaczyna nowy z miejsca i prędkości, które ma. [P]
+- **D6.** Odbicie dostaje tylko położenie, nigdy kolor ani przezroczystość. [P]
+- **D7.** Elementu, do którego przypięte jest okienko, i jego przodka nie przekształca nic. Trigger listy rozwijanej się nie skaluje. [W]
+- **D8.** Wyłączony ruch wyłącza też ugięcie. [W] `prefers-reduced-motion` zostawia gaśnięcie koloru i zdejmuje przesuwanie. [P]
+
+**Kto pilnuje:** `motion.spec.ts`: zapisuje czas każdej animacji każdego elementu i porównuje z tabelą.
+
+## 10. Układ
+
+**Co robi:** ustawia elementy na ekranie: kolumny, kafle, panele i całą aplikację.
+
+**Dlaczego:** [W] „ja mógłbym zmieniać układ całej aplikacji”. Układ złożony ręcznie rozjeżdża się przy każdej szerokości.
+
+- **U1.** Kontrolka w kolumnie formularza wypełnia kolumnę, w rzędzie ma szerokość treści. [P]
+- **U2.** Element reaguje na szerokość miejsca, w którym stoi, nie okna. Progi: 320 (jedna kolumna), 480 (nazwa obok pola), 720 (dwie kolumny kart). [P]
+- **U3.** Kafle przekładają się same: kolumna ma co najmniej 160 px, odstęp `near`. \[W: [wzór @davidm_ml](https://x.com/davidm_ml/status/2131830099188371942)\]
+- **U4.** Panele stoją `near` od siebie i od brzegu okna i mają róg R. Pasek u góry i u dołu panelu ma H + 2 × `inset`, czyli 40 px. Kreska do ciągnięcia ma długość H. [P]
+- **U5.** Całą aplikację układa się z liści: panel przenosi się do innego liścia, wyjmuje z zakładki, dzieli i zwija, a układ się zapisuje. [W]
+- **U6.** Krawędź do ciągnięcia ma magnes na ¼, ½ i ¾. [W]
+- **U7.** Okienko ma co najmniej szerokość tego, z czego się otwiera, i zawsze mieści się w oknie. [P]
+- **U8.** Kolumna boczna ma 240 px. [P]
+
+**Kto pilnuje:** `edges.spec.ts` (320 i 120 px), `leaves.spec.ts`.
+
+# Klocki
+
+Trzynaście i ani jednego więcej. Box, kafelek toru i wiersz to ta sama komórka, zapisana raz.
+
+| Klocek    | Co rysuje                                            | Miejsca                                                                                        | Osie                                                                                                                                                                    |
+| --------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `box`     | komórka stojąca sama                                 | start, label albo input albo segments, end, fill, handle                                       | look (solid, soft, outline, raised, ghost, field, inverse), tone, fit (H, line), lines (one, many), quiet, on, fold                                                     |
+| `track`   | tor z kafelkami, na zewnątrz H                       | kafelki, separator, more                                                                       | look (well, raised, none), axis, joint, fit (equal, content), scroll, wrap, columns                                                                                     |
+| `row`     | komórka na całą szerokość                            | guide, handle, start, label, description, end, actions, panel                                  | look (none, soft), joint, lines, quiet, tone, level, grid, names                                                                                                        |
+| `surface` | powierzchnia                                         | top, media, icon, title, description, view (scroll, snap, rows), actions, bottom, close, arrow | level, inset (pad, inset, none), edge (round, flush), tone, align, place (flow, anchor, center, side, corner, cover, measured), dock (edge, text, row, pointer), stored |
+| `mark`    | znak w polu ikony                                    |                                                                                                | sign (check, dash, dot, number, glyph, ring, chevron, busy), shape, fill (tone, color, share), live                                                                     |
+| `bar`     | wypełniana droga                                     | fill, marks, grip, inside                                                                      | size (⅛ H, ¾ H, H), shape (line, ring), axis, segments, parts, range, unknown, thumb, paint                                                                             |
+| `pill`    | jadące podświetlenie                                 |                                                                                                | look (hover, chosen, raised, solid, line, folder, ghost), range                                                                                                         |
+| `stack`   | kilka treści w jednym miejscu, szerokość najdłuższej | twarze                                                                                         | motion (none, fade)                                                                                                                                                     |
+| `text`    | role z filaru pisma                                  |                                                                                                | role, quiet, lines, numeric, token (składnia kodu), hidden, waiting                                                                                                     |
+| `media`   | przycięty obraz                                      | photo, fallback, over                                                                          | ratio, fit, size, shape (circle, square), pile, cut (wycięcie dla znaku), waiting                                                                                       |
+| `split`   | linia albo krawędź do ciągnięcia                     | dash, label                                                                                    | look (gap, line), drag, folded, axis, place (flow, measured)                                                                                                            |
+| `field`   | układ nazwy, kontrolki, podpowiedzi i błędu          | label, description, control, count, error, choice                                              | aside                                                                                                                                                                   |
+| `focus`   | pierścień                                            |                                                                                                | place (outside, inside, within, field)                                                                                                                                  |
+
+- **C1.** Klocek zna swoje miejsce: `box` w polu albo w torze sam bierze ¾ H, `inset` i róg wewnętrzny. Element niczego nie podaje. `measured` znaczy, że miejsce liczy zachowanie (liście, tooltip, rzecz niesiona w ręku), a klocek tylko je czyta. [P]
+- **C2.** Komórka w liście, torze i osobno ma ten sam napis, tę samą ikonę i ten sam bok. [P]
+- **C3.** Klocek nie szuka treści selektorem `:has()`: element mówi atrybutem, co włożył. Powód: przeglądarka przelicza wtedy mniej. [P]
+- **C4.** Klocek ma najwyżej 300 linii, wszystkie razem najwyżej 2600 (dziś 11 022). [P]
+
+# Elementy
+
+81 elementów. „Wzorzec” to element, na którym powstaje klocek; reszta rodziny go powiela. Po myślniku stoją rzeczy szczególne.
+
+**Batony i tory**, wzorce: Button (`box`), Toggle group (`track`, `pill`)
+
+- Button: box. — Solid jest pierwszy [W]; soft, outline i ghost to role w hierarchii.
+- Toggle: box z `on`. Toggle group: track z box i pill. — sliding w bok taki, jaki jest [W: „Tak powinno to wyglądać”]; tryb wielokrotny zastępuje Chip group.
+- Button group: track z `joint`. Toolbar: track raised albo none z separatorami. — wybrane narzędzie ciche [W].
+- Tabs: track, pill folder, surface. — zakładki połączone z arkuszem jak w Visual Studio Code [W]; także pigułka i linia.
+- Pagination: track z box i stack. Breadcrumb: komórki w rzędzie. Link: text z `end`.
+- Action button, Cycle button: box ze stack. Selection bar: track raised ze stack.
+
+**Pola**, wzorce: Input (`box field`), Field (`field`)
+
+- Input, Textarea (uchwyt i licznik [W]), Password field, Search field: box field.
+- Number field: box field z krokami ¾ H. — strzałki góra-dół i klikanie zostają [W]; także sam licznik i przeciąganie.
+- Select, Combobox, Tag field: box, surface, row, mark, pill. — Select to wzór listy [W: „Epic”].
+- Date field, Duration field: box z segments. Calendar: track z columns. Shortcut field, One-time code: box z input.
+- Inline edit: tekst z input. Field: układ `field`, nazwa obok pola od 480 px.
+
+**Wybór i wartość**, wzorce: Checkbox (`mark`), Switch, Slider (`bar`)
+
+- Checkbox, Radio: mark z napisem. Switch: tor ¾ H i kciuk. Choice card: surface ze znakiem. Rating: mark glyph. Swatch: mark color.
+- Slider: bar w torze H. — biała pigułka z kreską, nie kulka i nie cienka szyna; nazwa nad torem, wartość po prawej, wpisywanie dwuklikiem i ciągnięcie w bok [W].
+- Color picker: surface z media, bar i swatch. Dropzone: surface z media i row. Stepper: track z mark i bar.
+
+**Listy**, wzorzec: Menu (`row`)
+
+- Menu, Context menu, Menubar: surface z row i pill. — bogate przykłady z podmenu [W].
+- Listbox, Command, Tree, Nav, Navigation menu, Sidebar: row i pill. — Tree bez zmian w wyglądzie [W].
+- Item, Sortable list, Accordion, Table: row.
+
+**Powierzchnie**, wzorce: Card (`surface`), Dialog
+
+- Card, Alert (także na całą szerokość zamiast Bannera), Bento, Stat, Empty state: surface.
+- Dialog, Alert dialog, Sheet, Popover, Preview card: surface z place. — jeden zestaw części: tytuł, opis, akcje, zamknięcie.
+- Toast: surface w rogu ze stosem. Tooltip: box inverse ¾ H. — jedzie w bok jak pigułka [W]; wygląd od nowa, bo żaden dotąd nie przekonał [W].
+- Leaves, Splitter, Scroll area, Separator: surface, split.
+
+**Treść i czekanie**, wzorce: Text, Avatar (`media`), Progress (`bar`)
+
+- Heading, Text, Code (składnia w kolorze [W]), Expandable text, Description list: text.
+- Badge (także kropka stanu i licznik), Kbd: box fit line.
+- Avatar, Picture, Image compare, Carousel: media.
+- Progress (segmenty [W], ciągły, pierścień), Meter, Spinner, Skeleton: bar, mark, waiting.
+
+**Połączone, bo robiły to samo:** Status dot i Counter → Badge, Chip group → Toggle group, Banner → Alert, Progress ring → Progress. Link field wypada, bo to złożenie trzech innych. [P, na podstawie W: „Nie rób podwójnych tych elementów”]
+
+# Zachowanie i API
+
+- **A1.** Każdy element działa klawiaturą według wzorców WAI-ARIA i ma nazwę dla czytnika.
+- **A2.** Zachowanie bierze Base UI, a własny kod tylko tam, gdzie Base UI łamie wymaganie, z powodem w dzienniku. [W]
+- **A3.** Element składa się z części, które same wskakują na miejsce; część w złym miejscu zgłasza błąd. [W]
+- **A4.** Element nie ma wbudowanych napisów. [W]
+- **A5.** Konsument nie poda `className`, `style` ani wielkości w pikselach. Wybiera wariant, ton i rozmiar kontenera. [W]
+- **A6.** Ta sama rzecz ma wszędzie tę samą nazwę propa: `variant`, `tone`, `size`, `icon`, `iconEnd`, `busy`, `disabled`.
+
+# Wymagania jakościowe
+
+- **Q1.** W klatce ruchu nie ma pracy głównego wątku (układ, malowanie, skrypt).
+- **Q2.** Hover i wciśnięcie nie renderują Reacta więcej niż raz. Zmiana motywu nie renderuje go wcale.
+- **Q3.** W spoczynku element nie ma warstwy kompozytora ani nasłuchu na dokumencie. [W]
+- **Q4.** Zmiana motywu na ekranie z 500 kontrolkami: do 16 ms, przy procesorze zwolnionym czterokrotnie do 100 ms. Odpowiedź na akcję (INP) do 100 ms przy ×4.
+- **Q5.** Style całej biblioteki mają najwyżej 30 kB po gzipie; element z własnym kodem najwyżej 3 kB, wyjątki z powodem. [W: limit jest miękki]
+- **Q6.** Aktualne Chrome, Edge, Safari i Firefox. Główny cel to WebView2 na Windows. Funkcja tylko z jednej przeglądarki ma wersję zapasową.
+- **Q7.** Tryb wymuszonych kolorów Windows pokazuje każdy stan.
+- **Q8.** Skale ekranu 100, 125, 150 i 200 % bez szpar i skoków tekstu.
+
+# Strona
+
+- **T1.** Trzy kolumny jak uiarc.dev, biało-czarno, zbudowana tylko z elementów Tessery. [W]
+- **T2.** Na liście stoją tylko elementy, które przeszły „Oddanie”. Reszta wraca, gdy będzie gotowa. [W: „nie pokazujesz mi go”]
+- **T3.** Wariant jest na stronie tylko wtedy, gdy jest poprawny i wygląda inaczej niż pozostałe. Element z jednym dobrym rozwiązaniem ma jedno. [W]
+- **T4.** Strona elementu: podgląd, warianty, użycie, przykłady w zestawie z innymi elementami, API, klawiatura, filary, inspiracja. [W]
+- **T5.** Ocena właściciela to „Good” albo „Needs work” z uwagą; prowadzący czyta ją z przeglądarki. [W]
+- **T6.** Logo to logotyp: słowo „tessera”, w którym litera jest złożona z kafelków policzonych tymi samymi filarami, a ta litera sama jest ikoną. [W: „logo ma być częścią nazwy”, „twoja praca kreatywna”; P: kształt]
+
+# Oddanie
+
+Element trafia do właściciela dopiero wtedy, gdy wszystkie punkty są spełnione. [W: „człowiek może na to spojrzeć i powiedzieć, że jest dobre”]
+
+1. Wzór: obejrzane co najmniej trzy najlepsze wykonania tej rzeczy, z adresami, i nazwane, co z nich wzięto.
+2. Złożony tylko z klocków; strażnicy zieloni.
+3. Obejrzany w powiększeniu w pięciu rozmiarach, pięciu rodzajach rogów, dwóch trybach i przy skali 100, 125 i 150 %.
+4. Obejrzany obok pięciu innych elementów w rzędzie, w kolumnie i w karcie.
+5. Każdy ruch obejrzany klatka po klatce; czasy zgodne z tabelą.
+6. Klawiatura, czytnik, długi napis, pusty stan i błąd sprawdzone.
+7. Dwóch niezależnych krytyków (wygląd; zachowanie i kod) nie ma już uwag, a prowadzący obejrzał go sam na końcu.
+8. Ślad wydajności nie gorszy niż zwykły baton.
+
+# Zakazane
+
+- Własny plik wyglądu elementu i selektor z nazwą elementu w filarze albo klocku.
+- Liczba, kolor albo czas poza filarem.
+- Szkic, słaby wariant albo niedokończony element pokazany właścicielowi.
+- Następny element, zanim poprzedni przejdzie „Oddanie”; powielanie, zanim wzorzec rodziny je przejdzie.
+- Kreski akcentu z boku, ramki wokół powierzchni, czarna obwódka pola, jaskrawe statusy.
+- Wygląd wymyślony bez obejrzanego wzoru.
+- Wysyłka na GitHuba bez słowa właściciela.
+
+# Warunki sukcesu
+
+- Test zgrania przechodzi dla każdej pary elementów jednoliniowych: `bunx playwright test fit.spec.ts`.
+- Zero własnych plików wyglądu i zero selektorów z nazwą elementu: strażnik `css-layers`.
+- Każdy ruch trwa tyle, ile w tabeli: `motion.spec.ts`.
+- Zmiana H z 32 na 40 w jednym miejscu zmienia całą stronę bez jednej poprawki: próba na żywo.
+- Nowy element (na przykład „File row”) powstaje z klocków w jednym pliku bez zmiany filaru: próba z wykonawcą, który nie zna rozmowy.
+- Właściciel ocenia każdy element na jego stronie; przyjęty jest tylko na jego słowo.
+
+# Odłożone
+
+- Neon i szkło, bo podstawą jest biel i czerń; wracają jako poziomy głębi po przyjęciu podstaw.
+- Kwestie układu, o których właściciel chciał porozmawiać (23.12), bo ich jeszcze nie powiedział.
+- Telefon jako osobny profil pomiarów i ocena w Safari na prawdziwym urządzeniu.
+
+# Odrzucone
+
+- Własny przepis elementu „gdy wygląd się nie składa” (reguła U10 z 21.12), bo z sześciu wspólnych zrobiło się 68.
+- Tor, który rośnie na zewnątrz kafelka, bo był o 9 px wyższy od pola obok.
+- Róg liczony łańcuchem czterech poziomów zagnieżdżenia, bo wystarczają cztery przypadki z K2.
+- Odstęp powierzchni wybierany osobno w każdym elemencie, bo dawał pięć różnych wartości.
+- Skala wysokości co 4 px (24, 28, 32, 36, 40), bo ¾ i ⅛ z 28 i 36 wypadają na pół piksela, a stopnie obok siebie wyglądają na pomyłkę.
+- Ciemny tryb narysowany przez prowadzącego, bo „kompletna katastrofa”.
+
+# Otwarte
+
+- Wzór i wartości trybu ciemnego: rozstrzyga badanie prawdziwych produktów, potem ocena obrazów obok wzoru.
