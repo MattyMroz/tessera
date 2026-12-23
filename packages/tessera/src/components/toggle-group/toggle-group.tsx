@@ -2,7 +2,8 @@
 
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
+import { useFormValue } from '../../behavior/form-reset'
 import { Box } from '../../blocks/box/box'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Pill } from '../../blocks/pill/pill'
@@ -37,14 +38,16 @@ export type ToggleGroupItemProps = NativeProps<'button', ToggleGroupItemOwn>
 
 export function ToggleGroup<Value extends string = string>(props: ToggleGroupProps<Value>) {
   const { label, value, defaultValue, onValueChange, share, children, ...rest } = props
+  const field = useRef<HTMLInputElement>(null)
+  const [chosen, choose] = useFormValue<Value | null>(field, value, defaultValue ?? null, (next) => next !== null && onValueChange?.(next))
   return (
-    <RadioGroup<Value>
+    <RadioGroup<Value | null>
       {...rest}
       {...BARE}
+      inputRef={field}
       aria-label={label}
-      value={value}
-      defaultValue={defaultValue}
-      onValueChange={(next) => onValueChange?.(next)}
+      value={chosen}
+      onValueChange={(next) => choose(next)}
       render={<Track look="well" share={share} />}
     >
       <Pill look="hover" />

@@ -2,7 +2,8 @@
 
 import { Radio as BaseRadio } from '@base-ui/react/radio'
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'
-import type { ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
+import { useFormValue } from '../../behavior/form-reset'
 import { OffScope, useOff } from '../../behavior/off-scope'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Group } from '../../blocks/group/group'
@@ -44,14 +45,16 @@ export function Radio({ label, children, description, disabled, ...rest }: Radio
 
 export function RadioGroup<Value extends string = string>(props: RadioGroupProps<Value>) {
   const { label, value, defaultValue, onValueChange, disabled, children, ...rest } = props
+  const field = useRef<HTMLInputElement>(null)
+  const [chosen, choose] = useFormValue<Value | null>(field, value, defaultValue ?? null, (next) => next !== null && onValueChange?.(next))
   return (
-    <BaseRadioGroup<Value>
+    <BaseRadioGroup<Value | null>
       {...rest}
       {...BARE}
+      inputRef={field}
       aria-label={label}
-      value={value}
-      defaultValue={defaultValue}
-      onValueChange={(next) => onValueChange?.(next)}
+      value={chosen}
+      onValueChange={(next) => choose(next)}
       disabled={disabled}
       render={<Group axis="column" gap="seam" />}
     >

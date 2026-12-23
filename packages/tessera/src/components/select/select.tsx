@@ -2,8 +2,8 @@
 
 import { Select as BaseSelect } from '@base-ui/react/select'
 import ChevronDown from 'lucide-react/icons/chevron-down'
-import { useState, type ReactNode } from 'react'
-import { useControlled } from '../../behavior/controlled'
+import { useRef, useState, type ReactNode } from 'react'
+import { useFormValue } from '../../behavior/form-reset'
 import { Box } from '../../blocks/box/box'
 import { Swap } from '../../blocks/swap/swap'
 import { Text } from '../../blocks/text/text'
@@ -37,7 +37,8 @@ export type SelectProps = {
 }
 
 export function Select({ items, label, placeholder, value, defaultValue, onValueChange, onOpenChange, ...root }: SelectProps) {
-  const [chosenId, choose] = useControlled<string | null>(value, defaultValue ?? null, (next) => next !== null && onValueChange?.(next))
+  const field = useRef<HTMLInputElement>(null)
+  const [chosenId, choose] = useFormValue<string | null>(field, value, defaultValue ?? null, (next) => next !== null && onValueChange?.(next))
   const [drive] = useState(createSelectDrive)
   const { attachValue } = drive
   const every = items.flatMap((item) => ('items' in item ? item.items : [item]))
@@ -45,6 +46,7 @@ export function Select({ items, label, placeholder, value, defaultValue, onValue
   return (
     <BaseSelect.Root
       {...root}
+      inputRef={field}
       items={every.map(({ id, title }) => ({ value: id, label: title }))}
       value={chosenId}
       onValueChange={choose}

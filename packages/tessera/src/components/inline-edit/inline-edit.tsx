@@ -1,8 +1,9 @@
 'use client'
 
-import { useRef, useState, type KeyboardEvent } from 'react'
+import { useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { useControlled } from '../../behavior/controlled'
 import { focusTyped } from '../../behavior/focus-typed'
+import { useFormReset } from '../../behavior/form-reset'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Text, TYPED } from '../../blocks/text/text'
 
@@ -15,22 +16,25 @@ type InlineEditOwn = {
 
 export type InlineEditProps = NativeProps<'input', InlineEditOwn>
 
-export function InlineEdit(props: InlineEditProps) {
-  const { label, value, defaultValue, onValueChange, required, onBlur, onChange, onKeyDown, ...rest } = props
-  const [kept, keep] = useControlled(value, defaultValue ?? '', onValueChange)
-  const [draft, setDraft] = useState<string>()
-  const isLeaving = useRef(false)
+type DraftRules = Pick<InlineEditProps, 'value' | 'defaultValue' | 'onValueChange' | 'required'>
 
-  const settle = (isSaved: boolean): void => {
-    const next = draft?.trim()
-    setDraft(undefined)
-    if (isSaved && next !== undefined && (next !== '' || required !== true)) keep(next)
-  }
+type Draft = {
+  readonly place: RefObject<HTMLSpanElement | null>
+  readonly text: string
+  readonly isWritten: boolean
+  readonly write: (text: string) => void
+  readonly settle: (isSaved: boolean) => void
+}
+
+export function InlineEdit(props: InlineEditProps) {
+  const { label, value, defaultValue, onValueChange, onBlur, onChange, onKeyDown, ...rest } = props
+  const { place, text, isWritten, write, settle } = useDraft({ value, defaultValue, onValueChange, required: rest.required })
+  const isLeaving = useRef(false)
 
   const answerKey = (event: KeyboardEvent<HTMLInputElement>): void => {
     onKeyDown?.(event)
     if (event.defaultPrevented || event.nativeEvent.isComposing) return
-    if (event.key !== 'Enter' && !(event.key === 'Escape' && draft !== undefined)) return
+    if (event.key !== 'Enter' && !(event.key === 'Escape' && isWritten)) return
     event.preventDefault()
     event.stopPropagation()
     isLeaving.current = true
@@ -41,6 +45,7 @@ export function InlineEdit(props: InlineEditProps) {
 
   return (
     <Text
+      ref={place}
       onMouseDown={focusTyped}
       input={
         <input
@@ -48,11 +53,10 @@ export function InlineEdit(props: InlineEditProps) {
           {...BARE}
           {...TYPED}
           aria-label={label}
-          required={required}
-          value={draft ?? kept}
+          value={text}
           onChange={(event) => {
             onChange?.(event)
-            setDraft(event.currentTarget.value)
+            write(event.currentTarget.value)
           }}
           onBlur={(event) => {
             onBlur?.(event)
@@ -63,4 +67,25 @@ export function InlineEdit(props: InlineEditProps) {
       }
     />
   )
+}
+
+function useDraft({ value, defaultValue, onValueChange, required }: DraftRules): Draft {
+  const place = useRef<HTMLSpanElement>(null)
+  const [kept, keep, restore] = useControlled(value, defaultValue ?? '', onValueChange)
+  const [draft, setDraft] = useState<string>()
+  useFormReset(place, () => {
+    setDraft(undefined)
+    restore()
+  })
+  return {
+    place,
+    text: draft ?? kept,
+    isWritten: draft !== undefined,
+    write: setDraft,
+    settle(isSaved) {
+      const next = draft?.trim()
+      setDraft(undefined)
+      if (isSaved && next !== undefined && (next !== '' || required !== true)) keep(next)
+    },
+  }
 }

@@ -36,7 +36,7 @@ type SliderState<Props> = {
   readonly values: readonly number[]
   readonly slide: (values: readonly number[]) => void
   readonly settle: (values: readonly number[]) => void
-  readonly reset: () => void
+  readonly restore: () => void
 }
 
 export type SliderNames = readonly [low: string, high: string] | undefined
@@ -54,7 +54,7 @@ export function useSliderValues<Props extends SliderValues>(props: Props): Slide
     if (range) onValueCommit?.([low, high])
     else onValueCommit?.(low)
   }
-  const [kept, keep] = useControlled(toList(value), first, sayChange)
+  const [kept, keep, restore] = useControlled(toList(value), first, sayChange)
 
   return {
     native,
@@ -63,7 +63,7 @@ export function useSliderValues<Props extends SliderValues>(props: Props): Slide
     values: kept.map((one) => holdInRange(one, limits)).toSorted((one, other) => one - other),
     slide: keep,
     settle: sayCommit,
-    reset: () => keep(first),
+    restore,
   }
 }
 

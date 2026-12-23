@@ -2,11 +2,13 @@ import { useRef, useState } from 'react'
 
 type Asked<Value> = { readonly over: Value; readonly next: Value }
 
+export type Controlled<Value> = readonly [value: Value, change: (next: Value) => void, restore: () => void]
+
 export function useControlled<Value>(
   value: Value | undefined,
   initial: Value,
   onChange: ((value: Value) => void) | undefined,
-): readonly [value: Value, change: (next: Value) => void] {
+): Controlled<Value> {
   const [own, setOwn] = useState(initial)
   const asked = useRef<Asked<Value>>(undefined)
   const shown = value === undefined ? own : value
@@ -20,5 +22,10 @@ export function useControlled<Value>(
     onChange?.(next)
   }
 
-  return [shown, change]
+  const restore = (): void => {
+    asked.current = undefined
+    setOwn(() => initial)
+  }
+
+  return [shown, change, restore]
 }

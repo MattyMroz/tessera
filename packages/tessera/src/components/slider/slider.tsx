@@ -1,13 +1,13 @@
 'use client'
 
 import { useRef, type ReactNode } from 'react'
+import { useFormReset } from '../../behavior/form-reset'
 import { useOff } from '../../behavior/off-scope'
 import { focusGrip } from '../../behavior/slide/focus-grip'
 import { useSlide } from '../../behavior/slide/use-slide'
 import { BARE, flag, isFilled, type NativeProps } from '../../blocks/cell/native'
 import { Field, type FieldProps } from '../../blocks/field/field'
 import { Text } from '../../blocks/text/text'
-import { SliderForm } from './slider-form'
 import { SliderTrack } from './slider-track'
 import { useSliderValues, type SliderValues } from './slider-values'
 import { SliderWords } from './slider-words'
@@ -27,9 +27,10 @@ type SliderOwn = SliderValues &
 export type SliderProps = NativeProps<'div', SliderOwn>
 
 export function Slider(props: SliderProps) {
-  const { native, names, limits, values, slide, settle, reset } = useSliderValues(props)
+  const { native, names, limits, values, slide, settle, restore } = useSliderValues(props)
   const { label, aside, bare, dots, format, hint, name, disabled, ...rest } = native
   const track = useRef<HTMLDivElement>(null)
+  useFormReset(track, restore)
   const isOff = useOff(disabled)
   const held = useSlide(track, { values, range: limits, disabled: isOff, onSlide: slide, onSettle: settle })
   const shared = { label, names, limits, values, words: values.map((value) => format?.(value) ?? String(value)), isOff }
@@ -50,7 +51,7 @@ export function Slider(props: SliderProps) {
       control={
         <>
           <SliderTrack {...shared} ref={track} held={held} dots={dots} onWrite={write} />
-          {name !== undefined && <SliderForm name={name} values={values} isOff={isOff} onReset={reset} />}
+          {name !== undefined && values.map((value, grip) => <input key={grip} type="hidden" name={name} value={value} disabled={isOff} />)}
         </>
       }
       hint={

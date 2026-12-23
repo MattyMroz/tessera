@@ -1,6 +1,8 @@
 'use client'
 
 import { Switch as BaseSwitch } from '@base-ui/react/switch'
+import { useRef } from 'react'
+import { useFormValue } from '../../behavior/form-reset'
 import { useOff } from '../../behavior/off-scope'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Mark } from '../../blocks/mark/mark'
@@ -18,8 +20,10 @@ type SwitchOwn = ChoiceWords & {
 
 export type SwitchProps = NativeProps<'span', SwitchOwn>
 
-export function Switch({ label, children, description, onCheckedChange, disabled, ...rest }: SwitchProps) {
+export function Switch({ label, children, description, checked, defaultChecked, onCheckedChange, disabled, ...rest }: SwitchProps) {
   const isOff = useOff(disabled)
+  const field = useRef<HTMLInputElement>(null)
+  const [isOn, turn] = useFormValue(field, checked, defaultChecked ?? false, onCheckedChange)
   const words = children === undefined ? { label: label ?? '' } : { children, description }
   return (
     <Choice
@@ -31,8 +35,10 @@ export function Switch({ label, children, description, onCheckedChange, disabled
           {...rest}
           {...names}
           {...BARE}
+          inputRef={field}
           disabled={isOff}
-          onCheckedChange={(next) => onCheckedChange?.(next)}
+          checked={isOn}
+          onCheckedChange={(next) => turn(next)}
           render={<Mark {...PRESSED_MARK} frame="capsule" look="dot" />}
         />
       )}
