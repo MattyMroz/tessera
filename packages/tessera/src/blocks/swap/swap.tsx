@@ -24,8 +24,8 @@ function nameOf(content: ReactNode): string {
 export function Swap({ longest, flow, align, children, ...rest }: SwapProps) {
   const name = nameOf(children)
   const [last, setTurn] = useState<Turn>({ name, shown: children, gone: undefined, count: 0 })
-  const turn = name === last.name ? last : { name, shown: children, gone: last.shown, count: last.count + 1 }
-  if (turn !== last) setTurn(turn)
+  const turn = name === last.name ? { ...last, shown: children } : { name, shown: children, gone: last.shown, count: last.count + 1 }
+  if (turn.count !== last.count || children !== last.shown) setTurn(turn)
   return (
     <span
       {...rest}
@@ -33,10 +33,10 @@ export function Swap({ longest, flow, align, children, ...rest }: SwapProps) {
       data-flow={flow ?? 'fade'}
       data-align={align ?? 'start'}
       data-longest={longest && ''}
-      onAnimationEnd={({ target }) => target instanceof Element && target.matches("[data-part='shown']") && setTurn({ ...turn, gone: undefined })}
+      onAnimationEnd={({ target, currentTarget }) => target === currentTarget.lastElementChild && setTurn({ ...turn, gone: undefined })}
     >
-      {longest?.map((words) => (
-        <span key={words} data-part="room" aria-hidden="true">
+      {longest?.map((words, place) => (
+        <span key={`room-${place}`} data-part="room" aria-hidden="true">
           {words}
         </span>
       ))}
