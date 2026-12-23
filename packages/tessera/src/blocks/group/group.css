@@ -1,6 +1,8 @@
 @layer tessera.blocks {
   [data-block='group'] {
     --_gap: var(--ts-fit-near);
+    --_stacked: 0;
+    --_middle: calc(var(--ts-type-label-line) + var(--ts-fit-gap) + var(--ts-size-cell) / 2);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -78,6 +80,27 @@
     align-self: start;
   }
 
+  [data-block='group'][data-axis='row']
+    > [data-block='field']
+    ~ :is([data-block='box'], [data-block='track'], [data-block='media'], [data-block='group'], [data-block='text'], [data-block='mark']) {
+    --_tall: var(--ts-own-size);
+    align-self: start;
+    margin-block-start: calc((1 - var(--_stacked)) * (var(--_middle) - var(--_tall) / 2));
+  }
+
+  [data-block='group'][data-axis='row'] > [data-block='field'] ~ [data-block='group'] {
+    align-content: center;
+    min-block-size: var(--ts-size-cell);
+  }
+
+  [data-block='group'][data-axis='row'] > [data-block='field'] ~ [data-block='text'] {
+    --_tall: var(--_line);
+  }
+
+  [data-block='group'][data-axis='row'] > [data-block='field'] ~ [data-block='mark'] {
+    --_tall: var(--_size);
+  }
+
 
   [data-block='group'][data-axis='column'] > [data-block='surface']:not([data-width]) {
     align-self: stretch;
@@ -139,6 +162,7 @@
 
   @container (max-width: 7.5em) {
     [data-block='group'][data-below='side'] {
+      --_stacked: 1;
       display: flex;
       flex-flow: column nowrap;
       align-items: stretch;
@@ -147,6 +171,7 @@
 
   @container (max-width: 15em) {
     [data-block='group'][data-below='medium'] {
+      --_stacked: 1;
       display: flex;
       flex-flow: column nowrap;
       align-items: stretch;
@@ -155,6 +180,7 @@
 
   @container (max-width: 22.5em) {
     [data-block='group'][data-below='wide'] {
+      --_stacked: 1;
       display: flex;
       flex-flow: column nowrap;
       align-items: stretch;
