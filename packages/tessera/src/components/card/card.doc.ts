@@ -7,7 +7,9 @@ export const doc: ElementDoc = {
   inRow: false,
   parts: {
     Card: {
-      as: 'The tag to write, a plain box when nothing is given.',
+      as: 'The tag of the content to write, a plain box when nothing is given. With a or button the whole card is one thing to press, so it has no buttons of its own.',
+      href: 'Where the card goes when it is an a.',
+      disabled: 'Takes a card that is a button out of use.',
       title: 'What the card is about.',
       level: 'The level of the title among the headings of the page, 3 when nothing is given.',
       description: 'One or two quiet sentences under the title.',
@@ -23,6 +25,7 @@ export const doc: ElementDoc = {
   },
   examples: [
     { demo: 'WithAction', title: 'An action beside the title', text: 'A button with a fill ends on the line of the content; an icon stands as far from the side as from the top.' },
+    { demo: 'Pressed', title: 'One thing to press', text: 'A card that is a link or a button lies flat and answers as a whole. Its title is no heading when it is a button.' },
     { demo: 'OwnMode', title: 'Its own mode', text: 'Text, fills and shadows follow the mode of the card, not of the page.' },
     { demo: 'Extremes', title: 'Edges', text: 'No title, a title on two lines and words without spaces.' },
   ],

@@ -1,10 +1,14 @@
+'use client'
+
 import { Button } from '@mattymroz/tessera/button'
 import { Card } from '@mattymroz/tessera/card'
 import { Group } from '@mattymroz/tessera/group'
+import { Progress } from '@mattymroz/tessera/progress'
 import { Text } from '@mattymroz/tessera/text'
 import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
 import Ellipsis from 'lucide-react/icons/ellipsis'
 import Plus from 'lucide-react/icons/plus'
+import { useState } from 'react'
 
 export function Preview() {
   return (
@@ -39,6 +43,19 @@ export function WithAction() {
       <Card title="Storage" action={<Button variant="ghost">Manage</Button>}>
         <Text>8.1 GB of 20 GB.</Text>
       </Card>
+    </Group>
+  )
+}
+
+export function Pressed() {
+  const [picked, pick] = useState(0)
+  return (
+    <Group columns="fit">
+      <Card as="a" href="#chapter-12" title="Chapter 12" description="Opened yesterday, 24 pages.">
+        <Progress label="Read" value={40} />
+      </Card>
+      <Card as="button" onClick={() => pick(picked + 1)} title="Surprise me" description={`A chapter from the library, ${picked} so far.`} />
+      <Card as="button" disabled title="Chapter 13" description="Nobody has drawn it yet." />
     </Group>
   )
 }

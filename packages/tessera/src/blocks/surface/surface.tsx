@@ -33,6 +33,7 @@ export function Surface<Tag extends ElementType = 'div'>(props: SurfaceProps<Tag
   const { as, level, tone, inset, width, edge, size, mode, accent, dir, media, children, ...rest } = props
   const Root: ElementType = as ?? 'div'
   const { name, own } = writeAccent(accent)
+  const isPressed = Reflect.get(rest, 'data-press') !== undefined
   return (
     <Root
       {...rest}
@@ -48,6 +49,11 @@ export function Surface<Tag extends ElementType = 'div'>(props: SurfaceProps<Tag
       data-mode={mode}
       data-accent={name}
     >
+      {isPressed && (
+        <span data-part="frame">
+          <span data-part="fill" />
+        </span>
+      )}
       {isFilled(media) && <div data-slot="media">{media}</div>}
       <div data-part="content" data-place="free" data-ground={GROUNDS[level]}>
         <PlaceScope mode={mode} accent={accent} size={size} dir={dir}>
