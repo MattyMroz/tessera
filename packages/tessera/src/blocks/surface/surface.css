@@ -91,6 +91,10 @@
     --_ground: var(--ts-state-3-solid);
   }
 
+  [data-block='surface'][data-press][aria-checked='true'] > [data-part='content'] :is([data-block='text'], [data-block='mark']) {
+    color: var(--ts-color-on-chosen);
+  }
+
   [data-block='surface'][data-press][aria-disabled='true'] {
     --_ground: var(--ts-state-1);
     cursor: default;
