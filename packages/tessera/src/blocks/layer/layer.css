@@ -237,6 +237,7 @@
     translate: 0 calc(var(--_behind) * var(--_y) * -1);
     scale: calc(100% - var(--ts-axis-stack) * var(--ts-layout-shrink));
     transform-origin: 50% calc(50% - 50% * var(--_y));
+    user-select: none;
   }
 
   [data-block='layer'][data-stack] > [data-part='content']:nth-child(1 of [data-part='content']:not([data-ending-style])) {
