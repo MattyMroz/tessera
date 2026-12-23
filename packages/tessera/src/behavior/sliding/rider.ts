@@ -1,7 +1,10 @@
-import { drawFrames, measureSpare, type Flight, type Sides } from './flight'
+import type { Flight, Sides } from './flight'
 import { dropRun, readElapsed, startNow } from './runs'
 
-export type Pieces = { readonly pill: HTMLElement; readonly frame: HTMLElement; readonly fill: HTMLElement }
+export type Drawing = {
+  readonly fly: (flight: Flight, mirrored: boolean) => readonly Animation[]
+  readonly land?: (() => void) | undefined
+}
 
 export type Fade = { readonly out: number; readonly curve: string }
 
@@ -19,8 +22,7 @@ type Veil = { readonly from: number; readonly to: number; readonly run: Animatio
 
 const FLYING = 'data-flying'
 
-export function createRider(pieces: Pieces, onLand: () => void): Rider {
-  const { pill } = pieces
+export function createRider(pill: HTMLElement, drawing: Drawing, onLand: () => void): Rider {
   let flight: Flight | undefined
   let moves: readonly Animation[] = []
   let veil: Veil | undefined
@@ -28,6 +30,7 @@ export function createRider(pieces: Pieces, onLand: () => void): Rider {
   const stop = (): void => {
     for (const run of [...moves, veil?.run]) dropRun(run)
     pill.removeAttribute(FLYING)
+    drawing.land?.()
     flight = undefined
     moves = []
     veil = undefined
@@ -49,10 +52,9 @@ export function createRider(pieces: Pieces, onLand: () => void): Rider {
     look: () => flight && { sides: flight.at(readElapsed(moves[0])), strength: readStrength(veil) },
     ride(next, mirrored) {
       moves.forEach(dropRun)
-      stretch(pieces, next, mirrored)
       pill.setAttribute(FLYING, '')
       flight = next
-      moves = next.duration > 0 ? startMoves(pieces, next, mirrored).map((run) => startNow(run, landWhenStill)) : []
+      moves = drawing.fly(next, mirrored).map((run) => startNow(run, landWhenStill))
     },
     appear(fade) {
       if (veil?.to === 0) fadeTo(1, fade, landWhenStill)
@@ -60,21 +62,6 @@ export function createRider(pieces: Pieces, onLand: () => void): Rider {
     vanish: (fade) => fadeTo(0, fade, land),
     stop,
   }
-}
-
-function stretch({ pill, frame, fill }: Pieces, flight: Flight, mirrored: boolean): void {
-  const { x, y, width, height } = flight.to
-  const reach = measureSpare(flight) + height
-  const [far, near] = mirrored ? (['right', 'left'] as const) : (['left', 'right'] as const)
-  Object.assign(pill.style, { left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px` })
-  Object.assign(frame.style, { [far]: `${-reach}px`, [near]: '0px' })
-  Object.assign(fill.style, { [far]: `${reach}px`, [near]: `${-reach}px` })
-}
-
-function startMoves({ frame, fill }: Pieces, flight: Flight, mirrored: boolean): readonly Animation[] {
-  const frames = drawFrames(flight, mirrored)
-  const timing: KeyframeAnimationOptions = { duration: flight.duration, easing: 'linear' }
-  return [frame.animate(frames.frame, timing), fill.animate(frames.fill, timing)]
 }
 
 function readStrength(veil: Veil | undefined): number {

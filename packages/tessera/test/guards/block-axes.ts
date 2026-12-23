@@ -8,7 +8,7 @@ export type BuiltBlock = {
 }
 
 type Names = ReadonlySet<string>
-type Problem = { readonly thing: string; readonly text: string; readonly isOpen: boolean }
+type Problem = { readonly thing: string; readonly text: string }
 
 type Axis = {
   readonly name: string
@@ -26,14 +26,9 @@ const AXIS_VARIABLE = '--ts-axis-'
 const CONTENT = 'children'
 const NAME_OF_CONTENT = 'label'
 
-export function compareBlock(block: Block, built: BuiltBlock, pillarMarks: readonly Mark[], later: readonly string[]): string[] {
+export function compareBlock(block: Block, built: BuiltBlock, pillarMarks: readonly Mark[]): string[] {
   const problems = [...comparePlaces(block, built), ...compareAxes(block, built, pillarMarks)]
-  const waiting = later.filter((key) => key.startsWith(`${block.name}.`)).map((key) => key.slice(block.name.length + 1))
-  const open = new Set(problems.filter(({ isOpen }) => isOpen).map(({ thing }) => thing))
-  return [
-    ...problems.filter(({ thing, isOpen }) => !(isOpen && waiting.includes(thing))).map(({ thing, text }) => `${block.name}.${thing}: ${text}`),
-    ...waiting.filter((thing) => !open.has(thing)).map((thing) => `${block.name}.${thing}: the stylesheet has it, so take it off the list of later things`),
-  ]
+  return problems.map(({ thing, text }) => `${block.name}.${thing}: ${text}`)
 }
 
 export function findMarksOfNobody(marks: readonly Mark[], blocks: readonly Block[]): string[] {
@@ -79,12 +74,12 @@ function compareNames(kind: string, table: Names, type: Names, stylesheet: Names
     const has = Object.entries(sides).flatMap(([side, names]) => (names.has(thing) ? [side] : []))
     const lacks = Object.keys(sides).filter((side) => !has.includes(side))
     if (lacks.length === 0) return []
-    return [{ thing, text: `the ${kind} is in the ${has.join(' and the ')}, but not in the ${lacks.join(' and the ')}`, isOpen: table.has(thing) && !stylesheet.has(thing) }]
+    return [{ thing, text: `the ${kind} is in the ${has.join(' and the ')}, but not in the ${lacks.join(' and the ')}` }]
   })
 }
 
 function compareValues({ name, table, type, own, shared, needsRules }: Axis): Problem[] {
-  const problem = (text: string): Problem => ({ thing: name, text, isOpen: false })
+  const problem = (text: string): Problem => ({ thing: name, text })
   const isClosed = table.literals.size > 0 || table.kinds.has('flag')
   const unknown = [...new Set(own)].filter((value) => isClosed && !table.literals.has(value))
   const open = [...table.literals].filter((value) => !type.literals.has(value) && !own.includes(value))
@@ -92,7 +87,7 @@ function compareValues({ name, table, type, own, shared, needsRules }: Axis): Pr
   const unused = [...started.literals].filter((value) => needsRules && !own.includes(value) && !shared.includes(value))
   const isStyled = unused.length <= (started.literals.size > 1 ? 1 : 0)
   return [
-    ...open.map((value) => ({ thing: `${name}=${value}`, text: 'the value is in the table, but not in the type and the stylesheet', isOpen: true })),
+    ...open.map((value) => ({ thing: `${name}=${value}`, text: 'the value is in the table, but not in the type and the stylesheet' })),
     ...(describe(started) === describe(type) ? [] : [problem(`the table takes ${describe(started)}, the type takes ${describe(type)}`)]),
     ...(unknown.length === 0 ? [] : [problem(`the stylesheet knows ${unknown.join(', ')}, the table does not`)]),
     ...(isStyled ? [] : [problem(`no rule for ${unused.join(', ')}; only one value may be the look without a rule`)]),

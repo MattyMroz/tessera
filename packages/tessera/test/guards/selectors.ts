@@ -56,10 +56,8 @@ const GLYPH = 'svg'
 const WRITTEN_PART = /data-part['"]?\s*[=:]\s*["']([\w-]+)["']/g
 
 export function readMarks(source: Source): Mark[] {
-  const own = source.path.split('/')[1] ?? ''
-  const selectors = readSelectors(source).flatMap(({ text }) => splitAt(text, /,/).map((selector) => splitAt(selector.trim(), /[\s>+~]/)))
-  return selectors.flatMap((compounds) => {
-    let around: readonly string[] = [own]
+  return readCompounds(source).flatMap((compounds) => {
+    let around: readonly string[] = [folderOf(source)]
     return compounds.flatMap((compound, index) => {
       const before = around
       const branches = readBranches(compound)
@@ -92,20 +90,47 @@ export function findForeignSelectors(source: Source, words: Words): string[] {
 
 export function findStrayParts(styles: readonly Source[], code: readonly Source[]): string[] {
   const ruled = new Set(styles.flatMap(readParts))
-  const drawn = new Set(code.flatMap(({ path, text }) => [...text.matchAll(WRITTEN_PART)].map(([, part]) => `${path.split('/')[1]}.${part}`)))
+  const drawn = new Set(code.flatMap((source) => listDrawn(source).map((part) => `${folderOf(source)}.${part}`)))
   return [
     ...[...drawn].filter((part) => !ruled.has(part)).map((part) => `${part}: the block draws this part, but no stylesheet knows it`),
     ...[...ruled].filter((part) => !drawn.has(part)).map((part) => `${part}: a stylesheet knows this part, but the block does not draw it`),
   ]
 }
 
+export function findSharedParts(styles: readonly Source[], code: readonly Source[]): string[] {
+  const drawn = code.flatMap((source) => listDrawn(source).map((part) => ({ part, block: folderOf(source) })))
+  const loose = styles.flatMap((source) =>
+    readCompounds(source).flatMap(([first = '']) => (OWNER.test(first) ? [] : listParts(first).map((part) => ({ part, path: source.path })))),
+  )
+  const problems = loose.flatMap(({ part, path }) => {
+    const blocks = [...new Set(drawn.filter((one) => one.part === part).map(({ block }) => block))]
+    return blocks.length > 1 ? [`${path}: a selector starts at the part ${part}, which ${blocks.join(' and ')} draw`] : []
+  })
+  return [...new Set(problems)]
+}
+
+function folderOf({ path }: Source): string {
+  return path.split('/')[1] ?? ''
+}
+
+function listDrawn({ text }: Source): string[] {
+  return [...text.matchAll(WRITTEN_PART)].flatMap(([, part]) => part ?? [])
+}
+
+function listParts(compound: string): string[] {
+  return readAttributes(compound).flatMap(({ attribute, value }) => (attribute === PART && value !== undefined ? [value] : []))
+}
+
+function readCompounds(source: Source): string[][] {
+  return readSelectors(source).flatMap(({ text }) => splitAt(text, /,/).map((selector) => splitAt(selector.trim(), /[\s>+~]/)))
+}
+
 function readParts(source: Source): string[] {
-  const selectors = readSelectors(source).flatMap(({ text }) => splitAt(text, /,/).map((selector) => splitAt(selector.trim(), /[\s>+~]/)))
-  return selectors.flatMap((compounds) => {
-    let owner = source.path.split('/')[1] ?? ''
+  return readCompounds(source).flatMap((compounds) => {
+    let owner = folderOf(source)
     return compounds.flatMap((compound) => {
       owner = OWNER.exec(compound)?.[1] ?? owner
-      return readAttributes(compound).flatMap(({ attribute, value }) => (attribute === PART && value !== undefined ? [`${owner}.${value}`] : []))
+      return listParts(compound).map((part) => `${owner}.${part}`)
     })
   })
 }

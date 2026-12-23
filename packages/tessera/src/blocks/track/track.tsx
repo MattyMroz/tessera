@@ -1,11 +1,15 @@
 'use client'
 
 import type { ElementType, ReactNode } from 'react'
-import { flag, writeAxes, type PolymorphicProps } from '../cell/native'
+import { flag, isFilled, writeAxes, type PolymorphicProps } from '../cell/native'
 import { fade } from '../view/fade'
 
-export const TRACK_LOOKS = ['well', 'float', 'none'] as const
+export const TRACK_LOOKS = ['well', 'float', 'folder', 'none'] as const
 export const TRACK_SHARES = ['equal', 'content'] as const
+
+export const TILE_MAIN = { 'data-part': 'main' } as const
+
+export const TILE_GROUP = { 'data-part': 'group' } as const
 
 type TrackOwn = {
   readonly look: (typeof TRACK_LOOKS)[number]
@@ -24,6 +28,7 @@ export type TrackProps<Tag extends ElementType = 'div'> = PolymorphicProps<Tag, 
 const PLACES = {
   well: { 'data-place': 'in', 'data-ground': 'fill' },
   float: { 'data-place': 'in', 'data-ground': 'popup' },
+  folder: { 'data-place': 'in' },
   none: {},
 } as const
 
@@ -44,9 +49,25 @@ export function Track<Tag extends ElementType = 'div'>(props: TrackProps<Tag>) {
       data-hug={flag(hug)}
     >
       <div data-part="tiles" {...PLACES[look]} {...fade('x')}>
+        {look === 'folder' && <SheetCorners />}
         {children}
       </div>
-      {more}
+      {isFilled(more) && (
+        <div data-slot="more" {...PLACES[look]}>
+          {more}
+        </div>
+      )}
     </Root>
+  )
+}
+
+function SheetCorners() {
+  return (
+    <>
+      <span data-part="shadeLeft" aria-hidden="true" />
+      <span data-part="shadeRight" aria-hidden="true" />
+      <span data-part="cornerLeft" aria-hidden="true" />
+      <span data-part="cornerRight" aria-hidden="true" />
+    </>
   )
 }

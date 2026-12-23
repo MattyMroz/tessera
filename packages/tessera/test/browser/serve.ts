@@ -23,7 +23,7 @@ function attributesOf(search: URLSearchParams): string {
 async function writePage(search: URLSearchParams, demos: Demos): Promise<string> {
   const html = search.has('server') ? renderToString(await stageOf(demos, search)) : ''
   const direction = search.get('dir') === 'rtl' ? 'rtl' : 'ltr'
-  return `<!doctype html><html lang="en" dir="${direction}" ${attributesOf(search)}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Tessera</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/tessera.css"><style>${PAGE_STYLE}</style></head><body><div id="root">${html}</div><script type="module" src="/main.js"></script></body></html>`
+  return `<!doctype html><html lang="en" dir="${direction}" ${attributesOf(search)}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><meta name="darkreader-lock"><title>Tessera</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/tessera.css"><style>${PAGE_STYLE}</style></head><body><div id="root">${html}</div><script type="module" src="/main.js"></script></body></html>`
 }
 
 async function buildScripts(files: ReadonlyMap<string, string>, from: HarnessOptions['from']): Promise<ReadonlyMap<string, Blob>> {

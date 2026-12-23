@@ -2,16 +2,19 @@
   [data-block='pill'] {
     --_fill: var(--ts-place-chosen);
     position: absolute;
-    display: none;
     pointer-events: none;
   }
 
-  [data-block='pill'][data-flying] {
-    display: block;
+  [data-block='pill']:not([data-flying]) {
+    display: none;
   }
 
   [data-block='pill'] ~ * {
     --ts-place-out: 0s;
+  }
+
+  [data-block='pill'] ~ [data-block='box'] {
+    --_ring-chosen: var(--ts-place-chosen-ring, var(--ts-focus-ring-chosen-color));
   }
 
   [data-block='pill'][data-look='hover'] ~ * {
@@ -19,15 +22,41 @@
   }
 
   [data-block='pill'][data-look='hover'] {
-    --_fill: var(--ts-state-1);
+    --_fill: var(--_light, var(--ts-state-1));
   }
 
   [data-block='pill'][data-look='hover'][data-tone='danger'] {
     --_fill: var(--ts-state-danger-1);
   }
 
+  [data-block='pill'][data-look='hover'] ~ :is([data-look='solid'], [data-look='soft'], [data-look='raised'], [data-look='field']) {
+    --_calm: var(--ts-state-1);
+    --ts-place-under: var(--_calm);
+  }
+
+  [data-block='pill'][data-look='hover'][data-flying]
+    ~ :is([data-look='solid'], [data-look='soft'], [data-look='raised'], [data-look='field']):where(:not(:disabled, [aria-disabled='true'], [aria-expanded='true'], [data-pressing])) {
+    --_rest: transparent;
+    --_lit: transparent;
+    background-color: var(--_calm);
+  }
+
+  [data-block='pill'][data-look='hover'] ~ [data-look='soft'][data-tone='danger'] {
+    --_calm: var(--ts-state-danger-1);
+  }
+
+  [data-block='pill'][data-look='hover'] ~ [data-look='raised'] {
+    --_calm: var(--ts-depth-raised);
+  }
+
+  [data-block='pill'][data-look='hover'] ~ [data-look='solid'] {
+    --_calm: var(--ts-color-accent);
+    --_light: color-mix(in srgb, var(--ts-color-full-mix) calc(var(--ts-state-full-hover) * 2), transparent);
+  }
+
   [data-block='pill'][data-look='chosen'],
-  [data-block='pill'][data-look='chosen'] ~ * {
+  [data-block='pill'][data-look='chosen'] ~ *,
+  [data-block='pill'][data-look='chosen'] ~ * > [data-block] {
     --ts-place-chosen: var(--ts-state-2-solid);
     --ts-place-chosen-ink: var(--ts-color-on-chosen);
     --ts-place-chosen-quiet: currentcolor;
@@ -35,7 +64,8 @@
   }
 
   [data-block='pill'][data-look='raised'],
-  [data-block='pill'][data-look='raised'] ~ * {
+  [data-block='pill'][data-look='raised'] ~ *,
+  [data-block='pill'][data-look='raised'] ~ * > [data-block] {
     --ts-place-chosen: var(--ts-depth-tile);
     --ts-place-chosen-edge: var(--ts-depth-tile-shadow);
   }
@@ -55,6 +85,35 @@
     --ts-place-chosen-ink: var(--ts-color-on-accent);
   }
 
+  [data-block='pill'][data-look='full'] ~ * [data-chosen] {
+    --_grade: var(--ts-type-grade-on-accent);
+  }
+
+  [data-block='pill'][data-range] ~ * [aria-selected='true']:not([data-chosen]) {
+    --ts-place-chosen: transparent;
+    --ts-place-chosen-ink: var(--ts-color-on-chosen);
+  }
+
+  [data-block='pill'][data-range] ~ * :is([aria-selected='true'], [data-hovering])::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    background-color: var(--ts-state-1-solid);
+  }
+
+  [data-block='pill'][data-range] ~ * [aria-selected='true']:not([data-hovering])::before {
+    background-color: var(--ts-state-2-solid);
+  }
+
+  [data-block='pill'][data-range] ~ * :is([aria-selected='true'], [data-hovering]) + :is([aria-selected='true'], [data-hovering])::before {
+    inset-inline-start: calc(-50% - var(--ts-fit-seam));
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
   [data-block='pill'] [data-part] {
     position: absolute;
     inset: 0;
@@ -72,5 +131,164 @@
 
   [data-block='pill'][data-look='raised'] [data-part='fill'] {
     box-shadow: var(--ts-depth-tile-light);
+  }
+
+  [data-block='pill']:is([data-look='folder'], [data-look='line']) {
+    --_lap: calc(var(--ts-size-pixel) * 2);
+    --_top: calc(anchor(top, calc(100% * -2)) - var(--_out));
+    --_right: calc(anchor(right, 0px) - var(--_out));
+    --_bottom: calc(anchor(bottom, calc(100% * 2)) - var(--_out));
+    --_left: calc(anchor(left, 0px) - var(--_out));
+    --_base: initial;
+    display: contents;
+  }
+
+  [data-block='pill'][data-look='line'] {
+    --_out: 0px;
+    --_round: calc(var(--ts-own-corner) * var(--ts-shape-curve));
+    --_round-low: var(--_round);
+    --_spill: calc(var(--ts-focus-glow) * -1);
+    --_spill-low: var(--_spill);
+    --_fill: transparent;
+    --_edge: inset 0 0 0 var(--ts-focus-edge) var(--ts-focus-edge-color), 0 0 0 var(--ts-focus-glow) var(--ts-focus-glow-color);
+  }
+
+  [data-block='pill'][data-look='line'] ~ * {
+    --ts-place-chosen: var(--_rest);
+    --ts-place-chosen-edge: inset 0 0 0 var(--ts-focus-edge) var(--ts-focus-edge-color), 0 0 0 var(--ts-focus-glow) var(--ts-focus-glow-color);
+    --ts-place-chosen-ink: var(--ts-color-ink);
+    --ts-place-chosen-ring: var(--ts-focus-ring-color);
+  }
+
+  [data-block='pill'][data-look='line'] ~ [data-flown~='chosen'] {
+    --_over: var(--_rest);
+  }
+
+  [data-block='pill'][data-look='line'] ~ :not([data-invalid]) [data-ring='edge'],
+  [data-block='pill'][data-look='line']:not([data-flying]) > [data-part],
+  [data-block='pill']:not([data-flying]) > :is([data-part='capLeft'], [data-part='capRight']) {
+    display: none;
+  }
+
+  [data-block='pill'][data-look='folder'] {
+    --_out: var(--ts-fit-inset);
+    --_round: calc(var(--ts-shape-cell) * var(--ts-shape-curve));
+    --_round-low: 0px;
+    --_spill: calc(var(--_room) * -1);
+    --_spill-low: 0px;
+    --_fill: var(--ts-depth-card);
+    --_edge: var(--ts-depth-card-shadow);
+  }
+
+  [data-block='pill'][data-look='folder'] ~ * {
+    --_quiet-chosen: var(--ts-color-quiet);
+    --ts-place-chosen: transparent;
+    --ts-place-chosen-edge: none;
+    --ts-place-chosen-ink: var(--ts-color-ink);
+    --ts-place-chosen-ring: var(--ts-focus-ring-color);
+  }
+
+  [data-block='pill']:is([data-look='folder'], [data-look='line']) ~ :is([aria-selected='true'], [data-chosen]) {
+    anchor-name: --tessera-chosen;
+  }
+
+  [data-block='pill'][data-look='folder'] + :is([aria-selected='true'], [data-chosen]) {
+    anchor-name: --tessera-chosen, --tessera-first;
+  }
+
+  [data-block='pill']:where([data-look='folder'], [data-look='line']) > [data-part] {
+    position-anchor: --tessera-chosen;
+    inset: auto;
+    border-radius: 0;
+  }
+
+  [data-block='pill'] :is([data-part='body'], [data-part='capLeft'], [data-part='capRight'], [data-part='foot']) {
+    background-color: var(--_fill);
+    box-shadow: var(--_edge);
+  }
+
+  [data-block='pill'] > [data-part='body'] {
+    inset: var(--_top) var(--_right) var(--_bottom) var(--_left);
+    border-radius: var(--_round) var(--_round) var(--_round-low) var(--_round-low);
+    clip-path: inset(var(--_spill) var(--_spill) var(--_spill-low));
+  }
+
+  [data-block='pill'][data-flying] > [data-part='body'] {
+    right: auto;
+    left: calc(var(--_left) + var(--_round));
+    inline-size: var(--_base);
+    border-radius: 0;
+    transform-origin: 0 0;
+    clip-path: inset(var(--_spill) var(--_lap) var(--_spill-low));
+  }
+
+  [data-block='pill'] > :is([data-part='capLeft'], [data-part='capRight']) {
+    top: var(--_top);
+    bottom: var(--_bottom);
+    inline-size: calc(var(--_round) + var(--_lap) * 2);
+  }
+
+  [data-block='pill'] > [data-part='capLeft'] {
+    left: var(--_left);
+    border-radius: var(--_round) 0 0 var(--_round-low);
+    clip-path: inset(var(--_spill) var(--_lap) var(--_spill-low) var(--_spill));
+  }
+
+  [data-block='pill'] > [data-part='capRight'] {
+    right: var(--_right);
+    border-radius: 0 var(--_round) var(--_round-low) 0;
+    clip-path: inset(var(--_spill) var(--_spill) var(--_spill-low) var(--_lap));
+  }
+
+  [data-block='pill'] > [data-part='bridge'] {
+    inset: auto calc(var(--_right) + var(--ts-size-pixel)) calc(var(--_bottom) - var(--_lap)) calc(var(--_left) + var(--ts-size-pixel));
+    block-size: calc(var(--_lap) * 2);
+    transform-origin: 0 0;
+    background-color: var(--_fill);
+  }
+
+  [data-block='pill'] > [data-part='gapLeft'] {
+    --_gap: var(--_gap-left);
+    inset: auto calc(anchor(left, 0px) + var(--_out)) var(--_bottom) var(--_room);
+    block-size: var(--ts-shape-cell);
+  }
+
+  [data-block='pill'] > [data-part='gapRight'] {
+    --_gap: var(--_gap-right);
+    inset: auto var(--_room) var(--_bottom) calc(anchor(right, 0px) + var(--_out));
+    block-size: var(--ts-shape-cell);
+    scale: -1 1;
+  }
+
+  [data-block='pill'] [data-part='foot'] {
+    inset: auto 0 0 auto;
+    inline-size: clamp(0px, var(--_gap, 100%) / 2, var(--ts-shape-cell));
+    aspect-ratio: 1;
+    border-radius: 100% 0 0;
+    corner-shape: scoop;
+    transform-origin: 100% 100%;
+    clip-path: inset(var(--_spill) calc(var(--_lap) * -2) calc(var(--_lap) * -2) var(--_spill));
+  }
+
+  [data-block='pill'][data-flying] [data-part='foot'] {
+    inline-size: var(--ts-shape-cell);
+  }
+
+  [data-block='pill'] [data-part='foot']::after {
+    content: '';
+    position: absolute;
+    inset: 0 max(var(--_lap) * -2, -100%) max(var(--_lap) * -2, -100%) 0;
+    border-top-left-radius: calc(100% - var(--_lap) - var(--ts-size-pixel));
+    corner-shape: inherit;
+    background: inherit;
+  }
+
+  @supports not (corner-shape: scoop) {
+    [data-block='pill'] [data-part='foot'],
+    [data-block='pill'] [data-part='foot']::after {
+      border-radius: 0;
+      background: radial-gradient(circle farthest-side at 0 0, transparent calc(100% - var(--_lap)), var(--_fill));
+      box-shadow: none;
+    }
   }
 }

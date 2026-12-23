@@ -12,11 +12,14 @@ export const SURFACE_LEVELS = ['flat', 'canvas', 'card', 'popup', 'window'] as c
 export const SURFACE_INSETS = ['pad', 'inset', 'none'] as const
 export const SURFACE_WIDTHS = ['rail', 'tile', 'input', 'side', 'narrow', 'medium', 'wide', 'page', 'text'] as const
 
+export const JOINED = { 'data-part': 'joined' } as const
+
 type SurfaceOwn = {
   readonly level: (typeof SURFACE_LEVELS)[number]
   readonly tone?: 'danger' | undefined
   readonly inset?: (typeof SURFACE_INSETS)[number] | undefined
   readonly width?: (typeof SURFACE_WIDTHS)[number] | undefined
+  readonly joined?: 'top' | undefined
   readonly edge?: 'round' | 'flush' | undefined
   readonly cut?: boolean | undefined
   readonly size?: (typeof SIZES)[number] | undefined
@@ -33,7 +36,7 @@ export type SurfaceProps<Tag extends ElementType = 'div'> = PolymorphicProps<Tag
 const GROUNDS = { flat: 'fill', canvas: 'canvas', card: 'card', popup: 'popup', window: 'window' } as const
 
 export function Surface<Tag extends ElementType = 'div'>(props: SurfaceProps<Tag>) {
-  const { as, level, tone, inset, width, edge, cut, size, mode, accent, media, bar, corner, children, ...rest } = props
+  const { as, level, tone, inset, width, joined, edge, cut, size, mode, accent, media, bar, corner, children, ...rest } = props
   const Root: ElementType = as ?? 'div'
   const { name, own } = writeAccent(accent)
   const ground = GROUNDS[level]
@@ -47,6 +50,7 @@ export function Surface<Tag extends ElementType = 'div'>(props: SurfaceProps<Tag
       data-tone={tone}
       data-inset={inset ?? 'pad'}
       data-width={flag(width !== undefined)}
+      data-joined={joined}
       data-edge={edge}
       data-cut={flag(cut)}
       data-size={size}

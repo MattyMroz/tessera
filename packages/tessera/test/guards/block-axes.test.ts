@@ -11,12 +11,6 @@ import { findSources, type Source } from './sources'
 const SOURCE = resolve(import.meta.dirname, '../../src')
 const OWN_ACCENT = 'custom'
 
-const LATER = [
-  'surface.joined',
-  ...['range', 'look=folder', 'look=line'].map((thing) => `pill.${thing}`),
-  'track.more',
-]
-
 const DRAWN_BY_THE_BLOCK = ['mark.look']
 
 const SIGN_TABLE = [
@@ -41,24 +35,21 @@ const blockMarks = findSources(/^blocks\/.+\.css$/).flatMap(readMarks)
 const accents = pillarMarks.flatMap(({ attribute, value }) => (attribute === 'data-accent' && value !== undefined && value !== OWN_ACCENT ? [value] : []))
 const builtBlocks = readBlocks(readSpecification(), { B6: accents })
 
-function compare(block: Block, type: Omit<Block, 'name'>, styles: Source, later: readonly string[]): string[] {
+function compare(block: Block, type: Omit<Block, 'name'>, styles: Source): string[] {
   const variables = readSheet(styles).declarations.flatMap(({ value }) => value.match(/--ts-axis-[\w-]+/g) ?? [])
-  return compareBlock(block, { type, marks: [...blockMarks, ...readMarks(styles)], variables }, pillarMarks, later)
+  return compareBlock(block, { type, marks: [...blockMarks, ...readMarks(styles)], variables }, pillarMarks)
 }
 
-test('the table, the type and the stylesheet of every built block agree', () => {
+test('the table, the type and the stylesheet of every block agree', () => {
   const blocks = builtBlocks.map((block) => ({
     block,
     styles: findSources(new RegExp(`^blocks/${block.name}/${block.name}\\.css$`))[0],
     code: findSources(new RegExp(`^blocks/${block.name}/${block.name}\\.tsx$`))[0],
   }))
   const types = readBlockTypes(new Map(blocks.flatMap(({ block, code }) => (code ? [[block.name, resolve(SOURCE, code.path)]] : []))))
-  const missing = blocks.filter(({ styles, code }) => !styles || !code).map(({ block }) => block.name)
-  if (missing.length > 0) process.stdout.write(`${missing.length} of ${blocks.length} blocks are not built yet: ${missing.join(', ')}\n`)
-  if (LATER.length > 0) process.stdout.write(`Left for later in built blocks: ${LATER.join(', ')}\n`)
   const problems = blocks.flatMap(({ block, styles }) => {
     const type = types.get(block.name)
-    return type && styles ? compare(block, type, styles, LATER) : []
+    return type && styles ? compare(block, type, styles) : [`${block.name}: the table has this block, the disk does not`]
   })
   const isDrawn = (problem: string): boolean => DRAWN_BY_THE_BLOCK.some((axis) => problem.startsWith(`${axis}: no rule for`))
   expect(problems.filter((problem) => !isDrawn(problem))).toEqual([])
@@ -79,22 +70,23 @@ test('every way a block can leave the table is found', () => {
   const type = readBlockTypes(new Map([['sign', resolve(import.meta.dirname, 'fixtures/sign.tsx')]])).get('sign')
   if (!sign || !type) throw new Error('The fixture has no block')
   const styles = { path: 'blocks/sign/sign.css', text: SIGN_STYLES }
-  expect(compare(sign, type, styles, ['sign.wide', 'sign.loud', 'sign.look=neon', 'sign.shade'])).toEqual([
+  expect(compare(sign, type, styles)).toEqual([
     'sign.label: the place is in the table and the type, but not in the stylesheet',
     'sign.end: the place is in the table, but not in the type and the stylesheet',
     'sign.corner: the place is in the type, but not in the table and the stylesheet',
     'sign.bottom: the place is in the stylesheet, but not in the table and the type',
     'sign.wrap: the axis is in the table and the type, but not in the stylesheet',
+    'sign.wide: the axis is in the table, but not in the type and the stylesheet',
     'sign.paint: the axis is in the table and the type, but not in the stylesheet',
     'sign.shade: the axis is in the type, but not in the table and the stylesheet',
     'sign.tall: the axis is in the stylesheet, but not in the table and the type',
+    'sign.look=neon: the value is in the table, but not in the type and the stylesheet',
     'sign.look: the stylesheet knows bright, the table does not',
     'sign.look: no rule for soft, ghost; only one value may be the look without a rule',
     'sign.tone: the table takes danger, the type takes danger, success',
     'sign.loud: the stylesheet knows true, the table does not',
     'sign.paint=blue: the value is in the table, but not in the type and the stylesheet',
-    'sign.loud: the stylesheet has it, so take it off the list of later things',
-    'sign.shade: the stylesheet has it, so take it off the list of later things',
+
   ])
 })
 

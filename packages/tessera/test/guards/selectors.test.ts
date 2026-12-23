@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { CHOICES, THEME } from '../../src/theme/choices'
 import { readSpecification } from '../specification'
 import { readBlocks } from './block-table'
-import { CONTENTS, findForeignSelectors, findStrayParts, MECHANISM, STATES } from './selectors'
+import { CONTENTS, findForeignSelectors, findSharedParts, findStrayParts, MECHANISM, STATES } from './selectors'
 import { findSources } from './sources'
 
 const blocks = readBlocks(readSpecification())
@@ -28,6 +28,19 @@ test('every word about the content of a block is written by a block and read by 
 
 test('every part that a block draws for itself has a rule, and every rule has its part', () => {
   expect(findStrayParts(findSources(/^blocks\/.+\.css$/), findSources(/^blocks\/.+(?<!\.demo)\.tsx$/))).toEqual([])
+})
+
+test('a rule that names no block starts at a part that only one block draws', () => {
+  expect(findSharedParts(findSources(/^blocks\/.+\.css$/), findSources(/^blocks\/.+(?<!\.demo)\.tsx$/))).toEqual([])
+})
+
+test('a part of two blocks that a rule names without its block is found', () => {
+  const styles = [{ path: 'blocks/row/row.css', text: "[data-part='empty'], [data-part='rows'] > [data-part='empty'], [data-block='row'] > [data-part='line'] { margin: 0; }" }]
+  const code = [
+    { path: 'blocks/row/row.tsx', text: '<i data-part="rows"><i data-part="empty" /><i data-part="line" /></i>' },
+    { path: 'blocks/mark/mark.tsx', text: '<i data-part="empty" /><i data-part="line" />' },
+  ]
+  expect(findSharedParts(styles, code)).toEqual(['blocks/row/row.css: a selector starts at the part empty, which row and mark draw'])
 })
 
 test('a part without a rule and a rule without its part are found', () => {

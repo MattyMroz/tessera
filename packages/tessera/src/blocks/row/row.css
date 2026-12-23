@@ -51,7 +51,7 @@
     margin: calc(var(--ts-fit-inset) - var(--ts-fit-seam)) var(--ts-fit-side);
   }
 
-  :is([data-slot='panel'], [data-part='empty']) {
+  :is([data-slot='panel'], [data-part='rowempty']) {
     grid-column: 1 / -1;
     padding: var(--_above, var(--ts-fit-inset)) var(--ts-fit-side) var(--ts-fit-side);
     transition: opacity var(--ts-motion-move) var(--ts-motion-fade);

@@ -141,7 +141,7 @@ export function RowColumn({ numeric, children, ...rest }: RowColumnProps) {
 
 export function RowEmpty({ children, ...rest }: RowPartProps) {
   return (
-    <div {...rest} data-part="empty">
+    <div {...rest} data-part="rowempty">
       {typeof children === 'string' ? <Text quiet>{children}</Text> : children}
     </div>
   )
