@@ -5,7 +5,7 @@ import { readDefaults, type Defaults } from './read-defaults.ts'
 import { readExample } from './read-example.ts'
 import { readMakeup } from './read-makeup.ts'
 import { readNamedTypes, type Mention } from './read-named-types.ts'
-import { isComponent, readParts, type Part } from './read-parts.ts'
+import { readParts, type Part } from './read-parts.ts'
 import { readProps, type PropsRead } from './read-props.ts'
 
 export type ElementFacts = {
@@ -21,12 +21,10 @@ export const PREVIEW = 'Preview'
 
 export function readElement(code: Code, entry: string, demo: string | undefined, doc: ElementDoc): ElementFacts {
   const { files, blocks, elements } = readMakeup(code, entry)
-  const parts = readParts(code, entry)
-    .filter(isComponent)
-    .map((part) => {
-      const defaults = readDefaults(code, part, files)
-      return { part, defaults, read: readProps(code, part, Object.keys(doc.parts[part.name] ?? {}), defaults) }
-    })
+  const parts = readParts(code, entry).map((part) => {
+    const defaults = readDefaults(code, part, files)
+    return { part, defaults, read: readProps(code, part, Object.keys(doc.parts[part.name] ?? {}), defaults) }
+  })
   const source = demo === undefined ? undefined : code.parse(demo)
   const shown = [PREVIEW, ...doc.examples.map((example) => example.demo)]
   return {
