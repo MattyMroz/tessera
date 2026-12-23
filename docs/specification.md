@@ -677,15 +677,15 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 - Menubar: rząd batonów `ghost`, z których każdy otwiera Menu; przy otwartym jedno podświetlenie. [W]
 - Listbox: lista z Menu stojąca w stronie, jeden albo wiele wyborów, sąsiednie wybrane sklejają się w blok.
 - Command (`view`): okno z polem u góry, listą pod spodem i podpowiedzią klawiszy; wysokość stoi przy pisaniu.
-- Tree: wiersze z szewronem, ikoną i cienkimi liniami gałęzi. [W: „bardzo ładnie wygląda”] Wcięcie to ikona i `gap`, więc szewron dziecka stoi pod ikoną rodzica, a linia pod środkiem szewronu; wcięcie przestaje rosnąć, gdy napisowi zostaje szerokość H. Klik w wiersz gałęzi wybiera i rozwija, klik w szewron tylko rozwija.
+- Tree: wiersze z szewronem, ikoną i cienkimi liniami gałęzi. [W: „bardzo ładnie wygląda”] Wcięcie to ikona i `gap`, więc szewron dziecka stoi pod ikoną rodzica, a linia pod środkiem szewronu; wcięcie przestaje rosnąć, gdy napisowi zostaje szerokość H. Klik w wiersz gałęzi wybiera i rozwija, klik w szewron tylko rozwija. Kontrolki wiersza stają pod kursorem i w fokusie w miejscu cichego napisu na końcu, a na dotyku obok niego.
 - Nav: lista miejsc; bieżące według S1. Także spis treści „On this page” i poziomy pasek.
 - Navigation menu: pasek z jednym panelem, który jedzie i zmienia treść.
 - Sidebar: panel z nagłówkiem, przewijaną Nav i stopką; zwinięty zostawia same ikony w tym samym miejscu.
 - Item: wiersz z obrazem, tytułem, opisem i akcjami.
 - Sortable list: Item, który przeciąga się za cały wiersz, na dotyku po `hold-wait`; sąsiedzi robią miejsce. Spacja podnosi, strzałki niosą, Spacja kładzie, Escape oddaje.
-- Accordion: wiersze z szewronem na końcu, pod nimi treść; jeden albo wiele otwartych. Collapsible: jeden taki wiersz.
+- Accordion: wiersze z szewronem na końcu, pod nimi treść na tej samej linii, akapit nie szerszy niż `text`; jeden albo wiele otwartych. Długi tytuł łamie się, zamiast być ucięty. Collapsible: jeden taki wiersz.
 - Timeline: wiersze ze znakami na wspólnej pionowej linii i czasem po prawej.
-- Table (`view`): wiersze i nagłówek na wspólnych kolumnach, linie poziome, liczby do prawej; sortowanie, zaznaczanie, przyklejony nagłówek. To `div` z rolami tabeli, bo wiersz ma dwa znaczniki. Napis nagłówka, po którym się sortuje, klika się w całej komórce, a trzeci klik wraca do kolejności danych. Wiersz reaguje na kursor tylko wtedy, gdy coś robi.
+- Table (`view`): wiersze i nagłówek na wspólnych kolumnach, linie poziome, liczby do prawej; sortowanie, zaznaczanie, przyklejony nagłówek. To `div` z rolami tabeli, bo wiersz ma dwa znaczniki. Wiersz ma wysokość `bar`. Tytuły są ciche, a ten, po którym się sortuje, stoi w tuszu ze strzałką; w kolumnie liczb strzałka stoi przed nim, żeby kończył się tam, gdzie liczby. Klika się go w całej komórce, a trzeci klik wraca do kolejności danych. Wiersz reaguje na kursor tylko wtedy, gdy coś robi: otwiera się w całości przez swoją pierwszą komórkę albo zaznacza.
 
 ## Powierzchnie
 
@@ -707,7 +707,7 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 
 - Frame: rama aplikacji albo strony: nagłówek, kolumny boczne, treść; kolumna staje się Sheet, gdy treści zostałoby mniej niż `medium`.
 - Leaves (`surface`, `split`, `track`, `pill`): panele jak wyspy, które się przenosi, łączy w zakładki, dzieli i zwija. [W] Ekrany Start i Settings są bez wysp. [W]
-- **Splitter** (`split`, `group`): dwie treści i krawędź do ciągnięcia z krótką kreską po najechaniu. [W: „Bardzo mi się to podoba”]
+- **Splitter** (`split`, `group`): dwie treści i krawędź do ciągnięcia z krótką kreską po najechaniu. [W: „Bardzo mi się to podoba”] Kreska stoi tam, gdzie kursor. Strona, która może się schować, chowa się, gdy ręka przejdzie połowę jej najmniejszego rozmiaru, i wraca taka, jaka była; dwuklik oddaje udział początkowy, a Alt omija magnes.
 - Scroll area: przewijana treść z cienkim paskiem, który gaśnie powoli. [W]
 - Separator: linia, także z napisem pośrodku.
 - Affix: dowolna rzecz przyklejona do brzegu albo rogu, na przykład baton „w górę”.
