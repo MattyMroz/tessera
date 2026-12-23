@@ -29,6 +29,7 @@
 
   [data-block='bar'] > :is([data-part='share'], [data-part='rest']) {
     flex-grow: var(--ts-axis-parts);
+    min-inline-size: var(--ts-size-rail);
   }
 
   [data-block='bar'] > [data-part='share'] {

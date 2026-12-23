@@ -7,6 +7,8 @@ import { flag, isFilled, writeAxes, type NativeProps } from '../cell/native'
 export const BAR_LOOKS = ['rail', 'well'] as const
 export const BAR_SHAPES = ['line', 'ring'] as const
 export const BAR_HEIGHTS = ['cell', 'header'] as const
+export const SERIES = ['var(--ts-color-series-1)', 'var(--ts-color-series-2)', 'var(--ts-color-series-3)'] as const
+export const REST_OF_SERIES = 'var(--ts-state-3)'
 
 type BarOwn = {
   readonly look: (typeof BAR_LOOKS)[number]
@@ -75,9 +77,9 @@ function Shares({ of }: { readonly of: readonly number[] }) {
   return (
     <>
       {of.map((share, place) => (
-        <span key={place} data-part="share" {...writeAxes({}, { parts: share })} />
+        <span key={place} data-part="share" hidden={share <= 0} {...writeAxes({}, { parts: share })} />
       ))}
-      <span data-part="rest" {...writeAxes({}, { parts: Math.max(0, left) })} />
+      <span data-part="rest" hidden={left <= 0} {...writeAxes({}, { parts: left })} />
     </>
   )
 }
