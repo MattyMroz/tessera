@@ -17,6 +17,7 @@ export const doc: ElementDoc = {
       onSelect: 'Runs when the row is chosen.',
       href: 'Where the row leads, instead of running an action.',
       icon: 'A sign before the name.',
+      tone: 'Danger marks an action that destroys something.',
       shortcut: 'The keys that run the same action without the menu.',
     },
   },

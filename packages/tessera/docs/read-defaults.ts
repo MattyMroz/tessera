@@ -1,41 +1,39 @@
 import {
   SyntaxKind,
   isArrayLiteralExpression,
-  isBinaryExpression,
   isFunctionDeclaration,
   isFunctionLikeDeclaration,
   isIdentifier,
-  isObjectBindingPattern,
-  isPropertyAccessExpression,
-  isVariableStatement,
+  isJsxAttribute,
+  isJsxExpression,
+  isJsxOpeningLikeElement,
+  isJsxSpreadAttribute,
   type BinaryExpression,
-  type BindingName,
   type Expression,
   type FunctionDeclaration,
+  type JsxOpeningLikeElement,
   type Node,
   type SourceFile,
 } from 'typescript7/ast'
-import type { Code } from './code.ts'
-import type { Part } from './read-parts.ts'
+import { findDeclaration, followAlias, type Code } from './code.ts'
+import { readMakeup } from './read-makeup.ts'
+import { isComponent, type Part } from './read-parts.ts'
+import { hideNames, isFallback, listNames, listTaken, nameProp, openScope, type Scope } from './read-scope.ts'
 
 export type Defaults = ReadonlyMap<string, readonly string[]>
 
 type Default = { readonly prop: string; readonly value: string }
 
-type Scope = {
-  readonly bags: ReadonlySet<string>
-  readonly props: ReadonlyMap<string, string>
+type Component = Pick<Part, 'name' | 'node'>
+
+const KNOWN = new WeakMap<FunctionDeclaration, Defaults>()
+
+export function readDefaults(code: Code, component: Component, files: readonly SourceFile[]): Defaults {
+  const found = [component.node, ...listHelpers(component, files)].flatMap((node) => readFunction(code, node))
+  return new Map(found.map(({ prop }) => [prop, [...new Set(found.filter((other) => other.prop === prop).map(({ value }) => value))]]))
 }
 
-const EMPTY: Scope = { bags: new Set(), props: new Map() }
-
-export function readDefaults(code: Code, part: Part, files: readonly SourceFile[]): Defaults {
-  const found = [part.node, ...listHelpers(part, files)].flatMap((node) => readFunction(code, node))
-  const props = new Set(found.map(({ prop }) => prop))
-  return new Map([...props].map((name) => [name, [...new Set(found.filter(({ prop }) => prop === name).map(({ value }) => value))]]))
-}
-
-function listHelpers({ name, node }: Part, files: readonly SourceFile[]): readonly FunctionDeclaration[] {
+function listHelpers({ name, node }: Component, files: readonly SourceFile[]): readonly FunctionDeclaration[] {
   const props = new RegExp(`\\b${name}Props\\b`)
   return files
     .flatMap(({ statements }) => statements.filter(isFunctionDeclaration))
@@ -46,11 +44,8 @@ function readFunction(code: Code, node: FunctionDeclaration): readonly Default[]
   const found: Default[] = []
   const visit = (child: Node, scope: Scope): void => {
     const inner = isFunctionLikeDeclaration(child) ? hideNames(scope, child.parameters.map(({ name }) => name).flatMap(listNames)) : scope
-    if (isFallback(child)) {
-      const prop = nameProp(child.left, inner)
-      const value = prop === undefined ? undefined : readValue(code, child.right)
-      if (prop !== undefined && value !== undefined) found.push({ prop, value })
-    }
+    if (isFallback(child)) found.push(...readFallback(code, child, inner))
+    if (isJsxOpeningLikeElement(child)) found.push(...readPassed(code, child, inner))
     child.forEachChild((next) => visit(next, inner))
   }
   const scope = openScope(node)
@@ -58,48 +53,43 @@ function readFunction(code: Code, node: FunctionDeclaration): readonly Default[]
   return found
 }
 
-function openScope({ parameters, body }: FunctionDeclaration): Scope {
-  const [parameter] = parameters
-  const opened = parameter ? bindNames(EMPTY, parameter.name) : EMPTY
-  const declarations = [...(body?.statements ?? [])].filter(isVariableStatement).flatMap(({ declarationList }) => [...declarationList.declarations])
-  return declarations.reduce((scope, { name, initializer }) => (initializer && isBag(initializer, scope) ? bindNames(scope, name) : scope), opened)
+function readFallback(code: Code, { left, right }: BinaryExpression, scope: Scope): readonly Default[] {
+  const prop = nameProp(left, scope)
+  const value = prop === undefined ? undefined : readValue(code, right)
+  return prop === undefined || value === undefined ? [] : [{ prop, value }]
 }
 
-function bindNames({ bags, props }: Scope, pattern: BindingName): Scope {
-  if (isIdentifier(pattern)) return { bags: new Set([...bags, pattern.text]), props }
-  if (!isObjectBindingPattern(pattern)) return { bags, props }
-  const rests = pattern.elements.filter(({ dotDotDotToken }) => dotDotDotToken).flatMap(({ name }) => (name ? listNames(name) : []))
-  const picked = pattern.elements.flatMap(({ name, propertyName, dotDotDotToken }) => {
-    if (dotDotDotToken || !name || !isIdentifier(name)) return []
-    return [[name.text, propertyName && 'text' in propertyName ? propertyName.text : name.text] as const]
+function readPassed(code: Code, tag: JsxOpeningLikeElement, scope: Scope): readonly Default[] {
+  const taker = findTaker(code, tag)
+  return [...(taker ? readTaker(code, taker) : [])].flatMap(([name, values]) => {
+    const prop = findGiven(tag, name, scope)
+    return prop === undefined ? [] : values.map((value) => ({ prop, value }))
   })
-  return { bags: new Set([...bags, ...rests]), props: new Map([...props, ...picked]) }
 }
 
-function hideNames({ bags, props }: Scope, hidden: readonly string[]): Scope {
-  if (hidden.length === 0) return { bags, props }
-  return {
-    bags: new Set([...bags].filter((name) => !hidden.includes(name))),
-    props: new Map([...props].filter(([name]) => !hidden.includes(name))),
-  }
+function findTaker(code: Code, { tagName }: JsxOpeningLikeElement): Component | undefined {
+  if (!isIdentifier(tagName) || !isComponent({ name: tagName.text })) return undefined
+  const found = code.checker.getSymbolAtLocation(tagName)
+  const symbol = found && followAlias(code, found)
+  const node = symbol && code.isOurs(symbol) ? findDeclaration(symbol) : undefined
+  return node && isFunctionDeclaration(node) && node.name ? { name: node.name.text, node } : undefined
 }
 
-function listNames(pattern: BindingName): readonly string[] {
-  return isIdentifier(pattern) ? [pattern.text] : pattern.elements.flatMap(({ name }) => (name ? listNames(name) : []))
+function readTaker(code: Code, taker: Component): Defaults {
+  const known = KNOWN.get(taker.node)
+  if (known) return known
+  KNOWN.set(taker.node, new Map())
+  const defaults = readDefaults(code, taker, readMakeup(code, taker.node.getSourceFile().fileName).files)
+  KNOWN.set(taker.node, defaults)
+  return defaults
 }
 
-function isBag(node: Expression, { bags }: Scope): boolean {
-  return isIdentifier(node) && bags.has(node.text)
-}
-
-function isFallback(node: Node): node is BinaryExpression {
-  return isBinaryExpression(node) && node.operatorToken.kind === SyntaxKind.QuestionQuestionToken
-}
-
-function nameProp(node: Expression, scope: Scope): string | undefined {
-  if (isFallback(node)) return nameProp(node.right, scope)
-  if (isPropertyAccessExpression(node)) return isBag(node.expression, scope) ? node.name.text : undefined
-  return isIdentifier(node) ? scope.props.get(node.text) : undefined
+function findGiven({ attributes }: JsxOpeningLikeElement, name: string, scope: Scope): string | undefined {
+  const named = attributes.properties.filter(isJsxAttribute).find((attribute) => attribute.name.getText() === name)
+  const value = named?.initializer
+  if (named) return value && isJsxExpression(value) && value.expression ? nameProp(value.expression, scope) : undefined
+  const spreads = attributes.properties.filter(isJsxSpreadAttribute).map(({ expression }) => listTaken(expression, scope))
+  return spreads.some((taken) => taken && !taken.has(name)) ? name : undefined
 }
 
 function readValue(code: Code, node: Expression): string | undefined {
