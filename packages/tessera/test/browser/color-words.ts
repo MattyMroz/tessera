@@ -63,11 +63,19 @@ function isSame(first: Color, second: Color): boolean {
 }
 
 function listWords(inks: readonly string[]): Words[] {
+  const SHADOW = 32
   const words: Words[] = []
+  const popups = [...document.querySelectorAll("[data-block='layer'] [data-block='surface']")].filter((popup) => popup.checkVisibility())
+  const isUnderPopup = (host: Element, line: DOMRect): boolean =>
+    popups.some((popup) => {
+      const { left, right, top, bottom } = popup.getBoundingClientRect()
+      const isNear = left - SHADOW < line.right && right + SHADOW > line.left && top - SHADOW < line.bottom && bottom + SHADOW > line.top
+      return isNear && host.compareDocumentPosition(popup) === Node.DOCUMENT_POSITION_FOLLOWING
+    })
   const add = (host: HTMLElement, text: string, line: DOMRect | undefined, color: string): void => {
     if (!line || line.width < 2 || line.height < 2 || text === '' || !host.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return
     const above = document.elementFromPoint(line.x + line.width / 2, line.y + line.height / 2)
-    if (!above || !(host.contains(above) || above.contains(host))) return
+    if (!above || !(host.contains(above) || above.contains(host)) || isUnderPopup(host, line)) return
     const inkOf = (style: string): string => {
       host.style.setProperty('outline-color', `color-mix(in srgb, ${style}, ${style})`)
       return getComputedStyle(host).outlineColor

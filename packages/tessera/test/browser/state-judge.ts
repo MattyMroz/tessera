@@ -45,11 +45,11 @@ export async function judgeStates(page: Page, thing: Thing, { rows, limits }: Ru
   await page.mouse.move(0, 0)
   const rest = await lookAt(page, box)
   const scale = await readScale(thing)
-  const restState = thing.isChosen ? 'chosen' : thing.isOpen ? 'hover' : 'rest'
+  const restState = thing.isChosen ? 'chosen' : thing.isOpen || rest.isLit ? 'hover' : 'rest'
   await handle.hover()
   const hover = await lookAt(page, box)
   const problems = [...(await judge(rest, restState)), ...(await judge(hover, thing.isChosen ? 'chosen' : 'hover', rest))]
-  if (thing.isChosen || thing.isOpen) return problems
+  if (thing.isChosen || thing.isOpen || rest.isLit) return problems
   await page.mouse.down()
   const press = await lookAt(page, box)
   await page.mouse.move(0, 0)
@@ -97,9 +97,9 @@ async function judgeSight(thing: Thing, sight: Sight, before: Sight | undefined,
 }
 
 async function judgeLetters(thing: Thing, { letters, quiets }: Sight, state: State | 'disabled'): Promise<string[]> {
-  const { box, name, look } = thing
+  const { box, name, look, tone } = thing
   const wanted = inkOf(thing, state)
-  const wantedEnd = state === 'disabled' ? INKS.muted : look === 'tile' ? wanted : INKS.quiet
+  const wantedEnd = state === 'disabled' ? INKS.muted : look === 'tile' || tone === 'danger' ? wanted : INKS.quiet
   const [ink, endInk] = await readColors(box, [wanted, wantedEnd])
   return [
     ...(!letters || !ink || isClose(letters, ink) ? [] : [`the letters of ${name} in ${state} are ${showColor(letters)} instead of ${showColor(ink)} (${wanted})`]),

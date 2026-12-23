@@ -11,9 +11,10 @@ export type Sight = {
   readonly shadow: string
   readonly scale: string
   readonly place: string
+  readonly isLit: boolean
 }
 
-type Measured = Pick<Sight, 'shadow' | 'scale' | 'place'> & {
+type Measured = Pick<Sight, 'shadow' | 'scale' | 'place' | 'isLit'> & {
   readonly letters: string | undefined
   readonly quiets: readonly string[]
   readonly grounds: readonly string[]
@@ -92,6 +93,7 @@ function measureSight(box: Element): Measured {
     shadow: isFull ? 'none' : boxShadow,
     scale,
     place: [own.left, own.top, own.right, own.bottom].join(' '),
+    isLit: box.hasAttribute('data-highlighted'),
     letters: fill === null ? inkOf(inside) : inkOfMark,
     quiets: [...inside.querySelectorAll("[data-slot='end'], [data-slot='description'], [data-slot='label'] [data-block='text']")].flatMap((part) => inkOf(part) ?? []),
   }

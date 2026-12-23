@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { ELEMENT_NAMES, pagesOf } from './demo-names'
+import { ELEMENT_NAMES, opensList, pagesOf } from './demo-names'
 import { open, SCREEN_SCALES, withScreenScale } from './open'
 import { colorAt, takePicture, type Box, type Picture } from './picture'
 
@@ -32,7 +32,7 @@ for (const name of ELEMENT_NAMES) {
   test(`${name} keeps an open list still at every height of the window`, async ({ page }) => {
     test.slow()
     const problems: string[] = []
-    for (const demo of pagesOf(name)) problems.push(...(await findRestlessLists(page, demo)))
+    for (const demo of pagesOf(name).filter((address) => !opensList(address))) problems.push(...(await findRestlessLists(page, demo)))
     expect(problems).toEqual([])
   })
 }

@@ -35,10 +35,14 @@ export async function waitForStage(page: Page, problems: readonly string[] = [])
 }
 
 export async function open(page: Page, demo: string, axes: Axes = {}): Promise<void> {
+  const [examples = '', list] = demo.split('#')
   const problems: string[] = []
   page.on('pageerror', (error) => problems.push(String(error)))
-  await page.goto(addressOf(demo, axes))
+  await page.goto(addressOf(examples, axes))
   await waitForStage(page, problems)
+  if (list === undefined) return
+  await page.getByRole('button', { name: list }).or(page.getByRole('combobox', { name: list })).click()
+  await settle(page)
 }
 
 export async function openStill(page: Page, demo: string, axes: Axes = {}): Promise<void> {
