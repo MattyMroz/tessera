@@ -41,6 +41,8 @@ export const STATES: ReadonlySet<string> = new Set([
   'data-flying',
   'data-scrolling',
   'data-hovering',
+  'data-loading',
+  'data-error',
   'data-starting-style',
   'data-ending-style',
 ])

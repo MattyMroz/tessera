@@ -19,9 +19,9 @@ const NOT_A_VALUE = /"[^"]*"|'[^']*'|url\([^)]*\)|--[\w-]+/g
 const COLOR = new RegExp(`#[\\da-f]{3,8}\\b|\\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|light-dark)\\(|(?<![\\w-])(?:${COLOR_NAMES.join('|')})(?![\\w-])`, 'gi')
 const CURVE = /(?<![\w-])(?:ease(?:-in)?(?:-out)?(?![\w-])|cubic-bezier\(|linear\()/g
 const NUMBER = /(?<![\w.#-])[+-]?((?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)([a-z]+|%)?/gi
-const TWICE_OR_HALF = /[*/] -?2(?![\w.%])/g
+const TWICE_OR_HALF = /[*/] -?2(?![\w.%])|(?<![\w.])2 \*/g
 const WIDTH = /--ts-layout-([\w-]+): min\(var\(--ts-size-cell\) \* ([\d.]+),/g
-const ONE_AT_MOST = /^(?:--.+|opacity|scale|zoom|font-weight|line-height|flex-grow|flex-shrink|stroke-width|aspect-ratio)$/
+const GRID_LINE = /^grid-(?:area|row|column)(?:-start|-end)?$/
 const PERCENTS = new Set([0, 50, 100])
 const TIMES = new Set(['s', 'ms'])
 const OWN_MEASURES = new Set(['cap', 'em', 'lh', 'fr', 'turn'])
@@ -55,7 +55,7 @@ function judgeValue(value: string, property: string): string[] {
   const words = value.replace(NOT_A_VALUE, ' ')
   const colors = (words.match(COLOR) ?? []).map((color) => `the color ${color.replace('(', '()')}`)
   const curves = (words.match(CURVE) ?? []).map((curve) => `the curve ${curve.replace('(', '()')}`)
-  return [...colors, ...curves, ...judgeNumbers(words, ONE_AT_MOST.test(property))]
+  return [...colors, ...curves, ...judgeNumbers(words, !GRID_LINE.test(property))]
 }
 
 function judgeCondition(text: string, thresholds: ReadonlySet<number>): string[] {

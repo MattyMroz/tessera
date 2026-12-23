@@ -86,7 +86,7 @@
 
   :is([data-block='box'], [data-block='row'])[data-lines='many'] > [data-block='cell'] > [data-slot='input'] {
     block-size: auto;
-    min-block-size: calc(3 * 1lh);
+    min-block-size: calc(var(--ts-type-rows) * 1lh);
   }
 
   [data-block='cell'] > [data-part='cover'] {

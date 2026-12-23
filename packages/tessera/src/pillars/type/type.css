@@ -5,6 +5,8 @@
     --ts-type-cap: 0.727;
     --ts-type-ascent: 0.96875;
     --ts-type-descent: 0.2412;
+    --ts-type-initials: 0.375;
+    --ts-type-rows: 3;
     --ts-type-label-weight: 500;
     --ts-type-body-weight: 400;
     --ts-type-caption-weight: 400;
