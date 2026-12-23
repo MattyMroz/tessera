@@ -12,7 +12,15 @@ type Outlines = Readonly<Record<Stop['ring'], string>>
 
 const LIMITS = readLimits()
 const [RING, AWAY] = ['--ts-focus-ring', '--ts-focus-away'] as const
-const REMOVALS = [{ demo: 'tag/Preview', things: ['Remove Fantasy', 'Remove School', 'Remove Trains'] }] as const
+const REMOVALS = [
+  {
+    demo: 'tag/Preview',
+    steps: [
+      { gone: 'Remove Fantasy', next: 'Remove School' },
+      { gone: 'Remove Trains', next: 'Bring back' },
+    ],
+  },
+] as const
 
 for (const name of ELEMENT_NAMES) {
   for (const mode of MODES) {
@@ -30,15 +38,13 @@ for (const name of ELEMENT_NAMES) {
   })
 }
 
-for (const { demo, things } of REMOVALS) {
-  test(`${demo} hands the focus to the next thing, and at the end to the one before`, async ({ page }) => {
+for (const { demo, steps } of REMOVALS) {
+  test(`${demo} hands the focus to the next thing`, async ({ page }) => {
     await openStill(page, demo)
-    const [first, second, third] = things.map((thing) => page.getByRole('button', { name: thing }))
-    if (!first || !second || !third) throw new Error('There are not enough things to remove')
-    await first.press('Enter')
-    await expect(second).toBeFocused()
-    await third.press('Enter')
-    await expect(second).toBeFocused()
+    for (const { gone, next } of steps) {
+      await page.getByRole('button', { name: gone }).press('Enter')
+      await expect(page.getByRole('button', { name: next })).toBeFocused()
+    }
   })
 }
 
