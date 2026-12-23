@@ -3,6 +3,7 @@
 import { useId, useRef, type ReactNode } from 'react'
 import { joinIds, useField } from '../../behavior/field-scope'
 import { useFormReset } from '../../behavior/form-reset'
+import { findGroupSign } from '../../behavior/number-text'
 import { useOff } from '../../behavior/off-scope'
 import { focusGrip } from '../../behavior/slide/focus-grip'
 import { useSlide } from '../../behavior/slide/use-slide'
@@ -36,9 +37,11 @@ export function Slider(props: SliderProps) {
   const { isInvalid, describedBy } = useField()
   const hintId = useId()
   const held = useSlide(track, { values, range: limits, disabled: isOff, onSlide: slide, onSettle: settle })
-  const shared = { label, names, limits, values, words: values.map((value) => format?.(value) ?? String(value)), isOff }
+  const say = (value: number): string => format?.(value) ?? String(value)
+  const shared = { label, names, limits, values, words: values.map((value) => say(value)), isOff }
 
   const write = (next: readonly number[]): void => {
+    if (next.every((value, grip) => value === values[grip])) return
     slide(next)
     settle(next)
   }
@@ -50,7 +53,7 @@ export function Slider(props: SliderProps) {
       aside={aside}
       data-disabled={flag(isOff)}
       label={!bare && <Text kind="label">{label}</Text>}
-      value={!bare && <SliderWords {...shared} onWrite={write} onLeave={(grip) => track.current && focusGrip(track.current, grip)} />}
+      value={!bare && <SliderWords {...shared} groupSign={findGroupSign(say, limits)} onWrite={write} onLeave={(grip) => track.current && focusGrip(track.current, grip)} />}
       control={
         <>
           <SliderTrack {...shared} ref={track} held={held} dots={dots} isInvalid={isInvalid} describedBy={joinIds(isFilled(hint) && hintId, describedBy)} onWrite={write} />

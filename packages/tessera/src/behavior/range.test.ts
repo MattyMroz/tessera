@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { fromShare, holdInRange, moveBySteps, snapToStep, toShare, type Range } from './range'
+import { fromShare, holdInRange, listSteps, moveBySteps, snapToStep, toShare, type Range } from './range'
 
 const PERCENT: Range = { min: 0, max: 100, step: 1 }
 const TENTHS: Range = { min: 0, max: 1, step: 0.1 }
@@ -49,6 +49,21 @@ describe('snapToStep', () => {
 
   test.each([undefined, 0, -1, Number.NaN])('a step of %s leaves the value inside the range as it is', (step) => {
     expect(snapToStep(0.123, { min: 0, max: 1, step })).toBe(0.123)
+  })
+})
+
+describe('listSteps', () => {
+  test('has every place a value can land on', () => {
+    expect(listSteps({ min: 0, max: 1, step: 0.25 })).toEqual([0, 0.25, 0.5, 0.75, 1])
+    expect(listSteps({ min: 0, max: 10, step: 3 })).toEqual([0, 3, 6, 9])
+    expect(listSteps({ min: 0, max: 0.3, step: 0.1 })).toEqual([0, 0.1, 0.2, 0.3])
+  })
+
+  test.each([
+    ['without a step', { min: 0, max: 10, step: 0 }],
+    ['without an end', OPEN],
+  ])('is empty for a range %s', (_, range) => {
+    expect(listSteps(range)).toEqual([])
   })
 })
 

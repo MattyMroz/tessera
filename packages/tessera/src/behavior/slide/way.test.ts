@@ -47,6 +47,8 @@ test('the track gives way less and less and then stops', () => {
   expect(pullBeyond(900, 8)).toBe(8)
 })
 
+const PLAIN = { shiftKey: false, altKey: false, ctrlKey: false, metaKey: false }
+
 test.each([
   ['ArrowRight', false, false, 60],
   ['ArrowRight', true, false, 40],
@@ -56,6 +58,14 @@ test.each([
   ['Home', false, false, 0],
   ['End', false, false, 100],
   ['a', false, false, undefined],
-] as const)('%s (mirrored %s, fast %s) goes to %s', (key, isMirrored, isFast, value) => {
-  expect(valueByKey(key, isMirrored, isFast, 50, TENS)).toBe(value)
+] as const)('%s (mirrored %s, fast %s) goes to %s', (key, isMirrored, shiftKey, value) => {
+  expect(valueByKey({ ...PLAIN, key, shiftKey }, isMirrored, 50, TENS)).toBe(value)
+})
+
+test('End goes to the last whole step, like a hand', () => {
+  expect(valueByKey({ ...PLAIN, key: 'End' }, false, 0, { min: 0, max: 10, step: 3 })).toBe(9)
+})
+
+test.each(['altKey', 'ctrlKey', 'metaKey'])('a key held together with %s belongs to the browser', (held) => {
+  expect(valueByKey({ ...PLAIN, key: 'ArrowRight', [held]: true }, false, 50, TENS)).toBeUndefined()
 })

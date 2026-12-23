@@ -1,7 +1,7 @@
 'use client'
 
 import type { KeyboardEvent, Ref } from 'react'
-import { toShare } from '../../behavior/range'
+import { listSteps, toShare } from '../../behavior/range'
 import type { Held } from '../../behavior/slide/hold-grip'
 import { moveGrip, valueByKey } from '../../behavior/slide/way'
 import { Bar } from '../../blocks/bar/bar'
@@ -31,11 +31,12 @@ export function SliderTrack({ ref, label, names, limits, values, words, isOff, h
   const [low = 0, high = 0] = values.map((value, grip) => (held?.grip === grip ? held.share : toShare(value, limits)))
   const off = isOff ? true : undefined
   const states = { 'data-held': flag(held !== undefined), 'data-invalid': flag(isInvalid), 'aria-disabled': off }
-  const track = { ref, look: 'well', dots: dots ? listStops(limits) : undefined, ...states } as const
+  const stops = dots ? listSteps(limits).map((step) => toShare(step, limits)) : undefined
+  const track = { ref, look: 'well', dots: stops, ...states } as const
 
   const answerKey = (event: KeyboardEvent<HTMLElement>, grip: number): void => {
     const isMirrored = getComputedStyle(event.currentTarget).direction === 'rtl'
-    const next = isOff ? undefined : valueByKey(event.key, isMirrored, event.shiftKey, values[grip] ?? limits.min, limits)
+    const next = isOff ? undefined : valueByKey(event, isMirrored, values[grip] ?? limits.min, limits)
     if (next === undefined) return
     event.preventDefault()
     onWrite(moveGrip(values, grip, next))
@@ -65,13 +66,6 @@ export function SliderTrack({ ref, label, names, limits, values, words, isOff, h
       to={high}
       gripStart={<span {...ring('inside')} {...describe(0)} />}
       grip={<span {...ring('inside')} {...describe(1)} />}
-
     />
   )
-}
-
-
-function listStops({ min, max, step }: SliderLimits): readonly number[] {
-  const steps = Math.floor((max - min) / step)
-  return Array.from({ length: steps + 1 }, (_, index) => toShare(min + index * step, { min, max }))
 }

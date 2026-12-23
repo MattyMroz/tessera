@@ -41,6 +41,11 @@ export function fromShare(share: number, range: Range): number {
   return snapToStep(low + Math.min(1, Math.max(0, share)) * (high - low), range)
 }
 
+export function listSteps(range: Range): readonly number[] {
+  const grid = readGrid(range)
+  if (!grid || !Number.isFinite(grid.last)) return []
+  return Array.from({ length: grid.last + 1 }, (_, place) => takePlace(place, grid))
+}
 
 function readLimits({ min, max }: Range): Limits {
   const low = Number.isNaN(min) ? Number.NEGATIVE_INFINITY : min

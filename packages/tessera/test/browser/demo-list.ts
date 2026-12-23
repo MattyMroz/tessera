@@ -4,7 +4,7 @@ import { ELEMENT_NAMES, nameOfDemo } from './demo-names'
 import type { Demos } from './stage'
 
 const SOURCE = resolve(import.meta.dirname, '../../src')
-const SCENE_FILES = ['fields', 'forms', 'load', 'places', 'popups', 'bench/bench']
+const SCENE_FILES = ['fields', 'forms', 'load', 'places', 'popups', 'sliders', 'bench/bench']
 const SCENES = SCENE_FILES.map((name) => [name.replace(/.*\//, ''), resolve(import.meta.dirname, `${name}.tsx`)] as const)
 const DEMO_FILES = new Bun.Glob('{pillars,blocks,components}/*/*.demo.tsx')
 

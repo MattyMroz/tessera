@@ -1,5 +1,7 @@
 import { fromShare, moveBySteps, toShare, type Range } from '../range'
 
+export type Stroke = Pick<KeyboardEvent, 'key' | 'shiftKey' | 'altKey' | 'ctrlKey' | 'metaKey'>
+
 export type Way = { readonly start: number; readonly travel: number; readonly reach: number; readonly lines: readonly number[]; readonly isMirrored: boolean }
 
 const LONGEST_PULL = 15
@@ -41,14 +43,16 @@ export function pullBeyond(distance: number, limit: number): number {
   return limit * (1 - (1 - part) ** 2)
 }
 
-export function valueByKey(key: string, isMirrored: boolean, isFast: boolean, value: number, range: Range): number | undefined {
-  const step = isFast ? MANY_STEPS : 1
+export function valueByKey(stroke: Stroke, isMirrored: boolean, value: number, range: Range): number | undefined {
+  const { key, shiftKey, altKey, ctrlKey, metaKey } = stroke
+  if (altKey || ctrlKey || metaKey) return undefined
+  const step = shiftKey ? MANY_STEPS : 1
   if (key === 'ArrowUp' || key === (isMirrored ? 'ArrowLeft' : 'ArrowRight')) return moveBySteps(value, step, range)
   if (key === 'ArrowDown' || key === (isMirrored ? 'ArrowRight' : 'ArrowLeft')) return moveBySteps(value, -step, range)
   if (key === 'PageUp') return moveBySteps(value, MANY_STEPS, range)
   if (key === 'PageDown') return moveBySteps(value, -MANY_STEPS, range)
-  if (key === 'Home') return range.min
-  return key === 'End' ? range.max : undefined
+  if (key === 'Home') return fromShare(0, range)
+  return key === 'End' ? fromShare(1, range) : undefined
 }
 
 function signOf({ isMirrored }: Way): 1 | -1 {

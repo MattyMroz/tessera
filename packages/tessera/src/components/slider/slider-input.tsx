@@ -7,17 +7,17 @@ import { Text, TYPED } from '../../blocks/text/text'
 type SliderInputProps = {
   readonly label: string
   readonly start: string
-  readonly isGrouped: boolean
+  readonly groupSign: string | undefined
   readonly onSettle: (typed: number | undefined) => void
   readonly onLeave: () => void
 }
 
-export function SliderInput({ label, start, isGrouped, onSettle, onLeave }: SliderInputProps) {
+export function SliderInput({ label, start, groupSign, onSettle, onLeave }: SliderInputProps) {
   const [draft, setDraft] = useState(start)
   const isGivenUp = useRef(false)
 
   const selectNumber = ({ currentTarget }: FocusEvent<HTMLInputElement>): void => {
-    const found = findNumber(currentTarget.value, isGrouped)
+    const found = findNumber(currentTarget.value, groupSign)
     if (found) currentTarget.setSelectionRange(found.start, found.end)
   }
   const answerKey = (event: KeyboardEvent): void => {
@@ -41,7 +41,7 @@ export function SliderInput({ label, start, isGrouped, onSettle, onLeave }: Slid
           value={draft}
           onFocus={selectNumber}
           onChange={(event) => setDraft(event.currentTarget.value)}
-          onBlur={() => onSettle(isGivenUp.current ? undefined : findNumber(draft, isGrouped)?.value)}
+          onBlur={() => onSettle(isGivenUp.current ? undefined : findNumber(draft, groupSign)?.value)}
           onKeyDown={answerKey}
         />
       }

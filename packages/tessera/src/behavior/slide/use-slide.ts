@@ -24,7 +24,7 @@ export function useSlide(track: RefObject<HTMLElement | null>, { values, range, 
   const settle = useEffectEvent((next: readonly number[]) => onSettle(next))
 
   const start = useEffectEvent((press: PointerEvent, bar: HTMLElement, dragged: number | undefined) => {
-    const way = disabled ? undefined : readWay(bar)
+    const way = readWay(bar)
     if (!way) return undefined
     const isOnTrack = dragged === undefined
     const shares = values.map((value) => toShare(value, range))
@@ -37,7 +37,7 @@ export function useSlide(track: RefObject<HTMLElement | null>, { values, range, 
   useEffect(() => {
     const bar = track.current
     const field = bar?.closest<HTMLElement>(FIELD)
-    if (!bar || !field) return undefined
+    if (disabled || !bar || !field) return undefined
     const stopTrack = followDrags(bar, (press) => start(press, bar, undefined))
     const startWords = (press: PointerEvent) => {
       const dragged = findDragged(field, press.target)
@@ -50,7 +50,7 @@ export function useSlide(track: RefObject<HTMLElement | null>, { values, range, 
       stopWords()
       stopFocus()
     }
-  }, [track])
+  }, [track, disabled])
 
   return held
 }
