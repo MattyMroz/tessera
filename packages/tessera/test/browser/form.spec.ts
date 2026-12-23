@@ -51,7 +51,7 @@ async function judgeAll(page: Page, name: string, judge: Judge): Promise<string[
   const findings: Finding[] = []
   for (const demo of pagesOf(name).filter((one) => !opensList(one))) {
     const table = await openStillTable(page, demo, { change: 'names' })
-    for (const specimen of await listSpecimens(table, name)) {
+    for (const specimen of (await listSpecimens(table, name)).filter(({ canBeSent }) => canBeSent)) {
       const own = (await judge(table, specimen)).map(({ what, where }) => ({ what: `${specimen.name} ${what}`, where: `${where} at ${specimen.path}` }))
       findings.push(...own)
     }

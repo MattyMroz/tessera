@@ -4,7 +4,7 @@ import type { Standing } from './bench/stand'
 import type { Control } from './bench/values'
 import { settle } from './open'
 
-export type Specimen = { readonly path: string; readonly name: string; readonly canBeRequired: boolean }
+export type Specimen = { readonly path: string; readonly name: string; readonly canBeRequired: boolean; readonly canBeSent: boolean }
 
 type Hand = (table: Table, path: string, controls: readonly Control[]) => Promise<boolean>
 
@@ -27,7 +27,7 @@ const HANDS: Readonly<Record<string, Hand>> = {
 export async function listSpecimens({ bench }: Table, name: string): Promise<Specimen[]> {
   return bench.evaluate((one, element) => {
     const own = one.list().filter((seen) => seen.element === element && seen.isShown && seen.hasValue && one.controlsOf(seen.path).some(({ isOff }) => !isOff))
-    return [...new Map(own.map((seen) => [seen.kind, seen])).values()].map(({ path, name: part, canBeRequired }) => ({ path, name: part, canBeRequired }))
+    return [...new Map(own.map((seen) => [seen.kind, seen])).values()].map(({ path, name: part, canBeRequired, canBeSent }) => ({ path, name: part, canBeRequired, canBeSent }))
   }, name)
 }
 

@@ -38,6 +38,9 @@
     "packages/tessera": {
       "name": "@mattymroz/tessera",
       "version": "0.0.0",
+      "bin": {
+        "tessera-mcp": "./dist/mcp/serve.js",
+      },
       "dependencies": {
         "@base-ui/react": "^1.10.0",
         "@fontsource-variable/cascadia-code": "^5.3.1",

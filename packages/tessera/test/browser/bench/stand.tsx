@@ -18,8 +18,8 @@ const NOTHING: Readonly<Record<string, unknown>> = { checked: false, chosenItems
 
 export function Stand({ path, isLed, isEmpty, isRequired, hasWords, field }: Standing) {
   const instance = KEPT.get(path)
-  const names = instance && findValueProps(instance.part)
   const props: Given = instance?.element.props ?? {}
+  const names = instance && findValueProps(instance.part, props)
   const [value, setValue] = useState(names && !isEmpty ? (props[names.first] ?? props[names.led]) : undefined)
   if (!instance || !names) throw new Error(`${path} has no value`)
   const change = (next: unknown): void => {

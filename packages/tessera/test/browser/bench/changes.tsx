@@ -18,7 +18,7 @@ export function markOf(path: string): string {
 }
 
 function names({ element, part, path }: Instance, draw: Draw): ReactElement {
-  return draw(findValueProps(part) ? cloneElement(element, { name: path }) : element)
+  return draw(findValueProps(part, element.props) ? cloneElement(element, { name: path }) : element)
 }
 
 function pass({ element, path }: Instance, draw: Draw): ReactElement {

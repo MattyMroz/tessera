@@ -11,7 +11,7 @@ import { findPoints, isShown, type Point } from './places'
 import { note, takeProblems, watchProblems } from './problems'
 import { rewrite, type Draw, type Plan } from './rewrite'
 import { Stand, takeSaid, type Standing } from './stand'
-import { canBeRequired, findControls, findValueProps, listControls, type Control } from './values'
+import { canBeRequired, canBeSent, findControls, findValueProps, listControls, type Control } from './values'
 
 export type Seen = {
   readonly path: string
@@ -20,6 +20,7 @@ export type Seen = {
   readonly kind: string
   readonly holder: string | undefined
   readonly hasValue: boolean
+  readonly canBeSent: boolean
   readonly canBeRequired: boolean
   readonly isShown: boolean
   readonly marks: number
@@ -151,7 +152,8 @@ function describe(path: string): Seen {
     name: here?.part.name ?? '',
     kind: [here?.part.name, ...Object.keys(here?.element.props ?? {})].join(' '),
     holder: findHolder(path),
-    hasValue: here !== undefined && findValueProps(here.part) !== undefined,
+    hasValue: here !== undefined && findValueProps(here.part, here.element.props) !== undefined,
+    canBeSent: here !== undefined && canBeSent(path, here.part),
     canBeRequired: here !== undefined && canBeRequired(path, here.part),
     isShown: isShown(path),
     marks: mark ? 1 + others.length : 0,
