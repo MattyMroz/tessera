@@ -12,7 +12,7 @@ const SOURCE = resolve(import.meta.dirname, '../../src')
 const OWN_ACCENT = 'custom'
 
 const LATER = [
-  'text.language',
+
   ...['look=number', 'share', 'paint'].map((thing) => `mark.${thing}`),
   ...['spectrum', 'share'].map((thing) => `media.${thing}`),
   ...['bar', 'corner', 'joined', 'cut'].map((thing) => `surface.${thing}`),

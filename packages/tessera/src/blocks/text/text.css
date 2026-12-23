@@ -44,6 +44,34 @@
     font-family: var(--ts-type-code-family);
   }
 
+  [data-block='text'][data-language] {
+    direction: ltr;
+    unicode-bidi: isolate;
+    font-variant-ligatures: none;
+    white-space: pre;
+    tab-size: calc(1 * 2);
+  }
+
+  [data-block='text'] > [data-part='keyword'] {
+    color: var(--ts-color-keyword);
+  }
+
+  [data-block='text'] > [data-part='string'] {
+    color: var(--ts-color-string);
+  }
+
+  [data-block='text'] > [data-part='constant'] {
+    color: var(--ts-color-constant);
+  }
+
+  [data-block='text'] > [data-part='function'] {
+    color: var(--ts-color-function);
+  }
+
+  [data-block='text'] > [data-part='comment'] {
+    color: var(--ts-color-comment);
+  }
+
   [data-block='text']:is([data-kind='title'], [data-kind='lead']) {
     --_size: var(--ts-type-title-size);
     --_line: var(--ts-type-title-line);
