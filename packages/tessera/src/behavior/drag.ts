@@ -1,3 +1,5 @@
+import { swallowClick } from './swallow-click'
+
 export const DRAG_ENDS = ['released', 'lost'] as const
 
 export type DragEnd = (typeof DRAG_ENDS)[number]
@@ -50,7 +52,7 @@ function holdPointer(handle: HTMLElement, press: PointerEvent, start: DragStart,
     listening.abort()
     onEnd()
     if (handle.hasPointerCapture(press.pointerId)) handle.releasePointerCapture(press.pointerId)
-    if (drag && rules) swallowClickOfRelease(handle.ownerDocument, how)
+    if (drag && rules) swallowClick(handle.ownerDocument, how === 'released')
     drag?.end(how)
   }
   const begin = (): void => {
@@ -100,20 +102,4 @@ function followPointer(page: Document, { pointer, isDragging, finish }: Grip, mo
   for (const type of ['dragstart', 'contextmenu']) page.addEventListener(type, keepFromBrowser, everywhere)
   for (const type of ['keydown', 'keyup'] as const) page.addEventListener(type, pressKey, everywhere)
   page.defaultView?.addEventListener('blur', () => finish('lost'), { signal })
-}
-
-function swallowClickOfRelease(page: Document, how: DragEnd): void {
-  const listening = new AbortController()
-  const everywhere = { capture: true, signal: listening.signal }
-  const forget = (): void => listening.abort()
-  const forgetSoon = (): void => void setTimeout(forget)
-  const swallow = (event: MouseEvent): void => {
-    if (event.detail === 0) return
-    event.preventDefault()
-    event.stopPropagation()
-  }
-  page.addEventListener('click', swallow, everywhere)
-  page.addEventListener('pointerdown', forget, everywhere)
-  if (how === 'released') forgetSoon()
-  else page.addEventListener('pointerup', forgetSoon, everywhere)
 }
