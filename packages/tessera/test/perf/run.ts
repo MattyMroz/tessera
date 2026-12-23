@@ -8,7 +8,8 @@ import { startHarness } from '../browser/serve'
 import { findBreaches, type Breach, type Numbers } from './budgets'
 import type { Bench } from './lab'
 import { measureElement, measureScene, type Measured } from './measure'
-import { describeBreach, describeElement, describeRatio, describeTimes } from './sentences'
+import { measureBusy, readProcessor } from './processor'
+import { describeBreach, describeElement, describeLoad, describeRatio, describeTimes } from './sentences'
 import { listElements, measureStyles, readAllowed } from './sizes'
 
 type Results = Record<string, Measured>
@@ -66,12 +67,6 @@ function ask(...words: readonly string[]): string {
   return spawnSync('git', words, { cwd: import.meta.dirname, encoding: 'utf8' }).stdout.trim()
 }
 
-function readProcessor(): { readonly busy: number; readonly all: number } {
-  const times = cpus().map((core) => core.times)
-  const all = times.flatMap((one) => Object.values(one)).reduce((sum, time) => sum + time, 0)
-  return { busy: all - times.reduce((sum, { idle }) => sum + idle, 0), all }
-}
-
 function save(report: object): string {
   const folder = join(dirname(ask('rev-parse', '--path-format=absolute', '--git-common-dir')), 'tmp/build/perf')
   const file = join(folder, `${new Date().toISOString().slice(0, 19).replaceAll(':', '-')}-${positionals.join('-') || LOAD}.json`)
@@ -94,10 +89,9 @@ async function run(): Promise<number> {
     const results: Results = { [LIBRARY]: { numbers: { styles }, notes: [] }, ...measured }
     const breaches = await judge(results)
     for (const breach of breaches) say(describeBreach(breach))
-    const after = readProcessor()
-    const busy = Math.round((100 * (after.busy - before.busy)) / (after.all - before.all))
+    const busy = measureBusy(before, readProcessor())
     const setting = { date: new Date().toISOString(), commit: ask('rev-parse', '--short', 'HEAD'), chromium: browser.version(), processor: cpus()[0]?.model, busy }
-    say(`${breaches.length} over the budget, the processor was ${busy} % busy; numbers in ${save({ ...setting, results, breaches })}`)
+    say(`${breaches.length} over the budget, ${describeLoad(busy)}; numbers in ${save({ ...setting, results, breaches })}`)
     return breaches.length > 0 ? 1 : 0
   } finally {
     await browser.close()

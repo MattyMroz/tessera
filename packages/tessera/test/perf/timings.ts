@@ -1,6 +1,7 @@
 import { BUDGETS, SLOWER } from './budgets'
 import { withLab, type Bench, type Lab, type Scene } from './lab'
 import { atPace, measureChange, MODE, SIZE, type Axis } from './main-thread'
+import { waitForCalm } from './processor'
 import { findPoints } from './visit'
 
 type Timed = 'modeChange' | 'modeChangeSlow' | 'sizeChange' | 'sizeChangeSlow' | 'answerSlow'
@@ -8,6 +9,7 @@ type Timed = 'modeChange' | 'modeChangeSlow' | 'sizeChange' | 'sizeChangeSlow' |
 type Timing = { readonly name: Timed; readonly measure: (lab: Lab) => Promise<number> }
 
 const FRESH_PAGES = 3
+const NO_LONGER_NOISE = 2
 
 const TIMINGS: readonly Timing[] = [
   { name: 'modeChange', measure: (lab) => measureChange(lab, MODE) },
@@ -22,10 +24,11 @@ export async function measureTimings(bench: Bench, scene: Scene): Promise<Readon
   let left = TIMINGS
   for (let turn = 0; turn < FRESH_PAGES && left.length > 0; turn += 1) {
     const now = left
+    await waitForCalm()
     await withLab(bench, scene, async (lab) => {
       for (const { name, measure } of now) best[name] = Math.min(best[name], await measure(lab))
     })
-    left = now.filter(({ name }) => best[name] > BUDGETS[name].limit)
+    left = now.filter(({ name }) => best[name] > BUDGETS[name].limit && best[name] < BUDGETS[name].limit * NO_LONGER_NOISE)
   }
   return best
 }

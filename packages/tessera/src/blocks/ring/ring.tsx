@@ -1,4 +1,4 @@
-export const RING_PLACES = ['around', 'inside'] as const
+export const RING_PLACES = ['around', 'inside', 'edge'] as const
 
 type RingPlace = (typeof RING_PLACES)[number]
 

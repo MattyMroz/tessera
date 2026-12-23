@@ -1,0 +1,75 @@
+@layer tessera.blocks {
+  [data-block='field'] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--ts-fit-gap);
+    align-content: start;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  [data-block='field'] > :is([data-slot='label'], [data-slot='value']) {
+    --ts-place-last: 0;
+    grid-row: 1;
+    min-inline-size: 0;
+  }
+
+  [data-block='field'] > [data-slot='value'] {
+    grid-column: 2;
+  }
+
+  [data-block='field'] > [data-slot='control'] {
+    --ts-place-first: 0;
+    --ts-place-last: 0;
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+    min-inline-size: 0;
+  }
+
+  [data-block='field'] > [data-slot='control'] > :is([data-block='track'][data-look='well']:not([data-hug]), [data-block='group']) {
+    justify-self: stretch;
+  }
+
+  [data-block='field'] > :is([data-slot='hint'], [data-slot='error']) {
+    --ts-place-first: 0;
+    display: contents;
+  }
+
+  [data-block='field'] > :is([data-slot='hint'], [data-slot='error']) > [data-block='text'] {
+    grid-column: 1 / -1;
+  }
+
+  [data-block='field'] > [data-slot='error']:not(:empty) + [data-slot='hint'] {
+    display: none;
+  }
+
+  [data-block='field'][data-disabled] > :is([data-slot='label'], [data-slot='value'], [data-slot='hint']) > [data-block='text'] {
+    color: var(--ts-state-muted);
+  }
+
+  @container (min-width: 15em) {
+    [data-block='field'][data-aside] {
+      grid-template-columns: var(--ts-layout-tile) minmax(0, 1fr) auto;
+    }
+
+    [data-block='field'][data-aside] > :is([data-slot='label'], [data-slot='value']) {
+      --ts-place-first: 0;
+      margin-block: calc((var(--ts-size-cell) - var(--ts-type-label-line)) / 2);
+    }
+
+    [data-block='field'][data-aside] > [data-slot='value'] {
+      grid-column: 3;
+    }
+
+    [data-block='field'][data-aside] > [data-slot='control'] {
+      grid-area: 1 / 2;
+    }
+
+    [data-block='field'][data-aside] > :is([data-slot='hint'], [data-slot='error']) > [data-block='text'] {
+      grid-column: 2 / -1;
+    }
+  }
+}

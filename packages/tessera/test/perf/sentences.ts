@@ -1,5 +1,6 @@
 import { BUDGETS, SLOWER, type Breach, type Budget, type BudgetName, type Numbers } from './budgets'
 import type { Measured } from './measure'
+import { CALM } from './processor'
 
 const NAMES: Readonly<Record<BudgetName, string>> = {
   motionCauses: 'kinds of main-thread work in a motion',
@@ -20,17 +21,18 @@ const NAMES: Readonly<Record<BudgetName, string>> = {
   ownCode: 'its own code after gzip',
 }
 
-export function describeElement({ numbers, motions, notes }: Measured): string {
+export function describeElement({ numbers, motions, openingCommits, notes }: Measured): string {
   const calls = [
     { what: 'a hover', times: numbers.hoverCommits ?? 0 },
     { what: 'a press', times: numbers.pressCommits ?? 0 },
     { what: 'a change of theme', times: numbers.themeCommits ?? 0 },
   ].filter(({ times }) => times > 0)
   const renders = calls.map(({ what, times }) => `${what} renders ${repeat(times)}`).join(', ') || 'a hover, a press and a change of theme render nothing'
+  const opening = openingCommits ? `, an opening renders ${repeat(openingCommits)}` : ''
   const drag = numbers.handFrameSlow === undefined ? '' : `, and a drag takes ${write(numbers.handFrameSlow, 'ms')} in a frame at ×${SLOWER}`
   return [
     `${write(numbers.ownCode, 'kB')} of its own code, and ${renders}.`,
-    `A choice renders ${repeat(numbers.choiceCommits ?? 0)}, ${count(numbers.layers, 'layer')} at rest, ${describeMotion(numbers, motions ?? 0, notes)}${drag}.`,
+    `A choice renders ${repeat(numbers.choiceCommits ?? 0)}${opening}, ${count(numbers.layers, 'layer')} at rest, ${describeMotion(numbers, motions ?? 0, notes)}${drag}.`,
   ].join(' ')
 }
 
@@ -49,6 +51,11 @@ export function describeRatio(own: Numbers, other: Numbers, reference: string): 
 export function describeBreach({ subject, name, value, limit }: Breach): string {
   const { unit, rule }: Budget = BUDGETS[name]
   return `OVER ${rule} ${subject}: ${NAMES[name]} ${write(value, unit)}, limit ${write(limit, unit)}`
+}
+
+export function describeLoad(busy: number): string {
+  const load = `the processor was ${busy} % busy`
+  return busy < CALM ? load : `${load}, so the times are too high: measure them again on a calm machine`
 }
 
 function describeMotion({ motionCauses, motionFrame }: Numbers, motions: number, notes: readonly string[]): string {
