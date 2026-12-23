@@ -1,15 +1,12 @@
 'use client'
 
-import CircleAlert from 'lucide-react/icons/circle-alert'
-import CircleCheck from 'lucide-react/icons/circle-check'
-import Info from 'lucide-react/icons/info'
-import TriangleAlert from 'lucide-react/icons/triangle-alert'
 import type { ReactNode } from 'react'
 import { BARE, isFilled, type NativeProps } from '../../blocks/cell/native'
 import { Mark, type MARK_TONES } from '../../blocks/mark/mark'
 import { Message } from '../../blocks/message/message'
 import { Surface } from '../../blocks/surface/surface'
 import { Text } from '../../blocks/text/text'
+import { SIGNS } from './signs'
 
 type AlertOwn = {
   readonly tone?: (typeof MARK_TONES)[number] | undefined
@@ -21,8 +18,6 @@ type AlertOwn = {
 }
 
 export type AlertProps = NativeProps<'div', AlertOwn>
-
-const SIGNS = { danger: CircleAlert, success: CircleCheck, warning: TriangleAlert, info: Info } as const
 
 export function Alert({ tone, icon, title, description, actions, ...rest }: AlertProps) {
   const isDanger = tone === 'danger'

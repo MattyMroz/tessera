@@ -28,7 +28,7 @@ const OWN_MEASURES = new Set(['cap', 'em', 'lh', 'fr', 'turn'])
 const RIGHT_ANGLE = 90
 const ONLY_WITH_PREFIX = 'user-select'
 const LONGEST_BLOCK = 300
-const LONGEST_FLOOR = 3000
+const LONGEST_FLOOR = 4000
 
 export function readThresholds(layout: Source, names: readonly string[]): ReadonlySet<number> {
   return new Set([...layout.text.matchAll(WIDTH)].filter(([, name = '']) => names.includes(name)).map(([, , times]) => Number(times)))

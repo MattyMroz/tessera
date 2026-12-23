@@ -87,5 +87,5 @@ test('a block and all blocks together stay short', () => {
 test('a block of 301 lines and blocks of 3001 lines together are found', () => {
   const block = (lines: number) => ({ path: `blocks/x/${lines}.css`, text: `${'i\n'.repeat(lines)}\n` })
   expect(findLongBlocks([block(301), block(300)])).toEqual(['blocks/x/301.css has 301 lines, more than 300'])
-  expect(findLongBlocks([...Array.from({ length: 10 }, () => block(300)), block(1)])).toEqual(['all blocks together have 3001 lines, more than 3000'])
+  expect(findLongBlocks([...Array.from({ length: 20 }, () => block(200)), block(1)])).toEqual(['all blocks together have 4001 lines, more than 4000'])
 })

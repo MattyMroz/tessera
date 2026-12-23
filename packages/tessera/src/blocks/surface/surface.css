@@ -4,6 +4,7 @@
     --_shadow: var(--ts-depth-card-shadow);
     --_inset: var(--ts-fit-pad);
     --_corner: calc(var(--ts-shape-surface) * var(--ts-shape-curve));
+    --_bleed: 0px;
     position: relative;
     display: flex;
     flex-direction: column;
@@ -68,6 +69,84 @@
     container-type: normal;
   }
 
+  [data-block='surface'][data-press] {
+    background-color: transparent;
+    box-shadow: none;
+    cursor: var(--ts-state-cursor);
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (hover: hover) {
+    [data-block='surface'][data-press]:hover {
+      --_ground: var(--ts-state-2);
+    }
+  }
+
+  [data-block='surface'][data-press][data-pressing] {
+    --_ground: var(--ts-state-3);
+  }
+
+  [data-block='surface'][data-press][aria-checked='true'] {
+    --_ground: var(--ts-state-3-solid);
+  }
+
+  [data-block='surface'][data-press][aria-checked='true'] > [data-part='content'] :is([data-block='text'], [data-block='mark']) {
+    color: var(--ts-color-on-chosen);
+  }
+
+  [data-block='surface'][data-press][aria-disabled='true'] {
+    --_ground: var(--ts-state-1);
+    cursor: default;
+  }
+
+  [data-block='surface'][data-press][aria-disabled='true'] > [data-part='content'] :is([data-block='text'], [data-block='mark']) {
+    color: var(--ts-state-muted);
+  }
+
+  [data-block='surface'] > [data-slot='bar'] {
+    display: grid;
+    flex: none;
+    align-items: center;
+    min-block-size: var(--ts-size-bar);
+    padding-inline: var(--ts-fit-pad);
+    box-shadow: 0 var(--ts-size-pixel) 0 var(--ts-color-line);
+  }
+
+  [data-block='surface'] > [data-slot='corner'] {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: start end;
+    overflow: clip;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      opacity var(--ts-motion-out) var(--ts-motion-fade),
+      scale var(--ts-motion-move) var(--ts-motion-spring);
+  }
+
+  [data-block='surface'] > [data-slot='corner'] > [data-part='cut'] {
+    display: grid;
+    border-radius: var(--ts-size-cell);
+    border-start-end-radius: 0;
+    background-color: var(--ts-own-ground);
+    box-shadow: 0 0 0 var(--ts-fit-seam) var(--ts-own-ground);
+    scale: 0;
+    transition: scale 0s linear var(--ts-motion-out);
+  }
+
+  [data-block='surface'][data-cut] > [data-slot='corner'] {
+    opacity: 1;
+    transition-duration: 0s, var(--ts-motion-move);
+  }
+
+  [data-block='surface'][data-cut] > [data-slot='corner'] > [data-part='cut'] {
+    scale: none;
+    transition: scale var(--ts-motion-move) var(--ts-motion-spring);
+  }
+
   [data-block='surface'] > [data-slot='media'] {
     flex: none;
     overflow: clip;
@@ -89,6 +168,45 @@
     font-weight: calc(var(--ts-type-body-weight) + var(--ts-type-grade));
     line-height: var(--ts-type-body-line);
     letter-spacing: var(--ts-type-body-spacing);
+  }
+
+  [data-block='surface'] > [data-part='frame'],
+  [data-block='surface'] > [data-part='frame'] > [data-part='fill'] {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+  }
+
+  [data-block='surface'] > [data-part='frame'] > [data-part='fill'] {
+    background-color: var(--_ground);
+    box-shadow: var(--_shadow);
+    transition: background-color var(--ts-motion-out) var(--ts-motion-fade);
+  }
+
+  [data-block='surface']:is(:hover, [data-pressing]) > [data-part='frame'] > [data-part='fill'] {
+    transition-duration: 0s;
+  }
+
+  [data-block='surface'][data-press] > * {
+    scale: var(--ts-state-press-rest);
+  }
+
+  [data-block='surface'][data-press] > :is([data-part='frame'], [data-part='content']) {
+    transition: scale var(--ts-motion-move) var(--ts-motion-spring);
+  }
+
+  [data-block='surface'][data-press][data-pressing] > * {
+    scale: var(--ts-state-press-scale);
+    transition-duration: var(--ts-motion-press);
+  }
+
+  [data-block='surface'][data-inset='inset'] > [data-part='content'] > [data-block='group'] > [data-block='group'] [data-block='box'][data-look='ghost']:first-child {
+    margin-inline-start: 0;
+  }
+
+  [data-block='surface'][data-inset='inset'] > [data-part='content'] > [data-block='group'] > [data-block='group'] [data-block='box'][data-look='ghost']:last-child {
+    margin-inline-end: 0;
   }
 
   [data-block='surface'] > [data-part='content'] > [data-block='group'] {
