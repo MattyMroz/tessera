@@ -200,6 +200,14 @@
     transition-duration: var(--ts-motion-press);
   }
 
+  [data-block='surface'][data-inset='inset'] > [data-part='content'] > [data-block='group'] > [data-block='group'] [data-block='box'][data-look='ghost']:first-child {
+    margin-inline-start: 0;
+  }
+
+  [data-block='surface'][data-inset='inset'] > [data-part='content'] > [data-block='group'] > [data-block='group'] [data-block='box'][data-look='ghost']:last-child {
+    margin-inline-end: 0;
+  }
+
   [data-block='surface'] > [data-part='content'] > [data-block='group'] {
     --ts-place-first: 1;
     --ts-place-last: 1;
