@@ -19,10 +19,13 @@ type SurfaceOwn = Pick<HTMLAttributes<HTMLElement>, 'dir'> & {
   readonly inset?: (typeof SURFACE_INSETS)[number] | undefined
   readonly width?: (typeof SURFACE_WIDTHS)[number] | undefined
   readonly edge?: (typeof SURFACE_EDGES)[number] | undefined
+  readonly cut?: boolean | undefined
   readonly size?: (typeof SIZES)[number] | undefined
   readonly mode?: Mode | undefined
   readonly accent?: Accent | undefined
   readonly media?: ReactNode
+  readonly bar?: ReactNode
+  readonly corner?: ReactNode
   readonly children?: ReactNode
 }
 
@@ -31,9 +34,10 @@ export type SurfaceProps<Tag extends ElementType = 'div'> = PolymorphicProps<Tag
 const GROUNDS = { flat: 'fill', canvas: 'canvas', card: 'card', popup: 'popup', window: 'window' } as const
 
 export function Surface<Tag extends ElementType = 'div'>(props: SurfaceProps<Tag>) {
-  const { as, level, tone, inset, width, edge, size, mode, accent, dir, media, children, ...rest } = props
+  const { as, level, tone, inset, width, edge, cut, size, mode, accent, dir, media, bar, corner, children, ...rest } = props
   const Root: ElementType = as ?? 'div'
   const { name, own } = writeAccent(accent)
+  const ground = GROUNDS[level]
   const isPressed = Reflect.get(rest, 'data-press') !== undefined
   return (
     <Root
@@ -46,6 +50,7 @@ export function Surface<Tag extends ElementType = 'div'>(props: SurfaceProps<Tag
       data-inset={inset ?? 'pad'}
       data-width={flag(width !== undefined)}
       data-edge={edge}
+      data-cut={flag(cut)}
       data-size={size}
       data-mode={mode}
       data-accent={name}
@@ -55,14 +60,26 @@ export function Surface<Tag extends ElementType = 'div'>(props: SurfaceProps<Tag
           <span data-part="fill" />
         </span>
       )}
-      {isFilled(media) && <div data-slot="media">{media}</div>}
-      <div data-part="content" data-place="free" data-ground={GROUNDS[level]}>
-        <PlaceScope mode={mode} accent={accent} size={size} dir={dir}>
+      <PlaceScope mode={mode} accent={accent} size={size} dir={dir}>
+        {isFilled(bar) && (
+          <div data-slot="bar" data-place="free" data-ground={ground}>
+            <Group axis="column">
+              <Group spread>{bar}</Group>
+            </Group>
+          </div>
+        )}
+        {isFilled(media) && <div data-slot="media">{media}</div>}
+        <div data-part="content" data-place="free" data-ground={ground}>
           <Group axis="column" gap="pad">
             {wrapWords(children)}
           </Group>
-        </PlaceScope>
-      </div>
+        </div>
+      </PlaceScope>
+      {isFilled(corner) && (
+        <div data-slot="corner">
+          <div data-part="cut">{corner}</div>
+        </div>
+      )}
     </Root>
   )
 }

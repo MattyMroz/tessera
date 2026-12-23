@@ -1,7 +1,7 @@
 @layer tessera.blocks {
   [data-block='media'] {
     --_corner: calc(var(--ts-shape-picture) * var(--ts-shape-curve));
-    --_hole: transparent;
+    --_lack: 0px;
     position: relative;
     display: inline-grid;
     flex: none;
@@ -10,13 +10,23 @@
     vertical-align: middle;
   }
 
-  [data-block='media'][data-ratio] {
+  [data-block='media']:is([data-ratio], [data-paints]) {
+    --_lack: calc(round(up, 100% / var(--ts-axis-ratio), var(--ts-size-pixel)) - 100% / var(--ts-axis-ratio));
     display: grid;
+    box-sizing: content-box;
     inline-size: 100%;
     aspect-ratio: var(--ts-axis-ratio);
+    padding-block-end: var(--_lack);
   }
 
   [data-block='media'][data-shape='none'] {
+    --_corner: 0px;
+    flex: 0 1 auto;
+    min-inline-size: 0;
+  }
+
+  :where([data-block='surface'] > [data-slot='media']) > [data-block='media'],
+  :where([data-block='media'] > [data-part='window'] > *) > [data-block='media'] {
     --_corner: 0px;
   }
 
@@ -35,18 +45,30 @@
     grid-template: minmax(0, 1fr) / minmax(0, 1fr);
     min-inline-size: 0;
     min-block-size: 0;
+    margin-block-end: calc(var(--_lack) * -1);
     border-radius: var(--_corner);
     corner-shape: var(--ts-shape-form);
     overflow: clip;
     background-color: var(--ts-state-2);
     box-shadow: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-thin-edge);
+    transition: background-color var(--ts-motion-move) var(--ts-motion-fade);
   }
 
-  [data-block='media'][data-shape='circle'] > [data-part='window'] {
+  [data-block='media'][data-shape='circle'] > :is([data-part='window'], [data-part='shapes']) {
     corner-shape: round;
   }
 
-  [data-block='media'] > [data-part='window'] > :is([data-slot='photo'], [data-slot='fallback']) {
+  [data-block='media']:is([data-shape='none'], [data-share]) > [data-part='window'] {
+    background: none;
+  }
+
+  [data-block='media'][data-shape='none'] > [data-part='window'] {
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  [data-block='media'] > [data-part='window'] > * {
+    position: relative;
     display: grid;
     grid-area: 1 / 1;
     place-items: center;
@@ -54,11 +76,13 @@
     min-block-size: 0;
   }
 
-  [data-block='media'] > [data-part='window'] > [data-slot='photo'] {
-    position: relative;
+  [data-block='media'] > [data-part='window'] > [data-slot='drawing'] {
+    grid-template-columns: minmax(0, 1fr);
+    place-items: stretch;
   }
 
-  [data-block='media'] > [data-part='window'] > [data-slot='photo'] > * {
+
+  [data-block='media'] > [data-part='window'] > [data-slot='photo'] > :not([data-block]) {
     display: block;
     inline-size: 100%;
     block-size: 100%;
@@ -67,16 +91,115 @@
     transition: opacity var(--ts-motion-move) var(--ts-motion-fade);
   }
 
-  [data-block='media'] > [data-part='window'] > [data-slot='photo'] > :is([data-loading], [data-error], [data-starting-style]) {
+  [data-block='media'] > [data-part='window'] > [data-slot='photo'] > :is([data-loading], [data-error], [data-starting-style]):not([data-block]) {
     opacity: var(--ts-motion-rest);
-  }
-
-  [data-block='media'] > [data-part='window'] > [data-slot='photo'] > :is([data-loading], [data-error]) {
     transition: none;
   }
 
-  [data-block='media'][data-fit='contain'] > [data-part='window'] > [data-slot='photo'] > * {
+  [data-block='media'][data-fit='contain'] > [data-part='window'] > [data-slot='photo'] > :not([data-block]) {
     object-fit: contain;
+  }
+
+  [data-block='media'][data-share] {
+    --_at: round((var(--ts-axis-share) - 1) * 100%, var(--ts-size-pixel));
+    --_shy: calc(var(--ts-size-cell) / 2 + var(--ts-fit-near));
+    cursor: ew-resize;
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+
+  [data-block='media'] > [data-slot='grip'] > [data-part='path'],
+  [data-block='media'][data-share] > [data-part='window'] > :is([data-slot='photo'], [data-part='line']),
+  [data-block='media'][data-share] > [data-part='window'] > [data-slot='photo'] > [data-block='media'] {
+    translate: calc(var(--_at) * var(--ts-layout-way)) 0;
+    transition: translate var(--ts-motion-move) var(--ts-motion-spring);
+  }
+
+  [data-block='media'][data-share] > [data-part='window'] > [data-slot='photo'] {
+    background-color: var(--ts-place-ground);
+    overflow: clip;
+  }
+
+  [data-block='media'][data-share] > [data-part='window'] > [data-slot='photo'] > [data-block='media'] {
+    translate: calc(var(--_at) * var(--ts-layout-way) * -1) 0;
+  }
+
+  [data-block='media'][data-share] > [data-part='window'] > [data-part='line'] {
+    --_seen: round(up, min(var(--ts-axis-share), 1 - var(--ts-axis-share)), 1);
+    opacity: var(--_seen);
+    transition: translate var(--ts-motion-move) var(--ts-motion-spring), opacity 0s linear calc((1 - var(--_seen)) * var(--ts-motion-move));
+  }
+
+  [data-block='media'] > [data-part='window'] > [data-part='line']::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: calc(var(--ts-fit-seam) / -2);
+    inline-size: var(--ts-fit-seam);
+    background-color: var(--ts-color-knob);
+    box-shadow: var(--ts-depth-raised-shadow);
+  }
+
+  [data-block='media'] > [data-slot='grip'] {
+    position: absolute;
+    inset: calc(var(--ts-fit-near) * -1);
+    display: grid;
+    padding: var(--ts-fit-near);
+    overflow: clip;
+    pointer-events: none;
+  }
+
+  [data-block='media'] > [data-slot='grip'] > [data-part='path'] {
+    display: grid;
+    place-items: start end;
+    translate: calc(round(clamp(var(--_shy) - 100%, var(--_at), var(--_shy) * -1), var(--ts-size-pixel)) * var(--ts-layout-way))
+      round(50% - var(--ts-size-cell) / 2, var(--ts-size-pixel));
+  }
+
+  [data-block='media'] > [data-slot='grip'] > [data-part='path'] > * {
+    margin-inline-end: calc(var(--ts-size-cell) / -2);
+    pointer-events: auto;
+    cursor: inherit;
+  }
+
+  [data-block='media'][data-paints] {
+    --_half: calc(var(--ts-size-inner) / 2);
+    cursor: default;
+    direction: ltr;
+    touch-action: none;
+  }
+
+  [data-block='media'][data-paints]:not([data-ratio]) {
+    --_corner: var(--ts-size-inner);
+    block-size: var(--ts-size-inner);
+    touch-action: pan-y;
+  }
+
+  [data-block='media'][data-paints] > [data-part='window'] {
+    background-image: linear-gradient(to bottom, var(--ts-axis-shades, transparent, transparent)), linear-gradient(to right, var(--ts-axis-paints));
+    box-shadow: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-thin-edge), inset 0 0 0 var(--ts-size-pixel) var(--ts-state-3);
+  }
+
+  [data-block='media'][data-paints] > [data-slot='grip'] > [data-part='path'] {
+    place-items: start;
+    translate: round(var(--ts-axis-share) * (100% - var(--ts-size-inner)), var(--ts-size-pixel))
+      round(var(--ts-axis-down, 0) * (100% - var(--ts-size-inner)), var(--ts-size-pixel));
+  }
+
+  [data-block='media'][data-paints] > [data-slot='grip'] > [data-part='path'] > * {
+    box-sizing: border-box;
+    inline-size: var(--ts-size-thumb);
+    block-size: var(--ts-size-thumb);
+    margin: var(--ts-size-thumb-edge);
+    border: var(--ts-fit-seam) solid var(--ts-color-knob);
+    border-radius: 50%;
+    box-shadow: var(--ts-depth-raised-shadow);
+  }
+
+  [data-block='media'] > [data-slot='grip'] > [data-part='path'] > :focus-visible {
+    outline-color: var(--ts-color-ink);
+    box-shadow: 0 0 0 calc(var(--ts-focus-away) + var(--ts-focus-ring) + var(--ts-size-pixel)) var(--ts-depth-raised);
   }
 
   [data-block='media'] > [data-part='window'] > [data-slot='fallback'] {
@@ -86,6 +209,57 @@
     font-weight: calc(var(--ts-type-label-weight) + var(--ts-type-grade));
     line-height: var(--ts-own-size);
     user-select: none;
+  }
+
+  [data-block='media'][data-waiting]:not([data-shape='none']) > [data-part='window'],
+  [data-block='media'][data-shape='none'] > [data-part='shapes'] {
+    background-color: var(--ts-state-3);
+  }
+
+  [data-block='media'][data-waiting] [data-slot='drawing'] * {
+    visibility: hidden;
+  }
+
+  [data-block='media'][data-waiting] [data-slot='drawing'] :is([data-block='surface'], [data-block='split']) {
+    visibility: visible;
+  }
+
+  [data-block='media'] > [data-part='shapes'] {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--_corner);
+    corner-shape: var(--ts-shape-form);
+    overflow: clip;
+    pointer-events: none;
+    transition: opacity var(--ts-motion-move) var(--ts-motion-fade);
+  }
+
+  [data-block='media'][data-starting-style] > [data-part='shapes'] {
+    opacity: var(--ts-motion-rest);
+  }
+
+  [data-block='media'] > [data-part='shapes'] > [data-part='tile'] {
+    --ts-own-ground: var(--ts-state-3-solid);
+    --_far: var(--ts-layout-page);
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: var(--ts-layout-narrow);
+    background-image:
+      linear-gradient(to right, transparent, color-mix(in srgb, var(--ts-depth-tile) 50%, transparent), transparent),
+      linear-gradient(to right, transparent, var(--ts-color-fill-edge), transparent);
+    translate: calc(var(--ts-layout-way) * -100%) 0;
+    animation: tessera-light min(var(--ts-motion-busy-turn), var(--ts-motion-linger) * 2) linear infinite;
+  }
+
+  [data-block='media'] > [data-part='shapes'] > [data-part='outline'] {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    fill: none;
+    stroke: var(--ts-color-thin-edge);
+    stroke-width: calc(var(--ts-size-pixel) * 2);
   }
 
   [data-block='media'] > [data-slot='over'] {
@@ -99,8 +273,7 @@
     --_reach: calc(var(--ts-size-dot) / 2 + var(--ts-fit-seam));
     mask-image: radial-gradient(
       circle at calc(50% + var(--ts-layout-way) * (50% - var(--ts-size-dot) / 2)) calc(100% - var(--ts-size-dot) / 2),
-      transparent var(--_reach),
-      currentcolor calc(var(--_reach) + var(--ts-size-pixel) / 2)
+      transparent var(--_reach), currentcolor calc(var(--_reach) + var(--ts-size-pixel) / 2)
     );
   }
 
@@ -110,8 +283,13 @@
     margin-inline-end: calc(var(--ts-fit-near) * -1);
     mask-image: radial-gradient(
       circle at calc(50% + var(--ts-layout-way) * (var(--_next) - 50%)) 50%,
-      transparent var(--_reach),
-      currentcolor calc(var(--_reach) + var(--ts-size-pixel) / 2)
+      transparent var(--_reach), currentcolor calc(var(--_reach) + var(--ts-size-pixel) / 2)
     );
+  }
+
+  @keyframes tessera-light {
+    to {
+      translate: calc(var(--ts-layout-way) * var(--_far)) 0;
+    }
   }
 }

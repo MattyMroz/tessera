@@ -14,6 +14,7 @@ export const doc: ElementDoc = {
       motion: 'Turns every movement on or off. A system that asks for less motion wins.',
       platform: 'An app keeps the arrow over its controls, a site shows the hand.',
       link: 'The component that moves between the pages of the app, for example the Link of Next, given through a file that begins with use client. It takes href and passes the rest on to its tag. Without it every address loads its page anew.',
+      toastLabel: 'The name of the place where toasts stand, for screen readers.',
       children: 'The whole app.',
     },
   },

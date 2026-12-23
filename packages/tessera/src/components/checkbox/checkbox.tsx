@@ -1,13 +1,12 @@
 'use client'
 
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
-import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-group'
-import type { ReactNode } from 'react'
-import { OffScope, useOff } from '../../behavior/off-scope'
+import { useOff } from '../../behavior/off-scope'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Group } from '../../blocks/group/group'
 import { LabelledMark, PRESSED_MARK, type MarkWords } from '../../blocks/mark/labelled-mark'
 import { Mark } from '../../blocks/mark/mark'
+import { ManyGroup, type ManyChoices } from './choice-group'
 
 type CheckboxOwn = MarkWords & {
   readonly checked?: boolean | undefined
@@ -22,16 +21,7 @@ type CheckboxOwn = MarkWords & {
 
 export type CheckboxProps = NativeProps<'span', CheckboxOwn>
 
-type CheckboxGroupOwn = {
-  readonly label?: string | undefined
-  readonly chosenItems?: readonly string[] | undefined
-  readonly defaultChosenItems?: readonly string[] | undefined
-  readonly onChosenItemsChange?: ((items: readonly string[]) => void) | undefined
-  readonly disabled?: boolean | undefined
-  readonly children: ReactNode
-}
-
-export type CheckboxGroupProps = NativeProps<'div', CheckboxGroupOwn>
+export type CheckboxGroupProps = NativeProps<'div', ManyChoices>
 
 export function Checkbox({ label, children, description, mixed, onCheckedChange, disabled, ...rest }: CheckboxProps) {
   const isOff = useOff(disabled)
@@ -56,19 +46,6 @@ export function Checkbox({ label, children, description, mixed, onCheckedChange,
   )
 }
 
-export function CheckboxGroup({ label, chosenItems, defaultChosenItems, onChosenItemsChange, disabled, children, ...rest }: CheckboxGroupProps) {
-  return (
-    <BaseCheckboxGroup
-      {...rest}
-      {...BARE}
-      aria-label={label}
-      value={chosenItems && [...chosenItems]}
-      defaultValue={defaultChosenItems && [...defaultChosenItems]}
-      onValueChange={(items) => onChosenItemsChange?.(items)}
-      disabled={disabled}
-      render={<Group axis="column" gap="seam" />}
-    >
-      <OffScope disabled={disabled}>{children}</OffScope>
-    </BaseCheckboxGroup>
-  )
+export function CheckboxGroup(props: CheckboxGroupProps) {
+  return <ManyGroup {...props} layout={<Group axis="column" gap="seam" />} />
 }
