@@ -152,6 +152,7 @@
   }
 
   [data-block='pill'][data-look='folder'] ~ * {
+    --_quiet-chosen: var(--ts-color-quiet);
     --ts-place-chosen: transparent;
     --ts-place-chosen-edge: none;
     --ts-place-chosen-ink: var(--ts-color-ink);

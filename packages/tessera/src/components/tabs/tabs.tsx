@@ -36,14 +36,14 @@ export function Tabs({ label, tabs, variant, value, defaultValue, onValueChange,
   const closing = onClose ? { onClose, closeLabel } : {}
   return (
     <BaseTabs.Root {...rest} {...BARE} value={chosen ?? null} onValueChange={choose} render={look === 'folder' ? <div {...JOINED} /> : <Group axis="column" />}>
-      <TabStrip {...closing} ref={strip} label={label} tabs={tabs} chosen={chosen} variant={look} unsavedLabel={unsavedLabel} />
+      <TabStrip {...closing} ref={strip} label={label} tabs={tabs} chosen={chosen} choose={choose} variant={look} unsavedLabel={unsavedLabel} />
       {open && (look === 'folder' || isFilled(open.content)) && <Sheet key={open.id} tab={open} variant={look} />}
     </BaseTabs.Root>
   )
 }
 
 function Sheet({ tab, variant }: SheetProps) {
-  const sheet = variant === 'folder' ? <Surface {...ring('around')} level="card" joined="top" /> : <Group {...ring('around')} axis="column" gap="pad" />
+  const sheet = variant === 'folder' ? <Surface {...ring('inside')} level="card" joined="top" /> : <Group {...ring('around')} axis="column" gap="pad" />
   return (
     <BaseTabs.Panel value={tab.id} render={sheet}>
       {variant === 'folder' ? tab.content : wrapWords(tab.content)}

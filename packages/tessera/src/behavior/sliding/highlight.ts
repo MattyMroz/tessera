@@ -36,12 +36,14 @@ export function followHighlight(pill: HTMLElement, { follows, marksCovered, draw
     else trip.stop()
   }
 
-  const sizes = new ResizeObserver(() => {
+  const showMarked = (): void => {
     const thing = placeOf(look)
     if (thing) onMark?.(thing, host)
-  })
+  }
+  const sizes = new ResizeObserver(showMarked)
   const changes = new MutationObserver(update)
   if (onMark) sizes.observe(host)
+  if (onMark) void page.fonts.ready.then(showMarked)
   changes.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: [...STATES[follows]] })
   return () => {
     sizes.disconnect()

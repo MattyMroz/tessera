@@ -26,11 +26,11 @@ const NOTES: readonly Tab[] = [
   { id: 'names', title: 'Names', icon: <Users />, content: 'Ada runs the shop, Grace mends the boats, and Margaret writes the letters that nobody sends.' },
 ]
 
-const CHAPTERS: readonly Tab[] = Array.from({ length: 12 }, (_, index) => ({
+const CHAPTERS: readonly Tab[] = Array.from({ length: 8 }, (_, index) => ({
   id: `chapter-${index + 1}`,
   title: `Chapter ${index + 1}`,
   icon: <BookOpen />,
-  unsaved: index === 7,
+  unsaved: index === 5,
   disabled: index === 2,
   content: `Chapter ${index + 1} has ${18 + index} pages.`,
 }))
@@ -141,7 +141,7 @@ export function OnTrack() {
 }
 
 export function Many() {
-  return <OpenTabs label="Open chapters" first="chapter-8" start={CHAPTERS} />
+  return <OpenTabs label="Open chapters" first="chapter-6" start={CHAPTERS} />
 }
 
 export function Extremes() {

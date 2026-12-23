@@ -69,7 +69,8 @@
     position: relative;
   }
 
-  [data-block='surface'][data-joined='top']:focus-visible {
+  [data-block='surface'][data-joined='top'][data-level='card']:focus-visible {
+    outline: var(--ts-focus-ring) solid var(--ts-focus-ring-color);
     outline-offset: calc(var(--ts-focus-ring) * -1);
   }
 
@@ -92,6 +93,7 @@
     position: absolute;
     top: calc(anchor(var(--_near) bottom, calc(100% * -2)) + var(--ts-fit-inset));
     inline-size: calc(var(--_sheet) + var(--_lap));
+    max-block-size: var(--_room);
     aspect-ratio: 1;
     overflow: clip;
     position-anchor: --tessera-chosen;
