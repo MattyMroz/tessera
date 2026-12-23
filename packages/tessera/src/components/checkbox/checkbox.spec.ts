@@ -17,6 +17,14 @@ test('checkbox is named by its words and described by its sentence', async ({ pa
   await expect(share).toHaveAccessibleDescription('You can take it back at any time.')
 })
 
+test('checkbox with a description is as high at the end of a card as in the middle of a page', async ({ page }) => {
+  const readHeights = () => page.locator("[data-block='box'][data-lines='many']").evaluateAll((lines) => lines.map((line) => line.getBoundingClientRect().height))
+  await open(page, 'checkbox/Described', { in: 'column' })
+  const alone = await readHeights()
+  await open(page, 'checkbox/Described', { in: 'card' })
+  expect(await readHeights()).toEqual(alone)
+})
+
 test('checkbox that stands for others is mixed, then turns all of them on and off', async ({ page }) => {
   await open(page, 'checkbox/AllOfThem')
   const all = page.getByRole('checkbox', { name: 'Everything' })
