@@ -1,0 +1,128 @@
+@layer tessera.blocks {
+  [data-block='media'] {
+    --_corner: calc(var(--ts-shape-picture) * var(--ts-shape-curve));
+    --_hole: transparent;
+    position: relative;
+    display: inline-grid;
+    flex: none;
+    box-sizing: border-box;
+    max-inline-size: 100%;
+    vertical-align: middle;
+  }
+
+  [data-block='media'][data-ratio] {
+    display: grid;
+    inline-size: 100%;
+    aspect-ratio: var(--ts-axis-ratio);
+  }
+
+  [data-block='media'][data-shape='none'] {
+    --_corner: 0px;
+  }
+
+  [data-block='media'][data-shape='circle'] {
+    --_corner: 50%;
+    inline-size: var(--ts-own-size);
+    block-size: var(--ts-own-size);
+  }
+
+  [data-block='media'][data-size] {
+    --ts-own-size: var(--ts-size-cell);
+  }
+
+  [data-block='media'] > [data-part='window'] {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    min-inline-size: 0;
+    min-block-size: 0;
+    border-radius: var(--_corner);
+    corner-shape: var(--ts-shape-form);
+    overflow: clip;
+    background-color: var(--ts-state-2);
+  }
+
+  [data-block='media'][data-shape='circle'] > [data-part='window'] {
+    corner-shape: round;
+  }
+
+  [data-block='media'] > [data-part='window'] > :is([data-slot='photo'], [data-slot='fallback']) {
+    display: grid;
+    grid-area: 1 / 1;
+    place-items: center;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  [data-block='media'] > [data-part='window'] > [data-slot='photo'] {
+    position: relative;
+  }
+
+  [data-block='media'] > [data-part='window'] > [data-slot='photo'] > * {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    min-block-size: 0;
+    object-fit: cover;
+    transition: opacity var(--ts-motion-move) var(--ts-motion-fade);
+  }
+
+  [data-block='media'] > [data-part='window'] > [data-slot='photo'] > :is([data-loading], [data-error], [data-starting-style]) {
+    opacity: var(--ts-motion-rest);
+  }
+
+  [data-block='media'] > [data-part='window'] > [data-slot='photo'] > :is([data-loading], [data-error]) {
+    transition: none;
+  }
+
+  [data-block='media'][data-fit='contain'] > [data-part='window'] > [data-slot='photo'] > * {
+    object-fit: contain;
+  }
+
+  [data-block='media'] > [data-part='window'] > [data-slot='fallback'] {
+    color: var(--ts-color-ink);
+    font-family: var(--ts-type-family);
+    font-size: calc(var(--ts-own-size) * var(--ts-type-initials));
+    font-weight: calc(var(--ts-type-label-weight) + var(--ts-type-grade));
+    line-height: var(--ts-own-size);
+    user-select: none;
+  }
+
+  [data-block='media'] > [data-slot='over'] {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-end: 0;
+    display: grid;
+  }
+
+  [data-block='media'][data-cut] > [data-part='window'] {
+    --_reach: calc(var(--ts-size-dot) / 2 + var(--ts-fit-seam));
+    mask-image: radial-gradient(
+      circle at calc(100% - var(--ts-size-dot) / 2) calc(100% - var(--ts-size-dot) / 2),
+      transparent var(--_reach),
+      currentcolor calc(var(--_reach) + var(--ts-size-pixel) / 2)
+    );
+  }
+
+  [dir='rtl'] [data-block='media'][data-cut] > [data-part='window'] {
+    mask-image: radial-gradient(
+      circle at calc(var(--ts-size-dot) / 2) calc(100% - var(--ts-size-dot) / 2),
+      transparent var(--_reach),
+      currentcolor calc(var(--_reach) + var(--ts-size-pixel) / 2)
+    );
+  }
+
+  [data-block='media'][data-pile]:not(:last-child) {
+    --_reach: calc(var(--ts-own-size) / 2 + var(--ts-fit-seam));
+    --_next: calc(var(--ts-own-size) + var(--ts-own-size) / 2 - var(--ts-fit-near) + var(--ts-fit-seam));
+    margin-inline-end: calc(var(--ts-fit-near) * -1);
+    mask-image: radial-gradient(circle at var(--_next) 50%, transparent var(--_reach), currentcolor calc(var(--_reach) + var(--ts-size-pixel) / 2));
+  }
+
+  [dir='rtl'] [data-block='media'][data-pile]:not(:last-child) {
+    mask-image: radial-gradient(
+      circle at calc(100% - var(--_next)) 50%,
+      transparent var(--_reach),
+      currentcolor calc(var(--_reach) + var(--ts-size-pixel) / 2)
+    );
+  }
+}

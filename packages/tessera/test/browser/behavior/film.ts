@@ -2,7 +2,7 @@ import { test as base, type BrowserContextOptions, type Page } from '@playwright
 
 type Shot = { readonly at: number; readonly picture: string }
 
-export type Run = readonly [start: number, end: number]
+type Run = readonly [start: number, end: number]
 
 export type Line = { readonly selector: string; readonly axis: 'x' | 'y'; readonly paint: 'red' | 'blue' }
 

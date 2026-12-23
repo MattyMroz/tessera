@@ -13,7 +13,7 @@ const STYLE = `
   #chips { flex-wrap: wrap; justify-self: stretch; }
   #chips button { flex: 0 1 auto; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   #tools { gap: 0; height: 44px; padding: 1px; border: 1px solid; }
-  #tools [data-slot] { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: max-content; gap: 2px; flex: 1 1 auto; min-inline-size: 0; padding: 4px; overflow: auto hidden; scrollbar-width: none; }
+  #tools [data-part] { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: max-content; gap: 2px; flex: 1 1 auto; min-inline-size: 0; padding: 4px; overflow: auto hidden; scrollbar-width: none; }
   #tools [data-pill] { position: absolute; width: 90px; height: 24px; background: silver; }
   #tools [role='separator'] { width: 1px; margin-inline: 3px; background: black; }
   header { display: flex; align-items: center; gap: 16px; max-width: 100%; }
@@ -60,7 +60,7 @@ function Tools() {
   const hidden = useOverflow(row, more)
   return (
     <div ref={row} id="tools" className="row">
-      <div data-slot="tiles">
+      <div data-part="tiles">
         <span data-pill />
         {TOOLS.map((tool, index) => (tool === '|' ? <span key={index} role="separator" /> : <button key={tool}>{tool}</button>))}
       </div>

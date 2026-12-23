@@ -1,10 +1,8 @@
 import { swallowClick } from './swallow-click'
 
-export const DRAG_ENDS = ['released', 'lost'] as const
+type DragEnd = 'released' | 'lost'
 
-export type DragEnd = (typeof DRAG_ENDS)[number]
-
-export type Drag = { readonly move: (event: PointerEvent) => void; readonly end: (how: DragEnd) => void }
+type Drag = { readonly move: (event: PointerEvent) => void; readonly end: (how: DragEnd) => void }
 
 export type DragStart = (press: PointerEvent) => Drag | undefined
 

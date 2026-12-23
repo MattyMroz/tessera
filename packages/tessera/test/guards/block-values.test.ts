@@ -38,6 +38,8 @@ test.each([
   ['--_lift: 2;', '--_lift has the number 2'],
   ['inline-size: calc(var(--ts-own-size) * 2.5);', 'inline-size has the number 2.5'],
   ['--_wide: calc(var(--ts-own-size) / 22);', '--_wide has the number 22'],
+  ['font-size: calc(var(--ts-own-size) * 3 / 8);', 'font-size has the number 3'],
+  ['min-block-size: calc(4 * 1lh);', 'min-block-size has the number 4'],
   ['rotate: 45deg;', 'rotate has the angle 45deg'],
   ['rotate: 0.3turn;', 'rotate has the length 0.3turn'],
 ])('%s is found in a block', (declaration, problem) => {
@@ -50,6 +52,8 @@ test('formulas over the pillars, halves, wholes and the height of the text stay'
     'inset: calc(var(--ts-fit-seam) / -2) 50% 0 100%;',
     'grid-template-columns: minmax(0, 1fr) var(--ts-state-3);',
     'grid-column: 1 / -1;',
+    'grid-area: 1 / 3;',
+    'inline-size: round(down, 100%, 2 * var(--ts-size-pixel));',
     'background: color-mix(in srgb, currentcolor 50%, transparent);',
     "content: '8px #fff red';",
     'transition: opacity var(--ts-motion-out) var(--ts-motion-fade);',

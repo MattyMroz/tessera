@@ -60,7 +60,7 @@ export function Described() {
 export function Extremes() {
   return (
     <Group axis="column">
-      <Group>
+      <Group gap="stack">
         <Checkbox label="Empty" />
         <Checkbox label="Checked" defaultChecked />
         <Checkbox label="Mixed" mixed />

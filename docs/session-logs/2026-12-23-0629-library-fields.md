@@ -1,7 +1,7 @@
 ---
 kind: session
 status: in-progress
-updated: 2026-12-23T06:43:16Z
+updated: 2026-12-23T06:47:08Z
 transcript: C:/Users/MattyMroz/.claude/projects/c--Users-MattyMroz-Desktop-PROJECTS-tessera/830dd584-267c-4e2e-827d-0940b9bed8c1.jsonl
 ---
 
@@ -45,7 +45,9 @@ Kolejność nakazana przez właściciela: specyfikacja → obalanie → plan →
 - `d3c17ab`: `data-part` dla części, które klocek rysuje sam; opisy i pokazy 12 klocków; parzystość linii napisu; okno na pełnych pikselach; `--ts-place-least`.
 - `0aada0d`: Input, Field, Inline edit z demo, opisem i testami; klocek `field`; `ring('edge')`; miejsce `input` w `cell` i `text`.
 - `8cff52e`: tekst pola na linii napisu batona w każdej skali (wzór z `ascent` i `descent`), trzy błędy ze `states`, decyzje w `docs/decisions/log.md`, T4, T6 i T16 w planie, Q2 i Q4 w specyfikacji.
-- Następny commit po nim: Checkbox (z CheckboxGroup), Radio (z RadioGroup), Switch na klocku `mark` (`check`, `dash`, `dot`, `frame`), `pill` z wyglądem `knob`, `box` z wyglądem `bare`, `behavior/off-scope.tsx` (`OffScope`, `useOff`), wspólny `components/checkbox/choice.tsx`.
+- `2e48bcd`: Badge, Tag, Kbd; `box` ma już `height`, `shape` i `axis`, a rozmiar etykiety idzie przez `--ts-place-size`, `-side`, `-corner`, `-icon` ustawione na samym pudełku; wygląd wielu linii stoi w `cell.css` (dla `box` i `row`). Obrazy: `{G}/tmp/build/labels/{first,second}.png`.
+- Po nim dołączone `feat/behavior`: `announce`, `cut-text/`, `hotkey/`, `overflow/`, `swallow-click`.
+- `d0b5d63`: Checkbox (z CheckboxGroup), Radio (z RadioGroup), Switch na klocku `mark` (`check`, `dash`, `dot`, `frame`), `pill` z wyglądem `knob`, `box` z wyglądem `bare`, `behavior/off-scope.tsx` (`OffScope`, `useOff`), wspólny `components/checkbox/choice.tsx`.
 - Obrazy: `{G}/tmp/build/fields/{first,states,edit,sizes,true-dark}.png`, `{G}/tmp/build/marks/{first,second,film-switch,film-check}.png`. Pomiar liter: `{S}/input-ink.mjs`.
 
 ## Głos użytkownika
@@ -72,7 +74,7 @@ Kolejność nakazana przez właściciela: specyfikacja → obalanie → plan →
 
 - DONE: faza 0; filary; klocki `cell, box (bez height, shape, axis), ring, mark (ikona, spinner), text (bez waiting, language), group, track (bez more), pill (hover, chosen, raised, full), view (bez snap, count), surface (bez bar, corner, joined, cut), message, layer (anchor, center), field`; elementy Button, Text, Heading, Link, Icon, Spinner, Group, Tessera, Toggle group, Card, Alert, Dialog, Input, Field, Inline edit. Lista braków osi stoi w `LATER` w `test/guards/block-axes.test.ts`.
 - Kroki 1–4 zbudowane i obejrzane (`md` w obu trybach, pola także w `sm`, `lg`, `xl` i trzech rodzajach rogów, znaki także z żółtym akcentem). Nieobejrzane: dotyk, od prawej, znaki w innych stopniach i rogach, hover i pierścień znaków.
-- NOT STARTED: kroki 5–8 fazy 3 (Badge, Avatar, Tag, Kbd, Tooltip; Menu, Select; Slider, Progress; osie bez wzorca), wymuszone kolory Windows (B10, reguła dla wszystkich klocków naraz), bramka „Oddanie” dla wszystkich wzorców (drugi krytyk, dist, osiem błędów celowych, budżet), fazy 4–7.
+- NOT STARTED: reszta kroku 5 (Avatar z klockiem `media`, Tooltip z klockiem `swap`), kroki 6–8 fazy 3 (Menu, Select; Slider, Progress; osie bez wzorca), wymuszone kolory Windows (B10, reguła dla wszystkich klocków naraz), bramka „Oddanie” dla wszystkich wzorców (drugi krytyk, dist, osiem błędów celowych, budżet), fazy 4–7.
 
 ## Decyzje podjęte przy budowie (wszystkie do `8cff52e` są już w `docs/decisions/log.md`; niżej skrót, a na końcu decyzje kroku 4 do dopisania)
 
@@ -113,6 +115,6 @@ Kolejność nakazana przez właściciela: specyfikacja → obalanie → plan →
 
 ## Następny krok
 
-1. Krok 5: `box` z `height` (inner, line), `shape` (label, key) i `axis`; klocki `media` i `swap`; Badge, Tag, Kbd, Avatar, Tooltip (lot okienka według D6, ucięte napisy T14 z `behavior/cut-text` od `ac7f…`). Wzory: `sed -n '/### Badge/,/### Status dot/p'`, `### Kbd`, `### Tooltip`, `### Avatar` w `docs/research/patterns.md`.
+1. Reszta kroku 5: klocki `media` i `swap`; Avatar, Tooltip (lot okienka według D6, ucięte napisy T14 z `behavior/cut-text` od `ac7f…`). Wzory: `sed -n '/### Badge/,/### Status dot/p'`, `### Kbd`, `### Tooltip`, `### Avatar` w `docs/research/patterns.md`.
 2. Kroki 6–8 według planu, potem pilot Listbox i paczki.
 3. Po raporcie `ab96…`: dołączyć testy przekrojowe, puścić całość, naprawić prawdziwe błędy.

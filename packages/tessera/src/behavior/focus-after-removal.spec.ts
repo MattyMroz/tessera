@@ -17,6 +17,14 @@ test('after a removed row the focus goes to the same control of the next row and
   await expect(named(page, 'two')).toBeFocused()
 })
 
+test('a focus that was in the list before it was followed is passed on too', async ({ page }) => {
+  await openScene(page, 'removal', { late: '' })
+  await named(page, 'one').focus()
+  await named(page, 'Follow').evaluate((button) => button instanceof HTMLElement && button.click())
+  await page.keyboard.press('Delete')
+  await expect(named(page, 'two')).toBeFocused()
+})
+
 test('a disabled row is passed over', async ({ page }) => {
   await openScene(page, 'removal')
   await named(page, 'two').focus()
@@ -44,6 +52,14 @@ test('a focus that is somewhere else or already left the row stays where it is',
   await named(page, 'one').evaluate((button) => button instanceof HTMLElement && button.blur())
   await named(page, 'Remove one').evaluate((button) => button instanceof HTMLElement && button.click())
   await expect(page.locator('body')).toBeFocused()
+})
+
+test('a focus that the app itself moves while it removes the row stays where the app put it', async ({ page }) => {
+  await openScene(page, 'removal')
+  await named(page, 'two').focus()
+  await page.keyboard.press('Insert')
+  await expect(named(page, 'two')).toHaveCount(0)
+  await expect(page.getByLabel('New')).toBeFocused()
 })
 
 test('a window around the list that catches the lost focus gives it to the next row', async ({ page }) => {

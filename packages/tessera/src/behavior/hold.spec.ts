@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test'
 import { test } from '../../test/browser/behavior/finger'
 import { openScene } from '../../test/browser/behavior/open-scene'
+import { sendPointer } from '../../test/browser/behavior/pointer'
 
 async function openHeld(page: Page): Promise<void> {
   await page.clock.install({ time: 0 })
@@ -36,6 +37,7 @@ test('a held button stops at the end of the range', async ({ page }) => {
   await page.mouse.down()
   await page.clock.runFor(5000)
   await expectValue(page, '0', '')
+  await expect(page.locator('#asked')).toHaveText('6')
   await page.mouse.up()
   await expectValue(page, '0', '0')
   await page.locator('#less').click()
@@ -61,17 +63,22 @@ test('a pointer that leaves the button pauses the steps and goes on when it is b
   await expectValue(page, '8', '8')
 })
 
-test('a window that loses its focus and an element that goes away end the hold', async ({ page }) => {
+test('a window that loses its focus, a pointer that is taken away and an element that goes away end the hold', async ({ page }) => {
   await openHeld(page)
-  for (const [name, value] of [['blur', '6'], ['stop', '7']] as const) {
+  const send = (name: string) => page.evaluate((type) => window.dispatchEvent(new Event(type)), name)
+  for (const [lose, value, settled] of [
+    [() => send('blur'), '6', '6'],
+    [() => sendPointer(page, 'pointercancel', {}), '7', '6 7'],
+    [() => send('stop'), '8', '6 7 8'],
+  ] as const) {
     await page.locator('#more').hover()
     await page.mouse.down()
-    await page.evaluate((type) => window.dispatchEvent(new Event(type)), name)
+    await lose()
     await page.clock.runFor(1000)
+    await expectValue(page, value, settled)
     await page.mouse.up()
-    await expect(page.locator('#value')).toHaveText(value)
+    await expectValue(page, value, settled)
   }
-  await expectValue(page, '7', '6 7')
 })
 
 test('the keyboard steps once for a click and Shift goes with every step', async ({ page }) => {

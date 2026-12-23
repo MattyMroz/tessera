@@ -31,7 +31,7 @@ export function listHeld({ ctrlKey, altKey, shiftKey, metaKey }: Omit<KeyPress, 
   return (['Ctrl', 'Alt', 'Shift', 'Meta'] as const).filter((modifier) => held[modifier])
 }
 
-export function readPress(press: KeyPress, system: System): Chord<HeldKey> | undefined {
+function readPress(press: KeyPress, system: System): Chord<HeldKey> | undefined {
   const key = writesLetter(press, system) ? undefined : readHotkey(findCap(press))?.key
   return key === undefined ? undefined : { held: listHeld(press), key }
 }
