@@ -2,12 +2,11 @@
   [data-block='pill'] {
     --_fill: var(--ts-place-chosen);
     position: absolute;
-    display: none;
     pointer-events: none;
   }
 
-  [data-block='pill'][data-flying] {
-    display: block;
+  [data-block='pill']:not([data-flying]) {
+    display: none;
   }
 
   [data-block='pill'] ~ * {
@@ -36,9 +35,7 @@
   }
 
   [data-block='pill'][data-look='hover'][data-flying]
-    ~ :is([data-look='solid'], [data-look='soft'], [data-look='raised'], [data-look='field']):where(
-      :not(:disabled, [aria-disabled='true'], [aria-expanded='true'], [data-pressing])
-    ) {
+    ~ :is([data-look='solid'], [data-look='soft'], [data-look='raised'], [data-look='field']):where(:not(:disabled, [aria-disabled='true'], [aria-expanded='true'], [data-pressing])) {
     --_rest: transparent;
     --_lit: transparent;
     background-color: var(--_calm);
@@ -88,6 +85,10 @@
     --ts-place-chosen-ink: var(--ts-color-on-accent);
   }
 
+  [data-block='pill'][data-look='full'] ~ * [data-chosen] {
+    --_grade: var(--ts-type-grade-on-accent);
+  }
+
   [data-block='pill'][data-range] ~ * [aria-selected='true']:not([data-chosen]) {
     --ts-place-chosen: transparent;
     --ts-place-chosen-ink: var(--ts-color-on-chosen);
@@ -103,7 +104,7 @@
     background-color: var(--ts-state-1-solid);
   }
 
-  [data-block='pill'][data-range] ~ * [aria-selected='true']::before {
+  [data-block='pill'][data-range] ~ * [aria-selected='true']:not([data-hovering])::before {
     background-color: var(--ts-state-2-solid);
   }
 
