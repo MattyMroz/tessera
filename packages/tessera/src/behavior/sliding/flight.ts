@@ -64,8 +64,9 @@ export function coversMiddle({ left, right, top }: Sides, height: number, place:
   return left.at <= middle && right.at >= middle && top.at <= row && top.at + height >= row
 }
 
-export function findMoment({ duration, at }: Flight, holds: (sides: Sides) => boolean): number {
-  return sampleTimes(duration).find((time) => holds(at(time))) ?? duration
+export function findTurns({ duration, at }: Flight, holds: (sides: Sides) => boolean): readonly number[] {
+  const times = sampleTimes(duration)
+  return times.filter((time, index) => holds(at(time)) !== holds(at(times[index - 1] ?? 0)))
 }
 
 function sampleTimes(duration: number): number[] {

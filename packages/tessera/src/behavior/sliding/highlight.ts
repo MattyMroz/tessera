@@ -1,0 +1,55 @@
+import { isKeyHeld, watchHeldKey } from './held-key'
+import { followLit } from './lit'
+import { chooseStep, HIGHLIGHTED, placeOf, readLook, STATES, type Followed } from './look'
+import type { Pieces } from './rider'
+import { createTrip, type TripPace } from './trip'
+
+export type HighlightPace = TripPace
+
+export type HighlightRules = {
+  readonly follows: Followed
+  readonly marksCovered?: boolean | undefined
+  readonly readPace: () => HighlightPace
+}
+
+export function followHighlight(pill: HTMLElement, { follows, marksCovered, readPace }: HighlightRules): () => void {
+  const host = findHost(pill)
+  const page = host.ownerDocument
+  const trip = createTrip(host, findPieces(pill), { follows, marksCovered: marksCovered ?? false, readPace })
+  const lit = follows === 'lit' ? followLit(host) : undefined
+  const leaveKeys = watchHeldKey(page)
+  let look = readLook(host, follows)
+
+  const update = (): void => {
+    const before = look
+    look = readLook(host, follows)
+    if (look.marked?.matches(HIGHLIGHTED)) lit?.clear()
+    const step = chooseStep(before, look)
+    const to = placeOf(look)
+    if (step === 'stay') trip.verify()
+    else if (step === 'leave') trip.leave(placeOf(before))
+    else if (to && !isKeyHeld(page) && (step === 'fly' || trip.isSeen())) trip.fly(placeOf(before), to)
+    else trip.stop()
+  }
+
+  const changes = new MutationObserver(update)
+  changes.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: [...STATES[follows]] })
+  return () => {
+    changes.disconnect()
+    leaveKeys()
+    lit?.stop()
+    trip.stop()
+  }
+}
+
+function findHost(pill: HTMLElement): HTMLElement {
+  if (!pill.parentElement) throw new Error('A pill has to stand in a track or in a list')
+  return pill.parentElement
+}
+
+function findPieces(pill: HTMLElement): Pieces {
+  const frame = pill.querySelector<HTMLElement>("[data-slot='frame']")
+  const fill = pill.querySelector<HTMLElement>("[data-slot='fill']")
+  if (!frame || !fill) throw new Error('A pill needs a frame with a fill inside')
+  return { pill, frame, fill }
+}

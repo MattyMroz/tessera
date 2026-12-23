@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { coversMiddle, drawFrames, findMoment, measureSpare, planFlight, restOn, type Box, type Pace, type Sides } from './flight'
+import { coversMiddle, drawFrames, findTurns, measureSpare, planFlight, restOn, type Box, type Pace, type Sides } from './flight'
 
 const PACE: Pace = { lead: 160, trail: 336, move: 240 }
 const LEFT: Box = { x: 4, y: 4, width: 60, height: 24 }
@@ -152,19 +152,27 @@ describe('measureSpare', () => {
   })
 })
 
-describe('findMoment', () => {
-  test('the target is covered later when it is further and the origin is left before that', () => {
-    const near = planFlight(restOn(LEFT), { ...LEFT, x: 66 }, PACE)
-    const far = planFlight(restOn(LEFT), RIGHT, PACE)
-    const covered = (flight: typeof far): number => findMoment(flight, (sides) => coversMiddle(sides, LEFT.height, flight.to))
-    const left = findMoment(far, (sides) => !coversMiddle(sides, LEFT.height, LEFT))
-    expect(covered(far)).toBeGreaterThan(covered(near))
-    expect(covered(far)).toBeLessThan(PACE.lead)
-    expect(coversMiddle(far.at(left), LEFT.height, LEFT)).toBe(false)
-    expect(coversMiddle(far.at(left - 5), LEFT.height, LEFT)).toBe(true)
+describe('findTurns', () => {
+  const coverTurns = (from: Sides, to: Box, place: Box): readonly number[] =>
+    findTurns(planFlight(from, to, PACE), (sides) => coversMiddle(sides, LEFT.height, place))
+
+  test('the pill covers the target once and later when it is further', () => {
+    const [near = Number.NaN, ...others] = coverTurns(restOn(LEFT), { ...LEFT, x: 66 }, { ...LEFT, x: 66 })
+    const [far = Number.NaN] = coverTurns(restOn(LEFT), RIGHT, RIGHT)
+    expect(others).toEqual([])
+    expect(far).toBeGreaterThan(near)
+    expect(far).toBeLessThan(PACE.lead)
   })
 
-  test('a moment that never comes is the end of the flight', () => {
-    expect(findMoment(planFlight(restOn(LEFT), RIGHT, PACE), () => false)).toBe(PACE.trail)
+  test('the pill uncovers its origin once', () => {
+    const flight = planFlight(restOn(LEFT), RIGHT, PACE)
+    const [left = Number.NaN, ...others] = coverTurns(restOn(LEFT), RIGHT, LEFT)
+    expect(others).toEqual([])
+    expect(coversMiddle(flight.at(left), LEFT.height, LEFT)).toBe(false)
+    expect(coversMiddle(flight.at(left - 5), LEFT.height, LEFT)).toBe(true)
+  })
+
+  test('the pill covers and uncovers a thing on its way', () => {
+    expect(coverTurns(restOn(LEFT), RIGHT, { ...LEFT, x: 100, width: 40 })).toHaveLength(2)
   })
 })
