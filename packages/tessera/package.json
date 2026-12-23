@@ -21,6 +21,7 @@
       "types": "./dist/theme/*.d.ts",
       "default": "./dist/theme/*.js"
     },
+    "./docs/*": "./dist/docs/*",
     "./tessera.css": {
       "source": "./src/tessera.css",
       "default": "./dist/tessera.css"

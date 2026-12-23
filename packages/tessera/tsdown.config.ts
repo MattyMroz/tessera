@@ -3,6 +3,7 @@ import { join, resolve } from 'node:path'
 import babel from '@rolldown/plugin-babel'
 import reactCompiler from 'babel-plugin-react-compiler'
 import { defineConfig } from 'tsdown'
+import { writeDocs } from './docs/write-docs.ts'
 
 const SOURCE = 'src'
 const OUTPUT = 'dist'
@@ -36,6 +37,11 @@ export default defineConfig(({ cwd = process.cwd() }) => ({
   dts: true,
   deps: { neverBundle: [/^node:/], onlyBundle: [] },
   checks: { moduleLevelDirective: false },
-  hooks: { 'build:done': () => copyStyles(cwd) },
+  hooks: {
+    'build:done': async () => {
+      copyStyles(cwd)
+      await writeDocs(cwd, OUTPUT)
+    },
+  },
   plugins: [babel({ plugins: [[reactCompiler, { target: '19', panicThreshold: 'all_errors' }]] })],
 }))
