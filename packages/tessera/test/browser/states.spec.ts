@@ -10,6 +10,8 @@ import { listThings, readThing, type Thing } from './state-things'
 const RULES = { rows: readStateRows(), limits: readLimits() }
 const ACCENTS = ['blue', 'yellow'] as const
 
+test.slow(({ browserName }) => browserName === 'webkit', 'WebKit needs several times longer for a picture')
+
 test('states: the test reads every cell of the table of states', () => {
   expect(RULES.rows.flatMap(paintsOfRow).filter(Boolean).length).toBeGreaterThan(RULES.rows.length)
 })

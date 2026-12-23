@@ -1,6 +1,6 @@
 import type { Locator, Page } from '@playwright/test'
 import { layOver } from './contrast'
-import { colorAt, takePicture, type Point } from './picture'
+import { colorAt, takePicture, type Box, type Point } from './picture'
 import { showColor, toColor, type Color } from './pillar-values'
 import { readColors, readShadow } from './state-sight'
 
@@ -10,6 +10,7 @@ type Seen = {
   readonly isOff: boolean
   readonly grounds: readonly string[]
   readonly shadow: string
+  readonly box: Box
   readonly track: Point | undefined
   readonly fill: Point | undefined
 }
@@ -38,25 +39,26 @@ export async function judgeBars(page: Page): Promise<string[]> {
 }
 
 async function judgeBar(page: Page, { bar, seen }: Bar, state: string): Promise<string[]> {
-  const { name, look, isOff, grounds, shadow, track, fill } = seen
+  const { name, look, isOff, grounds, shadow, box, track, fill } = seen
   const paints = PAINTS[look === 'well' ? 'well' : 'rail']
   const around = grounds.map(toColor).reduceRight<Color>((under, ground) => layOver(ground, under), WHITE)
   const [trackPaint, fillPaint] = await readColors(bar.locator("[data-part='fill'], [data-part='tile']").first(), [paints.track, isOff ? paints.offFill : paints.fill])
   if (!trackPaint || !fillPaint) return [`${name} has no paint`]
   const ground = layOver(trackPaint, around)
   const wantedShadow = await readShadow(bar, EDGE)
+  const picture = await takePicture(page, box)
+  const scale = picture.width / box.width
+  const compareAt = (point: Point | undefined, wanted: Color, what: string): string[] => {
+    if (!point) return []
+    const given = colorAt(picture, Math.floor((point.x - box.x) * scale), Math.floor((point.y - box.y) * scale))
+    const isSame = given.every((channel, index) => Math.abs(channel - (wanted[index] ?? 0)) <= CLOSE)
+    return isSame ? [] : [`${what} is ${showColor(given)} instead of ${showColor(wanted)}`]
+  }
   return [
-    ...(await compareAt(page, track, ground, `the track of ${name} ${state}`)),
-    ...(await compareAt(page, fill, layOver(fillPaint, ground), `the filled part of ${name} ${state}`)),
+    ...compareAt(track, ground, `the track of ${name} ${state}`),
+    ...compareAt(fill, layOver(fillPaint, ground), `the filled part of ${name} ${state}`),
     ...(look === 'well' && shadow !== wantedShadow ? [`${name} has the shadow ${shadow} instead of ${wantedShadow}`] : []),
   ]
-}
-
-async function compareAt(page: Page, point: Point | undefined, wanted: Color, what: string): Promise<string[]> {
-  if (!point) return []
-  const given = colorAt(await takePicture(page, { ...point, width: 1, height: 1 }), 0, 0)
-  const isSame = given.every((channel, index) => Math.abs(channel - (wanted[index] ?? 0)) <= CLOSE)
-  return isSame ? [] : [`${what} is ${showColor(given)} instead of ${showColor(wanted)}`]
 }
 
 function describeBar(bar: Element): Seen {
@@ -83,6 +85,7 @@ function describeBar(bar: Element): Seen {
     isOff: bar.getAttribute('aria-disabled') === 'true',
     grounds,
     shadow: getComputedStyle(bar).boxShadow,
+    box: { x: Math.floor(left), y: Math.floor(top), width: Math.ceil(right) - Math.floor(left), height: Math.ceil(top + height) - Math.floor(top) },
     track: isStill && end < right - (isWell ? FAR : NEAR) ? { x: right - (isWell ? FAR : NEAR) / 2, y: middle } : undefined,
     fill: isStill && filled > NEAR ? { x: start + NEAR / 2, y: middle } : undefined,
   }
