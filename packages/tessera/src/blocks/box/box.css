@@ -111,6 +111,10 @@
     cursor: text;
   }
 
+  [data-block='box'][data-typed] > [data-block='cell'] > [data-slot='icon'] {
+    color: var(--_quiet);
+  }
+
   [data-block='box'][data-look='field']:not([data-typed]) > [data-block='cell'] > [data-slot='label'] {
     flex: 1 1 auto;
   }
