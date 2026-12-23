@@ -3,6 +3,7 @@
     --_letters: var(--ts-type-title-size);
     --_line: var(--ts-type-title-line);
     --_middle: round((var(--_letters) * var(--ts-type-cap) - var(--ts-size-cell)) / 2, var(--ts-size-pixel));
+    --_trim: round((var(--_letters) * var(--ts-type-cap) - var(--_line)) / 2, var(--ts-size-pixel));
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
@@ -75,7 +76,7 @@
     align-items: center;
     max-inline-size: 100%;
     min-block-size: var(--ts-size-cell);
-    margin-block: var(--_middle) calc(var(--_line) - var(--ts-size-cell) - var(--_middle));
+    margin-block: var(--_middle) calc(var(--_line) + (1 + var(--ts-place-last, 0)) * var(--_trim) - var(--ts-size-cell) - var(--_middle));
     margin-inline-start: auto;
   }
 
