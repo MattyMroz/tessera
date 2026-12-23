@@ -1,5 +1,5 @@
 import { stripVTControlCharacters } from 'node:util'
-import type { FullResult, Reporter, TestCase, TestResult } from '@playwright/test/reporter'
+import type { FullResult, Reporter, TestCase, TestError, TestResult } from '@playwright/test/reporter'
 
 const LONGEST_LIST = 60
 
@@ -16,6 +16,10 @@ export default class ShortReporter implements Reporter {
 
   onStdOut(chunk: string | Buffer): void {
     process.stdout.write(chunk)
+  }
+
+  onError({ message = '' }: TestError): void {
+    this.names.set(findReasons(message).join(' '), ['no test'])
   }
 
   onTestEnd(test: TestCase, { status, errors }: TestResult): void {

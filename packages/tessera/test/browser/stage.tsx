@@ -9,13 +9,6 @@ type Shown = { readonly key: string; readonly Demo: ComponentType }
 
 type StageProps = { readonly shown: readonly Shown[]; readonly onMount: () => void }
 
-export function nameOfDemo(file: string): string {
-  return file
-    .replaceAll('\\', '/')
-    .replace(/^components\//, '')
-    .replace(/\/[^/]+$/, '')
-}
-
 async function readShown(demos: Demos, wanted: string): Promise<Shown[]> {
   const [, folder, only] = /^(.+)\/([A-Z]\w*|\*)$/.exec(wanted) ?? []
   const name = folder ?? wanted

@@ -1,6 +1,5 @@
 import { readdirSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { nameOfDemo } from './stage'
 
 const SOURCE = resolve(import.meta.dirname, '../../src')
 
@@ -10,3 +9,10 @@ export const DEMO_NAMES: readonly string[] = readdirSync(SOURCE, { recursive: tr
   .toSorted()
 
 export const ELEMENT_NAMES: readonly string[] = DEMO_NAMES.filter((name) => !name.includes('/'))
+
+export function nameOfDemo(file: string): string {
+  return file
+    .replaceAll('\\', '/')
+    .replace(/^components\//, '')
+    .replace(/\/[^/]+$/, '')
+}
