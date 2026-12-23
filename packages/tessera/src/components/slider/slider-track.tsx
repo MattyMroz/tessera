@@ -19,12 +19,19 @@ export type SliderPartProps = {
   readonly onWrite: (values: readonly number[]) => void
 }
 
-type SliderTrackProps = SliderPartProps & { readonly ref: Ref<HTMLDivElement>; readonly held: Held | undefined; readonly dots: boolean | undefined }
+type SliderTrackProps = SliderPartProps & {
+  readonly ref: Ref<HTMLDivElement>
+  readonly held: Held | undefined
+  readonly dots: boolean | undefined
+  readonly isInvalid: boolean
+  readonly describedBy: string | undefined
+}
 
-export function SliderTrack({ ref, label, names, limits, values, words, isOff, held, dots, onWrite }: SliderTrackProps) {
+export function SliderTrack({ ref, label, names, limits, values, words, isOff, held, dots, isInvalid, describedBy, onWrite }: SliderTrackProps) {
   const [low = 0, high = 0] = values.map((value, grip) => (held?.grip === grip ? held.share : toShare(value, limits)))
   const off = isOff ? true : undefined
-  const track = { ref, look: 'well', dots: dots ? listStops(limits) : undefined, 'data-held': flag(held !== undefined), 'aria-disabled': off } as const
+  const states = { 'data-held': flag(held !== undefined), 'data-invalid': flag(isInvalid), 'aria-disabled': off }
+  const track = { ref, look: 'well', dots: dots ? listStops(limits) : undefined, ...states } as const
 
   const answerKey = (event: KeyboardEvent<HTMLElement>, grip: number): void => {
     const isMirrored = getComputedStyle(event.currentTarget).direction === 'rtl'
@@ -41,6 +48,8 @@ export function SliderTrack({ ref, label, names, limits, values, words, isOff, h
     'aria-valuemax': values[grip + 1] ?? limits.max,
     'aria-valuenow': values[grip],
     'aria-valuetext': words[grip],
+    'aria-describedby': describedBy,
+    'aria-invalid': isInvalid ? true : undefined,
     'aria-disabled': off,
     onKeyDown: (event: KeyboardEvent<HTMLElement>) => answerKey(event, grip),
   })

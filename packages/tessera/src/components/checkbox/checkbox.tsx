@@ -73,7 +73,7 @@ export function CheckboxGroup({ label, chosenItems, defaultChosenItems, onChosen
       aria-label={label}
       value={[...chosen]}
       onValueChange={(items) => choose(items)}
-      disabled={disabled}
+      disabled={useOff(disabled)}
       render={<Group ref={group} axis="column" gap="seam" />}
     >
       <OffScope disabled={disabled}>{children}</OffScope>

@@ -55,7 +55,7 @@ export function RadioGroup<Value extends string = string>(props: RadioGroupProps
       aria-label={label}
       value={chosen}
       onValueChange={(next) => choose(next)}
-      disabled={disabled}
+      disabled={useOff(disabled)}
       render={<Group axis="column" gap="seam" />}
     >
       <OffScope disabled={disabled}>{children}</OffScope>

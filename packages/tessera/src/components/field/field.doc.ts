@@ -14,7 +14,7 @@ export const doc: ElementDoc = {
       validate: 'Checks the value and gives back the words of the mistake, or null.',
       aside: 'The name stands beside the control where there is room for both.',
       name: 'The name under which a form sends the value.',
-      disabled: 'Takes the control out of use.',
+      disabled: 'Takes everything in the field out of use, also a button beside the control.',
       children: 'One control, or a row of them.',
     },
   },

@@ -1,9 +1,11 @@
 'use client'
 
+import { Input as BaseInput } from '@base-ui/react/input'
 import { useRef, useState, type KeyboardEvent, type RefObject } from 'react'
 import { useControlled } from '../../behavior/controlled'
 import { focusTyped } from '../../behavior/focus-typed'
 import { useFormReset } from '../../behavior/form-reset'
+import { useOff } from '../../behavior/off-scope'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Text, TYPED } from '../../blocks/text/text'
 
@@ -27,7 +29,7 @@ type Draft = {
 }
 
 export function InlineEdit(props: InlineEditProps) {
-  const { label, value, defaultValue, onValueChange, onBlur, onChange, onKeyDown, ...rest } = props
+  const { label, value, defaultValue, onValueChange, disabled, onBlur, onKeyDown, ...rest } = props
   const { place, text, isWritten, write, settle } = useDraft({ value, defaultValue, onValueChange, required: rest.required })
   const isLeaving = useRef(false)
 
@@ -44,27 +46,18 @@ export function InlineEdit(props: InlineEditProps) {
   }
 
   return (
-    <Text
-      ref={place}
-      onMouseDown={focusTyped}
-      input={
-        <input
-          {...rest}
-          {...BARE}
-          {...TYPED}
-          aria-label={label}
-          value={text}
-          onChange={(event) => {
-            onChange?.(event)
-            write(event.currentTarget.value)
-          }}
-          onBlur={(event) => {
-            onBlur?.(event)
-            if (!isLeaving.current) settle(true)
-          }}
-          onKeyDown={answerKey}
-        />
-      }
+    <BaseInput
+      {...rest}
+      aria-label={label}
+      disabled={useOff(disabled)}
+      value={text}
+      onValueChange={(next) => write(next)}
+      onBlur={(event) => {
+        onBlur?.(event)
+        if (!isLeaving.current) settle(true)
+      }}
+      onKeyDown={answerKey}
+      render={(native) => <Text ref={place} onMouseDown={focusTyped} input={<input {...native} {...BARE} {...TYPED} />} />}
     />
   )
 }

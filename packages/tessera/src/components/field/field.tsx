@@ -1,9 +1,10 @@
 'use client'
 
 import { Field as BaseField } from '@base-ui/react/field'
-import { useRef, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
+import { FieldScope, joinIds } from '../../behavior/field-scope'
 import { useFormTurn } from '../../behavior/form-reset'
-import { OffScope } from '../../behavior/off-scope'
+import { useOff } from '../../behavior/off-scope'
 import { BARE, isFilled, type NativeProps } from '../../blocks/cell/native'
 import { Field as FieldBlock, type FieldProps as FieldBlockProps } from '../../blocks/field/field'
 import { Text } from '../../blocks/text/text'
@@ -24,13 +25,20 @@ export type FieldProps = NativeProps<'div', FieldOwn>
 export function Field({ aside, label, end, hint, error, validate, children, ...rest }: FieldProps) {
   const root = useRef<HTMLDivElement>(null)
   const turn = useFormTurn(root)
-  const hasError = isFilled(error)
-  const words = <Text as="p" kind="caption" tone="danger" />
+  const isOff = useOff(rest.disabled)
+  const [nameId, hintId, errorId] = [useId(), useId(), useId()]
+  const [hasHint, hasError] = [isFilled(hint), isFilled(error)]
+  const surround = (isInvalid: boolean) => (
+    <FieldScope disabled={isOff} isInvalid={isInvalid} labelledBy={nameId} describedBy={joinIds(hasHint && hintId, isInvalid && errorId)}>
+      {children}
+    </FieldScope>
+  )
   return (
     <BaseField.Root
       key={turn}
       {...rest}
       {...BARE}
+      disabled={isOff}
       validate={validate}
       validationMode="onBlur"
       invalid={hasError ? true : undefined}
@@ -38,7 +46,11 @@ export function Field({ aside, label, end, hint, error, validate, children, ...r
         <FieldBlock
           ref={root}
           aside={aside}
-          label={<BaseField.Label render={<Text as="label" kind="label" />}>{label}</BaseField.Label>}
+          label={
+            <BaseField.Label id={nameId} render={<Text as="label" kind="label" />}>
+              {label}
+            </BaseField.Label>
+          }
           value={
             isFilled(end) && (
               <Text quiet numeric>
@@ -46,17 +58,15 @@ export function Field({ aside, label, end, hint, error, validate, children, ...r
               </Text>
             )
           }
-          control={<OffScope disabled={rest.disabled}>{children}</OffScope>}
-          error={
-            hasError ? (
-              <BaseField.Error match render={words}>
-                {error}
-              </BaseField.Error>
-            ) : (
-              <BaseField.Error render={words} />
+          control={<BaseField.Validity>{({ validity }) => surround(hasError || (validity.valid === false && !isOff))}</BaseField.Validity>}
+          error={<BaseField.Error id={errorId} {...(hasError && { match: true, children: error })} render={<Text as="p" kind="caption" tone="danger" />} />}
+          hint={
+            hasHint && (
+              <BaseField.Description id={hintId} render={<Text as="p" kind="caption" quiet />}>
+                {hint}
+              </BaseField.Description>
             )
           }
-          hint={isFilled(hint) && <BaseField.Description render={<Text as="p" kind="caption" quiet />}>{hint}</BaseField.Description>}
         />
       }
     />

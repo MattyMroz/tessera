@@ -25,6 +25,25 @@ test('inline edit brings the old text back with Escape and when a needed text is
   await expect(page.getByText('Click the title and write.')).toBeVisible()
 })
 
+test('inline edit in a field is checked like an input, and a text that came back is no mistake', async ({ page }) => {
+  await open(page, 'fields/Written')
+  const name = page.getByRole('textbox', { name: 'Name' })
+  await name.fill('')
+  await page.mouse.click(1, 1)
+  await expect(name).toHaveValue('Adam')
+  await expect(name).not.toHaveAttribute('aria-invalid')
+  await name.fill('Al')
+  await name.press('Enter')
+  await expect(name).toHaveAccessibleDescription('It is too short.')
+  await expect(name).toHaveAttribute('aria-invalid', 'true')
+  await name.fill('  Alan ')
+  await page.mouse.click(1, 1)
+  await expect(name).toHaveValue('Alan')
+  await expect(name).not.toHaveAttribute('aria-invalid')
+  await page.getByText('Name', { exact: true }).click()
+  await expect(name).toBeFocused()
+})
+
 test('inline edit moves nothing when the writing starts', async ({ page }) => {
   await open(page, 'inline-edit/InHeadings')
   const places = () => page.locator('input, main *').evaluateAll((things) => things.map((thing) => JSON.stringify(thing.getBoundingClientRect())))

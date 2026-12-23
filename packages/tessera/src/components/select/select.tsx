@@ -4,6 +4,7 @@ import { Select as BaseSelect } from '@base-ui/react/select'
 import ChevronDown from 'lucide-react/icons/chevron-down'
 import { useRef, useState, type ReactNode } from 'react'
 import { useFormValue } from '../../behavior/form-reset'
+import { useOff } from '../../behavior/off-scope'
 import { Box } from '../../blocks/box/box'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Swap } from '../../blocks/swap/swap'
@@ -53,7 +54,8 @@ export function Select<Value extends string = string>(props: SelectProps<Value>)
   const hasNothing = every.length === 0 && empty === undefined
   return (
     <BaseSelect.Root<Value>
-      {...{ open, defaultOpen, name, form, required, disabled }}
+      {...{ open, defaultOpen, name, form, required }}
+      disabled={useOff(disabled)}
       inputRef={field}
       items={every.map(({ id, title }) => ({ value: id, label: title }))}
       value={chosen?.id ?? null}

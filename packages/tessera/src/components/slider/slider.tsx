@@ -1,6 +1,7 @@
 'use client'
 
-import { useRef, type ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
+import { joinIds, useField } from '../../behavior/field-scope'
 import { useFormReset } from '../../behavior/form-reset'
 import { useOff } from '../../behavior/off-scope'
 import { focusGrip } from '../../behavior/slide/focus-grip'
@@ -32,6 +33,8 @@ export function Slider(props: SliderProps) {
   const track = useRef<HTMLDivElement>(null)
   useFormReset(track, restore)
   const isOff = useOff(disabled)
+  const { isInvalid, describedBy } = useField()
+  const hintId = useId()
   const held = useSlide(track, { values, range: limits, disabled: isOff, onSlide: slide, onSettle: settle })
   const shared = { label, names, limits, values, words: values.map((value) => format?.(value) ?? String(value)), isOff }
 
@@ -50,13 +53,13 @@ export function Slider(props: SliderProps) {
       value={!bare && <SliderWords {...shared} onWrite={write} onLeave={(grip) => track.current && focusGrip(track.current, grip)} />}
       control={
         <>
-          <SliderTrack {...shared} ref={track} held={held} dots={dots} onWrite={write} />
+          <SliderTrack {...shared} ref={track} held={held} dots={dots} isInvalid={isInvalid} describedBy={joinIds(isFilled(hint) && hintId, describedBy)} onWrite={write} />
           {name !== undefined && values.map((value, grip) => <input key={grip} type="hidden" name={name} value={value} disabled={isOff} />)}
         </>
       }
       hint={
         isFilled(hint) && (
-          <Text as="p" kind="caption" quiet>
+          <Text id={hintId} as="p" kind="caption" quiet>
             {hint}
           </Text>
         )
