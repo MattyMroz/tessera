@@ -81,7 +81,6 @@ test('a check row keeps the menu open, a radio row moves the tick, and both stay
   for (const name of ['Size', 'Name']) await expect(page.getByRole('menuitemradio', { name })).toHaveAttribute('aria-checked', String(name === 'Size'))
 })
 
-
 test('a row that a finger ticks keeps no highlight', ({ browser }) =>
   withPage(browser, FINGER, async (page) => {
     await open(page, 'menu/Preview')
@@ -135,7 +134,9 @@ for (const key of ['Enter', 'Space']) {
   test(`a row with an address is a link that ${key} opens`, async ({ page }) => {
     await open(page, 'menu/StayAndGo')
     await named(page, 'Page').press('Enter')
+    await expect(row(page, 'Zoom in')).toHaveAttribute('data-highlighted')
     await page.keyboard.press('End')
+    await expect(row(page, 'All shortcuts')).toHaveAttribute('data-highlighted')
     await expect(row(page, 'All shortcuts')).toHaveAttribute('href', '#shortcuts')
     await page.keyboard.press(key)
     await expect(page).toHaveURL(/#shortcuts$/)
