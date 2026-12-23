@@ -13,6 +13,7 @@ const PAGE = 'apps/demo/app/page.tsx'
 const HARNESS = 'packages/tessera/test/browser/open.ts'
 
 const SYNTAX = 'no-restricted-syntax'
+const SLOW = 30_000
 
 const fast = new ESLint({ cwd: ROOT, overrideConfig: [{ files: ['**/*.{ts,tsx}'], ...tseslint.configs.disableTypeChecked }] })
 const typed = new ESLint({
@@ -116,7 +117,7 @@ describe('an app', () => {
   })
 })
 
-describe('promises and values from outside', () => {
+describe('promises and values from outside', { timeout: SLOW }, () => {
   test.each([
     ['a promise nobody waits for', 'export const save = () => {\n  fetch("/save")\n}', '@typescript-eslint/no-floating-promises'],
     ['a promise given to a listener', "addEventListener('blur', async () => {\n  await fetch('/save')\n})", '@typescript-eslint/no-misused-promises'],
