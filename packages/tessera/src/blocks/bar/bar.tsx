@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 import { flag, isFilled, writeAxes, type NativeProps } from '../cell/native'
 
 export const BAR_LOOKS = ['rail', 'well'] as const
-export const BAR_SHAPES = ['line', 'ring'] as const
+export const BAR_SHAPES = ['line', 'ring', 'link'] as const
 export const BAR_HEIGHTS = ['cell', 'header'] as const
 export const SERIES = ['var(--ts-color-series-1)', 'var(--ts-color-series-2)', 'var(--ts-color-series-3)'] as const
 export const REST_OF_SERIES = 'var(--ts-state-3)'
@@ -14,6 +14,8 @@ type BarOwn = {
   readonly look: (typeof BAR_LOOKS)[number]
   readonly shape?: (typeof BAR_SHAPES)[number] | undefined
   readonly height?: (typeof BAR_HEIGHTS)[number] | undefined
+  readonly axis?: 'row' | 'column' | undefined
+  readonly below?: 'medium' | undefined
   readonly from?: number | undefined
   readonly to?: number | undefined
   readonly parts?: number | readonly number[] | undefined
@@ -29,7 +31,8 @@ export type BarProps = NativeProps<'div', BarOwn>
 
 type TileProps = Pick<BarOwn, 'grip' | 'gripStart'>
 
-export function Bar({ look, shape, height, from, to, parts, dots, unknown, value, grip, gripStart, ...rest }: BarProps) {
+export function Bar(props: BarProps) {
+  const { look, shape, height, axis, below, from, to, parts, dots, unknown, value, grip, gripStart, ...rest } = props
   const isRing = shape === 'ring'
   return (
     <div
@@ -39,14 +42,16 @@ export function Bar({ look, shape, height, from, to, parts, dots, unknown, value
       data-look={look}
       data-shape={shape ?? 'line'}
       data-height={height ?? 'cell'}
+      data-axis={axis}
+      data-below={below}
       data-dots={flag(dots !== undefined)}
       data-unknown={flag(unknown)}
     >
+      {isFilled(value) && <span data-slot="value">{value}</span>}
       {dots && <Dots at={dots} />}
       {look === 'well' && <Tile grip={grip} gripStart={gripStart} />}
       {look === 'rail' && !isRing && (typeof parts === 'object' ? <Shares of={parts} /> : <Windows count={parts ?? 1} />)}
       {isRing && <Halves />}
-      {isFilled(value) && <span data-slot="value">{value}</span>}
     </div>
   )
 }

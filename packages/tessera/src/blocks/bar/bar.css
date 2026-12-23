@@ -19,8 +19,10 @@
 
   [data-block='bar'] > :is([data-part='share'], [data-part='rest']),
   [data-block='bar'][data-look='rail'] > [data-part='window'] {
-    flex: 1 1 0;
+    flex: 1 0 var(--_least, 0px);
     min-inline-size: 0;
+    inline-size: var(--ts-size-rail);
+    block-size: var(--ts-size-rail);
     border-radius: var(--ts-size-rail);
     background-color: var(--ts-state-3);
     box-shadow: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-thin-edge);
@@ -45,19 +47,54 @@
   }
 
   [data-block='bar'] > [data-part='window'] > [data-part='fill'] {
+    --_away: calc((var(--ts-axis-to, 0) - 1) * (100% + var(--ts-size-pixel)));
     display: block;
     inline-size: calc(100% * var(--ts-axis-parts, 1) + (var(--ts-axis-parts, 1) - 1) * var(--ts-fit-seam));
     block-size: 100%;
     margin-inline-start: calc(var(--ts-axis-from) * -1 * (100% + var(--ts-fit-seam)));
     border-radius: inherit;
     background-color: var(--ts-color-accent);
-    translate: round((var(--ts-axis-to, 0) - 1) * var(--_way) * (100% + var(--ts-size-pixel)), var(--ts-size-pixel)) 0;
+    translate: round(var(--_away) * var(--_way) * (1 - var(--_down, 0)), var(--ts-size-pixel)) round(var(--_away) * var(--_down, 0), var(--ts-size-pixel));
     transition: translate var(--ts-motion-move) var(--ts-motion-spring);
   }
 
   [data-block='bar'][data-unknown] > [data-part='window'] > [data-part='fill'] {
     inline-size: 50%;
     animation: tessera-pass var(--ts-motion-busy-turn) linear infinite;
+  }
+
+  [data-block='bar'][data-shape='link'] {
+    --_least: var(--ts-fit-stack);
+    grid-column: 1 / -1;
+    align-items: center;
+    gap: var(--ts-fit-near);
+    inline-size: auto;
+    block-size: auto;
+    margin-inline-end: calc(var(--ts-fit-near) * -1);
+  }
+
+  [data-block='bar'][data-axis='column'] {
+    --_down: 1;
+    grid-area: 1 / 1;
+    flex-direction: column;
+    margin: calc((var(--ts-type-body-line) - var(--ts-size-inner)) / 2) 0 calc((var(--ts-size-inner) - var(--ts-type-body-line)) / 2 - var(--ts-fit-near));
+  }
+
+  [data-block='bar'][data-axis='column'] + * {
+    grid-area: 1 / 2;
+  }
+
+  @container (max-width: 15em) {
+    [data-block='bar'][data-below='medium'] {
+      --_down: 1;
+      grid-area: 1 / 1;
+      flex-direction: column;
+      margin: calc((var(--ts-type-body-line) - var(--ts-size-inner)) / 2) 0 calc((var(--ts-size-inner) - var(--ts-type-body-line)) / 2 - var(--ts-fit-near));
+    }
+
+    [data-block='bar'][data-below='medium'] + * {
+      grid-area: 1 / 2;
+    }
   }
 
   [data-block='bar'][data-shape='ring'] {
@@ -85,12 +122,11 @@
   [data-block='bar'] :is([data-part='half'], [data-part='end'], [data-part='turn']) {
     position: absolute;
     inset: 0;
+    display: grid;
+    place-items: start center;
     opacity: var(--_shown);
-    transition:
-      opacity 0s linear calc((1 - var(--_shown)) * var(--ts-motion-move)),
-      rotate var(--ts-motion-move) var(--ts-motion-spring);
+    transition: opacity 0s linear calc((1 - var(--_shown)) * var(--ts-motion-move)), rotate var(--ts-motion-move) var(--ts-motion-spring);
   }
-
 
   [data-block='bar'] [data-part='half'] {
     clip-path: polygon(calc(50% - var(--ts-size-pixel)) 0, 100% 0, 100% 100%, 50% 100%, 50% 50%, calc(50% - var(--ts-size-pixel)) 50%);
@@ -102,9 +138,7 @@
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    box-shadow:
-      inset 0 0 0 var(--ts-size-pixel) var(--ts-color-thin-edge),
-      inset 0 0 0 var(--ts-size-rail) var(--_fill, var(--ts-state-3));
+    box-shadow: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-thin-edge), inset 0 0 0 var(--ts-size-rail) var(--_fill, var(--ts-state-3));
   }
 
   [data-block='bar'] [data-part='half']::before {
@@ -123,18 +157,14 @@
 
   [data-block='bar'] [data-part='end']::before {
     content: '';
-    position: absolute;
-    inset: 0 0 auto;
     inline-size: var(--ts-size-rail);
     block-size: var(--ts-size-rail);
-    margin-inline: auto;
     border-radius: 50%;
     background-color: var(--ts-color-accent);
   }
 
   [data-block='bar'] > [data-slot='value'] {
     display: grid;
-    place-items: center;
   }
 
   [data-block='bar'][data-look='well'] {
@@ -262,10 +292,6 @@
   }
 
   @keyframes tessera-pass {
-    from {
-      translate: calc(var(--_way) * -100%) 0;
-    }
-
     to {
       translate: calc(var(--_way) * 100% * 2) 0;
     }
