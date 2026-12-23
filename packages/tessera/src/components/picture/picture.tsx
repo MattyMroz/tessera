@@ -3,8 +3,7 @@
 import { Avatar as BaseAvatar, type ImageLoadingStatus } from '@base-ui/react/avatar'
 import ImageOff from 'lucide-react/icons/image-off'
 import { useId, useState, type ReactNode } from 'react'
-import { useBusySign, type BusyTimes } from '../../behavior/busy'
-import { readPillar } from '../../behavior/pillar'
+import { readBusyTimes, useBusySign } from '../../behavior/busy'
 import { BARE, flag, isFilled, type NativeProps } from '../../blocks/cell/native'
 import { Group } from '../../blocks/group/group'
 import { Mark } from '../../blocks/mark/mark'
@@ -26,7 +25,7 @@ export function Picture({ src, alt, ratio, fit, caption, ...rest }: PictureProps
   const captionId = useId()
   const [status, setStatus] = useState<ImageLoadingStatus>('idle')
   const isWaiting = src === undefined || status === 'loading'
-  const hasLight = useBusySign(isWaiting, readWait)
+  const hasLight = useBusySign(isWaiting, () => ({ ...readBusyTimes(), stay: 0 }))
   const place = (
     <BaseAvatar.Root
       render={
@@ -59,8 +58,4 @@ export function Picture({ src, alt, ratio, fit, caption, ...rest }: PictureProps
       </Text>
     </Group>
   )
-}
-
-function readWait(): BusyTimes {
-  return { wait: readPillar(document.documentElement, '--ts-motion-busy-wait'), stay: 0 }
 }

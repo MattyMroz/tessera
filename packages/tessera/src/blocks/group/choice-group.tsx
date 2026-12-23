@@ -4,7 +4,7 @@ import { CheckboxGroup as BaseCheckboxGroup } from '@base-ui/react/checkbox-grou
 import { RadioGroup as BaseRadioGroup } from '@base-ui/react/radio-group'
 import type { ReactElement, ReactNode } from 'react'
 import { OffScope } from '../../behavior/off-scope'
-import { BARE, type NativeProps } from '../../blocks/cell/native'
+import { BARE, type NativeProps } from '../cell/native'
 
 type Shared = {
   readonly label?: string | undefined

@@ -3,10 +3,10 @@
 import { Checkbox as BaseCheckbox } from '@base-ui/react/checkbox'
 import { useOff } from '../../behavior/off-scope'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
+import { ManyGroup, type ManyChoices } from '../../blocks/group/choice-group'
 import { Group } from '../../blocks/group/group'
 import { LabelledMark, PRESSED_MARK, type MarkWords } from '../../blocks/mark/labelled-mark'
 import { Mark } from '../../blocks/mark/mark'
-import { ManyGroup, type ManyChoices } from './choice-group'
 
 type CheckboxOwn = MarkWords & {
   readonly checked?: boolean | undefined

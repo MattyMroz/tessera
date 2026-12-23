@@ -5,6 +5,7 @@ import { Radio as BaseRadio } from '@base-ui/react/radio'
 import { createContext, useContext, useId, type ComponentPropsWithRef, type ReactElement, type ReactNode } from 'react'
 import { useOff } from '../../behavior/off-scope'
 import { BARE, flag, isFilled, type NativeProps } from '../../blocks/cell/native'
+import { ManyGroup, OneGroup, type ManyChoices, type OneChoice } from '../../blocks/group/choice-group'
 import { Group } from '../../blocks/group/group'
 import { PRESSED_MARK } from '../../blocks/mark/labelled-mark'
 import { Mark } from '../../blocks/mark/mark'
@@ -12,7 +13,6 @@ import { Message } from '../../blocks/message/message'
 import { Surface } from '../../blocks/surface/surface'
 import { Text } from '../../blocks/text/text'
 import { wrapWords } from '../../blocks/text/words'
-import { ManyGroup, OneGroup, type ManyChoices, type OneChoice } from '../checkbox/choice-group'
 
 type ChoiceCardWords = {
   readonly icon?: ReactNode

@@ -3,7 +3,7 @@
 import { useId, type ReactNode } from 'react'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { ring } from '../../blocks/ring/ring'
-import { Pane, Panes, Split, type PaneProps } from '../../blocks/split/split'
+import { Pane, Panes, Split, type PaneProps, type PanesProps } from '../../blocks/split/split'
 import { toPercent, type PaneSide } from './splitter-share'
 import { useEdge } from './use-edge'
 
@@ -11,7 +11,7 @@ type SplitterOwn = {
   readonly label: string
   readonly start: ReactNode
   readonly end: ReactNode
-  readonly axis?: 'row' | 'column' | undefined
+  readonly axis?: PanesProps['axis']
   readonly line?: boolean | undefined
   readonly leastStart?: PaneProps['least']
   readonly leastEnd?: PaneProps['least']

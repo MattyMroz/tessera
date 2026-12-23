@@ -2,11 +2,10 @@
 
 import { Button as BaseButton } from '@base-ui/react/button'
 import type { HTMLAttributes, ReactNode } from 'react'
-import { refuseClick, useBusySign, type BusyTimes } from '../../behavior/busy'
+import { readBusyTimes, refuseClick, useBusySign } from '../../behavior/busy'
 import { useShortcut } from '../../behavior/hotkey/use-shortcut'
 import { useLinkTag } from '../../behavior/link-scope'
 import { useOff } from '../../behavior/off-scope'
-import { readPillar } from '../../behavior/pillar'
 import { Box } from '../../blocks/box/box'
 import { PRESSED } from '../../blocks/cell/cell'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
@@ -30,11 +29,6 @@ type LinkProps = NativeProps<'a', { readonly href: string; readonly disabled?: u
 type EitherProps = Pick<HTMLAttributes<HTMLElement>, 'id'> & { readonly href: string | undefined; readonly disabled?: undefined; readonly ref?: undefined }
 
 export type ButtonProps = Shared & (ActionProps | LinkProps | EitherProps)
-
-function readBusyTimes(): BusyTimes {
-  const root = document.documentElement
-  return { wait: readPillar(root, '--ts-motion-busy-wait'), stay: readPillar(root, '--ts-motion-busy-stay') }
-}
 
 export function Button({ variant, tone, icon, iconEnd, hug, label, busy, shortcut, children, ...rest }: ButtonProps) {
   const link = useLinkTag()

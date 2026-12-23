@@ -1,6 +1,7 @@
 import { holdInRange } from '../../behavior/range'
+import type { PanesProps } from '../../blocks/split/split'
 
-export type PaneSide = 'start' | 'end'
+export type PaneSide = NonNullable<PanesProps['closed']>
 
 export type Room = { readonly whole: number; readonly least: number; readonly most: number; readonly closes: PaneSide | undefined }
 
@@ -8,7 +9,7 @@ export type Place = { readonly at: number; readonly closed: PaneSide | undefined
 
 export type Magnet = { readonly hold: number; readonly reach: number }
 
-export type Way = { readonly axis: 'row' | 'column'; readonly isMirrored: boolean }
+export type Way = { readonly axis: NonNullable<PanesProps['axis']>; readonly isMirrored: boolean }
 
 export type Turn = 'back' | 'forward' | 'least' | 'most' | 'fold'
 

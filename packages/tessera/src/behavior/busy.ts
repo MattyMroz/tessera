@@ -1,4 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
+import { readPillar } from './pillar'
 
 export type BusyTimes = { readonly wait: number; readonly stay: number }
 
@@ -26,6 +27,11 @@ export function useBusySign(busy: boolean, readTimes: () => BusyTimes): boolean 
   }, [busy, isShown])
 
   return isShown
+}
+
+export function readBusyTimes(): BusyTimes {
+  const root = document.documentElement
+  return { wait: readPillar(root, '--ts-motion-busy-wait'), stay: readPillar(root, '--ts-motion-busy-stay') }
 }
 
 export function refuseClick(event: Pick<Event, 'preventDefault' | 'stopPropagation'>): void {

@@ -3,10 +3,10 @@
 import { Radio as BaseRadio } from '@base-ui/react/radio'
 import { useOff } from '../../behavior/off-scope'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
+import { OneGroup, type OneChoice } from '../../blocks/group/choice-group'
 import { Group } from '../../blocks/group/group'
 import { LabelledMark, PRESSED_MARK, type MarkWords } from '../../blocks/mark/labelled-mark'
 import { Mark } from '../../blocks/mark/mark'
-import { OneGroup, type OneChoice } from '../checkbox/choice-group'
 
 type RadioOwn = MarkWords & {
   readonly value: string

@@ -4,10 +4,10 @@ import { useControlled } from '../../behavior/controlled'
 import { readPillar } from '../../behavior/pillar'
 import { holdInRange } from '../../behavior/range'
 import { followEdge, readEdge, readWay, takeFocusFrom } from './splitter-drive'
-import { findClosed, findTurn, shareOf, takeTurn, type PaneSide } from './splitter-share'
+import { findClosed, findTurn, shareOf, takeTurn, type PaneSide, type Way } from './splitter-share'
 
 export type EdgeRules = {
-  readonly axis: 'row' | 'column'
+  readonly axis: Way['axis']
   readonly collapse: PaneSide | undefined
   readonly value: number | undefined
   readonly defaultValue: number | undefined

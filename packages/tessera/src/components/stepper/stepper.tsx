@@ -3,7 +3,7 @@
 import Check from 'lucide-react/icons/check'
 import { Bar } from '../../blocks/bar/bar'
 import { BARE, flag, type NativeProps } from '../../blocks/cell/native'
-import { Group } from '../../blocks/group/group'
+import { Group, type GroupProps } from '../../blocks/group/group'
 import { Mark } from '../../blocks/mark/mark'
 import { Text } from '../../blocks/text/text'
 
@@ -13,7 +13,7 @@ type StepperOwn = {
   readonly label: string
   readonly items: readonly StepperItem[]
   readonly value: number
-  readonly axis?: 'row' | 'column' | undefined
+  readonly axis?: GroupProps['axis']
   readonly doneLabel: string
   readonly children?: undefined
 }
