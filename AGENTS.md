@@ -1,13 +1,12 @@
 # Tessera
 
-Biblioteka elementów React (`@mattymroz/tessera`), z której właściciel składa swoje aplikacje i strony bez pisania stylów. Od 23.12 powstaje od nowa: trzy piętra (filary, klocki, elementy), jedno źródło każdego faktu.
-
-**Nowa biblioteka powstaje w kopii `.worktrees/feat-standards`, a wszystkie ścieżki i komendy niżej są stamtąd.** Kod w tym folderze (`packages/tessera`, `apps/docs`) jest odrzucony: czytasz z niego tylko dawne zachowania i testy, nic w nim nie zmieniasz.
+Biblioteka elementów React (`@mattymroz/tessera`), z której właściciel składa swoje aplikacje i strony bez pisania stylów.
+**Właściciel odrzucił 23.12 całą dotychczasową pracę: elementy, specyfikację i oba plany. Niczego nie budujesz, dopóki nie przyjmie nowego planu wersji 0.2.** Punktem wyjścia jest kod w tym folderze (`packages/tessera`, `apps/docs`). Co gdzie leży i co jest niedokończone, mówi `docs/archive.md`. Potem jeden element naraz; następny dopiero, gdy właściciel przyjmie poprzedni. Elementu, który przyjął, nie zmieniasz bez jego zgody. Mapa i komendy niżej opisują odrzuconą gałąź `feat/standards` i czekają na nowy plan.
 
 ## Gdzie leży wiedza
 
-- `docs/specification.md`: wszystkie zasady i liczby. Czytasz przed każdą zmianą w `packages/tessera`; gdy kod jej przeczy, wygrywa ona, a rozjazd zgłaszasz.
-- `docs/plans/build.md`: kolejność pracy i decyzje techniczne T1–T24, które każdy robi tak samo. Czytasz razem ze specyfikacją.
+- `docs/archive.md`: gałęzie, stan każdej wersji i numery sesji. Czytasz na początku.
+- `docs/specification.md`, `docs/plans/`: odrzucone, nie są źródłem prawdy.
 - `docs/research/patterns.md`: wzory każdego elementu; przed budową tego elementu.
 - `docs/research/old-library.md`: instrukcje dawnej biblioteki. Obowiązuje z nich tylko sekcja „Pułapki”: czytasz ją w całości przed budową elementu, bo te błędy już się zdarzyły. Reszta (przepisy, `usePill`, `--ts-i-*`, plik CSS elementu, nagłówki w kodzie) już nie istnieje.
 - `docs/decisions/owner.md`: decyzje właściciela z cytatami; `docs/decisions/log.md`: decyzje techniczne z dowodem.
