@@ -17,11 +17,11 @@ import Folder from 'lucide-react/icons/folder'
 import Trash2 from 'lucide-react/icons/trash-2'
 
 const LIVE = { 'data-press': '', tabIndex: 0 } as const
+const OPEN = { 'data-open': '', children: 'Pages, bubbles and letters. Everything that the reader sees on one screen.' } as const
 const FOLDERS = ['Series', 'Night train', 'Chapter 12', 'Pages', 'Drawings']
 const SERIES = [
   { name: 'Night train', state: 'Reading', chapters: 364 },
-  { name: 'A series with a name that is too long for its column', state: 'On hold', chapters: 8 },
-  { name: 'Blue hour', state: 'Finished', chapters: 1162 },
+  { name: 'A series with a name that is too long for its column', state: 'On hold', chapters: 1162 },
 ]
 
 export function Preview() {
@@ -119,7 +119,7 @@ export function Sections() {
   return (
     <Card title="Sections">
       <Rows>
-        <RowSection panel={<div {...ROW_PANEL}>Pages, bubbles and letters. Everything that the reader sees on one screen.</div>}>
+        <RowSection panel={<div {...ROW_PANEL} {...OPEN} />}>
           <Row {...LIVE} aria-expanded toggle={chevron} end="24">
             What is a chapter?
           </Row>
@@ -193,7 +193,7 @@ export function TwoControls() {
         <Row data-press="" icon={<File />} end="Monday" actions={<Button variant="soft">Restore</Button>}>
           <button {...ROW_MAIN}>Page 2</button>
         </Row>
-        <RowEmpty>Nothing else is here.</RowEmpty>
+        <RowEmpty>Nothing else</RowEmpty>
       </Rows>
     </Card>
   )
