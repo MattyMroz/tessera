@@ -6,6 +6,7 @@ import { Bar } from '../../blocks/bar/bar'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Field, type FieldProps } from '../../blocks/field/field'
 import { Text } from '../../blocks/text/text'
+import { fillParts } from './parts'
 
 export const PROGRESS_VARIANTS = ['parts', 'line'] as const
 
@@ -47,7 +48,7 @@ export function Progress({ label, value, min, max, variant, bare, aside, format,
           aside={aside}
           label={!bare && <Text kind="label">{label}</Text>}
           value={!bare && words !== undefined && number}
-          control={<Bar look="rail" to={share} parts={parts} unknown={value === null} />}
+          control={<Bar look="rail" to={parts === undefined ? share : fillParts(share, parts)} parts={parts} unknown={value === null} />}
         />
       }
     />

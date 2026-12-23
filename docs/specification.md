@@ -747,7 +747,7 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 
 ## Czekanie
 
-- **Progress** (`bar`, `field`): nazwa i liczba nad szyną; szyna w odcinkach jest pierwsza [W], druga ciągła. Progress ring: to samo jako pierścień.
+- **Progress** (`bar`, `field`): nazwa i liczba nad szyną; szyna w odcinkach jest pierwsza [W], druga ciągła. Odcinek jest cały albo pusty, bo kawałek wyglądał jak błąd: wypełnia się najbliższa liczba odcinków, co najmniej jeden, gdy coś zrobiono, a ostatni dopiero, gdy zrobiono wszystko; dokładną liczbę mówi napis. Progress ring: to samo jako pierścień.
 - Meter: szyna podzielona na części w barwach serii z B2, z legendą, ile zajęte i ile zostało.
 - Spinner: łuk w rozmiarze ikony.
 - Skeleton: kształty treści w dokładnym wymiarze, przez wszystkie jedzie jedno światło. [W: „zajebiście to wygląda”]
