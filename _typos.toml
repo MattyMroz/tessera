@@ -7,5 +7,7 @@ extend-ignore-re = ['\\[pP]\{[\w=]+\}']
 IIFEs = "IIFEs"
 
 [default.extend-words]
+# Heading of docs/specification.md, which tests read.
+elementy = "elementy"
 # Stylus file extension, matched by the no-own-css rule.
 styl = "styl"
