@@ -28,6 +28,10 @@
     }
   }
 
+  [data-size='xs'] {
+    --ts-type-initials: 0.5625;
+  }
+
   :root,
   [data-mode='light'] {
     --ts-type-grade: 0;

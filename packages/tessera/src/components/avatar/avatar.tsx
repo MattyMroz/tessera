@@ -49,7 +49,7 @@ export function Avatar({ label, src, icon, size, status, ...rest }: AvatarProps)
           pile={isPiled}
           cut={status !== undefined}
           photo={src !== undefined && <BaseAvatar.Image src={src} alt="" keepMounted />}
-          fallback={<BaseAvatar.Fallback>{isFilled(icon) ? <Mark look="icon">{icon}</Mark> : readInitials(label)}</BaseAvatar.Fallback>}
+          fallback={<BaseAvatar.Fallback>{isFilled(icon) ? <Mark look="icon">{icon}</Mark> : readInitials(label, size === 'xs' ? 1 : 2)}</BaseAvatar.Fallback>}
           over={status && <Mark look="dot" height="dot" tone={status.tone} />}
         />
       }

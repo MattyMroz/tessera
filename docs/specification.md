@@ -241,13 +241,13 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 - **P3.** Mniej ważny tekst jest cichszy kolorem, a dopiero potem mniejszy. Wybór nie zmienia grubości, więc napis się nie rusza.
 - **P4.** Przycięte do liter są: napis, który stoi w komórce sam, oraz góra pierwszej i dół ostatniej linii powierzchni; przycięcie jest zaokrąglone do piksela ekranu. Teksty jeden pod drugim zachowują pełne linie, a odstęp z Z1 liczy się między liniami, więc ogonki nie dotykają liter pod spodem. Tekst do pisania stoi na tej samej linii co napis batona.
 
-| Litera     | Wartość | Co                                                                                                                                |
-| ---------- | ------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `cap`      | 0,727   | wysokość wersalika Intera jako część wielkości pisma, do środka tytułu                                                            |
-| `ascent`   | 0,96875 | wysokość kroju nad linią; z `descent` mówi, kiedy Chromium stawia tekst w polu o piksel niżej niż napis obok, i o tyle go podnosi |
-| `descent`  | 0,2412  | głębokość kroju pod linią                                                                                                         |
-| `initials` | 0,375   | inicjały jako część wysokości awatara: dwie najszersze litery mieszczą się w kole                                                 |
-| `rows`     | 3       | najmniej linii, które widać w polu na wiele linii                                                                                 |
+| Litera     | Wartość | Co                                                                                                                                          |
+| ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cap`      | 0,727   | wysokość wersalika Intera jako część wielkości pisma, do środka tytułu                                                                      |
+| `ascent`   | 0,96875 | wysokość kroju nad linią; z `descent` mówi, kiedy Chromium stawia tekst w polu o piksel niżej niż napis obok, i o tyle go podnosi           |
+| `descent`  | 0,2412  | głębokość kroju pod linią                                                                                                                   |
+| `initials` | 0,375   | inicjały jako część wysokości awatara: dwie najszersze litery mieszczą się w kole; w `xs` stoi jedna litera i ma 0,5625, bo dwie miały 6 px |
+| `rows`     | 3       | najmniej linii, które widać w polu na wiele linii                                                                                           |
 
 - **P5.** Liczby, które się zmieniają albo stoją w kolumnie, mają cyfry równej szerokości i zmieniają się od razu. [W: „dla liczb ma być normalnie”]
 - **P6.** Kroje to Inter (plik `wght`) i Cascadia Code, dołączone do paczki. [W]
