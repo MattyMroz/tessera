@@ -34,8 +34,11 @@ export type ChoiceCardProps = NativeProps<'span', ChoiceCardOwn>
 
 type Cards = { readonly columns?: 'fit' | number | undefined }
 
-export type ChoiceCardGroupProps<Value extends string = string> = Cards &
-  ((NativeProps<'div', OneChoice<Value>> & { readonly many?: false | undefined }) | (NativeProps<'div', ManyChoices> & { readonly many: true }))
+type OneCard<Value extends string> = OneChoice<Value> & { readonly many?: false | undefined }
+
+type ManyCards = ManyChoices & { readonly many: true; readonly defaultValue?: undefined }
+
+export type ChoiceCardGroupProps<Value extends string = string> = Cards & (NativeProps<'div', OneCard<Value>> | NativeProps<'div', ManyCards>)
 
 type FaceIds = { readonly title: string; readonly description: string; readonly children: string }
 
