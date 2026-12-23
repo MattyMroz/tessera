@@ -69,6 +69,10 @@
     gap: var(--ts-fit-near);
   }
 
+  [data-block='message']:not([data-align='center'], [data-flow='row']) [data-slot='actions'] > [data-look='ghost']:first-child {
+    margin-inline-start: calc(var(--_start) * -1);
+  }
+
   [data-block='message'] > [data-part='body'] > [data-slot='close'] {
     display: flex;
     flex: none;
