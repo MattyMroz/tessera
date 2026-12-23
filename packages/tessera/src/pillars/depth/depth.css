@@ -73,4 +73,28 @@
     --ts-depth-tile: color-mix(in srgb, #ffffff var(--_ts-depth-tile-share), var(--ts-own-ground));
     --ts-depth-raised: var(--ts-depth-tile);
   }
+
+  @media (forced-colors: active) {
+    :root,
+    [data-mode] {
+      --ts-depth-page: Canvas;
+      --ts-depth-canvas: Canvas;
+      --ts-depth-card: Canvas;
+      --ts-depth-popup: Canvas;
+      --ts-depth-window: Canvas;
+      --ts-depth-card-shadow: inset 0 0 0 var(--ts-size-pixel) CanvasText;
+      --ts-depth-raised-shadow: var(--ts-depth-card-shadow);
+      --ts-depth-popup-shadow: var(--ts-depth-card-shadow);
+      --ts-depth-window-shadow: var(--ts-depth-card-shadow);
+      --ts-depth-tile-shadow: none;
+      --ts-depth-tile-light: none;
+      --ts-depth-tile-drop: none;
+    }
+
+    [data-block],
+    [data-part='tile'] {
+      --ts-depth-tile: Highlight;
+      --ts-depth-raised: Canvas;
+    }
+  }
 }

@@ -1,11 +1,12 @@
 import { existsSync, readdirSync } from 'node:fs'
-import { pathToFileURL } from 'node:url'
 import type { BlockDoc, ElementDoc } from '../src/doc.ts'
 import type { Api, BlockApi, ElementApi } from './api.ts'
 import { withCode, type Code, type Library } from './code.ts'
 import { describeElement, type Described } from './describe-element.ts'
+import { loadDoc } from './load-doc.ts'
 import { readBlock } from './read-block.ts'
 import { readElement } from './read-element.ts'
+import { readPillars } from './read-pillars.ts'
 
 type Thing = {
   readonly name: string
@@ -15,16 +16,20 @@ type Thing = {
 }
 
 export async function readApi(library: Library): Promise<Api> {
-  const [elements, blocks] = await Promise.all([listThings(library, 'components'), listThings(library, 'blocks')])
+  const [elements, blocks, pillars] = await Promise.all([listThings(library, 'components'), listThings(library, 'blocks'), readPillars(library.source)])
   const entries = [...elements, ...blocks].map(({ entry }) => entry)
   const { result, problems } = withCode(library, entries, (code) => {
     const described = elements.map((element) => describe(code, element))
     return {
-      result: { elements: described.flatMap((element) => element.result ?? []), blocks: blocks.map((block) => describeBlock(code, block)) },
-      problems: described.flatMap((element) => element.problems),
+      result: {
+        elements: described.flatMap((element) => element.result ?? []),
+        blocks: blocks.map((block) => describeBlock(code, block)),
+        pillars: pillars.flatMap((pillar) => pillar.result ?? []),
+      },
+      problems: [...described, ...pillars].flatMap((thing) => thing.problems),
     }
   })
-  if (problems.length > 0) throw new Error(`The documents of the elements do not match their code.\n${problems.map((problem) => `  ${problem}`).join('\n')}`)
+  if (problems.length > 0) throw new Error(`The documents do not match the code.\n${problems.map((problem) => `  ${problem}`).join('\n')}`)
   return result
 }
 
@@ -39,11 +44,6 @@ async function listThings({ source }: Library, floor: 'components' | 'blocks'): 
   return (await Promise.all(things)).filter(({ entry }) => existsSync(entry))
 }
 
-async function loadDoc(file: string): Promise<unknown> {
-  if (!existsSync(file)) return undefined
-  const module: unknown = await import(pathToFileURL(file).href)
-  return typeof module === 'object' && module !== null && 'doc' in module ? module.doc : undefined
-}
 
 function describe(code: Code, { name, entry, demo, doc }: Thing): Described<ElementApi | undefined> {
   if (!isElementDoc(doc)) return { result: undefined, problems: [`${name}: no document. Export doc, typed ElementDoc, from ${name}.doc.ts.`] }

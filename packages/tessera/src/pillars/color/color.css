@@ -16,6 +16,7 @@
     --ts-color-info: #256fde;
     --ts-color-danger: #ad2626;
     --ts-color-danger-edge: transparent;
+    --ts-color-thin-edge: transparent;
     --ts-color-knob: #ffffff;
     --ts-color-keyword: #cf222e;
     --ts-color-string: #0a3069;
@@ -40,6 +41,7 @@
     --ts-color-info: #59a4ff;
     --ts-color-danger: #ff7a7a;
     --ts-color-danger-edge: rgb(255 122 122 / 24%);
+    --ts-color-thin-edge: transparent;
     --ts-color-knob: #f2f2f2;
     --ts-color-keyword: #ff7b72;
     --ts-color-string: #a5d6ff;
@@ -50,6 +52,12 @@
 
   :root {
     --ts-color-underline: color-mix(in srgb, currentcolor 30%, transparent);
+  }
+
+  :root,
+  [data-mode],
+  [data-ground='ink'] {
+    --ts-color-on-chosen: var(--ts-color-ink);
   }
 
   :root,
@@ -169,5 +177,50 @@
     --ts-color-quiet: var(--_ts-color-on-accent, var(--ts-color-on-ink-quiet));
     --ts-color-tint: var(--ts-color-on-accent);
     --ts-color-fill-edge: var(--ts-color-on-ink-edge);
+  }
+
+  @media (forced-colors: active) {
+    :root {
+      forced-color-adjust: none;
+    }
+
+    :root,
+    [data-mode] {
+      --ts-color-ink: CanvasText;
+      --ts-color-quiet: CanvasText;
+      --ts-color-on-ink: Canvas;
+      --ts-color-on-ink-quiet: Canvas;
+      --ts-color-on-ink-edge: Canvas;
+      --ts-color-tint: CanvasText;
+      --ts-color-line: CanvasText;
+      --ts-color-mark-edge: CanvasText;
+      --ts-color-fill-edge: CanvasText;
+      --ts-color-success: CanvasText;
+      --ts-color-warning: CanvasText;
+      --ts-color-info: CanvasText;
+      --ts-color-danger: CanvasText;
+      --ts-color-danger-edge: CanvasText;
+      --ts-color-thin-edge: CanvasText;
+      --ts-color-knob: CanvasText;
+      --ts-color-keyword: CanvasText;
+      --ts-color-string: CanvasText;
+      --ts-color-constant: CanvasText;
+      --ts-color-function: CanvasText;
+      --ts-color-comment: CanvasText;
+      --ts-color-on-chosen: HighlightText;
+    }
+
+    [data-ground='tile'] {
+      --ts-color-ink: HighlightText;
+    }
+
+    :root,
+    [data-accent],
+    [data-accent]:not([data-accent='ink']) {
+      --_ts-color-accent: Highlight;
+      --_ts-color-on-accent: HighlightText;
+      --_ts-color-knob-on: HighlightText;
+      --_ts-color-full-mix: HighlightText;
+    }
   }
 }

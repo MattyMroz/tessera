@@ -1,7 +1,9 @@
 @layer tessera.blocks {
   [data-block='box'] {
     --_chosen: var(--ts-place-chosen, var(--ts-state-2-solid));
+    --_ink-chosen: var(--ts-place-chosen-ink, var(--ts-color-on-chosen));
     --_quiet-chosen: currentcolor;
+    --_ring-chosen: var(--ts-focus-ring-chosen-color);
     --_bend: var(--ts-state-press-scale);
     --_off-chosen: var(--ts-state-1);
     --_off-chosen-edge: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-fill-edge);

@@ -64,13 +64,13 @@ function Tile({ grip, gripStart }: TileProps) {
     <span data-part="window" data-place="in" data-ground="fill">
       <span data-part="frame">
         {isFilled(gripStart) && (
-          <span data-slot="gripStart">
+          <span data-slot="gripStart" data-ground="tile">
             {gripStart}
             <span data-part="line" />
           </span>
         )}
         <span data-part="tile">
-          <span data-slot="grip">
+          <span data-slot="grip" data-ground="tile">
             {grip}
             <span data-part="line" />
           </span>
