@@ -44,13 +44,16 @@
   [data-block='view'][data-snap][data-axis='x'] > [data-part='content'] {
     margin: calc(var(--ts-fit-near) * -1);
     padding: var(--ts-fit-near);
+  }
+
+  [data-block='view'][data-snap][data-axis='x'] > [data-part='content']:focus-visible {
     border-radius: calc(var(--ts-shape-surface) * var(--ts-shape-curve) + min(var(--ts-shape-surface), var(--ts-fit-near)));
     corner-shape: var(--ts-shape-form);
   }
 
   [data-block='view'][data-snap][data-axis='x'] > [data-part='content'] > * > * {
     display: grid;
-    grid-auto-columns: min(100% - 2 * var(--ts-fit-section), var(--ts-layout-narrow));
+    grid-auto-columns: min(var(--ts-layout-narrow), max(100% - 2 * var(--ts-fit-section), min(var(--ts-layout-tile), 100% - 2 * var(--ts-fit-near))));
     grid-auto-flow: column;
     align-items: stretch;
   }
