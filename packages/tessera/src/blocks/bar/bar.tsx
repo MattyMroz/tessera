@@ -1,7 +1,7 @@
 'use client'
 
 import type { ReactNode } from 'react'
-import { fillOfPart } from '../../behavior/range'
+
 import { flag, isFilled, writeAxes, type NativeProps } from '../cell/native'
 
 export const BAR_LOOKS = ['rail', 'well'] as const
@@ -26,7 +26,7 @@ export function Bar({ look, from, to, parts, dots, unknown, grip, gripStart, ...
   return (
     <div
       {...rest}
-      {...writeAxes(rest, { from, to })}
+      {...writeAxes(rest, { from, to, parts: typeof parts === 'number' ? parts : undefined })}
       data-block="bar"
       data-look={look}
       data-dots={flag(dots !== undefined)}
@@ -34,14 +34,14 @@ export function Bar({ look, from, to, parts, dots, unknown, grip, gripStart, ...
     >
       {dots && <Dots at={dots} />}
       {look === 'well' && <Tile grip={grip} gripStart={gripStart} />}
-      {look === 'rail' && (typeof parts === 'object' ? <Shares of={parts} /> : <Rail to={to ?? 0} parts={parts ?? 1} />)}
+      {look === 'rail' && (typeof parts === 'object' ? <Shares of={parts} /> : <Windows count={parts ?? 1} />)}
     </div>
   )
 }
 
-function Rail({ to, parts }: { readonly to: number; readonly parts: number }) {
-  return Array.from({ length: parts }, (_, part) => (
-    <span key={part} data-part="window" {...writeAxes({}, { to: fillOfPart(to, part, parts) })}>
+function Windows({ count }: { readonly count: number }) {
+  return Array.from({ length: count }, (_, from) => (
+    <span key={from} data-part="window" {...writeAxes({}, { from })}>
       <span data-part="fill" />
     </span>
   ))
@@ -49,11 +49,14 @@ function Rail({ to, parts }: { readonly to: number; readonly parts: number }) {
 
 function Shares({ of }: { readonly of: readonly number[] }) {
   const left = of.reduce((rest, share) => rest - share, 1)
-  return [...of.map((share) => ({ share, to: 1 })), { share: Math.max(0, left), to: 0 }].map(({ share, to }, part) => (
-    <span key={part} data-part="share" {...writeAxes({}, { parts: share, to })}>
-      <span data-part="fill" />
-    </span>
-  ))
+  return (
+    <>
+      {of.map((share, place) => (
+        <span key={place} data-part="share" {...writeAxes({}, { parts: share })} />
+      ))}
+      <span data-part="rest" {...writeAxes({}, { parts: Math.max(0, left) })} />
+    </>
+  )
 }
 
 function Tile({ grip, gripStart }: TileProps) {

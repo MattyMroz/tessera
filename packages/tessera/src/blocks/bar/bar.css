@@ -17,29 +17,39 @@
     block-size: var(--ts-size-rail);
   }
 
-  [data-block='bar'][data-look='rail'] > :is([data-part='window'], [data-part='share']) {
-    flex: var(--ts-axis-parts, 1) 1 0;
+  [data-block='bar'][data-look='rail'] > * {
+    flex: 1 1 0;
     min-inline-size: 0;
     border-radius: var(--ts-size-rail);
     background-color: var(--ts-state-3);
     overflow: clip;
   }
 
-  [data-block='bar'] > :is([data-part='window'], [data-part='share']) > [data-part='fill'] {
-    display: block;
-    block-size: 100%;
-    border-radius: inherit;
-    background-color: var(--ts-color-series-1);
-    translate: round((var(--ts-axis-to, 0) - 1) * var(--_way) * (100% + var(--ts-size-pixel)), var(--ts-size-pixel)) 0;
-    transition: translate var(--ts-motion-move) var(--ts-motion-spring);
+  [data-block='bar'][data-look='rail'] > :is([data-part='share'], [data-part='rest']) {
+    flex-grow: var(--ts-axis-parts);
   }
 
-  [data-block='bar'] > [data-part='share']:nth-child(2) > [data-part='fill'] {
+  [data-block='bar'] > [data-part='share'] {
+    background-color: var(--ts-color-series-1);
+  }
+
+  [data-block='bar'] > [data-part='share']:nth-child(2) {
     background-color: var(--ts-color-series-2);
   }
 
-  [data-block='bar'] > [data-part='share']:nth-child(3) > [data-part='fill'] {
+  [data-block='bar'] > [data-part='share']:nth-child(3) {
     background-color: var(--ts-color-series-3);
+  }
+
+  [data-block='bar'] > [data-part='window'] > [data-part='fill'] {
+    display: block;
+    inline-size: calc(100% * var(--ts-axis-parts, 1) + (var(--ts-axis-parts, 1) - 1) * var(--ts-fit-seam));
+    block-size: 100%;
+    margin-inline-start: calc(var(--ts-axis-from) * -1 * (100% + var(--ts-fit-seam)));
+    border-radius: inherit;
+    background-color: var(--ts-color-accent);
+    translate: round((var(--ts-axis-to, 0) - 1) * var(--_way) * (100% + var(--ts-size-pixel)), var(--ts-size-pixel)) 0;
+    transition: translate var(--ts-motion-move) var(--ts-motion-spring);
   }
 
   [data-block='bar'][data-unknown] > [data-part='window'] > [data-part='fill'] {
