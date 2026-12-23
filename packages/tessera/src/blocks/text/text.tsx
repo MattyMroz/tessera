@@ -16,6 +16,7 @@ type TextOwn = {
   readonly numeric?: boolean | undefined
   readonly link?: boolean | undefined
   readonly spoken?: boolean | undefined
+  readonly drag?: boolean | undefined
   readonly input?: ReactNode
   readonly children?: ReactNode
 }
@@ -23,7 +24,7 @@ type TextOwn = {
 export type TextProps<Tag extends ElementType = 'span'> = PolymorphicProps<Tag, TextOwn>
 
 export function Text<Tag extends ElementType = 'span'>(props: TextProps<Tag>) {
-  const { as, kind, quiet, tone, lines, numeric, link, spoken, input, children, ...rest } = props
+  const { as, kind, quiet, tone, lines, numeric, link, spoken, drag, input, children, ...rest } = props
   const Root: ElementType = as ?? 'span'
   const isTyped = isFilled(input)
   return (
@@ -38,6 +39,7 @@ export function Text<Tag extends ElementType = 'span'>(props: TextProps<Tag>) {
       data-numeric={flag(numeric)}
       data-link={flag(link)}
       data-spoken={flag(spoken)}
+      data-drag={flag(drag)}
       data-typed={flag(isTyped)}
     >
       {input}

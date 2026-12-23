@@ -47,6 +47,7 @@
   }
 
   [data-block='group'][data-axis='row'] > [data-block='text'] {
+    --_lift: 1;
     scale: var(--ts-state-press-rest);
   }
 

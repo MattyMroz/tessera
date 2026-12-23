@@ -41,6 +41,7 @@ export function fromShare(share: number, range: Range): number {
   return snapToStep(low + Math.min(1, Math.max(0, share)) * (high - low), range)
 }
 
+
 function readLimits({ min, max }: Range): Limits {
   const low = Number.isNaN(min) ? Number.NEGATIVE_INFINITY : min
   const high = Number.isNaN(max) ? Number.POSITIVE_INFINITY : max

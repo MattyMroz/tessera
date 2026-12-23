@@ -16,10 +16,15 @@ type FieldOwn = {
 export type FieldProps = NativeProps<'div', FieldOwn>
 
 export function Field({ aside, label, value, control, hint, error, ...rest }: FieldProps) {
+  const [hasLabel, hasValue] = [isFilled(label), isFilled(value)]
   return (
     <div {...rest} data-block="field" data-aside={flag(aside)}>
-      {isFilled(label) && <div data-slot="label">{label}</div>}
-      {isFilled(value) && <div data-slot="value">{value}</div>}
+      {(hasLabel || hasValue) && (
+        <div data-part="head">
+          {hasLabel && <div data-slot="label">{label}</div>}
+          {hasValue && <div data-slot="value">{value}</div>}
+        </div>
+      )}
       <div data-slot="control">{control}</div>
       <div data-slot="error">{error}</div>
       {isFilled(hint) && <div data-slot="hint">{hint}</div>}
