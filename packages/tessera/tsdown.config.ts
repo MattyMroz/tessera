@@ -1,78 +1,41 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, utimesSync, watch as watchFolder, writeFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { cpSync, readdirSync, statSync } from 'node:fs'
+import { join, resolve } from 'node:path'
 import babel from '@rolldown/plugin-babel'
 import reactCompiler from 'babel-plugin-react-compiler'
 import { defineConfig } from 'tsdown'
 
-const ROOT = 'src'
-const OUT = 'dist'
-const STYLE_FOLDERS = ['pillars', 'recipes', 'components', 'styles']
-const SOURCE = /\.tsx?$/
-const TEST = /\.test\.tsx?$/
-const CONFIG = 'tsdown.config.ts'
-const WRITE_SETTLED = 40
-const STOP = Symbol.for('tessera.stop-following-sources')
+const SOURCE = 'src'
+const OUTPUT = 'dist'
+const CODE = /\.tsx?$/
+const BESIDE_CODE = /\.(?:test|spec|doc|demo)\.tsx?$|^doc\.ts$/
 
-function sortedEntries(cwd: string): string[] {
-  return readdirSync(resolve(cwd, ROOT), { recursive: true, encoding: 'utf8' })
-    .map((file) => `${ROOT}/${file.replaceAll('\\', '/')}`)
-    .filter((file) => SOURCE.test(file) && !TEST.test(file))
+function listCode(folder: string): string[] {
+  return readdirSync(resolve(folder, SOURCE), { recursive: true, encoding: 'utf8' })
+    .map((file) => file.replaceAll('\\', '/'))
+    .filter((file) => CODE.test(file) && !BESIDE_CODE.test(file))
+    .map((file) => `${SOURCE}/${file}`)
     .toSorted()
 }
 
-function styleFiles(cwd: string): string[] {
-  return STYLE_FOLDERS.filter((folder) => existsSync(resolve(cwd, ROOT, folder))).flatMap((folder) =>
-    readdirSync(resolve(cwd, ROOT, folder), { recursive: true, encoding: 'utf8' })
-      .filter((file) => file.endsWith('.css'))
-      .map((file) => `${folder}/${file}`),
-  )
-}
-
-function writeChangedStyles(cwd: string): void {
-  for (const file of styleFiles(cwd)) {
-    const css = readFileSync(resolve(cwd, ROOT, file))
-    const target = resolve(cwd, OUT, file)
-    if (existsSync(target) && readFileSync(target).equals(css)) continue
-    mkdirSync(dirname(target), { recursive: true })
-    writeFileSync(target, css)
-  }
-}
-
-function reloadConfig(cwd: string): void {
-  const now = new Date()
-  utimesSync(resolve(cwd, CONFIG), now, now)
-}
-
-function followSources(cwd: string, entries: readonly string[]): void {
-  let settled: NodeJS.Timeout | undefined
-  const stop: unknown = Reflect.get(globalThis, STOP)
-  if (typeof stop === 'function') stop()
-  const watcher = watchFolder(resolve(cwd, ROOT), { recursive: true }, () => {
-    clearTimeout(settled)
-    settled = setTimeout(() => {
-      writeChangedStyles(cwd)
-      if (sortedEntries(cwd).join() !== entries.join()) reloadConfig(cwd)
-    }, WRITE_SETTLED)
+function copyStyles(folder: string): void {
+  cpSync(join(folder, SOURCE), join(folder, OUTPUT), {
+    recursive: true,
+    filter: (file) => file.endsWith('.css') || statSync(file).isDirectory(),
   })
-  Reflect.set(globalThis, STOP, () => watcher.close())
 }
 
-export default defineConfig(({ cwd = process.cwd(), watch }) => {
-  const entry = sortedEntries(cwd)
-  if (watch) followSources(cwd, entry)
-  return {
-    entry,
-    clean: !watch,
-    root: ROOT,
-    outDir: OUT,
-    platform: 'neutral',
-    format: 'esm',
-    unbundle: true,
-    fixedExtension: false,
-    dts: !watch,
-    deps: { neverBundle: [/^node:/], onlyBundle: [] },
-    checks: { moduleLevelDirective: false },
-    hooks: { 'build:done': () => writeChangedStyles(cwd) },
-    plugins: [babel({ plugins: [[reactCompiler, { target: '19', panicThreshold: watch ? 'none' : 'all_errors' }]] })],
-  }
-})
+export default defineConfig(({ cwd = process.cwd() }) => ({
+  entry: listCode(cwd),
+  root: SOURCE,
+  outDir: OUTPUT,
+  clean: true,
+  platform: 'neutral',
+  format: 'esm',
+  unbundle: true,
+  fixedExtension: false,
+  dts: true,
+  deps: { neverBundle: [/^node:/], onlyBundle: [] },
+  checks: { moduleLevelDirective: false },
+  hooks: { 'build:done': () => copyStyles(cwd) },
+  plugins: [babel({ plugins: [[reactCompiler, { target: '19', panicThreshold: 'all_errors' }]] })],
+}))

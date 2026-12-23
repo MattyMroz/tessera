@@ -1,9 +1,0 @@
-@layer components {
-  [data-component='image-compare'],
-  [data-component='image-compare'] > [data-slot='after'],
-  [data-component='image-compare'] > [data-slot='window'],
-  [data-component='image-compare'] > [data-slot='lane'],
-  [data-component='image-compare'] [data-slot='before'] {
-    display: block;
-  }
-}

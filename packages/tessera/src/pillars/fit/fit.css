@@ -1,0 +1,60 @@
+@property --ts-fit-seam {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 2px;
+}
+
+@property --ts-fit-inset {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 4px;
+}
+
+@property --ts-fit-near {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 8px;
+}
+
+@property --ts-fit-side {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 16px;
+}
+
+@layer tessera.pillars {
+  :root,
+  [data-size],
+  [data-corners] {
+    --ts-fit-seam: round(2px, var(--ts-size-pixel));
+    --ts-fit-inset: round(var(--ts-size-cell) / 8, var(--ts-size-pixel));
+    --ts-fit-gap: round(var(--ts-size-cell) / 4 - 2px, var(--ts-size-pixel));
+    --ts-fit-near: round(var(--ts-size-cell) / 4, var(--ts-size-pixel));
+    --ts-fit-stack: round(var(--ts-size-cell) / 2, var(--ts-size-pixel));
+    --ts-fit-section: round(var(--ts-size-cell) + 8px, var(--ts-size-pixel));
+    --ts-fit-side: round(var(--ts-size-cell) * 3 / 8 + var(--ts-shape-cell) / 4, var(--ts-size-pixel));
+    --ts-fit-pad: calc(var(--ts-fit-inset) + var(--ts-fit-side));
+  }
+
+  :root,
+  [data-size],
+  [data-corners],
+  [data-place='free'] {
+    --ts-place-size: var(--ts-size-cell);
+    --ts-place-corner: var(--ts-shape-cell);
+    --ts-place-side: var(--ts-fit-side);
+  }
+
+  [data-block] {
+    --ts-own-size: var(--ts-place-size);
+    --ts-own-corner: var(--ts-place-corner);
+    --ts-own-side: var(--ts-place-side);
+    --ts-own-icon: min(var(--ts-size-icon), var(--ts-own-size) - 2 * var(--ts-size-icon-edge));
+  }
+
+  [data-place='in'] {
+    --ts-place-size: calc(var(--ts-own-size) - 2 * var(--ts-fit-inset));
+    --ts-place-corner: max(var(--ts-own-corner) - var(--ts-fit-inset), var(--ts-own-corner) / 2);
+    --ts-place-side: calc(var(--ts-own-side) - var(--ts-fit-inset));
+  }
+}

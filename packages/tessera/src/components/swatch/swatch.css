@@ -1,8 +1,0 @@
-@layer components {
-  [data-component='swatch'] {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: var(--ts-space-segment);
-  }
-}

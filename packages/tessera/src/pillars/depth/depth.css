@@ -1,0 +1,64 @@
+@layer tessera.pillars {
+  :root,
+  [data-mode='light'] {
+    --ts-depth-page: #fafafb;
+    --ts-depth-canvas: #f6f6f8;
+    --ts-depth-card: #ffffff;
+    --ts-depth-card-shadow: 0 1px 2px rgb(0 0 0 / 8%), 0 2px 8px rgb(0 0 0 / 6%);
+    --_ts-depth-tile-share: 100%;
+    --ts-depth-tile-shadow: 0 1px 2px rgb(0 0 0 / 10%), 0 2px 6px rgb(0 0 0 / 5%);
+    --ts-depth-popup: #ffffff;
+    --ts-depth-popup-shadow: 0 1px 3px rgb(0 0 0 / 8%), 0 4px 16px rgb(0 0 0 / 10%);
+    --ts-depth-window: #ffffff;
+    --ts-depth-window-shadow: 0 4px 12px rgb(0 0 0 / 8%), 0 16px 48px rgb(0 0 0 / 16%);
+    --ts-depth-scrim: rgb(0 0 0 / 18%);
+  }
+
+  [data-mode='dark'] {
+    --ts-depth-page: #141414;
+    --ts-depth-canvas: #242424;
+    --ts-depth-card: #191919;
+    --ts-depth-card-shadow: inset 0 0 0 var(--ts-size-pixel) rgb(255 255 255 / 7%);
+    --_ts-depth-tile-share: 10%;
+    --ts-depth-tile-shadow: inset 0 1px 0 rgb(255 255 255 / 6%), 0 1px 2px rgb(0 0 0 / 40%);
+    --ts-depth-popup: #1f1f1f;
+    --ts-depth-popup-shadow: inset 0 0 0 var(--ts-size-pixel) rgb(255 255 255 / 7%), 0 10px 28px -8px rgb(0 0 0 / 45%);
+    --ts-depth-window: #1f1f1f;
+    --ts-depth-window-shadow: inset 0 0 0 var(--ts-size-pixel) rgb(255 255 255 / 7%), 0 18px 44px -10px rgb(0 0 0 / 60%);
+    --ts-depth-scrim: rgb(0 0 0 / 50%);
+  }
+
+  :root,
+  [data-ground='page'] {
+    --ts-place-ground: var(--ts-depth-page);
+  }
+
+  [data-ground='canvas'] {
+    --ts-place-ground: var(--ts-depth-canvas);
+  }
+
+  [data-ground='card'] {
+    --ts-place-ground: var(--ts-depth-card);
+  }
+
+  [data-ground='popup'] {
+    --ts-place-ground: var(--ts-depth-popup);
+  }
+
+  [data-ground='window'] {
+    --ts-place-ground: var(--ts-depth-window);
+  }
+
+  [data-ground='tile'] {
+    --ts-place-ground: var(--ts-depth-tile);
+  }
+
+  [data-ground='fill'] {
+    --ts-place-ground: var(--ts-state-1-solid);
+  }
+
+  [data-block] {
+    --ts-own-ground: var(--ts-place-ground);
+    --ts-depth-tile: color-mix(in srgb, #ffffff var(--_ts-depth-tile-share), var(--ts-own-ground));
+  }
+}

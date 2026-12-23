@@ -1,0 +1,22 @@
+@layer tessera.pillars {
+  :root,
+  [data-size],
+  [data-corners] {
+    --_ts-layout-room: calc(100vw - 2 * var(--ts-fit-near));
+    --ts-layout-rail: round(2 * var(--ts-fit-pad) + var(--ts-size-cell) / 2, var(--ts-size-pixel));
+    --ts-layout-tile: min(var(--ts-size-cell) * 5, var(--_ts-layout-room));
+    --ts-layout-input: min(var(--ts-size-cell) * 6, var(--_ts-layout-room));
+    --ts-layout-side: min(var(--ts-size-cell) * 7.5, var(--_ts-layout-room));
+    --ts-layout-narrow: min(var(--ts-size-cell) * 10, var(--_ts-layout-room));
+    --ts-layout-medium: min(var(--ts-size-cell) * 15, var(--_ts-layout-room));
+    --ts-layout-wide: min(var(--ts-size-cell) * 22.5, var(--_ts-layout-room));
+    --ts-layout-page: min(var(--ts-size-cell) * 36, 100vw - 2 * var(--ts-fit-pad));
+    --ts-layout-text: 65ch;
+    --ts-layout-peek: var(--ts-fit-near);
+  }
+
+  :root {
+    --ts-layout-seen: 3;
+    --ts-layout-shrink: 5%;
+  }
+}

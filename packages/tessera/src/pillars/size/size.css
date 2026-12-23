@@ -1,0 +1,98 @@
+@property --ts-size-pixel {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 1px;
+}
+
+@property --ts-size-cell {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 32px;
+}
+
+@layer tessera.pillars {
+  :root,
+  [data-size='md'] {
+    --_ts-size-step: 32;
+  }
+
+  [data-size='xs'] {
+    --_ts-size-step: 16;
+  }
+
+  [data-size='sm'] {
+    --_ts-size-step: 24;
+  }
+
+  [data-size='lg'] {
+    --_ts-size-step: 40;
+  }
+
+  [data-size='xl'] {
+    --_ts-size-step: 48;
+  }
+
+  :root {
+    --_ts-size-finger: 0;
+    --ts-size-pixel: 1px;
+    --ts-size-target: 24px;
+
+    @media (pointer: coarse) {
+      --_ts-size-finger: 8;
+    }
+
+    @media (min-resolution: 1.05dppx) {
+      --ts-size-pixel: calc(1px / 1.1);
+    }
+
+    @media (min-resolution: 1.2dppx) {
+      --ts-size-pixel: 0.8px;
+    }
+
+    @media (min-resolution: 1.4dppx) {
+      --ts-size-pixel: calc(2px / 3);
+    }
+
+    @media (min-resolution: 1.7dppx) {
+      --ts-size-pixel: calc(4px / 7);
+    }
+
+    @media (min-resolution: 1.9dppx) {
+      --ts-size-pixel: 0.5px;
+    }
+
+    @media (min-resolution: 2.3dppx) {
+      --ts-size-pixel: 0.4px;
+    }
+
+    @media (min-resolution: 2.8dppx) {
+      --ts-size-pixel: calc(1px / 3);
+    }
+  }
+
+  :root,
+  [data-size] {
+    --ts-size-number: calc(var(--_ts-size-step) + var(--_ts-size-finger));
+    --ts-size-cell: round(var(--ts-size-number) * 1px, var(--ts-size-pixel));
+    --_ts-size-eighth: round(var(--ts-size-cell) / 8, var(--ts-size-pixel));
+    --_ts-size-quarter: round(var(--ts-size-cell) / 4, var(--ts-size-pixel));
+    --_ts-size-sixteenth: round(var(--ts-size-cell) / 16, var(--ts-size-pixel));
+    --ts-size-inner: calc(var(--ts-size-cell) - 2 * var(--_ts-size-eighth));
+    --ts-size-second: calc(var(--ts-size-cell) - 4 * var(--_ts-size-eighth));
+    --ts-size-icon: calc(var(--ts-size-cell) - 2 * var(--_ts-size-quarter));
+    --ts-size-icon-small: calc(var(--ts-size-second) - 2 * var(--_ts-size-sixteenth));
+    --ts-size-icon-edge: var(--_ts-size-sixteenth);
+    --ts-size-dot: calc(var(--ts-size-icon) - 2 * var(--_ts-size-eighth));
+    --ts-size-rail: var(--_ts-size-eighth);
+    --ts-size-bar: calc(var(--ts-size-cell) + 2 * var(--_ts-size-eighth));
+    --ts-size-tall: round(var(--ts-size-cell) * 1.5, var(--ts-size-pixel));
+    --ts-size-header: calc(var(--ts-size-cell) * 2);
+    --ts-size-switch: round(var(--ts-size-inner) * 1.75, var(--ts-size-pixel));
+    --ts-size-thumb-edge: round(var(--ts-size-inner) / 8, var(--ts-size-pixel));
+    --ts-size-thumb: calc(var(--ts-size-inner) - 2 * var(--ts-size-thumb-edge));
+    --ts-size-stroke: calc(var(--ts-size-cell) * 3 / 64);
+    --ts-size-scroll: var(--_ts-size-quarter);
+    --ts-size-label-min: round(var(--ts-size-cell) * 2.5, var(--ts-size-pixel));
+    --ts-size-touch: calc(var(--_ts-size-step) * 1px + 8px);
+  }
+}

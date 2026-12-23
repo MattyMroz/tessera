@@ -1,0 +1,16 @@
+@layer tessera.pillars {
+  :root,
+  [data-size] {
+    --ts-focus-ring: round(2px, var(--ts-size-pixel));
+    --ts-focus-away: round(2px, var(--ts-size-pixel));
+    --ts-focus-edge: var(--ts-size-pixel);
+    --ts-focus-glow: round(3px, var(--ts-size-pixel));
+  }
+
+  :root,
+  [data-mode] {
+    --ts-focus-ring-color: color-mix(in srgb, var(--ts-color-ink) 60%, transparent);
+    --ts-focus-edge-color: color-mix(in srgb, var(--ts-color-ink) 50%, transparent);
+    --ts-focus-glow-color: color-mix(in srgb, var(--ts-color-ink) 6%, transparent);
+  }
+}

@@ -1,5 +1,0 @@
-@layer components {
-  [data-component='combobox'] {
-    display: grid;
-  }
-}

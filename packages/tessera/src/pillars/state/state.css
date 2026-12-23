@@ -1,0 +1,51 @@
+@property --ts-state-press-scale {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 1;
+}
+
+@layer tessera.pillars {
+  :root,
+  [data-mode='light'] {
+    --ts-state-share-1: 6%;
+    --ts-state-share-2: 11%;
+    --ts-state-share-3: 16%;
+    --ts-state-on-ink-1: rgb(255 255 255 / 4.3%);
+  }
+
+  [data-mode='dark'] {
+    --ts-state-share-1: 4.3%;
+    --ts-state-share-2: 8%;
+    --ts-state-share-3: 12%;
+    --ts-state-on-ink-1: color-mix(in srgb, var(--ts-color-on-ink) 6%, transparent);
+  }
+
+  :root {
+    --ts-state-full-hover: 11%;
+    --ts-state-full-press: 16%;
+    --ts-state-press-scale: 0.97;
+    --ts-state-press-rest: 0.99999;
+    --ts-state-cursor: default;
+  }
+
+  [data-platform='site'] {
+    --ts-state-cursor: pointer;
+  }
+
+  :root,
+  [data-mode] {
+    --ts-state-1: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-1), transparent);
+    --ts-state-2: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-2), transparent);
+    --ts-state-3: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-3), transparent);
+    --ts-state-danger-1: color-mix(in srgb, var(--ts-color-danger) 6%, transparent);
+    --ts-state-danger-2: color-mix(in srgb, var(--ts-color-danger) 12%, transparent);
+    --ts-state-danger-3: color-mix(in srgb, var(--ts-color-danger) 18%, transparent);
+    --ts-state-muted: color-mix(in srgb, var(--ts-color-ink) 40%, transparent);
+  }
+
+  [data-block] {
+    --ts-state-1-solid: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-1), var(--ts-own-ground));
+    --ts-state-2-solid: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-2), var(--ts-own-ground));
+    --ts-state-3-solid: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-3), var(--ts-own-ground));
+  }
+}

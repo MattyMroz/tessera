@@ -1,0 +1,72 @@
+@layer tessera.pillars {
+  :root {
+    --ts-type-family: 'Inter Variable', system-ui, sans-serif;
+    --ts-type-code-family: 'Cascadia Code Variable', ui-monospace, monospace;
+    --ts-type-label-weight: 500;
+    --ts-type-body-weight: 400;
+    --ts-type-caption-weight: 400;
+    --ts-type-group-weight: 500;
+    --ts-type-group-spacing: 0.05em;
+    --ts-type-code-weight: 400;
+    --ts-type-code-spacing: 0em;
+    --ts-type-title-weight: 600;
+    --ts-type-lead-weight: 400;
+    --ts-type-heading-weight: 600;
+    --ts-type-display-weight: 600;
+    --ts-type-hero-weight: 600;
+    --ts-type-hero-size: clamp(36px, 28px + 2vw, 56px);
+    --ts-type-hero-line: calc(var(--ts-type-hero-size) * 1.08);
+    --ts-type-hero-spacing: -0.022em;
+    --ts-type-underline-offset: 0.25em;
+    --_ts-type-typed: 0;
+
+    @media (pointer: coarse) {
+      --_ts-type-typed: 16;
+    }
+  }
+
+  :root,
+  [data-size] {
+    --_ts-type-label: calc(var(--ts-size-number) / 4 + 6);
+    --_ts-type-caption: max(var(--_ts-type-label) - 2, 12);
+    --_ts-type-title: calc(var(--_ts-type-label) + 2);
+    --_ts-type-heading: calc(var(--ts-size-number) / 2 + 4);
+    --_ts-type-display: calc(var(--ts-size-number) * 3 / 4 + 4);
+
+    --ts-type-label-size: calc(var(--_ts-type-label) * 1px);
+    --ts-type-label-line: calc(min(2 * var(--_ts-type-label) - 8, max(28, var(--_ts-type-label) + 8)) * 1px);
+    --ts-type-label-spacing: calc((0.185 * exp(-0.1745 * var(--_ts-type-label)) - 0.0223) * 1em);
+
+    --ts-type-body-size: var(--ts-type-label-size);
+    --ts-type-body-line: var(--ts-type-label-line);
+    --ts-type-body-spacing: var(--ts-type-label-spacing);
+
+    --ts-type-typed-size: calc(max(var(--_ts-type-label), var(--_ts-type-typed)) * 1px);
+
+    --ts-type-caption-size: calc(var(--_ts-type-caption) * 1px);
+    --ts-type-caption-line: calc((2 * var(--_ts-type-caption) - 8) * 1px);
+    --ts-type-caption-spacing: calc((0.185 * exp(-0.1745 * var(--_ts-type-caption)) - 0.0223) * 1em);
+
+    --ts-type-group-size: var(--ts-type-caption-size);
+    --ts-type-group-line: var(--ts-type-caption-line);
+
+    --ts-type-code-size: calc(max(var(--_ts-type-label) - 1, 12) * 1px);
+    --ts-type-code-line: var(--ts-type-body-line);
+
+    --ts-type-title-size: calc(var(--_ts-type-title) * 1px);
+    --ts-type-title-line: calc(min(2 * var(--_ts-type-title) - 8, max(28, var(--_ts-type-title) + 8)) * 1px);
+    --ts-type-title-spacing: calc((0.185 * exp(-0.1745 * var(--_ts-type-title)) - 0.0223) * 1em);
+
+    --ts-type-lead-size: var(--ts-type-title-size);
+    --ts-type-lead-line: var(--ts-type-title-line);
+    --ts-type-lead-spacing: var(--ts-type-title-spacing);
+
+    --ts-type-heading-size: calc(var(--_ts-type-heading) * 1px);
+    --ts-type-heading-line: calc(min(2 * var(--_ts-type-heading) - 8, max(28, var(--_ts-type-heading) + 8)) * 1px);
+    --ts-type-heading-spacing: calc((0.185 * exp(-0.1745 * var(--_ts-type-heading)) - 0.0223) * 1em);
+
+    --ts-type-display-size: calc(var(--_ts-type-display) * 1px);
+    --ts-type-display-line: calc((var(--_ts-type-display) + 8) * 1px);
+    --ts-type-display-spacing: calc((0.185 * exp(-0.1745 * var(--_ts-type-display)) - 0.0223) * 1em);
+  }
+}

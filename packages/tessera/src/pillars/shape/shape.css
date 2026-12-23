@@ -1,0 +1,52 @@
+@layer tessera.pillars {
+  :root,
+  [data-corners='full'] {
+    --ts-shape-part: 0.5;
+    --ts-shape-curve: 1;
+    --ts-shape-form: round;
+  }
+
+  [data-corners='lg'] {
+    --ts-shape-part: 0.3125;
+  }
+
+  [data-corners='md'] {
+    --ts-shape-part: 0.1875;
+  }
+
+  [data-corners='sm'] {
+    --ts-shape-part: 0.125;
+  }
+
+  [data-corners='none'] {
+    --ts-shape-part: 0;
+    --ts-shape-curve: 1;
+    --ts-shape-form: round;
+  }
+
+  [data-corners='lg'],
+  [data-corners='md'],
+  [data-corners='sm'] {
+    --ts-shape-curve: 1;
+    --ts-shape-form: round;
+
+    @supports (corner-shape: squircle) {
+      --ts-shape-curve: 1.6;
+      --ts-shape-form: squircle;
+    }
+  }
+
+  :root,
+  [data-size],
+  [data-corners] {
+    --ts-shape-cell: round(var(--ts-size-cell) * var(--ts-shape-part), var(--ts-size-pixel));
+    --ts-shape-inner: round(max(var(--ts-shape-cell) - var(--ts-fit-inset), var(--ts-shape-cell) / 2), var(--ts-size-pixel));
+    --ts-shape-surface: calc(var(--ts-shape-cell) + var(--ts-shape-joint));
+    --ts-shape-picture: round(max(var(--ts-shape-surface) - var(--ts-fit-pad), var(--ts-shape-surface) / 2), var(--ts-size-pixel));
+    --ts-shape-joint: min(var(--ts-fit-inset), var(--ts-shape-cell));
+    --ts-shape-mark: round(var(--ts-size-icon) * min(var(--ts-shape-part), 0.3125), var(--ts-size-pixel));
+    --ts-shape-label: round(var(--ts-type-body-line) * var(--ts-shape-part), var(--ts-size-pixel));
+    --ts-shape-key: round(var(--ts-type-body-line) * min(var(--ts-shape-part), 0.3125), var(--ts-size-pixel));
+    --ts-shape-ring: calc(var(--ts-shape-cell) + min(var(--ts-focus-away), var(--ts-shape-cell)));
+  }
+}

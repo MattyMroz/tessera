@@ -1,0 +1,157 @@
+@layer tessera.pillars {
+  :root,
+  [data-mode='light'] {
+    color-scheme: light;
+    --ts-color-ink: #141417;
+    --ts-color-quiet: #60606a;
+    --ts-color-on-ink: #ffffff;
+    --ts-color-on-ink-quiet: #b4b4b4;
+    --ts-color-on-ink-edge: rgb(255 255 255 / 6%);
+    --ts-color-tint: var(--ts-color-ink);
+    --ts-color-line: #e1e1e6;
+    --ts-color-mark-edge: color-mix(in srgb, var(--ts-color-ink) 50%, transparent);
+    --ts-color-fill-edge: transparent;
+    --ts-color-success: #1b9247;
+    --ts-color-warning: #db640e;
+    --ts-color-info: #256fde;
+    --ts-color-danger: #ad2626;
+    --ts-color-knob: #ffffff;
+    --ts-color-keyword: #cf222e;
+    --ts-color-string: #0a3069;
+    --ts-color-constant: #0550ae;
+    --ts-color-function: #8250df;
+    --ts-color-comment: #59636e;
+  }
+
+  [data-mode='dark'] {
+    color-scheme: dark;
+    --ts-color-ink: #f2f2f2;
+    --ts-color-quiet: #b4b4b4;
+    --ts-color-on-ink: #141414;
+    --ts-color-on-ink-quiet: #60606a;
+    --ts-color-on-ink-edge: transparent;
+    --ts-color-tint: #ffffff;
+    --ts-color-line: rgb(255 255 255 / 7%);
+    --ts-color-mark-edge: rgb(255 255 255 / 42%);
+    --ts-color-fill-edge: rgb(255 255 255 / 6%);
+    --ts-color-success: #52d678;
+    --ts-color-warning: #ffbf4b;
+    --ts-color-info: #59a4ff;
+    --ts-color-danger: #ff7a7a;
+    --ts-color-knob: #f2f2f2;
+    --ts-color-keyword: #ff7b72;
+    --ts-color-string: #a5d6ff;
+    --ts-color-constant: #79c0ff;
+    --ts-color-function: #d2a8ff;
+    --ts-color-comment: #9198a1;
+  }
+
+  :root {
+    --ts-color-underline: color-mix(in srgb, currentcolor 30%, transparent);
+  }
+
+  [data-accent='ink'] {
+    --_ts-color-accent: initial;
+    --_ts-color-on-accent: initial;
+    --_ts-color-knob-on: initial;
+    --_ts-color-full-mix: initial;
+  }
+
+  [data-accent='red'] {
+    --_ts-color-accent: oklch(63.7% 0.237 25.331);
+  }
+
+  [data-accent='orange'] {
+    --_ts-color-accent: oklch(70.5% 0.213 47.604);
+  }
+
+  [data-accent='amber'] {
+    --_ts-color-accent: oklch(76.9% 0.188 70.08);
+  }
+
+  [data-accent='yellow'] {
+    --_ts-color-accent: oklch(79.5% 0.184 86.047);
+  }
+
+  [data-accent='lime'] {
+    --_ts-color-accent: oklch(76.8% 0.233 130.85);
+  }
+
+  [data-accent='green'] {
+    --_ts-color-accent: oklch(72.3% 0.219 149.579);
+  }
+
+  [data-accent='emerald'] {
+    --_ts-color-accent: oklch(69.6% 0.17 162.48);
+  }
+
+  [data-accent='teal'] {
+    --_ts-color-accent: oklch(70.4% 0.14 182.503);
+  }
+
+  [data-accent='cyan'] {
+    --_ts-color-accent: oklch(71.5% 0.143 215.221);
+  }
+
+  [data-accent='sky'] {
+    --_ts-color-accent: oklch(68.5% 0.169 237.323);
+  }
+
+  [data-accent='blue'] {
+    --_ts-color-accent: oklch(62.3% 0.214 259.815);
+  }
+
+  [data-accent='indigo'] {
+    --_ts-color-accent: oklch(58.5% 0.233 277.117);
+  }
+
+  [data-accent='violet'] {
+    --_ts-color-accent: oklch(60.6% 0.25 292.717);
+  }
+
+  [data-accent='purple'] {
+    --_ts-color-accent: oklch(62.7% 0.265 303.9);
+  }
+
+  [data-accent='fuchsia'] {
+    --_ts-color-accent: oklch(66.7% 0.295 322.15);
+  }
+
+  [data-accent='pink'] {
+    --_ts-color-accent: oklch(65.6% 0.241 354.308);
+  }
+
+  [data-accent='rose'] {
+    --_ts-color-accent: oklch(64.5% 0.246 16.439);
+  }
+
+  [data-accent='slate'] {
+    --_ts-color-accent: oklch(55.4% 0.046 257.417);
+  }
+
+  [data-accent='zinc'] {
+    --_ts-color-accent: oklch(55.2% 0.016 285.938);
+  }
+
+  [data-accent='custom'] {
+    --_ts-color-accent: oklch(from var(--ts-in-accent) clamp(0.55, l, 0.82) c h);
+  }
+
+  [data-accent]:not([data-accent='ink']) {
+    --_ts-color-on-accent: oklch(from var(--_ts-color-accent) clamp(0.19, (0.75 - l) * 1000, 1) 0 0);
+    --_ts-color-knob-on: var(--ts-color-knob);
+    --_ts-color-full-mix: #000000;
+  }
+
+  :root,
+  [data-mode],
+  [data-accent] {
+    --ts-color-accent: var(--_ts-color-accent, var(--ts-color-ink));
+    --ts-color-on-accent: var(--_ts-color-on-accent, var(--ts-color-on-ink));
+    --ts-color-knob-on: var(--_ts-color-knob-on, var(--ts-color-on-ink));
+    --ts-color-full-mix: var(--_ts-color-full-mix, var(--ts-color-on-ink));
+    --ts-color-series-1: var(--ts-color-accent);
+    --ts-color-series-2: color-mix(in srgb, var(--ts-color-ink) 70%, transparent);
+    --ts-color-series-3: color-mix(in srgb, var(--ts-color-ink) 50%, transparent);
+  }
+}

@@ -1,0 +1,152 @@
+@property --ts-motion-press {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@property --ts-motion-out {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@property --ts-motion-move {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@property --ts-motion-lead {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@property --ts-motion-trail {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@property --ts-motion-linger {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@property --ts-motion-busy-wait {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@property --ts-motion-busy-stay {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@property --ts-motion-tooltip-wait {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@property --ts-motion-tooltip-warm {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@property --ts-motion-preview-wait {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@property --ts-motion-submenu-wait {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@property --ts-motion-hold-wait {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@property --ts-motion-hold-repeat {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@property --ts-motion-done-stay {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@property --ts-motion-toast-stay {
+  syntax: '<time>';
+  inherits: true;
+  initial-value: 0ms;
+}
+
+@layer tessera.pillars {
+  :root,
+  [data-motion='on'] {
+    --ts-motion-press: 50ms;
+    --_ts-motion-move: 240ms;
+    --ts-motion-linger: 800ms;
+  }
+
+  :root {
+    --ts-motion-out: 150ms;
+    --ts-motion-spring: cubic-bezier(0.25, 0.25, 0.12, 1);
+    --ts-motion-fade: ease-out;
+    --ts-motion-busy-wait: 240ms;
+    --ts-motion-busy-stay: 480ms;
+    --ts-motion-busy-turn: 1200ms;
+    --ts-motion-tooltip-wait: 400ms;
+    --ts-motion-tooltip-warm: 400ms;
+    --ts-motion-preview-wait: 600ms;
+    --ts-motion-submenu-wait: 100ms;
+    --ts-motion-hold-wait: 400ms;
+    --ts-motion-hold-repeat: 60ms;
+    --ts-motion-done-stay: 1400ms;
+    --ts-motion-toast-stay: 5000ms;
+    --ts-motion-window: 0.97;
+    --ts-motion-rest: 0;
+  }
+
+  [data-motion='off'] {
+    --ts-motion-press: 0ms;
+    --_ts-motion-move: 0ms;
+    --ts-motion-linger: 0ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root,
+    [data-motion] {
+      --ts-motion-press: 0ms;
+      --_ts-motion-move: 0ms;
+      --ts-motion-linger: 0ms;
+    }
+  }
+
+  :root[data-motion-hold] {
+    --ts-motion-press: 0ms;
+    --_ts-motion-move: 0ms;
+    --ts-motion-linger: 0ms;
+    --ts-motion-out: 0ms;
+  }
+
+  :root,
+  [data-motion] {
+    --ts-motion-move: var(--_ts-motion-move);
+    --ts-motion-lead: calc(var(--_ts-motion-move) * 2 / 3);
+    --ts-motion-trail: calc(var(--_ts-motion-move) * 1.4);
+  }
+}
