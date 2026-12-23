@@ -90,6 +90,7 @@ test('a card removed from its own menu hands the focus to the menu of the next c
 test('a card removed after a question hands the focus on, and not back to a menu that was opened before', async ({ page }) => {
   await open(page, 'popups/Cards')
   await named(page, 'More about Autumn').click()
+  await expect(page.getByRole('menu')).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(named(page, 'More about Autumn')).toBeFocused()
   await named(page, 'More about Winter').click()
