@@ -22,7 +22,7 @@ export default defineConfig({
         ...PUBLISHED,
         'src/{theme/*.ts,eslint/index.ts,tessera.css}!',
         'src/**/*.{demo.tsx,doc.ts}',
-        'test/browser/{main.tsx,load.tsx,sheet.ts,behavior/*.scene.tsx}',
+        'test/browser/{*.tsx,sheet.ts,behavior/*.scene.tsx}',
       ],
       project: [
         'src/**/*.{ts,tsx,css}!',
