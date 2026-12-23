@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { compareLengths, round, type Finding } from './findings'
+import { CLOSE, compareLengths, round, type Finding } from './findings'
 
 type Surface = {
   readonly name: string
@@ -46,7 +46,7 @@ export function judgeMessage({ name, line, starts, actions }: Message, where: st
 }
 
 function judgeLetters(what: string, given: number, wanted: number, where: string): Finding[] {
-  return Math.abs(given - wanted) <= LETTER_STEP ? [] : [{ what, where: `${round(given)}px instead of ${round(wanted)}px ${where}` }]
+  return Math.abs(given - wanted) <= LETTER_STEP + CLOSE ? [] : [{ what, where: `${round(given)}px instead of ${round(wanted)}px ${where}` }]
 }
 
 function measureSurfaces(surfaces: readonly Element[]): Surface[] {

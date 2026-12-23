@@ -1,6 +1,6 @@
 export type Finding = { readonly what: string; readonly where: string }
 
-const CLOSE = 0.05
+export const CLOSE = 0.05
 
 export function gather(findings: readonly Finding[]): string[] {
   const places = new Map<string, string[]>()
