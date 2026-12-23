@@ -17,9 +17,22 @@ test('every address of the library goes through the link of the app', async ({ p
   await expectToBeAt(page, '/row')
   await expect(page.getByRole('menu')).toHaveCount(0)
   await page.getByRole('button', { name: 'Menu' }).press('Enter')
+  await expect(page.getByRole('menuitem', { name: 'Row', exact: true })).toHaveAttribute('data-highlighted')
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
   await expectToBeAt(page, '/next')
+})
+
+test('of many roots on one page the first one keeps the things that exist once, and leaves them to the next', async ({ page }) => {
+  await open(page, 'roots/Islands')
+  for (const name of ['First', 'Second']) {
+    await page.getByRole('button', { name, exact: true }).hover()
+    await expect(page.getByRole('tooltip')).toHaveText(name)
+    await expect(page.locator('[aria-live]')).toHaveCount(2)
+    await page.getByRole('button', { name: 'Take the first away' }).click()
+    await expect(page.getByRole('button', { name, exact: true })).toHaveCount(0)
+    await expect(page.locator('[aria-live]')).toHaveCount(2)
+  }
 })
 
 test('a busy button with an address goes nowhere', async ({ page }) => {

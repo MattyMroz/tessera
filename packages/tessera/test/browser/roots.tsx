@@ -6,6 +6,7 @@ import { Link } from '@mattymroz/tessera/link'
 import { Menu, MenuItem } from '@mattymroz/tessera/menu'
 import { Tessera } from '@mattymroz/tessera/tessera'
 import { Text } from '@mattymroz/tessera/text'
+import Bell from 'lucide-react/icons/bell'
 import { createContext, use, useState, type ComponentPropsWithRef, type MouseEvent } from 'react'
 
 const GoContext = createContext<(address: string) => void>(() => undefined)
@@ -40,6 +41,20 @@ export function Routed() {
         </Group>
       </Tessera>
     </GoContext>
+  )
+}
+
+export function Islands() {
+  const [roots, setRoots] = useState(['First', 'Second'])
+  return (
+    <Group>
+      {roots.map((name) => (
+        <Tessera key={name}>
+          <Button icon={<Bell />} label={name} />
+        </Tessera>
+      ))}
+      <Button onClick={() => setRoots(roots.slice(1))}>Take the first away</Button>
+    </Group>
   )
 }
 
