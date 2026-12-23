@@ -14,6 +14,7 @@ type Row = {
   readonly right: number
   readonly top: number
   readonly bottom: number
+  readonly underWords: number
   readonly parts: readonly Part[]
 }
 
@@ -24,7 +25,7 @@ export type List = {
 }
 
 const [CELL, BAR, ICON, TIP] = ['--ts-size-cell', '--ts-size-bar', '--ts-size-icon', '--ts-size-tip-side']
-const [SIDE, INSET, SEAM, GAP, NEAR, STACK] = ['side', 'inset', 'seam', 'gap', 'near', 'stack'].map((name) => `--ts-fit-${name}`)
+const [SIDE, INSET, SEAM, GAP, STACK] = ['side', 'inset', 'seam', 'gap', 'stack'].map((name) => `--ts-fit-${name}`)
 const [NAME_LINE, DESCRIPTION_LINE] = ['--ts-type-label-line', '--ts-type-caption-line']
 const LEADING: ReadonlySet<string> = new Set(['icon', 'cells'])
 
@@ -54,9 +55,13 @@ export function judgeList({ name, rows, surface }: List, look: Look, where: stri
 
 type Rules = { readonly read: (length: string | undefined) => number; readonly labelAt: number; readonly height: number }
 
-function judgeRow({ name, kind, isDescribed, left, right, top, bottom, parts }: Row, { read, labelAt, height }: Rules, where: string): Finding[] {
+function judgeRow({ name, kind, isDescribed, left, right, top, bottom, underWords, parts }: Row, { read, labelAt, height }: Rules, where: string): Finding[] {
   if (kind === 'line') return []
-  if (kind === 'title') return compareLengths(`the title ${name} is not as high as ${CELL}`, bottom - top, read(CELL), where)
+  if (kind === 'title')
+    return [
+      ...compareLengths(`the title ${name} is not as high as ${CELL}`, bottom - top, read(CELL), where),
+      ...compareLengths(`the words of the title ${name} do not stand ${INSET} over its end`, underWords, read(INSET), where),
+    ]
   const wanted = isDescribed ? 2 * read(GAP) + read(NAME_LINE) + read(DESCRIPTION_LINE) : height
   const line = isDescribed ? read(GAP) + read(NAME_LINE) / 2 : height / 2
   return [
@@ -85,7 +90,7 @@ function judgeRoom(parts: readonly Part[], name: string, least: number, where: s
 function judgeDistance(before: Row | undefined, row: Row, read: Rules['read'], where: string): Finding[] {
   if (!before) return []
   const isAtLine = [before.kind, row.kind].includes('line')
-  const wanted = isAtLine ? read(INSET) : read(SEAM) + (row.kind === 'title' ? read(NEAR) : 0)
+  const wanted = isAtLine ? read(INSET) : read(SEAM)
   return compareLengths(`${row.name} does not stand where it has to under ${before.name}`, row.top - before.bottom, wanted, where)
 }
 
@@ -109,6 +114,7 @@ function measureLists(lists: readonly Element[]): List[] {
         isDescribed: row.hasAttribute('data-described'),
         holdsControl: row.querySelector("[data-slot^='cells'] > [data-block='box']") !== null,
         ...edgesOf(row),
+        underWords: row.getBoundingClientRect().bottom - (row.firstElementChild?.getBoundingClientRect().bottom ?? 0),
         parts,
       }
     })
