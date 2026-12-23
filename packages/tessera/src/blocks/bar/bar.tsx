@@ -5,14 +5,19 @@ import type { ReactNode } from 'react'
 import { flag, isFilled, writeAxes, type NativeProps } from '../cell/native'
 
 export const BAR_LOOKS = ['rail', 'well'] as const
+export const BAR_SHAPES = ['line', 'ring'] as const
+export const BAR_HEIGHTS = ['cell', 'header'] as const
 
 type BarOwn = {
   readonly look: (typeof BAR_LOOKS)[number]
+  readonly shape?: (typeof BAR_SHAPES)[number] | undefined
+  readonly height?: (typeof BAR_HEIGHTS)[number] | undefined
   readonly from?: number | undefined
   readonly to?: number | undefined
   readonly parts?: number | readonly number[] | undefined
   readonly dots?: readonly number[] | undefined
   readonly unknown?: boolean | undefined
+  readonly value?: ReactNode
   readonly grip?: ReactNode
   readonly gripStart?: ReactNode
   readonly children?: undefined
@@ -22,20 +27,38 @@ export type BarProps = NativeProps<'div', BarOwn>
 
 type TileProps = Pick<BarOwn, 'grip' | 'gripStart'>
 
-export function Bar({ look, from, to, parts, dots, unknown, grip, gripStart, ...rest }: BarProps) {
+export function Bar({ look, shape, height, from, to, parts, dots, unknown, value, grip, gripStart, ...rest }: BarProps) {
+  const isRing = shape === 'ring'
   return (
     <div
       {...rest}
       {...writeAxes(rest, { from, to, parts: typeof parts === 'number' ? parts : undefined })}
       data-block="bar"
       data-look={look}
+      data-shape={shape ?? 'line'}
+      data-height={height ?? 'cell'}
       data-dots={flag(dots !== undefined)}
       data-unknown={flag(unknown)}
     >
       {dots && <Dots at={dots} />}
       {look === 'well' && <Tile grip={grip} gripStart={gripStart} />}
-      {look === 'rail' && (typeof parts === 'object' ? <Shares of={parts} /> : <Windows count={parts ?? 1} />)}
+      {look === 'rail' && !isRing && (typeof parts === 'object' ? <Shares of={parts} /> : <Windows count={parts ?? 1} />)}
+      {isRing && <Halves />}
+      {isFilled(value) && <span data-slot="value">{value}</span>}
     </div>
+  )
+}
+
+function Halves() {
+  return (
+    <>
+      <span data-part="half" />
+      <span data-part="end" />
+      <span data-part="turn">
+        <span data-part="half" />
+        <span data-part="end" />
+      </span>
+    </>
   )
 }
 
