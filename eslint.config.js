@@ -4,6 +4,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
+import { tessera } from './packages/tessera/src/eslint/index.ts'
 import { guard } from './packages/tessera/test/guards/rules/index.ts'
 
 const ROOT = import.meta.dirname
@@ -117,6 +118,11 @@ export default defineConfig([
     name: 'tessera/elements-that-touch-the-dom',
     files: ['packages/tessera/src/components/**/*-drive.ts'],
     rules: banned(LANGUAGE, NAMED_EXPORTS, NO_LOOK),
+  },
+  {
+    name: 'tessera/apps',
+    files: ['apps/**/*.{ts,tsx}', 'packages/tessera/src/components/**/*.demo.tsx'],
+    extends: [tessera.configs.recommended],
   },
   { name: 'tessera/default-exports', files: NEEDS_DEFAULT_EXPORT, rules: banned(LANGUAGE) },
   ...CHECKS_OUTSIDE_VALUES.map((file) => ({

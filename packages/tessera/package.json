@@ -21,6 +21,11 @@
       "types": "./dist/theme/*.d.ts",
       "default": "./dist/theme/*.js"
     },
+    "./eslint": {
+      "source": "./src/eslint/index.ts",
+      "types": "./dist/eslint/index.d.ts",
+      "default": "./dist/eslint/index.js"
+    },
     "./tessera.css": {
       "source": "./src/tessera.css",
       "default": "./dist/tessera.css"
@@ -34,8 +39,14 @@
     "typecheck": "bun node_modules/typescript7/bin/tsc -p tsconfig.json"
   },
   "peerDependencies": {
+    "eslint": "^9.0.0 || ^10.0.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"
+  },
+  "peerDependenciesMeta": {
+    "eslint": {
+      "optional": true
+    }
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",

@@ -2,12 +2,15 @@ import { cpSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import babel from '@rolldown/plugin-babel'
 import reactCompiler from 'babel-plugin-react-compiler'
+import type { Plugin } from 'rolldown'
 import { defineConfig } from 'tsdown'
+import { readElements } from './src/eslint/read-elements.ts'
 
 const SOURCE = 'src'
 const OUTPUT = 'dist'
 const CODE = /\.tsx?$/
-const BESIDE_CODE = /\.(?:test|spec|doc|demo)\.tsx?$|^doc\.ts$/
+const BESIDE_CODE = /\.(?:test|spec|doc|demo)\.tsx?$|^doc\.ts$|^eslint\/read-elements\.ts$/
+const LIST_OF_ELEMENTS = /[\\/]eslint[\\/]elements\.ts$/
 
 function listCode(): string[] {
   return readdirSync(join(import.meta.dirname, SOURCE), { recursive: true, encoding: 'utf8' })
@@ -24,6 +27,17 @@ function copyStyles(): void {
   })
 }
 
+const writeElements: Plugin = {
+  name: 'tessera:elements',
+  load: {
+    filter: { id: LIST_OF_ELEMENTS },
+    handler: () => {
+      const elements = readElements(join(import.meta.dirname, SOURCE, 'components'))
+      return { code: `export const ELEMENTS = ${JSON.stringify(elements)}`, moduleType: 'js' }
+    },
+  },
+}
+
 export default defineConfig({
   entry: listCode(),
   root: SOURCE,
@@ -37,5 +51,5 @@ export default defineConfig({
   deps: { neverBundle: [/^node:/], onlyBundle: [] },
   checks: { moduleLevelDirective: false },
   hooks: { 'build:done': copyStyles },
-  plugins: [babel({ plugins: [[reactCompiler, { target: '19', panicThreshold: 'all_errors' }]] })],
+  plugins: [writeElements, babel({ plugins: [[reactCompiler, { target: '19', panicThreshold: 'all_errors' }]] })],
 })

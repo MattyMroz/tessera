@@ -95,6 +95,23 @@ describe('an element', () => {
   })
 })
 
+describe('an app', () => {
+  const PADDED = 'export const Page = () => <div className="flex gap-4 p-4" />'
+
+  test.each([
+    ['a class in the demo', 'apps/demo/site/frame.tsx', PADDED, 'tessera/no-own-look'],
+    ['a class in an example of an element', DEMO, PADDED, 'tessera/no-own-look'],
+    ['a style file of the demo', 'apps/demo/site/frame.tsx', "import '@/frame.css'", 'tessera/no-own-css'],
+  ])('%s is refused', async (_, file, code, rule) => {
+    expect(await broken(fast, file, code)).toEqual([rule])
+  })
+
+  test('the page of the demo shows elements and brings the styles of Tessera', async () => {
+    const code = "import '@mattymroz/tessera/tessera.css'\nimport { Group } from '@mattymroz/tessera/group'\n\nexport const Page = () => <Group gap=\"near\" />"
+    expect(await broken(fast, PAGE, code)).toEqual([])
+  })
+})
+
 describe('promises and values from outside', () => {
   test.each([
     ['a promise nobody waits for', 'export const save = () => {\n  fetch("/save")\n}', '@typescript-eslint/no-floating-promises'],
