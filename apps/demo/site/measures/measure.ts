@@ -1,7 +1,7 @@
-import { measureCorners, type Circle, type CornerPair } from './measure-corners'
+import { isSameCircle, measureCorners, type Circle, type CornerPair } from './measure-corners'
 import { measureGaps, type Gap } from './measure-gaps'
 import { isControl, measureHeights, type Height } from './measure-heights'
-import { isSame, type Area, type Thing } from './thing'
+import type { Area, Thing } from './thing'
 
 export type ContentLine = {
   readonly x: number
@@ -47,7 +47,7 @@ function measureContent({ kind, area, sizes }: Thing): readonly ContentLine[] {
 function listCircles(pairs: readonly CornerPair[]): readonly Circle[] {
   const circles: Circle[] = []
   for (const circle of pairs.flatMap(({ outer, inner }) => [outer, inner])) {
-    if (!circles.some(({ x, y, radius }) => isSame(x, circle.x) && isSame(y, circle.y) && isSame(radius, circle.radius))) circles.push(circle)
+    if (!circles.some((known) => isSameCircle(known, circle))) circles.push(circle)
   }
   return circles
 }

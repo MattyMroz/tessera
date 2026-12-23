@@ -1,4 +1,4 @@
-import type { Area, Corners, Thing } from './thing'
+import { isSame, type Area, type Corners, type Thing } from './thing'
 
 export type Circle = {
   readonly x: number
@@ -29,10 +29,15 @@ function findRounded(outer: Thing): readonly Thing[] {
 }
 
 function pairCorners(corner: Corner, outer: Thing, inner: Thing): readonly CornerPair[] {
-  const radius = outer.corners[corner]
+  const pair = { outer: circleAt(corner, outer), inner: circleAt(corner, inner) }
+  const { radius } = pair.outer
   const [far, near] = [pointAt(corner, outer.area), pointAt(corner, inner.area)]
   const isInCorner = Math.abs(near.x - far.x) < radius && Math.abs(near.y - far.y) < radius
-  return isInCorner && inner.corners[corner] >= SHARP ? [{ outer: circleAt(corner, outer), inner: circleAt(corner, inner) }] : []
+  return isInCorner && pair.inner.radius >= SHARP && !isSameCircle(pair.outer, pair.inner) ? [pair] : []
+}
+
+export function isSameCircle(first: Circle, second: Circle): boolean {
+  return isSame(first.x, second.x) && isSame(first.y, second.y) && isSame(first.radius, second.radius)
 }
 
 function pointAt(corner: Corner, { left, top, right, bottom }: Area): { readonly x: number; readonly y: number } {

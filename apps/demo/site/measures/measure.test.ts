@@ -75,6 +75,12 @@ test('a rounded thing in the corner of another one gives two circles with one ce
   ])
 })
 
+test('a wrapper of the same shape is not a thing in another one', () => {
+  const corners = roundAll(16)
+  const wrapper = makeThing('tiles slot', [0, 0, 200, 32], { corners })
+  expect(measureFrame(makeThing('track', [0, 0, 200, 32], { corners, inside: [wrapper] })).circles).toEqual([])
+})
+
 test('a rounded thing away from the corners gives no circles', () => {
   const button = makeThing('box', [20, 20, 80, 32], { corners: roundAll(16) })
   expect(measureFrame(makeThing('surface', [0, 0, 200, 100], { corners: roundAll(20), inside: [button] })).circles).toEqual([])
