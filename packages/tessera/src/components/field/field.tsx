@@ -2,6 +2,7 @@
 
 import { Field as BaseField } from '@base-ui/react/field'
 import type { ReactNode } from 'react'
+import { OffScope } from '../../behavior/off-scope'
 import { BARE, isFilled, type NativeProps } from '../../blocks/cell/native'
 import { Field as FieldBlock, type FieldProps as FieldBlockProps } from '../../blocks/field/field'
 import { Text } from '../../blocks/text/text'
@@ -40,7 +41,7 @@ export function Field({ aside, label, end, hint, error, validate, children, ...r
               </Text>
             )
           }
-          control={children}
+          control={<OffScope disabled={rest.disabled}>{children}</OffScope>}
           error={
             hasError ? (
               <BaseField.Error match render={words}>

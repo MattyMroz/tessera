@@ -10,6 +10,7 @@
     --_quiet: var(--ts-color-quiet);
     --_ink: var(--ts-place-ink, var(--_strong));
     --_grade: var(--ts-type-grade);
+    --_bend: var(--ts-state-press-scale);
     --_centered: calc((var(--ts-own-size) - var(--ts-own-icon)) / 2);
     --_beside: max(var(--ts-own-side) - var(--ts-fit-gap), var(--_centered));
     --_start: var(--ts-own-side);
@@ -141,9 +142,39 @@
     white-space: normal;
   }
 
+  [data-block='box'][data-lines='many'] > [data-block='cell'] > :is([data-slot='icon'], [data-slot='cells']) {
+    align-content: center;
+    align-items: center;
+    block-size: 1lh;
+  }
+
+  [data-block='box'][data-lines='many'] > [data-block='cell'] > [data-slot='label'] {
+    margin-block: 0;
+    overflow-x: visible;
+    overflow-wrap: anywhere;
+  }
+
+  [data-block='box'][data-lines='many'] > [data-block='cell'] > [data-slot='label'] > [data-block='text'] {
+    display: block;
+  }
+
+  [data-block='box'][data-disabled] > [data-block='cell'] > [data-slot='label'] > [data-block='text'] {
+    color: inherit;
+  }
+
   [data-block='box'][data-lines='many'] > [data-block='cell'] > [data-slot='input'] {
     block-size: auto;
     min-block-size: calc(3 * 1lh);
+  }
+
+  [data-block='box'][data-look='bare'] {
+    --_hover: transparent;
+    --_press: transparent;
+    --_bend: var(--ts-state-press-rest);
+    --_start: 0px;
+    --_finish: 0px;
+    min-inline-size: 0;
+    font-weight: calc(var(--ts-type-body-weight) + var(--_grade));
   }
 
   [data-block='box'] > [data-slot='corner'] {
@@ -229,7 +260,7 @@
 
   [data-block='box'][data-pressing] > [data-block='cell'] {
     background-color: var(--_press);
-    scale: var(--ts-place-bend, var(--ts-state-press-scale));
+    scale: var(--ts-place-bend, var(--_bend));
     transition-duration: 0s, var(--ts-motion-press);
   }
 
@@ -247,7 +278,7 @@
     cursor: default;
   }
 
-  [data-block='box'][data-look='ghost']:is(:disabled, [aria-disabled='true'], [data-disabled]):not(
+  [data-block='box']:is([data-look='ghost'], [data-look='bare']):is(:disabled, [aria-disabled='true'], [data-disabled]):not(
       [aria-busy='true'],
       [aria-pressed='true'],
       [aria-checked='true'],

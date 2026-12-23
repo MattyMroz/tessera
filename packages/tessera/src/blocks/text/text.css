@@ -187,6 +187,7 @@
   [data-block='text'] > [data-part='plate'] {
     inset-block: calc(var(--_reach) * -1);
     z-index: -1;
+    pointer-events: auto;
     border-radius: calc(var(--ts-shape-cell) * var(--ts-shape-curve));
     corner-shape: var(--ts-shape-form);
     transition: background-color var(--ts-motion-out) var(--ts-motion-fade);

@@ -53,6 +53,12 @@
     max-inline-size: 100%;
   }
 
+  [data-block='cell'] > :is([data-slot='cells'], [data-slot='cellsEnd']) > [data-block='box']::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--ts-fit-inset) * -1);
+  }
+
   [data-block='cell'] > [data-part='cover'] {
     position: absolute;
     inset: 0;
