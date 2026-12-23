@@ -1,6 +1,6 @@
 'use client'
 
-import { Accordion as BaseAccordion } from '@base-ui/react/accordion'
+import { useControlled } from '../../behavior/controlled'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Rows } from '../../blocks/row/row'
 import { Section, type SectionWords } from '../accordion/section'
@@ -16,26 +16,13 @@ type CollapsibleOwn = SectionWords & {
 
 export type CollapsibleProps = NativeProps<'div', CollapsibleOwn>
 
-const ONLY = 'only'
-
 export function Collapsible({ title, icon, end, open, defaultOpen, onOpenChange, level, disabled, children, ...rest }: CollapsibleProps) {
+  const [isOpen, setOpen] = useControlled(open, defaultOpen === true, onOpenChange)
   return (
-    <BaseAccordion.Root<string>
-      {...rest}
-      {...BARE}
-      value={open === undefined ? undefined : listOpen(open)}
-      defaultValue={listOpen(defaultOpen === true)}
-      onValueChange={(items) => onOpenChange?.(items.length > 0)}
-      hiddenUntilFound
-      render={<Rows />}
-    >
-      <Section value={ONLY} level={level} title={title} icon={icon} end={end} disabled={disabled}>
+    <Rows {...rest} {...BARE}>
+      <Section level={level} title={title} icon={icon} end={end} isOpen={isOpen} disabled={disabled} onTurn={() => setOpen(!isOpen)}>
         {children}
       </Section>
-    </BaseAccordion.Root>
+    </Rows>
   )
-}
-
-function listOpen(isOpen: boolean): string[] {
-  return isOpen ? [ONLY] : []
 }

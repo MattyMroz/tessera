@@ -62,10 +62,11 @@ export function TreeLine({ row, look, isChosen, isStop, actions, focus, onStroke
 type ToggleProps = { readonly isBranch: boolean; readonly onPress: (() => void) | undefined }
 
 function Toggle({ isBranch, onPress }: ToggleProps) {
-  if (!isBranch) return <Mark look="icon" />
+  const chevron = <Mark look="icon">{isBranch && <ChevronRight />}</Mark>
+  if (!isBranch || !onPress) return chevron
   return (
-    <Mark look="icon" data-press={onPress && ''} onClick={onPress}>
-      <ChevronRight />
+    <Mark look="icon" data-press="" onClick={onPress}>
+      {chevron}
     </Mark>
   )
 }

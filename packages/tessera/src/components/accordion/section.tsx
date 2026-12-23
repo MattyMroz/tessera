@@ -1,13 +1,14 @@
 'use client'
 
-import { Accordion as BaseAccordion } from '@base-ui/react/accordion'
 import ChevronDown from 'lucide-react/icons/chevron-down'
-import type { ReactNode } from 'react'
-import { BARE, type NativeProps } from '../../blocks/cell/native'
+import { useId, type ReactNode } from 'react'
+import { useOff } from '../../behavior/off-scope'
+import { BARE, flag, type NativeProps } from '../../blocks/cell/native'
 import { Mark } from '../../blocks/mark/mark'
 import { Row, ROW_PANEL, RowGroup, RowSection } from '../../blocks/row/row'
 import { Text } from '../../blocks/text/text'
 import type { HeadingProps } from '../heading/heading'
+import { usePanel } from './use-panel'
 
 export type SectionWords = {
   readonly title: ReactNode
@@ -16,18 +17,26 @@ export type SectionWords = {
   readonly children: ReactNode
 }
 
-type SectionOwn = SectionWords & { readonly value: string; readonly level: HeadingProps['level'] | undefined; readonly disabled?: boolean | undefined }
+type SectionOwn = SectionWords & {
+  readonly level: HeadingProps['level'] | undefined
+  readonly isOpen: boolean
+  readonly disabled?: boolean | undefined
+  readonly onTurn: () => void
+}
 
 type SectionProps = NativeProps<'div', SectionOwn>
 
-export function Section({ value, level, title, icon, end, disabled, children, ...rest }: SectionProps) {
+export function Section({ level, title, icon, end, isOpen, disabled, onTurn, children, ...rest }: SectionProps) {
+  const isOff = useOff(disabled)
+  const [titleId, panelId] = [useId(), useId()]
+  const { opener, panel } = usePanel(isOpen, isOff ? undefined : onTurn)
   const chevron = (
     <Mark look="icon">
       <ChevronDown />
     </Mark>
   )
-  const panel = (
-    <BaseAccordion.Panel {...ROW_PANEL}>
+  const content = (
+    <div {...ROW_PANEL} ref={panel} id={panelId} role="region" aria-labelledby={titleId} hidden={!isOpen} data-open={flag(isOpen)}>
       {typeof children === 'string' ? (
         <Text as="p" quiet>
           {children}
@@ -35,13 +44,30 @@ export function Section({ value, level, title, icon, end, disabled, children, ..
       ) : (
         children
       )}
-    </BaseAccordion.Panel>
+    </div>
   )
   return (
-    <BaseAccordion.Item {...rest} {...BARE} value={value} disabled={disabled === true} render={<RowSection panel={panel} />}>
-      <BaseAccordion.Header render={<RowGroup as={level === undefined ? 'div' : `h${level}`} />}>
-        <BaseAccordion.Trigger render={<Row as="button" lines="many" icon={icon} end={end} toggle={chevron} data-press="" />}>{title}</BaseAccordion.Trigger>
-      </BaseAccordion.Header>
-    </BaseAccordion.Item>
+    <RowSection {...rest} {...BARE} panel={content}>
+      <RowGroup as={level === undefined ? 'div' : `h${level}`}>
+        <Row
+          ref={opener}
+          as="button"
+          type="button"
+          id={titleId}
+          lines="many"
+          icon={icon}
+          end={end}
+          toggle={chevron}
+          data-press=""
+          tabIndex={0}
+          aria-expanded={isOpen}
+          aria-controls={panelId}
+          disabled={isOff}
+          onClick={onTurn}
+        >
+          {title}
+        </Row>
+      </RowGroup>
+    </RowSection>
   )
 }

@@ -7,7 +7,6 @@ import { Split } from '@mattymroz/tessera/blocks/split'
 import { View } from '@mattymroz/tessera/blocks/view'
 import { Button } from '@mattymroz/tessera/button'
 import { Card } from '@mattymroz/tessera/card'
-
 import ChevronDown from 'lucide-react/icons/chevron-down'
 import ChevronRight from 'lucide-react/icons/chevron-right'
 import Copy from 'lucide-react/icons/copy'
@@ -74,10 +73,6 @@ export function Chosen() {
   )
 }
 
-function branchesTo(level: number) {
-  return Array.from({ length: level }, (_, index) => <span key={index} />)
-}
-
 export function Levels() {
   return (
     <Card title="Levels">
@@ -91,10 +86,12 @@ export function Levels() {
             aria-expanded={level < FOLDERS.length - 1}
             toggle={
               <Mark look="icon" data-press="">
-                <ChevronRight />
+                <Mark look="icon">
+                  <ChevronRight />
+                </Mark>
               </Mark>
             }
-            branches={branchesTo(level)}
+            branches={Array.from({ length: level }, (_, index) => <span key={index} />)}
             icon={<Folder />}
             end={String(level * 7 + 5)}
             actions={<Button variant="ghost" icon={<Ellipsis />} label={`More about ${name}`} />}
@@ -102,7 +99,7 @@ export function Levels() {
             {name}
           </Row>
         ))}
-        <Row {...LIVE} level={2} toggle={<Mark look="icon" />} branches={branchesTo(2)} icon={<File />}>
+        <Row {...LIVE} level={1} toggle={<Mark look="icon" />} branches={<span />} icon={<File />}>
           A note with a long name that does not fit
         </Row>
       </Rows>

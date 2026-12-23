@@ -70,6 +70,13 @@ test('accordion leaves no room for a closed section, and opens it when the brows
   await expect(titleOf(page, MONEY)).toHaveAttribute('aria-expanded', 'true')
 })
 
+test('accordion keeps the focus on the title when the section that had it closes', async ({ page }) => {
+  await open(page, 'accordion/Several')
+  await page.getByRole('checkbox', { name: 'Replies' }).focus()
+  await titleOf(page, 'News').evaluate((title) => title instanceof HTMLElement && title.click())
+  await expect(titleOf(page, 'News')).toBeFocused()
+})
+
 test('accordion takes the whole height of a section in the first frame', async ({ page }) => {
   await open(page, 'accordion/Preview')
   const heights = await titleOf(page, PEOPLE).evaluate(async (title) => {
@@ -87,5 +94,6 @@ test('accordion does not open a section that is out of use', async ({ page }) =>
   const off = titleOf(page, 'Out of use')
   await expect(off).toBeDisabled()
   await off.click({ force: true })
+  await page.locator('[aria-labelledby]', { hasText: 'Nobody sees this' }).evaluate((panel) => panel.dispatchEvent(new Event('beforematch', { bubbles: true })))
   await expect(off).toHaveAttribute('aria-expanded', 'false')
 })

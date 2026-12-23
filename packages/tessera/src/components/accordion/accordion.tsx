@@ -1,7 +1,8 @@
 'use client'
 
-import { Accordion as BaseAccordion } from '@base-ui/react/accordion'
 import { createContext, useContext, type ReactNode } from 'react'
+import { useControlled } from '../../behavior/controlled'
+import { OffScope } from '../../behavior/off-scope'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Rows } from '../../blocks/row/row'
 import type { HeadingProps } from '../heading/heading'
@@ -23,27 +24,30 @@ type AccordionItemOwn = SectionWords & { readonly value: string; readonly disabl
 
 export type AccordionItemProps = NativeProps<'div', AccordionItemOwn>
 
-const LevelContext = createContext<HeadingProps['level']>(3)
+type Sections = { readonly open: readonly string[]; readonly level: HeadingProps['level']; readonly onTurn: (value: string) => void }
+
+const NONE: readonly string[] = []
+
+const SectionsContext = createContext<Sections | undefined>(undefined)
 
 export function Accordion({ multiple, openItems, defaultOpenItems, onOpenItemsChange, level, disabled, children, ...rest }: AccordionProps) {
+  const [open, setOpen] = useControlled(openItems, defaultOpenItems ?? NONE, onOpenItemsChange)
+  const turn = (value: string): void => {
+    const others = multiple ? open.filter((one) => one !== value) : NONE
+    setOpen(open.includes(value) ? others : [...others, value])
+  }
   return (
-    <BaseAccordion.Root<string>
-      {...rest}
-      {...BARE}
-      multiple={multiple}
-      value={openItems && [...openItems]}
-      defaultValue={defaultOpenItems && [...defaultOpenItems]}
-      onValueChange={(items) => onOpenItemsChange?.(items)}
-      disabled={disabled}
-      hiddenUntilFound
-      render={<Rows />}
-    >
-      <LevelContext value={level ?? 3}>{children}</LevelContext>
-    </BaseAccordion.Root>
+    <Rows {...rest} {...BARE}>
+      <SectionsContext value={{ open, level: level ?? 3, onTurn: turn }}>
+        <OffScope disabled={disabled}>{children}</OffScope>
+      </SectionsContext>
+    </Rows>
   )
 }
 
-export function AccordionItem(props: AccordionItemProps) {
-  const level = useContext(LevelContext)
-  return <Section {...props} level={level} />
+export function AccordionItem({ value, ...rest }: AccordionItemProps) {
+  const sections = useContext(SectionsContext)
+  if (!sections) throw new Error('AccordionItem stands in an Accordion')
+  const { open, level, onTurn } = sections
+  return <Section {...rest} level={level} isOpen={open.includes(value)} onTurn={() => onTurn(value)} />
 }
