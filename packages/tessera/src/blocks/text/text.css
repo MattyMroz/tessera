@@ -179,6 +179,11 @@
     color: var(--ts-state-muted);
   }
 
+  [data-block='text'] > [data-slot='input']:disabled,
+  [data-block='text'] > [data-slot='input']:disabled ~ [data-part='plate'] {
+    cursor: default;
+  }
+
   [data-slot='input']:disabled::placeholder {
     color: inherit;
   }
@@ -238,7 +243,7 @@
   }
 
   @media (hover: hover) {
-    [data-block='text'][data-typed]:hover > [data-part='plate'] {
+    [data-block='text'][data-typed]:hover > [data-slot='input']:enabled ~ [data-part='plate'] {
       background-color: var(--ts-state-1);
       transition-duration: 0s;
     }
