@@ -33,7 +33,8 @@ export function createPressBoard(readShortest: (element: Element) => number): Pr
       element.setAttribute(PRESSING, '')
     },
     release(element, at) {
-      const left = countDown(pressedAt.get(element) ?? at, at, readShortest(element))
+      const shortest = element.isConnected ? readShortest(element) : 0
+      const left = countDown(pressedAt.get(element) ?? at, at, shortest)
       if (left === 0) lift(element)
       else lifts.set(element, setTimeout(() => lift(element), left))
     },
