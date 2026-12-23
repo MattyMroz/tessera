@@ -4,7 +4,7 @@ import { nameOfDemo } from './demo-names'
 import type { Demos } from './stage'
 
 const SOURCE = resolve(import.meta.dirname, '../../src')
-const LOAD_SCENE = ['load', resolve(import.meta.dirname, 'load.tsx')] as const
+const SCENES = ['load', 'places'].map((name) => [name, resolve(import.meta.dirname, `${name}.tsx`)] as const)
 const DEMO_FILES = new Bun.Glob('{pillars,blocks,components}/*/*.demo.tsx')
 
 type DemoFiles = ReadonlyMap<string, string>
@@ -19,7 +19,7 @@ export function demosOnServer(files: DemoFiles): Demos {
 }
 
 function writeModule(files: DemoFiles): string {
-  const lines = [...files, LOAD_SCENE].map(([name, file]) => `  ${JSON.stringify(name)}: () => import(${JSON.stringify(file)}),`)
+  const lines = [...files, ...SCENES].map(([name, file]) => `  ${JSON.stringify(name)}: () => import(${JSON.stringify(file)}),`)
   return `export const DEMOS = {\n${lines.join('\n')}\n}`
 }
 

@@ -41,7 +41,7 @@ for (const corners of CORNERS) {
       const small = await readPageLevels(page, { ...choices, size: 'sm' })
       const large = await readPageLevels(page, { ...choices, size: 'lg' })
       const rounded = await readPageLevels(page, { mode, corners: 'md', size: 'sm' })
-      await open(page, 'pillars/fit/Containers', { ...choices, size: 'sm' })
+      await open(page, 'places/Containers', { ...choices, size: 'sm' })
       expect(await readLevelRows(page.locator("[data-ground='card'] > [data-block]"))).toEqual(small)
       expect(await readLevelRows(page.locator("[data-corners='md'] > [data-place] > [data-block]"))).toEqual(rounded)
       for (const inside of MODES) {
@@ -50,7 +50,7 @@ for (const corners of CORNERS) {
     })
 
     test(`pillars/fit gives every level the ground it stands on with ${corners} corners in ${mode}`, async ({ page }) => {
-      await open(page, 'pillars/fit/Grounds', choices)
+      await open(page, 'places/Grounds', choices)
       const grounds = await readGrounds(page, SOLIDS)
       expect([...new Set(grounds.map(({ name }) => name))]).toEqual(GROUNDS)
       expect(grounds.flatMap((ground) => judgeGround(ground, SOLIDS))).toEqual([])
@@ -59,6 +59,6 @@ for (const corners of CORNERS) {
 }
 
 async function readPageLevels(page: Page, axes: Axes): Promise<LevelRow[]> {
-  await open(page, 'pillars/fit/Levels', axes)
+  await open(page, 'places/Levels', axes)
   return readLevelRows(page.locator('main > [data-block]'))
 }
