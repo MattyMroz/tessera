@@ -76,7 +76,7 @@ function readParts({ pillar, rule, name, column, text, unit }: Cell, names: Name
   if (text === '') return column === COLOR ? [{ suffix: '-color', expect: () => ({ kind: 'nothing' }) }] : undefined
   if (pillar === 'depth') return readLevel(text)
   if (pillar === 'type' && unit === 'length') return readPair(text)
-  const expect = readCell(text, unit) ?? readName(text, pillar, names)
+  const expect = readCell(text, unit) ?? readName(text, pillar, names, column === COLOR ? '-color' : '')
   if (!expect) return undefined
   if (column === COLOR) return [{ suffix: '-color', expect }]
   if (rule === ROLES) return [{ suffix: '-weight', expect }]
@@ -84,9 +84,9 @@ function readParts({ pillar, rule, name, column, text, unit }: Cell, names: Name
   return [{ suffix: '', expect }]
 }
 
-function readName(text: string, pillar: string, names: NameOfVariable): Expect | undefined {
+function readName(text: string, pillar: string, names: NameOfVariable, suffix: string): Expect | undefined {
   if (!NAME.test(text)) return undefined
-  const variable = names(text, pillar)
+  const variable = `${names(text, pillar)}${suffix}`
   return (look) => look(variable)
 }
 

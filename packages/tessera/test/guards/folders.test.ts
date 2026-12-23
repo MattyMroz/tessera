@@ -11,17 +11,11 @@ const rules = readFolderRules(text)
 const pillars = [...text.matchAll(/^## \d+\. .+ \(`(\w+)`\)$/gm)].flatMap(([, name]) => name ?? [])
 const blocks = readBlocks(text).map(({ name }) => name)
 
-const LATER: Readonly<Record<string, readonly string[]>> = {
-  '.doc.ts': pillars.map((name) => `pillars/${name}`),
-  '.demo.tsx': pillars.filter((name) => name !== 'fit').map((name) => `pillars/${name}`),
-}
 
 const NO_KEYS = /^ {2}keyboard: \[\],$/m
 
 test('every folder of a pillar, a block and an element has the files of the table', () => {
-  const later = Object.entries(LATER).flatMap(([ending, folders]) => folders.map((folder) => `${folder}/${folder.split('/')[1]}${ending}`))
-  for (const [ending, folders] of Object.entries(LATER)) process.stdout.write(`Left for later: ${ending} of ${folders.join(', ')}\n`)
-  expect(findFolderProblems(PATHS, rules, later)).toEqual([])
+  expect(findFolderProblems(PATHS, rules, [])).toEqual([])
 })
 
 test('every element that answers to keys has a test in the browser', () => {

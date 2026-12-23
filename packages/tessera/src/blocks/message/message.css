@@ -79,6 +79,11 @@
     margin-inline-start: auto;
   }
 
+  [data-block='message'] > [data-part='body'] > [data-slot='close'] > [data-block='box'] {
+    flex: none;
+    max-inline-size: calc(100% + var(--ts-own-side));
+  }
+
   [data-block='message'] > [data-part='body'] > [data-slot='close'] > [data-block='box'][data-look='ghost'] {
     margin-inline-end: calc(var(--_finish) * -1);
   }
