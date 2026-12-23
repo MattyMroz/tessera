@@ -54,6 +54,11 @@ export async function openStill(page: Page, demo: string, axes: Axes = {}): Prom
   }, THEME.holdAttribute)
 }
 
+export async function showWholePage(page: Page): Promise<void> {
+  const height = await page.evaluate(() => document.documentElement.scrollHeight)
+  await page.setViewportSize({ width: page.viewportSize()?.width ?? 0, height })
+}
+
 export async function withPage(browser: Browser, options: BrowserContextOptions, run: (page: Page) => Promise<void>): Promise<void> {
   const context = await browser.newContext(options)
   try {

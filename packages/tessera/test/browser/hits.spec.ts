@@ -3,7 +3,7 @@ import { ELEMENT_NAMES, pagesOf } from './demo-names'
 import { gather, type Finding } from './findings'
 import { readFocused, readHits, readTargets, watchTargets, type Target } from './hit-targets'
 import { lengthOf } from './number-words'
-import { FINGER, openStill, SIZES, withPage, type Axes } from './open'
+import { FINGER, openStill, showWholePage, SIZES, withPage, type Axes } from './open'
 import { readValues } from './pillar-values'
 
 const LEAST = '--ts-size-target'
@@ -76,9 +76,4 @@ async function hitEdges(page: Page, { index, name, isTyped, edges }: Target): Pr
     if (hit !== index || focused !== index) findings.push({ what: `${name} does not answer one pixel from its edge`, where: side })
   }
   return findings
-}
-
-async function showWholePage(page: Page): Promise<void> {
-  const height = await page.evaluate(() => document.documentElement.scrollHeight)
-  await page.setViewportSize({ width: page.viewportSize()?.width ?? 0, height })
 }

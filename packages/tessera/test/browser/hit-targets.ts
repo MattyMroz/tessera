@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import type { Point } from './picture'
 
 export type Target = {
   readonly index: number
@@ -9,7 +10,8 @@ export type Target = {
   readonly width: number
   readonly height: number
   readonly cursor: string
-  readonly edges: readonly { readonly side: string; readonly x: number; readonly y: number }[]
+  readonly center: Point
+  readonly edges: readonly (Point & { readonly side: string })[]
 }
 
 type Watch = Window & {
@@ -93,6 +95,7 @@ function measureTargets(targets: readonly Element[]): Target[] {
       width: across,
       height: along,
       cursor: below ? getComputedStyle(below).cursor : '',
+      center: { x: center[0], y: center[1] },
       edges: [
         { side: 'left', x: left + 1, y: center[1] },
         { side: 'right', x: right - 1, y: center[1] },

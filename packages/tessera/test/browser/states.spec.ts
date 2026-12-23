@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { ELEMENT_NAMES, pagesOf } from './demo-names'
 import { readLimits } from './limits'
-import { FINGER, MODES, openStill, withPage, type Axes } from './open'
+import { FINGER, MODES, openStill, showWholePage, withPage, type Axes } from './open'
 import { judgeDisabled, judgeLasting, judgeStates, judgeStill } from './state-judge'
 import { paintsOfRow, readStateRows } from './state-table'
 import { listThings, readThing, type Thing } from './state-things'
@@ -49,8 +49,7 @@ for (const name of ELEMENT_NAMES) {
 
 async function openThings(page: Page, demo: string, axes: Axes): Promise<Thing[]> {
   await openStill(page, demo, axes)
-  const height = await page.evaluate(() => document.documentElement.scrollHeight)
-  await page.setViewportSize({ width: page.viewportSize()?.width ?? 0, height })
+  await showWholePage(page)
   return listThings(page)
 }
 
