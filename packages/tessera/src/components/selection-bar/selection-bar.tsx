@@ -43,7 +43,7 @@ export function SelectionBar({ label, count, countLabel, closeLabel, onClose, ch
     <Layer place="sticky" side="bottom" align="center" data-ending-style={flag(isAway)}>
       <div ref={bar} {...LAYER_CONTENT} inert={isAway} onFocus={remember} onKeyDown={answer} data-ending-style={flag(isAway)}>
         <Surface aria-label={label} {...rest} {...BARE} role="group" level="popup" inset="inset">
-          <Group columns={['fill', 'hug']} gap="inset">
+          <Group columns={['fill', 'hug']} gap="inset" below="side">
             <Group gap="seam">
               <Box look="ghost" lines="many">
                 <Text quiet numeric>

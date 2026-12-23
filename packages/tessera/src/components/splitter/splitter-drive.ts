@@ -2,7 +2,6 @@ import { followDrags } from '../../behavior/drag'
 import { readPillar } from '../../behavior/pillar'
 import { close, dragTo, shareOf, toPercent, type PaneSide, type Place, type Room, type Way } from './splitter-share'
 
-
 export type EdgeRules = {
   readonly axis: Way['axis']
   readonly closes: PaneSide | undefined
@@ -89,7 +88,8 @@ function holdEdge(split: HTMLElement, press: PointerEvent, rules: EdgeRules): Ho
 
   const write = (next: Place): void => {
     if (next.closed) takeFocusFrom(split, next.closed)
-    panes.dataset.held = next.closed ?? ''
+    if (next.closed || panes.dataset.closed) panes.dataset.held = next.closed ?? ''
+    else delete panes.dataset.held
     start.style.flexBasis = `round(${next.at}px, var(--ts-size-pixel))`
     separator.ariaValueNow = String(toPercent(shareOf(next, room)))
   }
