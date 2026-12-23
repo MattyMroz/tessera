@@ -27,8 +27,7 @@
     corner-shape: var(--ts-shape-form);
     background: none;
     color: var(--_ink);
-    font: calc(var(--_weight, var(--ts-type-label-weight)) + var(--_grade)) var(--ts-type-label-size) / var(--ts-type-label-line)
-      var(--ts-type-family);
+    font: calc(var(--_weight) + var(--_grade)) var(--ts-type-label-size) / var(--ts-type-label-line) var(--ts-type-family);
     letter-spacing: var(--ts-type-label-spacing);
     text-align: start;
     text-decoration: none;
