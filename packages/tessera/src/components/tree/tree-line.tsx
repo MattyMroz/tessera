@@ -1,8 +1,8 @@
 'use client'
 
 import ChevronRight from 'lucide-react/icons/chevron-right'
-import { useId, type FocusEvent, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
-import { comesFromControl, markOwnPopup, unmarkOwnPopup } from '../../behavior/inner-controls'
+import { useId, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { comesFromControl } from '../../behavior/inner-controls'
 import { isFilled } from '../../blocks/cell/native'
 import { Mark } from '../../blocks/mark/mark'
 import { Row } from '../../blocks/row/row'
@@ -22,25 +22,17 @@ type TreeLineProps = {
 }
 
 export function TreeLine({ row, look, isChosen, isStop, actions, focus, onStroke, onChoose, onToggle }: TreeLineProps) {
-  const { item, level, position, siblings, isOpen } = row
+  const { id, item, level, position, siblings, isOpen } = row
   const name = useId()
   const isOff = item.disabled === true
   const press = (event: MouseEvent<HTMLElement>): void => {
-    if (isOff || event.defaultPrevented || comesFromControl(event)) return
-    onChoose(item.id)
-    if (isOpen !== undefined) onToggle([item.id])
-  }
-  const enter = (event: FocusEvent<HTMLElement>): void => {
-    markOwnPopup(event)
-    focus.enter(item.id)
-  }
-  const leave = (event: FocusEvent<HTMLElement>): void => {
-    unmarkOwnPopup(event)
-    focus.leave()
+    if (isOff || comesFromControl(event)) return
+    onChoose(id)
+    if (isOpen !== undefined) onToggle([id])
   }
   return (
     <Row
-      ref={(element: HTMLElement | null) => focus.attach(item.id, element)}
+      ref={(element: HTMLElement | null) => focus.attach(id, element)}
       role="treeitem"
       aria-labelledby={`${name}title ${name}end`}
       aria-level={level + 1}
@@ -53,14 +45,14 @@ export function TreeLine({ row, look, isChosen, isStop, actions, focus, onStroke
       data-press=""
       level={level}
       branches={level > 0 && Array.from({ length: level }, (_, index) => <span key={index} />)}
-      toggle={look.hasToggles && <Toggle isBranch={isOpen !== undefined} onPress={isOff ? undefined : () => onToggle([item.id])} />}
+      toggle={look.hasToggles && <Toggle isBranch={isOpen !== undefined} onPress={isOff ? undefined : () => onToggle([id])} />}
       icon={(isOpen ? item.iconOpen : undefined) ?? item.icon ?? (look.hasIcons && <Mark look="icon" />)}
       end={isFilled(item.end) && <span id={`${name}end`}> {item.end}</span>}
       actions={isOff ? undefined : actions}
       onClick={press}
       onKeyDown={onStroke}
-      onFocus={enter}
-      onBlur={leave}
+      onFocus={(event) => focus.enter(id, event)}
+      onBlur={focus.leave}
     >
       <span id={`${name}title`}>{item.title}</span>
     </Row>
@@ -71,12 +63,8 @@ type ToggleProps = { readonly isBranch: boolean; readonly onPress: (() => void) 
 
 function Toggle({ isBranch, onPress }: ToggleProps) {
   if (!isBranch) return <Mark look="icon" />
-  const press = (event: MouseEvent<HTMLElement>): void => {
-    event.preventDefault()
-    onPress?.()
-  }
   return (
-    <Mark look="icon" data-press={onPress && ''} onClick={press}>
+    <Mark look="icon" data-press={onPress && ''} onClick={onPress}>
       <ChevronRight />
     </Mark>
   )

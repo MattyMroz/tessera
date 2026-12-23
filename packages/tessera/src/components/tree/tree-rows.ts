@@ -12,6 +12,7 @@ export type TreeItem = {
 }
 
 export type TreeRow = {
+  readonly id: string
   readonly item: TreeItem
   readonly parent: string | undefined
   readonly level: number
@@ -25,7 +26,7 @@ export function listRows(items: readonly TreeItem[], openItems: readonly string[
   const list = (siblings: readonly TreeItem[], parent: string | undefined, level: number): readonly TreeRow[] =>
     siblings.flatMap((item, index) => {
       const isOpen = isBranch(item) ? open.has(item.id) : undefined
-      const row = { item, parent, level, position: index + 1, siblings: siblings.length, isOpen }
+      const row = { id: item.id, item, parent, level, position: index + 1, siblings: siblings.length, isOpen }
       return isOpen ? [row, ...list(item.items ?? [], item.id, level + 1)] : [row]
     })
   return list(items, undefined, 0)
@@ -44,13 +45,13 @@ export function toggleItems(openItems: readonly string[], ids: readonly string[]
 }
 
 export function findSuccessor(before: readonly TreeRow[], now: readonly TreeRow[], gone: string): string | undefined {
-  const parentOf = (id: string): string | undefined => before.find(({ item }) => item.id === id)?.parent
+  const parentOf = (child: string): string | undefined => before.find(({ id }) => id === child)?.parent
   let ancestor = parentOf(gone)
-  while (ancestor !== undefined && !now.some(({ item }) => item.id === ancestor)) ancestor = parentOf(ancestor)
-  const isShut = now.some(({ item, isOpen }) => item.id === ancestor && isOpen === false)
+  while (ancestor !== undefined && !now.some(({ id }) => id === ancestor)) ancestor = parentOf(ancestor)
+  const isShut = now.some(({ id, isOpen }) => id === ancestor && isOpen === false)
   return isShut ? ancestor : findHeir(listIds(before), listIds(now), gone)
 }
 
 function listIds(rows: readonly TreeRow[]): readonly string[] {
-  return rows.map(({ item }) => item.id)
+  return rows.map(({ id }) => id)
 }

@@ -64,11 +64,11 @@ export function Tree(props: TreeProps) {
       <Pill look="hover" />
       {rows.map((row, at) => (
         <TreeLine
-          key={row.item.id}
+          key={row.id}
           row={row}
           look={look}
-          isChosen={row.item.id === chosen}
-          isStop={row.item.id === focus.stop}
+          isChosen={row.id === chosen}
+          isStop={row.id === focus.stop}
           actions={actions?.(row.item)}
           focus={focus}
           onStroke={(event) => answer(event, at)}
