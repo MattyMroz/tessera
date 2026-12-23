@@ -139,6 +139,10 @@
     --ts-place-side: calc(var(--ts-fit-side) - var(--ts-fit-inset));
   }
 
+  [data-block='box'][data-height='inner'] > [data-block='cell'] > [data-slot='cellsEnd'] {
+    --ts-place-ink: var(--ts-color-quiet);
+  }
+
   [data-block='box'][data-height='tall'] {
     --ts-place-size: var(--ts-size-tall);
   }

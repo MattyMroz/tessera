@@ -123,7 +123,7 @@
 
   [data-block='row'] [data-slot='description'] {
     grid-row: 2;
-    grid-column: 2;
+    grid-column: 2 / -1;
     min-inline-size: 0;
     overflow-x: clip;
     text-overflow: ellipsis;

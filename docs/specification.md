@@ -273,30 +273,30 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 - **B1.** Podstawa jest biało-czarna: główny baton jest czarny na jasnym i jasny na ciemnym. [W]
 - **B2.** Role:
 
-| Rola          | Jasny           | Ciemny         | Co                                                                         |
-| ------------- | --------------- | -------------- | -------------------------------------------------------------------------- |
-| `ink`         | #141417         | #f2f2f2        | tusz: treść, ikony, główny baton, włączony znak                            |
-| `quiet`       | #60606a         | #b4b4b4        | opis, podpowiedź, skrót, wartość pusta, napis i ikona niewybranego kafelka |
-| `on-ink`      | #ffffff         | #141414        | napis na tuszu                                                             |
-| `accent`      | tusz            | tusz           | główny baton, włączony znak, postęp; tusz albo barwa z B6                  |
-| `on-accent`   | `on-ink`        | `on-ink`       | napis na akcencie, według B6                                               |
-| `line`        | #e1e1e6         | 7 % bieli      | linia między treścią                                                       |
-| `mark-edge`   | 50 % tuszu      | 42 % bieli     | krawędź pustego znaku (Checkbox, Radio)                                    |
-| `fill-edge`   | brak            | 6 % bieli      | krawędź każdego wypełnienia, w każdym stanie                               |
-| `success`     | #1b9247         | #52d678        | znak sukcesu                                                               |
-| `warning`     | #db640e         | #ffbf4b        | znak ostrzeżenia                                                           |
-| `info`        | #256fde         | #59a4ff        | znak informacji                                                            |
-| `danger`      | #ad2626         | #ff7a7a        | znak, napis i płytka błędu i rzeczy niszczącej                             |
-| `danger-edge` | brak            | 24 % czerwieni | krawędź czerwonej płytki, zamiast `fill-edge`                              |
-| `error-edge`  | 100 % czerwieni | 24 % czerwieni | krawędź pola i toru z błędem, dopóki nie ma tam fokusu                     |
-| `selection`   | 18 % tuszu      | 18 % tuszu     | tło zaznaczonego tekstu; litery zostają w swoim kolorze                    |
-| `thin-edge`   | brak            | brak           | krawędź rzeczy cienkiej (B3); widać ją tylko w wymuszonych kolorach        |
-| `knob`        | #ffffff         | #f2f2f2        | kciuk Switcha; `on-ink` tylko na włączonym w tuszu                         |
-| `knob-off`    | #ffffff         | 40 % tuszu     | kciuk nieaktywnego Switcha, gdy jest wyłączony                             |
-| `on-chosen`   | tusz            | tusz           | napis wybranego kafelka i wiersza; w wymuszonych kolorach systemowy        |
-| `series-1`    | akcent          | akcent         | pierwsza seria wykresu i część miernika                                    |
-| `series-2`    | 70 % tuszu      | 70 % tuszu     | druga; więcej niż trzy to osobny wykres                                    |
-| `series-3`    | 50 % tuszu      | 50 % tuszu     | trzecia                                                                    |
+| Rola          | Jasny           | Ciemny         | Co                                                                                                       |
+| ------------- | --------------- | -------------- | -------------------------------------------------------------------------------------------------------- |
+| `ink`         | #141417         | #f2f2f2        | tusz: treść, ikony, główny baton, włączony znak                                                          |
+| `quiet`       | #60606a         | #b4b4b4        | opis, podpowiedź, skrót, wartość pusta, ikona pola, krzyżyk etykiety, napis i ikona niewybranego kafelka |
+| `on-ink`      | #ffffff         | #141414        | napis na tuszu                                                                                           |
+| `accent`      | tusz            | tusz           | główny baton, włączony znak, postęp; tusz albo barwa z B6                                                |
+| `on-accent`   | `on-ink`        | `on-ink`       | napis na akcencie, według B6                                                                             |
+| `line`        | #e1e1e6         | 7 % bieli      | linia między treścią                                                                                     |
+| `mark-edge`   | 50 % tuszu      | 42 % bieli     | krawędź pustego znaku (Checkbox, Radio)                                                                  |
+| `fill-edge`   | brak            | 6 % bieli      | krawędź każdego wypełnienia, w każdym stanie                                                             |
+| `success`     | #1b9247         | #52d678        | znak sukcesu                                                                                             |
+| `warning`     | #db640e         | #ffbf4b        | znak ostrzeżenia                                                                                         |
+| `info`        | #256fde         | #59a4ff        | znak informacji                                                                                          |
+| `danger`      | #ad2626         | #ff7a7a        | znak, napis i płytka błędu i rzeczy niszczącej                                                           |
+| `danger-edge` | brak            | 24 % czerwieni | krawędź czerwonej płytki, zamiast `fill-edge`                                                            |
+| `error-edge`  | 100 % czerwieni | 24 % czerwieni | krawędź pola i toru z błędem, dopóki nie ma tam fokusu                                                   |
+| `selection`   | 18 % tuszu      | 18 % tuszu     | tło zaznaczonego tekstu; litery zostają w swoim kolorze                                                  |
+| `thin-edge`   | brak            | brak           | krawędź rzeczy cienkiej (B3); widać ją tylko w wymuszonych kolorach                                      |
+| `knob`        | #ffffff         | #f2f2f2        | kciuk Switcha; `on-ink` tylko na włączonym w tuszu                                                       |
+| `knob-off`    | #ffffff         | 40 % tuszu     | kciuk nieaktywnego Switcha, gdy jest wyłączony                                                           |
+| `on-chosen`   | tusz            | tusz           | napis wybranego kafelka i wiersza; w wymuszonych kolorach systemowy                                      |
+| `series-1`    | akcent          | akcent         | pierwsza seria wykresu i część miernika                                                                  |
+| `series-2`    | 70 % tuszu      | 70 % tuszu     | druga; więcej niż trzy to osobny wykres                                                                  |
+| `series-3`    | 50 % tuszu      | 50 % tuszu     | trzecia                                                                                                  |
 
 - **B3.** Wypełnienie (pole, tor, baton `soft`, powierzchnia `flat`, Badge, Kbd) to krok 1 drabinki stanów (S1), a rzecz cienka (szyna, tor wyłączonego Switcha, szkielet) krok 3. Wypełnienie jest jedno i ma krycie, więc na każdym podłożu odcina się tak samo. Powód: trzy podobne szarości obok siebie wyglądają na pomyłkę. W tooltipie, który sam jest w tuszu, cichy tekst i wypełnienie mają kolory przeciwnego trybu.
 - **B4.** Tekst ma dwa stopnie: tusz i cichy. Progi, które liczy test na każdym podłożu, na którym rola może stać:

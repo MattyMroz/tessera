@@ -49,6 +49,10 @@
     text-align: end;
   }
 
+  [data-block='field'] > [data-part='head'] > [data-slot='value'] > [data-block='group'] {
+    --_gap: var(--ts-fit-inset);
+  }
+
   [data-block='field'] > [data-slot='control'] {
     --ts-place-first: 0;
     --ts-place-last: 0;
