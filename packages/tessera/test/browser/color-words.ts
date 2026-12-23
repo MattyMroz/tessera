@@ -35,6 +35,15 @@ export function judgeWords(words: readonly Words[], picture: Picture, limits: Li
   })
 }
 
+export function judgeContrast(words: readonly Words[], picture: Picture, least: number): string[] {
+  return words.flatMap(({ name, isOff, scale, color, line }) => {
+    const letters = toColor(color)
+    if (isOff || letters[3] === 0) return []
+    const ratio = ratioOf(letters, findGround(picture, line, scale))
+    return ratio >= least ? [] : [`the words ${name} have the contrast ${ratio.toFixed(2)} : 1, less than ${least} : 1`]
+  })
+}
+
 function judgeRole(role: Role, letters: Color, ground: Color, { inkApca, quietRatio, quietApca, dangerRatio }: Limits): string | undefined {
   if (role === 'on-accent') return undefined
   const [apca, ratio] = [Math.round(apcaOf(letters, ground)), ratioOf(letters, ground)]

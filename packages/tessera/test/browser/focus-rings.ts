@@ -26,18 +26,19 @@ type Reachable = { readonly index: number; readonly name: string; readonly isLin
 const ROOM = 8
 const HARDLY_SEEN = 2
 const PLACES_ALONG = [0.5, 0.35, 0.65, 0.2, 0.8]
-const SIDES = ['left', 'top', 'right', 'bottom'] as const
 const LINES = {
   around: [{ depth: -3, beside: -3, isOnGround: true }],
   inside: [{ depth: 1, beside: 3, isOnGround: false }],
   edge: [
-    { depth: 0.25, beside: 2, isOnGround: false },
+    { depth: 0.25, beside: 1, isOnGround: false },
     { depth: 0.25, beside: -5, isOnGround: true },
   ],
 } as const satisfies Readonly<Record<string, readonly Line[]>>
 const STOPS = ['a[href]', 'button', 'input', 'textarea', '[tabindex]'].map((stop) => `${stop}:not([aria-hidden='true'], [data-base-ui-focus-guard])`).join(', ')
 const OPEN_ROWS = "[role^='menuitem'], [role='option']"
 const [EDGE, GLOW] = ['inset 0 0 0 var(--ts-focus-edge)', '0 0 0 var(--ts-focus-glow)']
+
+export const SIDES = ['left', 'top', 'right', 'bottom'] as const
 
 export const SHADOWS = {
   calm: `${EDGE} var(--ts-focus-edge-color), ${GLOW} var(--ts-focus-glow-color)`,
@@ -81,7 +82,7 @@ export async function judgeSides(page: Page, before: Picture, { name, box, ring,
   ]
 }
 
-function pixelAt({ x, y, width, height }: Box, { side, depth, along }: Place, scale: number): Point {
+export function pixelAt({ x, y, width, height }: Box, { side, depth, along }: Place, scale: number): Point {
   const [left, top, right, bottom] = [x, y, x + width, y + height].map((edge) => Math.round(edge * scale))
   if (left === undefined || top === undefined || right === undefined || bottom === undefined) throw new Error('A box has four edges')
   const inside = Math.floor(depth * scale)
