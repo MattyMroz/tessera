@@ -7,7 +7,7 @@ import { ASSET_ROUTE, readStyles } from './styles'
 
 const PACKAGE = resolve(import.meta.dirname, '../..')
 const ENTRY = resolve(import.meta.dirname, 'main.tsx')
-const PAGE_STYLE = 'body{margin:0;background:var(--ts-depth-page)}main{display:grid;justify-items:start;gap:24px;padding:24px}main[data-in]{grid-template-columns:minmax(0,1fr);justify-items:stretch}'
+const PAGE_STYLE = 'body{margin:0;background:var(--ts-depth-page)}main{display:grid;justify-items:start;gap:24px;padding:24px}main>[data-block=field]{justify-self:stretch}main[data-in]{grid-template-columns:minmax(0,1fr);justify-items:stretch}'
 const OWN_PARAMETERS = new Set(['demo', 'in', 'dir', 'server'])
 
 type HarnessOptions = { readonly port: number; readonly from: 'src' | 'dist'; readonly style?: string | undefined }

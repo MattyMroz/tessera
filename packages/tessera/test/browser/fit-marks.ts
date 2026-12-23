@@ -10,7 +10,7 @@ type Mark = {
 }
 
 const FRAMED = "[data-block='mark'][data-frame]"
-const LOST_ON_THE_WAY = 0.25
+const LOST_ON_THE_WAY = 0.1
 
 export async function readMarks(page: Page): Promise<Mark[]> {
   return page.locator(FRAMED).evaluateAll(measureMarks)
@@ -21,7 +21,7 @@ export function judgeMark({ name, sides, edges }: Mark, where: string): Finding[
     ...sides.flatMap(({ name: side, given, wanted }) => compareLengths(`the ${side} of ${name} is wrong`, given, wanted, where)),
     ...edges
       .filter((edge) => Math.abs(edge - Math.round(edge)) > LOST_ON_THE_WAY)
-      .map((edge) => ({ what: `${name} has an edge between two pixels of the screen`, where: `${round(edge)} ${where}` })),
+      .map((edge) => ({ what: `${name} has an edge between two pixels of the screen`, where: `${round(edge)} from the edge of its box ${where}` })),
   ]
 }
 
@@ -37,6 +37,7 @@ function measureMarks(marks: readonly Element[]): Mark[] {
     }
     const isCapsule = mark.getAttribute('data-frame') === 'capsule'
     const frame = mark.querySelector("[data-part='frame']")?.getBoundingClientRect() ?? new DOMRect()
+    const { top: edgeOfBox } = (mark.parentElement?.closest("[data-block='box'], [data-block='row']") ?? mark).getBoundingClientRect()
     const [across, along] = middleOf(frame)
     const seats = [...mark.querySelectorAll("[data-part='seat']")].map((seat) => seat.getBoundingClientRect())
     const [first, last] = [seats[0] ?? new DOMRect(), seats.at(-1) ?? new DOMRect()]
@@ -46,7 +47,7 @@ function measureMarks(marks: readonly Element[]): Mark[] {
     const example = (mark.closest('[data-demo]') ?? document.querySelector('[data-demo]'))?.getAttribute('data-demo')
     return {
       name: `the mark "${words}" in ${example}`,
-      edges: [frame.top, frame.bottom].map((side) => (side + scrollY) * devicePixelRatio),
+      edges: [frame.top, frame.bottom].map((side) => (side - edgeOfBox) * devicePixelRatio),
       sides: [
         { name: 'width', given: frame.width, wanted: read(isCapsule ? '--ts-size-switch' : '--ts-size-icon') },
         { name: 'height', given: frame.height, wanted: read(isCapsule ? '--ts-size-inner' : '--ts-size-icon') },

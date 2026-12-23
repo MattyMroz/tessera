@@ -5,6 +5,10 @@ const SOURCE = resolve(import.meta.dirname, '../../src')
 const EXAMPLE = /^export function ([A-Z]\w*)/gm
 const NOT_IN_ROW = /^\s*inRow: false,?$/m
 const WITH_OPEN_LAYER = 'Extremes'
+const LISTS: Readonly<Record<string, readonly string[]>> = {
+  menu: ['Preview#Edit', 'Preview#View'],
+  select: ['Preview#Language', 'Preview#Pages', 'Preview#Font'],
+}
 
 const FILES = readdirSync(SOURCE, { recursive: true, encoding: 'utf8' }).filter((file) => file.endsWith('.demo.tsx'))
 
@@ -27,8 +31,12 @@ export function standsInRow(name: string): boolean {
 
 export function pagesOf(name: string): string[] {
   const calm = examplesOf(name).filter((example) => example !== WITH_OPEN_LAYER)
-  const addresses = [calm, examplesOf(name).filter((example) => example === WITH_OPEN_LAYER)]
+  const addresses = [calm, examplesOf(name).filter((example) => example === WITH_OPEN_LAYER), ...(LISTS[name] ?? []).map((list) => [list])]
   return addresses.filter((examples) => examples.length > 0).map((examples) => examples.map((example) => `${name}/${example}`).join(','))
+}
+
+export function opensList(demo: string): boolean {
+  return demo.includes('#')
 }
 
 export function nameOfDemo(file: string): string {
