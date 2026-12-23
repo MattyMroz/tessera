@@ -70,6 +70,18 @@ Skutek:
 - Jeden styl koloru (jedna szarość, jeden jasny, jeden ciemny) i jeden styl ruchu (jeden sliding, który da się tylko wyłączyć). Akcenty zostają jako wybór wartości, bo właściciel chciał wielu kolorów (22.12).
 - Prowadzący nie wraca z pytaniami ani szkicami; wraca z gotową całością.
 
+## Obalanie do skutku i TypeScript od nowa
+
+- „Specyfikacja ma być obalona przez osobnego agenta i masz tak obalać ją, aż […] będzie idealna, nie będzie czego […] obalać. Potem możesz pisać plan.” Skutek: rundy obalania z nowym, niezależnym agentem, aż runda nie znajdzie nic, co łamie cel albo kosztuje. Plan powstaje dopiero po takiej rundzie.
+- „Masz kompletną strukturę folderową wymyśleć, jak to ma wyglądać i przepisać każdy element TypeScripta, żeby wyglądał według najlepszych zasad TypeScriptowych. Wszystko tam ma być w 100% poprawne, pisane super, bez żadnych komentarzy, nie obchodzą mnie komentarze.” Skutek: każdy plik `.ts` i `.tsx` powstaje od nowa, bez żadnego komentarza, także bez nagłówków części pliku.
+- „Chcę, żeby ta seria była piękna, chcę, żeby to było wzorowane na wszystkich filarach i chcę, żeby to miało najlepsze możliwe, wszystkie elementy, które są możliwe w UI.” Skutek: lista elementów obejmuje wszystko, co mają najlepsze biblioteki, a nie tylko to, co istnieje dziś.
+
+## Logo: dwadzieścia wariantów
+
+- „Możesz zaproponować mi tak 20 różnych wariantów. Nie jeden. Agent ma się tym zająć. Ma zrobić taki […] super kreatywny. Nie patrz na nic. Wejdź po prostu na Pinterest, [znajdź] fajne logotypy, zrób to pomysłem z jajem.” Skutek: osobny agent, najpierw oglądanie prawdziwych znaków, potem 20 różnych pomysłów na jednej planszy.
+- „Tak jak panele [mangi]. Taka terakota. [Tessera] to jest taka terakota, która się układa w ładną mozaikę, to znaczy to, że musimy […] do tego nawiązywać.” Skutek: znak nawiązuje do kafelka, mozaiki albo paneli mangi.
+- „Jak nie wiesz, jak robić kreatywne logotypy, to niech agent na początku sobie zrobi [rozpoznanie], jak podchodzić do tej kreatywnej rzeczy.”
+
 ## Co z tego wynika dla pracy
 
 - Kolejność jest poleceniem: specyfikacja → recenzja → próba obalenia → ocena subagentów → plan → trzy oceny planu → wzorzec → powielenie. Żaden etap nie rusza przed zamknięciem poprzedniego.
