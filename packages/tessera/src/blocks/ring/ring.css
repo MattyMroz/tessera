@@ -15,7 +15,7 @@
 
   [data-ring='inside']:not([data-block]):focus-visible,
   [data-ring='inside']:focus-visible > [data-block='cell'] {
-    outline: var(--ts-focus-ring) solid var(--ts-focus-ring-color);
+    outline: var(--ts-focus-ring) solid var(--_ring, var(--ts-focus-ring-color));
     outline-offset: calc(var(--ts-focus-ring) * -1);
   }
 

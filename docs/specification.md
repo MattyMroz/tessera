@@ -286,6 +286,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | `info`        | #256fde    | #59a4ff        | znak informacji                                                            |
 | `danger`      | #ad2626    | #ff7a7a        | znak, napis i płytka błędu i rzeczy niszczącej                             |
 | `danger-edge` | brak       | 24 % czerwieni | krawędź czerwonej płytki, zamiast `fill-edge`                              |
+| `thin-edge`   | brak       | brak           | krawędź rzeczy cienkiej (B3); widać ją tylko w wymuszonych kolorach        |
 | `knob`        | #ffffff    | #f2f2f2        | kciuk Switcha; `on-ink` tylko na włączonym w tuszu                         |
 | `on-chosen`   | tusz       | tusz           | napis wybranego kafelka i wiersza; w wymuszonych kolorach systemowy        |
 | `series-1`    | akcent     | akcent         | pierwsza seria wykresu i część miernika                                    |
@@ -312,7 +313,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 - **B7.** Status niesie znak: kropka albo ikona, zawsze ta sama (`circle-check`, `triangle-alert`, `info`, `circle-alert`). Napis jest w tuszu, tło to zwykłe wypełnienie. [W: czerwony „wypala oczy”, Badge „radioaktywne”] Wyjątkiem jest błąd i rzecz niszcząca: czerwony napis na płytce. Pełnego czerwonego batona nie ma.
 - **B8.** Tryb jasny zostaje: „White jest, myślę, że poprawnie zrobiony”. [W] Tryb ciemny to wierne przełożenie uiarc.dev w wersji z 21.12, którą właściciel wskazał jako wzór strony. [W: „Nie wymyślaj tego samoistnie, tylko szukaj w internecie”] Pomiar i porównanie trzech wzorów: `docs/research/dark.md`.
 - **B9.** Fragment strony może mieć własny tryb i akcent; tekst, tło i cień idą wtedy za nim razem. Tryb daje tylko powierzchnia z kryjącym tłem, nigdy `flat`, bo tekst musi mieć pod sobą tło tego samego trybu; akcent daje także Group. [W: „tekst się nie zmienia, bo jest ustawiony na light mode”]
-- **B10.** W wymuszonych kolorach Windows filary podają kolory systemu: wypełnienie i powierzchnia dostają krawędź w kolorze tekstu, a wybór, główny baton i włączony znak tło zaznaczenia. Klocek nic o tym nie wie.
+- **B10.** W wymuszonych kolorach Windows filary podają kolory systemu: wypełnienie, rzecz cienka i powierzchnia dostają krawędź w kolorze tekstu, a wybór, główny baton i włączony znak tło zaznaczenia. Klocek nic o tym nie wie.
 - **B11.** Składnia kodu ma barwy GitHuba:
 
 | Składnia   | Jasny   | Ciemny  |
@@ -393,7 +394,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | pełny akcent z ciemnym napisem               | akcent    | domieszka bieli    | domieszka bieli        |                       |
 
 - **S2.** Czerwień zmienia barwę kroków, nie ich liczbę: `soft` ma płytkę zawsze, `ghost` i wiersz dopiero pod kursorem, a napis jest czerwony zawsze.
-- **S3.** Hover jest zawsze słabszy od wyboru i jedzie pod nim. [W] Wybór jest kolorem kryjącym, policzonym z podłoża, więc przejeżdżający hover go nie przyciemnia. Hover pojawia się od razu i gaśnie w czasie `out`; wiersz bez jadącego podświetlenia gaśnie od razu. [W] Hover elementu z tonem ma jego ton. [W] Rzecz, która po kliknięciu nic nie robi (Badge, Tag, Kbd), pod kursorem stoi. Na dotyku hovera nie ma.
+- **S3.** Hover jest zawsze słabszy od wyboru i jedzie pod nim. [W] Wybór jest kolorem kryjącym, policzonym z podłoża, więc przejeżdżający hover go nie przyciemnia. Hover pojawia się od razu i gaśnie w czasie `out`; wiersz bez jadącego podświetlenia gaśnie od razu. [W] Hover elementu z tonem ma jego ton. [W] Rzecz, która po kliknięciu nic nie robi (Badge, Tag, Kbd), pod kursorem stoi. Na dotyku hovera nie ma, a dotknięty wiersz nie zostaje podświetlony; miejsce fokusu widać tam dopiero, gdy prowadzi klawiatura.
 - **S4.** Niewybrany kafelek i zakładka mają napis i ikonę ciche, a pod kursorem i po wyborze w tuszu. Na poziomie `tile`, w kroku 3 i na wypełnieniu, które leży na kroku 2 albo mocniejszym, cały napis jest w tuszu, bo cichy nie miałby kontrastu. Nazwa wiersza menu, listy, drzewa i Nav jest zawsze w tuszu. Rzecz, z której otwarto okienko, wygląda jak pod kursorem, dopóki okienko stoi.
 - **S5.** Wciśnięcie ugina wnętrze: tło, ikonę i napis razem. [W: „Cały baton ma się skalować”] Zewnętrzne pudełko stoi, więc klik przy brzegu nie ginie, a okienko i tooltip nie skaczą. Uginają się batony, znaki i próbki; Switch stoi, a rozciąga się jego kciuk. [W] Lista rozwijana [W], sklejone batony, wiersze i kafelki toru tylko zmieniają kolor. Wciśnięcie kończy się razem z puszczeniem, także gdy otwiera się okienko. [W]
 - **S6.** Nieaktywny (`disabled`) ma napis i znak `muted`. Wypełnienie, jeśli je ma, to krok 1; `solid`, `raised` i czerwony też dostają krok 1 z samą krawędzią wypełnienia, bez cienia, żeby nie były mocniejsze od aktywnych. Przezroczystość całego elementu jest zakazana.
@@ -415,12 +416,13 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 
 - **O1.** Liczby fokusu:
 
-| Fokus  | Grubość         | Kolor      | Co                                      |
-| ------ | --------------- | ---------- | --------------------------------------- |
-| `ring` | 2 px            | 60 % tuszu | pierścień                               |
-| `away` | 2 px            |            | przerwa między elementem a pierścieniem |
-| `edge` | 1 piksel ekranu | 50 % tuszu | krawędź pola z fokusem                  |
-| `glow` | 3 px            | 6 % tuszu  | poświata wokół pola z fokusem           |
+| Fokus         | Grubość         | Kolor      | Co                                                                                                  |
+| ------------- | --------------- | ---------- | --------------------------------------------------------------------------------------------------- |
+| `ring`        | 2 px            | 60 % tuszu | pierścień                                                                                           |
+| `ring-chosen` |                 | `ring`     | pierścień na wybranym kafelku i na uchwycie: ten sam, a w wymuszonych kolorach w kolorze ich napisu |
+| `away`        | 2 px            |            | przerwa między elementem a pierścieniem                                                             |
+| `edge`        | 1 piksel ekranu | 50 % tuszu | krawędź pola z fokusem                                                                              |
+| `glow`        | 3 px            | 6 % tuszu  | poświata wokół pola z fokusem                                                                       |
 
 - **O2.** Pierścień widać tylko po klawiaturze. Pole, także z segmentami, i lista rozwijana nie mają go nigdy: mają krawędź i poświatę, także po myszy. Bez czarnej obwódki. [W]
 - **O3.** W liście i torze miejsce fokusu pokazuje jadące podświetlenie, a pierścień stoi przy krawędzi kafelka od środka, bez przerwy, i ma jego promień. Rzecz w pełnym tuszu albo akcencie (wybrany dzień, sklejony `solid`) ma pierścień na zewnątrz, jak samotny baton, bo od środka byłby niewidoczny.

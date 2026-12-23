@@ -9,6 +9,9 @@ export type Step = 'stay' | 'appear' | 'fly' | 'leave'
 export const LIT = 'data-lit'
 export const HIGHLIGHTED = `[data-highlighted]:not(${DISABLED})`
 
+const LEFT_BY_FINGER = ':focus:not(:focus-visible)'
+const NO_HOVER = '(hover: none)'
+
 export const STATES: Readonly<Record<Followed, readonly string[]>> = {
   lit: [LIT, 'data-highlighted', 'aria-expanded', 'data-open', 'data-flown'],
   chosen: ['aria-pressed', 'aria-checked', 'aria-selected', 'aria-current', 'data-chosen'],
@@ -21,7 +24,7 @@ const REACHED_BY_CHOICE = "[data-flown~='chosen']"
 
 export function readLook(host: Element, followed: Followed): Look<Element> {
   if (followed === 'chosen') return { marked: takeOnly(listThings(host, CHOSEN)), open: undefined }
-  const highlighted = listThings(host, HIGHLIGHTED)
+  const highlighted = listThings(host, HIGHLIGHTED).filter((thing) => !isLeftByFinger(thing))
   const marked = takeOnly(highlighted.length > 0 ? highlighted : listThings(host, `[${LIT}]`))
   return { marked: marked?.matches(REACHED_BY_CHOICE) ? undefined : marked, open: takeOnly(listThings(host, OPEN)) }
 }
@@ -38,6 +41,10 @@ export function chooseStep<Thing>(before: Look<Thing>, now: Look<Thing>): Step {
   if (from === to) return 'stay'
   if (to === undefined || fallsBackToOpen) return 'leave'
   return from === undefined || originStaysOpen ? 'appear' : 'fly'
+}
+
+function isLeftByFinger(thing: Element): boolean {
+  return thing.matches(LEFT_BY_FINGER) && matchMedia(NO_HOVER).matches
 }
 
 function takeOnly<Thing>([first, ...others]: readonly Thing[]): Thing | undefined {

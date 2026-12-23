@@ -92,7 +92,7 @@
       --ts-state-muted: GrayText;
     }
 
-    [data-part='tile'] {
+    [data-ground='tile'] {
       --ts-state-muted: HighlightText;
     }
 
