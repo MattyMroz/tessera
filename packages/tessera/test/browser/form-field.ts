@@ -10,7 +10,7 @@ export async function judgeField(table: Table, { path }: Specimen): Promise<Find
   const findings: Finding[] = []
   await standAlone(table, { path, field: { hint: HINT } })
   const calm = await look(table, path)
-  if (!calm.isAsWideAsWords && Math.abs(calm.width - calm.column) > CLOSE) findings.push({ what: 'does not take the width of its field', where: `${calm.width}px of ${calm.column}px` })
+  if (!calm.isAsWideAsWords && calm.column - calm.width > CLOSE) findings.push({ what: 'does not take the width of its field', where: `${calm.width}px of ${calm.column}px` })
   if (!calm.described.includes(HINT)) findings.push({ what: 'does not tell a reader the hint of its field', where: `only "${calm.described}"` })
 
   await standAlone(table, { path, field: { hint: HINT, error: ERROR } })

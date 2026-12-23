@@ -3,6 +3,11 @@
     display: none !important;
   }
 
+  [data-block] :required:not([data-slot='input']) {
+    min-inline-size: var(--ts-fit-seam);
+    min-block-size: var(--ts-fit-seam);
+  }
+
   :is([data-block='box'], [data-block='row']) {
     --_rest: transparent;
     --_hover: var(--ts-state-1);
