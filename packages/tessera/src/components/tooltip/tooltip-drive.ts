@@ -50,14 +50,6 @@ export function readTipTimes(): ReturnType<TipRules['readTimes']> {
   }
 }
 
-export function readRidePace(anchor: Element): Pace {
-  return {
-    lead: readPillar(anchor, '--ts-motion-lead'),
-    trail: readPillar(anchor, '--ts-motion-trail'),
-    move: readPillar(anchor, '--ts-motion-move'),
-  }
-}
-
 export function readAnchorPlace(anchor: Element): Place {
   const read = (axis: string): string | null | undefined => anchor.closest(`[data-${axis}]`)?.getAttribute(`data-${axis}`)
   return {

@@ -5,6 +5,7 @@ import { useEffect, useLayoutEffect, useState } from 'react'
 import { listCaps } from '../../behavior/hotkey/caps'
 import { useSystem } from '../../behavior/hotkey/hotkey'
 import { readPillar } from '../../behavior/pillar'
+import { readFlightPace } from '../../behavior/sliding/read-pace'
 import type { Tip } from '../../behavior/tip/find-tip'
 import { followTips } from '../../behavior/tip/follow-tips'
 import { Box } from '../../blocks/box/box'
@@ -12,7 +13,7 @@ import { Layer, LAYER_CONTENT } from '../../blocks/layer/layer'
 import { Swap } from '../../blocks/swap/swap'
 import { PlaceScope } from '../../theme/place'
 import { Kbd } from '../kbd/kbd'
-import { createTooltipDrive, isSameHolder, readAnchorPlace, readRidePace, readTipTimes, type TooltipDrive } from './tooltip-drive'
+import { createTooltipDrive, isSameHolder, readAnchorPlace, readTipTimes, type TooltipDrive } from './tooltip-drive'
 
 type Shown = { readonly tip: Tip | undefined; readonly isOpen: boolean }
 
@@ -76,7 +77,7 @@ function useSharedTip(drive: TooltipDrive): Shown {
 
   useLayoutEffect(() => {
     if (!tip) return undefined
-    const frame = requestAnimationFrame(() => drive.arrive(readRidePace(tip.anchor)))
+    const frame = requestAnimationFrame(() => drive.arrive(readFlightPace(tip.anchor)))
     return () => cancelAnimationFrame(frame)
   }, [drive, tip])
 

@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react'
 import { keepInView } from '../../behavior/keep-in-view'
 import { readPillar } from '../../behavior/pillar'
 import { followHighlight, type HighlightPace } from '../../behavior/sliding/highlight'
+import { readFlightPace } from '../../behavior/sliding/read-pace'
 
 export const PILL_LOOKS = ['hover', 'chosen', 'raised', 'full', 'knob'] as const
 
@@ -11,9 +12,7 @@ export type PillProps = { readonly look: (typeof PILL_LOOKS)[number]; readonly t
 
 function readPace(element: Element): HighlightPace {
   return {
-    lead: readPillar(element, '--ts-motion-lead'),
-    trail: readPillar(element, '--ts-motion-trail'),
-    move: readPillar(element, '--ts-motion-move'),
+    ...readFlightPace(element),
     out: readPillar(element, '--ts-motion-out'),
     curve: getComputedStyle(element).getPropertyValue('--ts-motion-fade'),
   }

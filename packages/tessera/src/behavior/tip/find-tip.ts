@@ -1,19 +1,16 @@
+import { SIDES, type Side } from '../sides'
 import { findCutText, type CutText } from './find-cut-text'
-
-export const TIP_SIDES = ['top', 'right', 'bottom', 'left'] as const
-
-export type TipSide = (typeof TIP_SIDES)[number]
 
 export type Tip = {
   readonly anchor: HTMLElement
   readonly label: string
-  readonly side: TipSide
+  readonly side: Side
   readonly shortcut?: string | undefined
 }
 
 export type TipMarks = {
   readonly 'data-tip': string
-  readonly 'data-tip-side': TipSide | undefined
+  readonly 'data-tip-side': Side | undefined
   readonly 'data-tip-shortcut': string | undefined
 }
 
@@ -37,6 +34,6 @@ function tellCut({ element, text }: CutText): Tip {
 function readTip(anchor: HTMLElement): Tip | undefined {
   const { tip, tipSide, tipShortcut } = anchor.dataset
   const label = tip ?? anchor.getAttribute('aria-label') ?? (tipShortcut === undefined ? '' : anchor.innerText.trim())
-  const side = TIP_SIDES.find((one) => one === tipSide) ?? 'bottom'
+  const side = SIDES.find((one) => one === tipSide) ?? 'bottom'
   return label === '' ? undefined : { anchor, label, side, shortcut: tipShortcut }
 }

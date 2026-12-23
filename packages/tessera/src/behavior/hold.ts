@@ -1,12 +1,11 @@
+import { forPointer, PRIMARY_BUTTON, PRIMARY_HELD } from './pointer'
+
 export type HoldRules = {
   readonly wait: () => number
   readonly repeat: () => number
   readonly step: (event: MouseEvent) => boolean
   readonly settle?: (() => void) | undefined
 }
-
-const PRIMARY_BUTTON = 0
-const PRIMARY_HELD = 1
 
 export function followHolds(button: HTMLElement, rules: HoldRules): () => void {
   const listening = new AbortController()
@@ -34,6 +33,7 @@ export function followHolds(button: HTMLElement, rules: HoldRules): () => void {
 function startHold(button: HTMLElement, press: PointerEvent, { wait, repeat, step, settle }: HoldRules): () => void {
   const listening = new AbortController()
   const { signal } = listening
+  const own = forPointer(press.pointerId)
   const isTouch = press.pointerType === 'touch'
   let stepped = false
   let timer: ReturnType<typeof setTimeout> | undefined
@@ -59,9 +59,6 @@ function startHold(button: HTMLElement, press: PointerEvent, { wait, repeat, ste
   }
   const comeBack = ({ buttons }: PointerEvent): void => {
     if (stepped && (buttons & PRIMARY_HELD) !== 0) stepAfter(repeat())
-  }
-  const own = (act: (event: PointerEvent) => void) => (event: PointerEvent) => {
-    if (event.pointerId === press.pointerId) act(event)
   }
 
   button.addEventListener('pointerup', own(release), { signal })

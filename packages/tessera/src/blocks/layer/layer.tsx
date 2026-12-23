@@ -1,12 +1,13 @@
 'use client'
 
 import type { ComponentPropsWithRef, ElementType, ReactNode } from 'react'
+import { SIDES } from '../../behavior/sides'
 import { writeAccent } from '../../theme/accent'
 import { usePlace } from '../../theme/place'
 import { flag, writeAxes } from '../cell/native'
 
 export const LAYER_PLACES = ['anchor', 'over', 'tip', 'center'] as const
-export const LAYER_SIDES = ['top', 'right', 'bottom', 'left'] as const
+export const LAYER_SIDES = SIDES
 
 export const LAYER_CONTENT = { 'data-part': 'content' } as const
 

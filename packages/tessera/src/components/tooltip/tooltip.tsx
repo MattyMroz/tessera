@@ -4,12 +4,13 @@ import { useRender } from '@base-ui/react/use-render'
 import type { ReactElement } from 'react'
 import { writeAriaHotkey } from '../../behavior/hotkey/caps'
 import { useSystem } from '../../behavior/hotkey/hotkey'
-import type { TipMarks, TipSide } from '../../behavior/tip/find-tip'
+import type { Side } from '../../behavior/sides'
+import type { TipMarks } from '../../behavior/tip/find-tip'
 
 export type TooltipProps = {
   readonly label: string
   readonly shortcut?: string | undefined
-  readonly side?: TipSide | undefined
+  readonly side?: Side | undefined
   readonly children: ReactElement
 }
 

@@ -1,3 +1,4 @@
+import { forPointer, PRIMARY_BUTTON, PRIMARY_HELD } from './pointer'
 import { swallowClick } from './swallow-click'
 
 type DragEnd = 'released' | 'lost'
@@ -9,9 +10,6 @@ export type DragStart = (press: PointerEvent) => Drag | undefined
 export type DragRules = { readonly slop: () => number; readonly touchWait?: (() => number) | undefined }
 
 type Grip = { readonly pointer: number; readonly isDragging: () => boolean; readonly finish: (how: DragEnd) => void }
-
-const PRIMARY_BUTTON = 0
-const PRIMARY_HELD = 1
 
 const pressesTaken = new WeakSet<Event>()
 
@@ -77,9 +75,7 @@ function holdPointer(handle: HTMLElement, press: PointerEvent, start: DragStart,
 
 function followPointer(page: Document, { pointer, isDragging, finish }: Grip, move: (event: PointerEvent) => void, signal: AbortSignal): void {
   const everywhere = { capture: true, signal }
-  const own = (act: (event: PointerEvent) => void) => (event: PointerEvent) => {
-    if (event.pointerId === pointer) act(event)
-  }
+  const own = forPointer(pointer)
   const follow = (event: PointerEvent): void => {
     if ((event.buttons & PRIMARY_HELD) !== 0) move(event)
     else finish(event.button === PRIMARY_BUTTON ? 'released' : 'lost')

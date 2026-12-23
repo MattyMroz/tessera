@@ -1,9 +1,8 @@
+import { PRIMARY_BUTTON } from '../pointer'
 import { PRESSING, type PressBoard } from './press-board'
 import { findPressable } from './pressable'
 
 type Held = { readonly element: Element; readonly area: DOMRect }
-
-const PRIMARY_BUTTON = 0
 
 function isInside({ left, right, top, bottom }: DOMRect, x: number, y: number): boolean {
   return x >= left && x <= right && y >= top && y <= bottom

@@ -1,3 +1,4 @@
+import { forPointer } from '../pointer'
 import { swallowClick } from '../swallow-click'
 import { findTip, type Tip } from './find-tip'
 
@@ -10,6 +11,7 @@ export function holdTouch(press: PointerEvent, { hold, slack }: TouchRules, show
   const page = target?.ownerDocument ?? document
   const listening = new AbortController()
   const everywhere = { capture: true, signal: listening.signal }
+  const own = forPointer(press.pointerId)
 
   const read = (): void => {
     const tip = target?.closest(HELD) ? undefined : findTip(target ?? null)
@@ -22,9 +24,6 @@ export function holdTouch(press: PointerEvent, { hold, slack }: TouchRules, show
   const drop = (): void => {
     clearTimeout(timer)
     listening.abort()
-  }
-  const own = (act: (event: PointerEvent) => void) => (event: PointerEvent) => {
-    if (event.pointerId === press.pointerId) act(event)
   }
   const giveUp = (): void => {
     drop()
