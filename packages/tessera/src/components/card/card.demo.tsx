@@ -30,7 +30,7 @@ export function Preview() {
 export function WithAction() {
   return (
     <Group columns="fit">
-      <Card title="Series" description="Everything in your library." action={<Button icon={<Plus />}>Add</Button>}>
+      <Card title="Series" description="Everything in your library." action={<Button variant="ghost" icon={<Plus />}>Add</Button>}>
         <Text>240 titles, 14 of them open.</Text>
       </Card>
       <Card title="Members" action={<Button variant="ghost" icon={<Ellipsis />} label="More about members" />}>

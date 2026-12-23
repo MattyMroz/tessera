@@ -11,7 +11,7 @@ export const doc: ElementDoc = {
       title: 'What the card is about.',
       level: 'The level of the title among the headings of the page, 3 when nothing is given.',
       description: 'One or two quiet sentences under the title.',
-      action: 'One button beside the title.',
+      action: 'One quiet thing beside the title: a ghost button, an icon alone or a badge. The main button belongs to the actions.',
       actions: 'The buttons at the end, the main one last.',
       media: 'A picture that fills the top of the card.',
       mode: 'Light or dark for this card alone, together with everything inside.',
@@ -21,7 +21,7 @@ export const doc: ElementDoc = {
     },
   },
   examples: [
-    { demo: 'WithAction', title: 'An action beside the title', text: 'A button with a fill ends on the line of the content; an icon stands as far from the side as from the top.' },
+    { demo: 'WithAction', title: 'An action beside the title', text: 'The words of a quiet button end on the line of the content; an icon stands as far from the side as from the top.' },
     { demo: 'OwnMode', title: 'Its own mode', text: 'Text, fills and shadows follow the mode of the card, not of the page.' },
     { demo: 'Extremes', title: 'Edges', text: 'No title, a title on two lines and words without spaces.' },
   ],
