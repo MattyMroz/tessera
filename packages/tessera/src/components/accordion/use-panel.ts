@@ -16,7 +16,10 @@ export function usePanel(isOpen: boolean, onFound: (() => void) | undefined): Pa
   }, [isOpen, canBeFound])
   useEffect(() => {
     const listening = new AbortController()
-    panel.current?.addEventListener('beforematch', () => open(), { signal: listening.signal })
+    const answer = ({ target, currentTarget }: Event): void => {
+      if (target === currentTarget) open()
+    }
+    panel.current?.addEventListener('beforematch', answer, { signal: listening.signal })
     return () => listening.abort()
   }, [])
 

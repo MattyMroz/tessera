@@ -2,7 +2,6 @@
 
 import { createContext, useContext, type ReactNode } from 'react'
 import { useControlled } from '../../behavior/controlled'
-import { OffScope } from '../../behavior/off-scope'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Rows } from '../../blocks/row/row'
 import type { HeadingProps } from '../heading/heading'
@@ -24,7 +23,12 @@ type AccordionItemOwn = SectionWords & { readonly value: string; readonly disabl
 
 export type AccordionItemProps = NativeProps<'div', AccordionItemOwn>
 
-type Sections = { readonly open: readonly string[]; readonly level: HeadingProps['level']; readonly onTurn: (value: string) => void }
+type Sections = {
+  readonly open: readonly string[]
+  readonly level: HeadingProps['level']
+  readonly isOff: boolean
+  readonly onTurn: (value: string) => void
+}
 
 const NONE: readonly string[] = []
 
@@ -38,16 +42,14 @@ export function Accordion({ multiple, openItems, defaultOpenItems, onOpenItemsCh
   }
   return (
     <Rows {...rest} {...BARE}>
-      <SectionsContext value={{ open, level: level ?? 3, onTurn: turn }}>
-        <OffScope disabled={disabled}>{children}</OffScope>
-      </SectionsContext>
+      <SectionsContext value={{ open, level: level ?? 3, isOff: disabled === true, onTurn: turn }}>{children}</SectionsContext>
     </Rows>
   )
 }
 
-export function AccordionItem({ value, ...rest }: AccordionItemProps) {
+export function AccordionItem({ value, disabled, ...rest }: AccordionItemProps) {
   const sections = useContext(SectionsContext)
   if (!sections) throw new Error('AccordionItem stands in an Accordion')
-  const { open, level, onTurn } = sections
-  return <Section {...rest} level={level} isOpen={open.includes(value)} onTurn={() => onTurn(value)} />
+  const { open, level, isOff, onTurn } = sections
+  return <Section {...rest} level={level} isOpen={open.includes(value)} disabled={isOff || disabled} onTurn={() => onTurn(value)} />
 }

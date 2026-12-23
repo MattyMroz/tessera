@@ -66,7 +66,10 @@ test('accordion leaves no room for a closed section, and opens it when the brows
   await open(page, 'accordion/Preview')
   const [people, money] = [await titleOf(page, PEOPLE).boundingBox(), await titleOf(page, MONEY).boundingBox()]
   expect((money?.y ?? 0) - (people?.y ?? 0) - (people?.height ?? 0)).toBeCloseTo(SEAM, 1)
-  await page.locator('[aria-labelledby]', { hasText: 'Your library stays' }).evaluate((panel) => panel.dispatchEvent(new Event('beforematch', { bubbles: true })))
+  const find = (words: Locator): Promise<boolean> => words.evaluate((element) => element.dispatchEvent(new Event('beforematch', { bubbles: true })))
+  await find(page.getByText('Read offline'))
+  await expect(titleOf(page, OFFLINE)).toHaveAttribute('aria-expanded', 'true')
+  await find(page.locator('[aria-labelledby]', { hasText: 'Your library stays' }))
   await expect(titleOf(page, MONEY)).toHaveAttribute('aria-expanded', 'true')
 })
 
