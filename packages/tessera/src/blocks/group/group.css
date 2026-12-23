@@ -138,12 +138,14 @@
   }
 
   [data-block='group'][data-axis='column'] > [data-look='ghost'],
-  [data-block='group'][data-axis='column'] > [data-axis='row'] > [data-look='ghost']:first-child {
-    margin-inline-start: calc(var(--_start) * -1);
+  [data-block='group'][data-axis='column'] > [data-axis='row'] > [data-look='ghost']:first-child,
+  [data-block='group'][data-axis='column'] > [data-axis='row'] > [data-axis='row']:first-child > [data-look='ghost']:first-child {
+    margin-inline-start: calc((var(--_stacked) - 1) * var(--_start));
   }
 
-  [data-block='group'][data-axis='column'] > [data-axis='row'] > [data-look='ghost']:last-child {
-    margin-inline-end: calc(var(--_finish) * -1);
+  [data-block='group'][data-axis='column'] > [data-axis='row'] > [data-look='ghost']:last-child,
+  [data-block='group'][data-axis='column'] > [data-axis='row'] > [data-axis='row']:last-child > [data-look='ghost']:last-child {
+    margin-inline-end: calc((var(--_stacked) - 1) * var(--_finish));
   }
 
   [data-block='group'][data-columns] {
