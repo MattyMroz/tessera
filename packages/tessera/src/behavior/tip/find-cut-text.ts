@@ -1,6 +1,9 @@
 export type CutText = { readonly element: HTMLElement; readonly text: string }
 
-export const CUT_PLACES: readonly string[] = ["[data-slot='label']", "[data-slot='description']", "[data-slot='input']", "[data-part='shown']", "[data-block='text']"]
+export const CUT_PLACES: readonly string[] = [
+  ...["[data-slot='label']", "[data-slot='description']", "[data-slot='input']", "[data-slot='end']"],
+  ...["[data-part='shown']", "[data-part='words']", "[data-part='main']", "[data-block='text']"],
+]
 
 const NOISE = 0.01
 const WHOLE_PIXEL = 1

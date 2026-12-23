@@ -5,6 +5,7 @@ import { findHeir } from '../../behavior/focus-after-removal'
 import { comesFromControl } from '../../behavior/inner-controls'
 import { useRowFocus, type RowFocus } from '../../behavior/row-focus'
 import { listControls } from '../../behavior/things'
+import { PRESSED } from '../../blocks/cell/cell'
 import { flag, isFilled } from '../../blocks/cell/native'
 import { Group } from '../../blocks/group/group'
 import { Pill } from '../../blocks/pill/pill'
@@ -60,7 +61,7 @@ function Line<Item extends TableItem>({ item, columns, marks, chooseLabel, actio
     <Row
       ref={(row: HTMLElement | null) => focus.attach(item.id, row)}
       role="row"
-      data-press={flag(onSelect !== undefined || choose !== undefined)}
+      {...((onSelect !== undefined || choose !== undefined) && PRESSED)}
       data-chosen={flag(isChosen)}
       actions={isFilled(own) && <Group role="cell">{own}</Group>}
       onClick={press}

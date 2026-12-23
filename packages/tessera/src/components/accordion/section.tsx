@@ -3,6 +3,7 @@
 import { Accordion as BaseAccordion } from '@base-ui/react/accordion'
 import ChevronDown from 'lucide-react/icons/chevron-down'
 import type { ReactNode } from 'react'
+import { PRESSED } from '../../blocks/cell/cell'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Mark } from '../../blocks/mark/mark'
 import { Row, ROW_PANEL, RowGroup, RowSection } from '../../blocks/row/row'
@@ -40,7 +41,7 @@ export function Section({ value, level, title, icon, end, disabled, children, ..
   return (
     <BaseAccordion.Item {...rest} {...BARE} value={value} disabled={disabled === true} render={<RowSection panel={panel} />}>
       <BaseAccordion.Header render={<RowGroup as={level === undefined ? 'div' : `h${level}`} />}>
-        <BaseAccordion.Trigger render={<Row as="button" lines="many" icon={icon} end={end} toggle={chevron} data-press="" />}>{title}</BaseAccordion.Trigger>
+        <BaseAccordion.Trigger render={<Row as="button" lines="many" icon={icon} end={end} toggle={chevron} {...PRESSED} />}>{title}</BaseAccordion.Trigger>
       </BaseAccordion.Header>
     </BaseAccordion.Item>
   )

@@ -114,11 +114,11 @@
     }
   }
 
-  [data-part='dots'] > [data-part='dot'][aria-current='true']:where(:not([data-flown~='chosen'])) {
+  [data-part='dots'] > [data-part='dot'][aria-current]:where(:not([aria-current='false'])):where(:not([data-flown~='chosen'])) {
     background-color: var(--ts-place-chosen);
   }
 
-  [data-part='dots'] > [data-part='dot'][aria-current='true']::after {
+  [data-part='dots'] > [data-part='dot'][aria-current]:where(:not([aria-current='false']))::after {
     opacity: 0;
   }
 
