@@ -776,6 +776,7 @@ tessera/
 │   │   ├── behavior/             zachowanie bez wyglądu: sliding, wciśnięcie, klawiatura, ciągnięcie, wybór
 │   │   ├── theme/                wybory wyglądu, ich zapis i skrypt przed pierwszą klatką
 │   │   ├── eslint/               reguły, które pilnują aplikacji
+│   │   ├── mcp/                  serwer, z którego agent czyta opisy elementów
 │   │   ├── doc.ts                typ opisu elementu
 │   │   └── tessera.css           jedno wejście stylów i kolejność plików
 │   ├── docs/                     czyta typy i pisze dokument konsumenta przy budowaniu
