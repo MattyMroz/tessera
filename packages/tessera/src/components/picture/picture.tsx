@@ -35,7 +35,7 @@ export function Picture({ src, alt, ratio, fit, caption, ...rest }: PictureProps
           ratio={ratio}
           fit={fit}
           waiting={isWaiting}
-          data-starting-style={flag(!hasLight)}
+          data-starting-style={flag(isWaiting && !hasLight)}
           photo={
             src !== undefined && <BaseAvatar.Image {...rest} {...BARE} src={src} alt={alt} aria-hidden={false} keepMounted onLoadingStatusChange={setStatus} />
           }
