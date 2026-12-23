@@ -1,6 +1,7 @@
 'use client'
 
 import type { ElementType, ReactNode } from 'react'
+import { followLight, followShapes } from '../../behavior/shapes/follow-shapes'
 import { flag, isFilled, writeAxes, type PolymorphicProps } from '../cell/native'
 
 export const MEDIA_SHAPES = ['round', 'circle', 'none'] as const
@@ -14,7 +15,9 @@ type MediaOwn = {
   readonly size?: (typeof MEDIA_SIZES)[number] | undefined
   readonly pile?: boolean | undefined
   readonly cut?: boolean | undefined
+  readonly waiting?: boolean | undefined
   readonly photo?: ReactNode
+  readonly drawing?: ReactNode
   readonly fallback?: ReactNode
   readonly over?: ReactNode
   readonly children?: undefined
@@ -23,7 +26,7 @@ type MediaOwn = {
 export type MediaProps<Tag extends ElementType = 'span'> = PolymorphicProps<Tag, MediaOwn>
 
 export function Media<Tag extends ElementType = 'span'>(props: MediaProps<Tag>) {
-  const { as, shape, fit, ratio, size, pile, cut, photo, fallback, over, ...rest } = props
+  const { as, shape, fit, ratio, size, pile, cut, waiting, photo, drawing, fallback, over, ...rest } = props
   const Root: ElementType = as ?? 'span'
   return (
     <Root
@@ -36,6 +39,7 @@ export function Media<Tag extends ElementType = 'span'>(props: MediaProps<Tag>) 
       data-size={size}
       data-pile={flag(pile)}
       data-cut={flag(cut)}
+      data-waiting={flag(waiting)}
     >
       <span data-part="window">
         {isFilled(fallback) && (
@@ -44,7 +48,13 @@ export function Media<Tag extends ElementType = 'span'>(props: MediaProps<Tag>) 
           </span>
         )}
         {isFilled(photo) && <span data-slot="photo">{photo}</span>}
+        {isFilled(drawing) && <span data-slot="drawing">{drawing}</span>}
       </span>
+      {waiting && (
+        <span ref={shape === 'none' ? followShapes : followLight} data-part="shapes">
+          <span data-part="tile" />
+        </span>
+      )}
       {isFilled(over) && <span data-slot="over">{over}</span>}
     </Root>
   )

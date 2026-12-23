@@ -221,6 +221,17 @@
     }
   }
 
+  [data-block='media'][data-waiting] [data-block='text']:empty {
+    display: block;
+    inline-size: calc(1em * 2 * 2 * 2);
+    max-inline-size: 100%;
+    min-block-size: calc(var(--ts-axis-lines, 1) * 1lh);
+  }
+
+  [data-block='media'][data-waiting] [data-block='text'][data-lines]:empty {
+    inline-size: var(--ts-layout-text);
+  }
+
   [data-block='text'][data-spoken] {
     position: absolute;
     inline-size: var(--ts-size-pixel);

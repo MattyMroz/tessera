@@ -12,9 +12,9 @@ const SOURCE = resolve(import.meta.dirname, '../../src')
 const OWN_ACCENT = 'custom'
 
 const LATER = [
-  ...['waiting', 'language'].map((thing) => `text.${thing}`),
+  'text.language',
   ...['look=number', 'share', 'paint'].map((thing) => `mark.${thing}`),
-  ...['drawing', 'spectrum', 'share', 'waiting'].map((thing) => `media.${thing}`),
+  ...['spectrum', 'share'].map((thing) => `media.${thing}`),
   ...['bar', 'corner', 'joined', 'cut'].map((thing) => `surface.${thing}`),
   ...['snap', 'count'].map((thing) => `view.${thing}`),
   ...['place=side', 'place=corner', 'place=sticky', 'align', 'stack'].map((thing) => `layer.${thing}`),

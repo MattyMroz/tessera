@@ -489,7 +489,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 - **D7.** Sliding przerwany w locie zaczyna nowy z miejsca i prędkości, które ma. Podświetlenie, które w szczelinie nie ma celu, zostaje na ostatnim, a po wyjściu z grupy gaśnie w miejscu. [W] Cel, który przesunął się sam (filtr, rozwinięcie), dostaje podświetlenie od razu.
 - **D8.** W ruchu zmienia się tylko położenie, skala, obrót i przezroczystość. Wypełnienie nie zmienia rozmiaru: przesuwa się jego krawędź. Wyjątki z nazwy: gaśnięcie koloru hovera, rysowanie ptaszka, rozmycie słowa. Rozmiar zmienia się w jednej klatce.
 - **D9.** Niczego, do czego przypięte jest okienko albo tooltip, nie przekształca się, ani tej rzeczy, ani jej przodka. [W]
-- **D10.** Wyłączony ruch zeruje `press`, `move`, `lead`, `trail` i `linger`, a zostawia gaśnięcie. [W: wyłącza też ugięcie] `prefers-reduced-motion` robi to samo. Zmiana motywu nie uruchamia żadnego ruchu.
+- **D10.** Wyłączony ruch zeruje `press`, `move`, `lead`, `trail` i `linger`, a zostawia gaśnięcie. [W: wyłącza też ugięcie] Spinner kręci się dalej, bo mówi, że coś trwa, a światło szkieletu stoi, bo jest ozdobą. `prefers-reduced-motion` robi to samo. Zmiana motywu nie uruchamia żadnego ruchu.
 - **D11.** Słowo zmienia się z rozmyciem, liczba od razu, a wartość listy rozwijanej wsuwa się z dołu bez rozmycia. [W]
 
 **Jak to wygląda:** podświetlenie w menu, w drzewie, w liście rozwijanej i w przełączniku porusza się tak, jakby było jedną rzeczą.
@@ -554,26 +554,26 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 
 Klocek to kawałek wyglądu, z którego składa się elementy. `cell` jest podstawą: `box` i `row` to ta sama komórka, raz stojąca sama, raz na całą szerokość listy.
 
-| Klocek    | Jak wygląda                                                                                                             | Kto używa                                        |
-| --------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
-| `cell`    | wysokość, ikona na początku, przycięty napis, dodatek na końcu; bez tła                                                 | `box`, `row`                                     |
-| `box`     | komórka stojąca sama: kapsuła pełna, szara, wypukła albo bez tła; może mieć w środku pole do pisania i mniejsze komórki | batony, pola, tooltip, etykiety                  |
-| `track`   | szara rynna wysokości H, w niej kafelki co `seam`; sklejony rząd batonów to ta sama rynna bez tła                       | przełącznik, zakładki, pasek narzędzi, kalendarz |
-| `row`     | komórka na całą szerokość, napisy w jednej kolumnie; linia opisu, wcięcie, rozwijany środek                             | menu, listy, drzewo, tabela, akordeon            |
-| `surface` | płaszczyzna z rogiem R i treścią `pad` od brzegu                                                                        | karty, okienka, okna, panele                     |
-| `message` | ikona, tytuł, opis, akcje i krzyżyk w jednym układzie, od lewej albo pośrodku                                           | karta, alert, toast, pusty stan, dialog          |
-| `view`    | przewijana treść z naszym paskiem i ściemnieniem krawędzi; także przeskakiwanie co stronę                               | listy, okna, karuzela                            |
-| `layer`   | miejsce poza układem: przy kotwicy, pośrodku, z boku, w rogu, przyklejone; zasłona i stos                               | okienka, okna, tooltip, toast                    |
-| `mark`    | znak: ptaszek, kreska, kropka, liczba, ikona, spinner; bez ramki, w kwadracie, kole albo kapsule z kciukiem             | checkbox, radio, switch, status, gwiazdka        |
-| `bar`     | droga i jej wypełnienie: szyna albo tor wysokości H, prosta albo pierścień, w odcinkach albo ciągła                     | suwak, postęp, miernik, kreator kroków           |
-| `pill`    | jadące podświetlenie pod treścią: hover, wybrany, wypukły kafelek, zakładka teczkowa                                    | tory, listy, siatki                              |
-| `swap`    | kilka treści w jednym miejscu o szerokości najdłuższej; stara gaśnie, nowa się pojawia                                  | baton akcji, licznik, lista rozwijana, tooltip   |
-| `text`    | role z filaru pisma; ucinanie, cichy, link, ukryty dla oka, składnia kodu, pisanie w miejscu                            | każdy tekst                                      |
-| `media`   | przycięty obraz albo rysunek z miejscem zarezerwowanym przed wczytaniem; wycięcie na znak                               | awatar, obraz, wykres                            |
-| `split`   | linia między treścią albo krawędź do ciągnięcia                                                                         | separator, podział paneli                        |
-| `group`   | rząd, kolumna albo siatka z nazwanym odstępem; zawijanie, rozsunięcie, przełożenie poniżej progu                        | każdy układ w elemencie i na ekranie             |
-| `field`   | nazwa, wartość, kontrolka, podpowiedź i błąd; jedno pod drugim albo nazwa obok                                          | pola, suwak, postęp                              |
-| `ring`    | pierścień fokusu; `edge` to krawędź i poświata pola, w którym się pisze                                                 | wszystko, co przyjmuje fokus                     |
+| Klocek    | Jak wygląda                                                                                                                             | Kto używa                                        |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| `cell`    | wysokość, ikona na początku, przycięty napis, dodatek na końcu; bez tła                                                                 | `box`, `row`                                     |
+| `box`     | komórka stojąca sama: kapsuła pełna, szara, wypukła albo bez tła; może mieć w środku pole do pisania i mniejsze komórki                 | batony, pola, tooltip, etykiety                  |
+| `track`   | szara rynna wysokości H, w niej kafelki co `seam`; sklejony rząd batonów to ta sama rynna bez tła                                       | przełącznik, zakładki, pasek narzędzi, kalendarz |
+| `row`     | komórka na całą szerokość, napisy w jednej kolumnie; linia opisu, wcięcie, rozwijany środek                                             | menu, listy, drzewo, tabela, akordeon            |
+| `surface` | płaszczyzna z rogiem R i treścią `pad` od brzegu                                                                                        | karty, okienka, okna, panele                     |
+| `message` | ikona, tytuł, opis, akcje i krzyżyk w jednym układzie, od lewej albo pośrodku                                                           | karta, alert, toast, pusty stan, dialog          |
+| `view`    | przewijana treść z naszym paskiem i ściemnieniem krawędzi; także przeskakiwanie co stronę                                               | listy, okna, karuzela                            |
+| `layer`   | miejsce poza układem: przy kotwicy, pośrodku, z boku, w rogu, przyklejone; zasłona i stos                                               | okienka, okna, tooltip, toast                    |
+| `mark`    | znak: ptaszek, kreska, kropka, liczba, ikona, spinner; bez ramki, w kwadracie, kole albo kapsule z kciukiem                             | checkbox, radio, switch, status, gwiazdka        |
+| `bar`     | droga i jej wypełnienie: szyna albo tor wysokości H, prosta albo pierścień, w odcinkach albo ciągła                                     | suwak, postęp, miernik, kreator kroków           |
+| `pill`    | jadące podświetlenie pod treścią: hover, wybrany, wypukły kafelek, zakładka teczkowa                                                    | tory, listy, siatki                              |
+| `swap`    | kilka treści w jednym miejscu o szerokości najdłuższej; stara gaśnie, nowa się pojawia                                                  | baton akcji, licznik, lista rozwijana, tooltip   |
+| `text`    | role z filaru pisma; ucinanie, cichy, link, ukryty dla oka, składnia kodu, pisanie w miejscu                                            | każdy tekst                                      |
+| `media`   | przycięty obraz albo rysunek z miejscem zarezerwowanym przed wczytaniem; wycięcie na znak; gdy czeka, zamiast treści stoją jej kształty | awatar, obraz, wykres, szkielet                  |
+| `split`   | linia między treścią albo krawędź do ciągnięcia                                                                                         | separator, podział paneli                        |
+| `group`   | rząd, kolumna albo siatka z nazwanym odstępem; zawijanie, rozsunięcie, przełożenie poniżej progu                                        | każdy układ w elemencie i na ekranie             |
+| `field`   | nazwa, wartość, kontrolka, podpowiedź i błąd; jedno pod drugim albo nazwa obok                                                          | pola, suwak, postęp                              |
+| `ring`    | pierścień fokusu; `edge` to krawędź i poświata pola, w którym się pisze                                                                 | wszystko, co przyjmuje fokus                     |
 
 Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie dodaje sam: brak zgłasza prowadzącemu, a tabela, typ i CSS zmieniają się jednym commitem.
 
@@ -591,7 +591,7 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 | `bar`     | `grip`, `gripStart`                                                                                            | `look`: rail, well; `shape`: line, ring; `from`, `to`: 0–1; `parts`: liczba albo lista udziałów 0–1; `dots`: lista udziałów 0–1; `unknown`                                                                                                                              |
 | `pill`    |                                                                                                                | `look`: hover, chosen, raised, full, knob, folder, line; `tone`: danger; `range`                                                                                                                                                                                        |
 | `swap`    | treść                                                                                                          | `longest`: napisy, na które rezerwuje miejsce; `flow`: fade, slide; `align`: start, center, end                                                                                                                                                                         |
-| `text`    | treść, `input`                                                                                                 | `kind`: nazwa z P1; `quiet`; `tone`: danger; `lines`: liczba; `numeric`; `link`; `spoken`; `drag`; `waiting`; `language`: język                                                                                                                                         |
+| `text`    | treść, `input`                                                                                                 | `kind`: nazwa z P1; `quiet`; `tone`: danger; `lines`: liczba; `numeric`; `link`; `spoken`; `drag`; `language`: język                                                                                                                                                    |
 | `media`   | `photo`, `drawing`, `fallback`, `over`, `spectrum`                                                             | `ratio`: liczba; `fit`: cover, contain; `shape`: round, circle, none; `size`: xs, sm, md, lg, xl; `pile`; `cut`; `share`: 0–1; `waiting`                                                                                                                                |
 | `split`   | `label`, `grip`                                                                                                | `axis`: row, column; `drag`                                                                                                                                                                                                                                             |
 | `group`   | dzieci                                                                                                         | `axis`: row, column; `gap`: nazwa z Z1 albo Z2; `columns`: liczba, fit, pairs albo lista z hug, fill i udziałów 0–1; `span`: liczba; `align`: start, center, end, stretch; `spread`; `below`: nazwa progu; `size`: stopień z R1; `accent`: nazwa z B6 albo własny kolor |
@@ -737,7 +737,7 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 - **Progress** (`bar`, `field`): nazwa i liczba nad szyną; szyna w odcinkach jest pierwsza [W], druga ciągła. Progress ring: to samo jako pierścień.
 - Meter: szyna podzielona na części w barwach serii z B2, z legendą, ile zajęte i ile zostało.
 - Spinner: łuk w rozmiarze ikony.
-- Skeleton: kształty treści w dokładnym wymiarze, przez wszystkie jedzie jedno światło. [W: „zajebiście to wygląda”]
+- Skeleton (`media`): aplikacja daje prawdziwy widok, a szkielet mierzy go i rysuje jego kształty w miejscu treści: każdą linię napisu, koło awatara, baton, pole. Powierzchnie i linie zostają, więc po wczytaniu nic się nie przesuwa. Napis bez słów ma szerokość krótkiej nazwy, a z `lines` tyle linii, ile podano. Przez wszystkie szkielety na ekranie jedzie jedno światło. [W: „zajebiście to wygląda”] Na początku kształty czekają `busy-wait`, a po treści stają od razu.
 
 # Struktura folderów
 
