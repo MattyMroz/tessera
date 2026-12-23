@@ -10,6 +10,7 @@
     --_lit: var(--_rest);
     --_over: initial;
     --_edge: none;
+    --_ring: var(--ts-focus-ring-color);
     --_strong: var(--ts-color-ink);
     --_quiet: var(--ts-place-quiet, var(--ts-color-quiet));
     --_ink: var(--ts-place-ink, var(--_strong));
@@ -80,6 +81,13 @@
     --_lit: transparent;
   }
 
+  @media (hover: none) {
+    :is([data-block='box'], [data-block='row'])[data-highlighted]:focus:not(:focus-visible) {
+      --_rest: transparent;
+      --_lit: transparent;
+    }
+  }
+
   :is([data-block='box'], [data-block='row']):is(
       [aria-pressed='true'],
       [aria-checked='true'],
@@ -93,6 +101,7 @@
     --_off: var(--_off-chosen);
     --_off-edge: var(--_off-chosen-edge);
     --_edge: var(--ts-place-chosen-edge, none);
+    --_ring: var(--ts-focus-ring-chosen-color);
     --_quiet: var(--_quiet-chosen);
     --_ink: var(--ts-place-chosen-ink, var(--ts-color-on-chosen));
   }

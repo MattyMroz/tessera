@@ -16,6 +16,7 @@
     --ts-color-info: #256fde;
     --ts-color-danger: #ad2626;
     --ts-color-danger-edge: transparent;
+    --ts-color-thin-edge: transparent;
     --ts-color-knob: #ffffff;
     --ts-color-keyword: #cf222e;
     --ts-color-string: #0a3069;
@@ -40,6 +41,7 @@
     --ts-color-info: #59a4ff;
     --ts-color-danger: #ff7a7a;
     --ts-color-danger-edge: rgb(255 122 122 / 24%);
+    --ts-color-thin-edge: transparent;
     --ts-color-knob: #f2f2f2;
     --ts-color-keyword: #ff7b72;
     --ts-color-string: #a5d6ff;
@@ -198,6 +200,7 @@
       --ts-color-info: CanvasText;
       --ts-color-danger: CanvasText;
       --ts-color-danger-edge: CanvasText;
+      --ts-color-thin-edge: CanvasText;
       --ts-color-knob: CanvasText;
       --ts-color-keyword: CanvasText;
       --ts-color-string: CanvasText;
@@ -207,7 +210,7 @@
       --ts-color-on-chosen: HighlightText;
     }
 
-    [data-part='tile'] {
+    [data-ground='tile'] {
       --ts-color-ink: HighlightText;
     }
 

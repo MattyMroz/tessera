@@ -18,6 +18,7 @@ Decyzje techniczne, których powodu nie wyraża kod. Zasady biblioteki stoją w 
 - **Linia napisu ma parzystość komórki:** H − 2 × round((H − linia) / 2). Przy 125 % linia 25 px ekranu w komórce 40 dawała resztę nieparzystą i litery stały 0,66 px za nisko. Dowód: pomiar w czterech stopniach i czterech skalach.
 - **Tekst w polu podnosi nieparzysty piksel.** Chromium zaokrągla połówkę linii nad literą w `<input>` w dół, a w zwykłym tekście w górę, więc w `md` przy 100 % pole stało o cały piksel niżej niż baton. Wzór bierze `ascent` i `descent` Intera (P4). Dowód: po poprawce różnica 0,00 px we wszystkich szesnastu przypadkach.
 - **Domieszka na pełnym wypełnieniu** to jeden wzór (`--ts-state-full-hover-solid`, `-press-solid`), a przy wciśnięciu 18 %, bo przy 16 % żółty zmieniał jasność o 0,018 przy progu 0,02.
+- **W wymuszonych kolorach rzecz na kafelku bierze barwy z podłoża `tile`,** a nie z samego kafelka, bo pierwszy uchwyt zakresu leży poza nim. Pierścień na wybranej rzeczy ma rolę `ring-chosen`, a rzecz cienka `thin-edge`; w zwykłych trybach obie niczego nie zmieniają. Odpadło `GrayText` w kroku 3, bo napis wciśniętego batona miałby na nim 1,5 : 1. Dowód: `forced.spec`.
 - **Zmiana trybu układa tekst od nowa,** bo P7 zmienia grubość liter, i kosztuje 22–75 ms na 500 kontrolkach. P7 zostaje, bo bez niego główny baton w ciemnym wygląda najsłabiej, a Q4 ma próg 50 ms.
 
 ### Klocki
@@ -58,6 +59,7 @@ Decyzje techniczne, których powodu nie wyraża kod. Zasady biblioteki stoją w 
 - **Wybór w wierszu ma tło tylko z `<Pill look="chosen" />`.** W Menu i Select zostaje sam znak, bo tło wyboru obok jadącego podświetlenia czytało się jak dwa kursory.
 - **Podmenu prowadzi własny nasłuch,** bo trójkąt Base UI zamyka po czasie i blokuje wiersze po drodze.
 - **Lista Select liczy miejsce z pełnej wysokości treści.** Wysokość, którą przycina samo położenie, wracała do wzoru i lista skakała co klatkę między trzema miejscami. Dowód: pole w dolnej części okna 700 × 720.
+- **Wiersz dotknięty palcem nie zostaje podświetlony.** Base UI zostawia `data-highlighted` na wierszu z fokusem, więc przy `hover: none` liczy się ono tylko z `:focus-visible`; tak samo czyta je `pill`, więc nie leci do dotkniętego wiersza.
 - **Nieaktywny wiersz pokazuje tylko pierścień klawiatury,** bez tła, bo S3 każe mu stać pod kursorem.
 - **`text-wrap-style` zamiast `text-wrap`.** Skrót włącza zawijanie i kasuje `nowrap` z komórki, więc pusty Select w wąskim polu łamał napis na cztery linie.
 
