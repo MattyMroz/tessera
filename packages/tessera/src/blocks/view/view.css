@@ -33,6 +33,48 @@
     scroll-padding: var(--ts-fit-side);
   }
 
+  [data-block='view'][data-snap] > [data-part='content'] {
+    scroll-snap-type: both mandatory;
+  }
+
+  [data-block='view'][data-snap] > [data-part='content'] > * > * > * {
+    scroll-snap-align: center;
+  }
+
+  [data-block='view'][data-snap][data-axis='x'] > [data-part='content'] {
+    margin: calc(var(--ts-fit-near) * -1);
+    padding: var(--ts-fit-near);
+  }
+
+  [data-block='view'][data-snap][data-axis='x'] > [data-part='content'] > * > * {
+    display: grid;
+    grid-auto-columns: min(100% - 2 * var(--ts-fit-section), var(--ts-layout-narrow));
+    grid-auto-flow: column;
+    align-items: stretch;
+  }
+
+  [data-block='view'][data-snap][data-axis='x'] > [data-part='content'] > * > *::after {
+    content: '';
+    inline-size: var(--ts-size-pixel);
+    margin-inline-start: calc(var(--ts-size-pixel) * -1);
+  }
+
+  [data-block='view'] [data-part='ruler'] {
+    position: absolute;
+    inset-block-start: 0;
+    display: grid;
+    grid-template-rows:
+      var(--ts-size-cell) calc(var(--ts-type-label-line) + var(--ts-type-caption-line) + 2 * var(--ts-fit-gap)) var(--ts-size-bar)
+      var(--ts-fit-near) var(--ts-fit-seam);
+    visibility: hidden;
+  }
+
+  [data-block='view'] [data-part='space'] {
+    grid-column: 1 / -1;
+    block-size: var(--ts-axis-count);
+    margin-block-end: calc(var(--ts-fit-seam) * -1);
+  }
+
   [data-block='view'][data-axis='x'] > [data-part='content'] {
     overscroll-behavior-block: auto;
   }
@@ -78,23 +120,31 @@
   [data-fade] {
     --_way: to right;
     --_reach: var(--ts-fit-side);
+    --_long: calc(100% + 2 * var(--_reach) - var(--ts-layout-fade-start) - var(--ts-layout-fade-end));
+    mask-position: calc(var(--ts-layout-fade-start) - var(--_reach)) 0;
+    mask-repeat: no-repeat;
+    mask-size: var(--_long) 100%;
   }
 
   [dir='rtl'] [data-fade='x'] {
-    --_way: to left;
+    mask-position: calc(var(--ts-layout-fade-end) - var(--_reach)) 0;
   }
 
   [data-fade='y'] {
     --_way: to bottom;
+    mask-position: 0 calc(var(--ts-layout-fade-start) - var(--_reach));
+    mask-size: 100% var(--_long);
   }
 
   @supports (animation-timeline: scroll()) {
     [data-fade] {
       animation:
+        tessera-fade linear both,
         tessera-fade-start linear both,
         tessera-fade-end linear both;
       animation-timeline: scroll(self inline);
       animation-range:
+        normal,
         0% var(--_reach),
         calc(100% - var(--_reach)) 100%;
     }
@@ -104,27 +154,20 @@
     }
   }
 
+  @keyframes tessera-fade {
+    from,
+    to {
+      mask-image: linear-gradient(var(--_way), transparent, currentcolor var(--_reach), currentcolor calc(100% - var(--_reach)), transparent);
+    }
+  }
+
   @keyframes tessera-fade-start {
     from {
       --ts-layout-fade-start: 0px;
-      mask-image: linear-gradient(
-        var(--_way),
-        transparent,
-        currentcolor var(--ts-layout-fade-start),
-        currentcolor calc(100% - var(--ts-layout-fade-end)),
-        transparent
-      );
     }
 
     to {
       --ts-layout-fade-start: var(--_reach);
-      mask-image: linear-gradient(
-        var(--_way),
-        transparent,
-        currentcolor var(--ts-layout-fade-start),
-        currentcolor calc(100% - var(--ts-layout-fade-end)),
-        transparent
-      );
     }
   }
 
