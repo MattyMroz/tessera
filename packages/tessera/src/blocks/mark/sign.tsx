@@ -16,6 +16,7 @@ type SignProps = { readonly look: MarkLook; readonly children?: ReactNode }
 export function Sign({ look, children }: SignProps) {
   if (look === 'check') return <Check />
   if (look === 'dash') return <Minus />
+  if (look === 'dot') return <span data-part="dot" />
   return look === 'spinner' ? <LoaderCircle /> : children
 }
 
