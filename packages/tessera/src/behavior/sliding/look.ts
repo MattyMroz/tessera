@@ -18,7 +18,7 @@ export const STATES: Readonly<Record<Followed, readonly string[]>> = {
 }
 
 const TICKED = "[aria-pressed='true'], [aria-pressed='mixed'], [aria-checked='true'], [aria-checked='mixed'], [aria-selected='true']"
-const CHOSEN = `:is(${TICKED}, [aria-current]:not([aria-current='false']), [data-chosen])`
+const CHOSEN = `:is(${TICKED}, [aria-current]:not([aria-current='false'], [aria-current='date']), [data-chosen])`
 const ONE_OF_MANY = "[role='radio']"
 const OPEN = ":is([aria-haspopup][aria-expanded='true'], [data-open])"
 const REACHED_BY_CHOICE = "[data-flown~='chosen']"
