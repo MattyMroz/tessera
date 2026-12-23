@@ -24,7 +24,9 @@
     "build": "bun run --filter '*' build",
     "check": "bun run typecheck && bun run build && bun run lint && bunx vitest run --maxWorkers=6 && bun run test:browser",
     "dev": "bun run --cwd packages/tessera dev",
+    "knip": "knip && knip --production --files",
     "lint": "eslint .",
+    "perf": "bun run --cwd packages/tessera perf",
     "test:browser": "bun run --cwd packages/tessera test:browser",
     "typecheck": "bun run --filter '*' typecheck"
   },
@@ -33,6 +35,7 @@
     "eslint": "catalog:",
     "eslint-plugin-react-hooks": "^7.1.1",
     "globals": "^17.15.1",
+    "knip": "^6.57.0",
     "typescript": "catalog:",
     "typescript-eslint": "catalog:",
     "vitest": "catalog:"
