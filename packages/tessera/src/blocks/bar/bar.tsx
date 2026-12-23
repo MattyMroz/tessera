@@ -1,7 +1,6 @@
 'use client'
 
 import type { ReactNode } from 'react'
-
 import { flag, isFilled, writeAxes, type NativeProps } from '../cell/native'
 
 export const BAR_LOOKS = ['rail', 'well'] as const

@@ -15,7 +15,7 @@ export function Preview() {
   const [done, setDone] = useState(46)
   return (
     <Card title="Chapter 12" actions={<Button onClick={() => setDone(done >= ALL ? 0 : Math.min(ALL, done + STEP))}>Next pages</Button>}>
-      <Group columns={3}>
+      <Group gap="pad">
         <ProgressRing label="Translated" value={done} />
         <ProgressRing label="Checked" value={3} max={STEPS} format={(value) => `${value}/${STEPS}`} />
         <ProgressRing label="Uploading" value={null} />
