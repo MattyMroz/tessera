@@ -1,7 +1,8 @@
 @layer tessera.blocks {
   [data-block='track'] {
-    --_spread-block: calc(var(--ts-fit-inset) * -1);
-    --_spread-inline: calc(var(--ts-fit-seam) / -2);
+    --_brim: var(--ts-fit-inset);
+    --_spread: calc(var(--ts-fit-seam) / -2);
+    --_room: 0px;
     position: relative;
     display: inline-flex;
     box-sizing: border-box;
@@ -43,7 +44,8 @@
     gap: var(--ts-fit-seam);
     box-sizing: border-box;
     min-inline-size: 0;
-    padding: var(--ts-fit-inset);
+    margin: calc(var(--_room) * -1);
+    padding: calc(var(--_room) + var(--_brim));
     border-radius: inherit;
     corner-shape: inherit;
     anchor-scope: --tessera-chosen, --tessera-first;
@@ -53,18 +55,13 @@
   }
 
   [data-block='track'][data-look='none'] {
+    --_brim: 0px;
     --_room: calc(var(--ts-focus-ring) + var(--ts-focus-away));
-    --_spread-block: 0px;
     contain: layout;
   }
 
-  [data-block='track'][data-look='none'] > [data-part='tiles'] {
-    margin: calc(var(--_room) * -1);
-    padding: var(--_room);
-  }
-
   [data-block='track'][data-look='folder'] {
-    --_spread-inline: calc(var(--ts-fit-inset) * -1);
+    --_spread: calc(var(--ts-fit-inset) * -1);
     --ts-own-side: var(--ts-fit-pad);
     --_lap: calc(var(--ts-size-pixel) * 2);
     --_sheet: calc(var(--ts-shape-surface) * var(--ts-shape-curve));
@@ -84,8 +81,6 @@
     --_strength-right: 1;
     --_vast: initial;
     gap: calc(var(--ts-fit-inset) * 2);
-    margin: calc(var(--_room) * -1);
-    padding: calc(var(--_room) + var(--ts-fit-inset));
     mask: linear-gradient(
       var(--_way),
       transparent max(0px, var(--ts-layout-fade-start) - var(--ts-fit-side)),
@@ -93,16 +88,11 @@
       currentcolor calc(100% - var(--ts-layout-fade-end)),
       transparent calc(100% - max(0px, var(--ts-layout-fade-end) - var(--ts-fit-side)))
     );
+    animation-name: tessera-fade-strip, tessera-fade-end;
+    animation-range:
+      0% var(--ts-fit-inset),
+      calc(100% - var(--ts-fit-inset)) 100%;
     pointer-events: none;
-  }
-
-  @supports (animation-timeline: scroll()) {
-    [data-block='track'][data-look='folder'] > [data-part='tiles'] {
-      animation-name: tessera-fade-strip, tessera-fade-end;
-      animation-range:
-        0% var(--ts-fit-inset),
-        calc(100% - var(--ts-fit-inset)) 100%;
-    }
   }
 
   [dir='rtl'] [data-block='track'][data-look='folder'] > [data-part='tiles'] {
@@ -116,7 +106,11 @@
   }
 
   [data-block='track'][data-share='content'] > [data-part='tiles'] {
-    grid-auto-columns: max-content;
+    display: flex;
+  }
+
+  [data-block='track'][data-share='content'] > [data-part='tiles'] > * {
+    flex: none;
   }
 
   [data-block='track'][data-axis='column'] > [data-part='tiles'] {
@@ -125,8 +119,8 @@
     overflow: visible;
   }
 
-  [data-block='track'][data-columns] {
-    --_spread-block: calc(var(--ts-fit-seam) / -2);
+  [data-block='track'][data-columns] [data-block='box'] {
+    --_brim: calc(var(--ts-fit-seam) / 2);
   }
 
   [data-block='track'][data-columns] > [data-part='tiles'] {
@@ -157,7 +151,7 @@
   [data-block='track'] [data-part='main']::after {
     content: '';
     position: absolute;
-    inset: var(--_spread-block) var(--_spread-inline);
+    inset: calc(var(--_brim) * -1) var(--_spread);
   }
 
   [data-block='track'] [data-part='main'] {
@@ -205,7 +199,6 @@
     min-inline-size: 0;
   }
 
-
   [data-block='track'][data-columns] > [data-part='tiles'] > :not([data-block], [data-part]) > [data-block='box'] > [data-slot='corner'] {
     inset-inline: 0;
     justify-content: center;
@@ -218,22 +211,56 @@
   [data-block='track'] > [data-slot='more'] > [data-block='box'] {
     flex: none;
     align-self: center;
-    margin-inline: calc(var(--ts-fit-seam) - var(--ts-fit-inset)) var(--ts-fit-inset);
+    margin-inline: calc(var(--ts-fit-seam) - var(--_brim)) var(--_brim);
   }
 
-  [data-block='track'][data-look='none'] > [data-slot='more'] > [data-block='box'] {
-    margin-inline: var(--ts-fit-seam) 0;
+  [data-block='track'][data-share='content'] > [data-part='tiles'] > [data-look='field'] {
+    flex: 0 1 auto;
+    inline-size: var(--ts-layout-input);
+    min-inline-size: var(--ts-size-label-min);
   }
 
-
-  [data-block='track'][data-joint] > [data-part='tiles'] > [data-block='box']:not(:first-of-type) > [data-block='cell'] {
+  [data-block='track'][data-joint] > [data-part='tiles'] > :nth-child(n + 2 of [data-block='box']) {
     border-start-start-radius: var(--ts-shape-joint);
     border-end-start-radius: var(--ts-shape-joint);
   }
 
-  [data-block='track'][data-joint] > [data-part='tiles'] > [data-block='box']:not(:last-of-type) > [data-block='cell'] {
+  [data-block='track'][data-joint] > [data-part='tiles'] > :nth-last-child(n + 2 of [data-block='box']) {
     border-start-end-radius: var(--ts-shape-joint);
     border-end-end-radius: var(--ts-shape-joint);
+  }
+
+  [data-block='track'][data-joint] > [data-part='tiles'] > [data-block='box']:not([data-look='field']) {
+    inline-size: calc-size(max-content, round(up, size, var(--ts-size-pixel)));
+  }
+
+  [data-block='track'][data-joint] > [data-part='tiles'] > [data-block='box'] > [data-block='cell'] {
+    z-index: 1;
+    border-radius: inherit;
+  }
+
+  [data-block='track'][data-joint] > [data-part='tiles'] > [data-block='pill'] {
+    --_before: initial;
+    --_after: initial;
+    z-index: 1;
+    clip-path: inset(0 calc(var(--_room) - var(--_after)) 0 calc(var(--_room) - var(--_before)) round var(--ts-own-corner));
+  }
+
+  [data-block='track'][data-joint] > [data-part='tiles'] > [data-block='pill'] [data-part] {
+    border-radius: var(--ts-shape-joint);
+  }
+
+  [data-block='track'][data-joint] > [data-part='tiles'] > [data-look='solid']:focus-visible {
+    z-index: 1;
+  }
+
+  [data-block='track'][data-joint] > [data-part='tiles'] > [data-block='box']:not([data-look='solid']):focus-visible {
+    outline: none;
+  }
+
+  [data-block='track'][data-joint] > [data-part='tiles'] > :is([data-look='soft'], [data-look='raised']):focus-visible > [data-block='cell'] {
+    outline: var(--ts-focus-ring) solid var(--_ring);
+    outline-offset: calc(var(--ts-focus-ring) * -1);
   }
 
   @keyframes tessera-fade-strip {

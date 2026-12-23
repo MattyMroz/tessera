@@ -21,7 +21,10 @@ function stretch({ pill, frame, fill }: Plate, flight: Flight, mirrored: boolean
   const { x, y, width, height } = flight.to
   const reach = measureSpare(flight) + height
   const [far, near] = mirrored ? (['right', 'left'] as const) : (['left', 'right'] as const)
+  const room = pill.parentElement?.scrollWidth ?? 0
   Object.assign(pill.style, { left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px` })
+  pill.style.setProperty('--_before', `${x}px`)
+  pill.style.setProperty('--_after', `${room - x - width}px`)
   Object.assign(frame.style, { [far]: `${-reach}px`, [near]: '0px' })
   Object.assign(fill.style, { [far]: `${reach}px`, [near]: `${-reach}px` })
 }

@@ -23,11 +23,38 @@
   }
 
   [data-block='pill'][data-look='hover'] {
-    --_fill: var(--ts-state-1);
+    --_fill: var(--_light, var(--ts-state-1));
   }
 
   [data-block='pill'][data-look='hover'][data-tone='danger'] {
     --_fill: var(--ts-state-danger-1);
+  }
+
+  [data-block='pill'][data-look='hover'] ~ :is([data-look='solid'], [data-look='soft'], [data-look='raised'], [data-look='field']) {
+    --_calm: var(--ts-state-1);
+    --ts-place-under: var(--_calm);
+  }
+
+  [data-block='pill'][data-look='hover'][data-flying]
+    ~ :is([data-look='solid'], [data-look='soft'], [data-look='raised'], [data-look='field']):where(
+      :not(:disabled, [aria-disabled='true'], [aria-expanded='true'], [data-pressing])
+    ) {
+    --_rest: transparent;
+    --_lit: transparent;
+    background-color: var(--_calm);
+  }
+
+  [data-block='pill'][data-look='hover'] ~ [data-look='soft'][data-tone='danger'] {
+    --_calm: var(--ts-state-danger-1);
+  }
+
+  [data-block='pill'][data-look='hover'] ~ [data-look='raised'] {
+    --_calm: var(--ts-depth-raised);
+  }
+
+  [data-block='pill'][data-look='hover'] ~ [data-look='solid'] {
+    --_calm: var(--ts-color-accent);
+    --_light: color-mix(in srgb, var(--ts-color-full-mix) calc(var(--ts-state-full-hover) * 2), transparent);
   }
 
   [data-block='pill'][data-look='chosen'],
@@ -62,7 +89,6 @@
   [data-block='pill'][data-range] ~ * [aria-selected='true']:not([data-chosen]) {
     --ts-place-chosen: transparent;
     --ts-place-chosen-ink: var(--ts-color-on-chosen);
-    --ts-place-chosen-ring: var(--ts-focus-ring-chosen-color);
   }
 
   [data-block='pill'][data-range] ~ * :is([aria-selected='true'], [data-hovering])::before {

@@ -26,6 +26,7 @@ type Ride = { readonly flight: Flight; readonly place: Box; readonly passed: Rea
 
 const FULL = 1
 const TONE = 'data-tone'
+const LIGHT = '--_light'
 
 export function createTrip(host: HTMLElement, pill: HTMLElement, { follows, marksCovered, drawing, readPace }: TripRules): Trip {
   const marks = marksCovered ? createCoverMarks() : undefined
@@ -45,7 +46,7 @@ export function createTrip(host: HTMLElement, pill: HTMLElement, { follows, mark
     fly(from, to) {
       const seen = rider.look()
       aim.claim(to)
-      copyTone(to, pill)
+      copyPaint(to, pill)
       const pace = readPace()
       const mirrored = isMirrored(host)
       const ride = planRide(host, from, to, seen, pace)
@@ -61,6 +62,7 @@ export function createTrip(host: HTMLElement, pill: HTMLElement, { follows, mark
       const place = from?.isConnected && !rider.look() ? measurePlace(host, from) : undefined
       if (follows === 'chosen' || pace.out <= 0 || !from?.isConnected || (place && !isDrawn(place))) return stop()
       land()
+      copyPaint(from, pill)
       if (place) rider.ride(planFlight(restOn(place), place, pace), mirrored)
       rider.vanish(pace)
     },
@@ -79,10 +81,11 @@ function planRide(host: HTMLElement, from: Element | undefined, to: Element, see
   return { flight: planFlight(sides, place, pace), place, passed }
 }
 
-function copyTone(thing: Element, pill: HTMLElement): void {
+function copyPaint(thing: Element, pill: HTMLElement): void {
   const tone = thing.getAttribute(TONE)
   if (tone === null) pill.removeAttribute(TONE)
   else pill.setAttribute(TONE, tone)
+  pill.style.setProperty(LIGHT, getComputedStyle(thing).getPropertyValue(LIGHT))
 }
 
 function isMirrored(host: HTMLElement): boolean {
