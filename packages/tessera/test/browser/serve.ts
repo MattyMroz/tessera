@@ -50,13 +50,13 @@ export async function startHarness({ port, from, style }: HarnessOptions): Promi
   const files = findDemos()
   const demos = demosOnServer(files)
   const scripts = await buildScripts(files, from)
-  const styles = readStyles(style ?? resolve(PACKAGE, from, 'tessera.css'))
+  const sheet = style ?? resolve(PACKAGE, from, 'tessera.css')
   return Bun.serve({
     port,
     async fetch(request) {
       const { pathname, searchParams } = new URL(request.url)
       if (pathname === '/') return new Response(await writePage(searchParams, demos), { headers: { 'content-type': 'text/html' } })
-      if (pathname === '/tessera.css') return new Response(styles, { headers: { 'content-type': 'text/css' } })
+      if (pathname === '/tessera.css') return new Response(readStyles(sheet), { headers: { 'content-type': 'text/css' } })
       const script = scripts.get(pathname)
       return script ? new Response(script, { headers: { 'content-type': 'text/javascript' } }) : answerAsset(pathname)
     },

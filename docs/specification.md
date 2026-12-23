@@ -238,12 +238,12 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 - **P4.** Przycięte do liter są: napis, który stoi w komórce sam, oraz góra pierwszej i dół ostatniej linii powierzchni; przycięcie jest zaokrąglone do piksela ekranu. Teksty jeden pod drugim zachowują pełne linie, a odstęp z Z1 liczy się między liniami, więc ogonki nie dotykają liter pod spodem. Tekst do pisania stoi na tej samej linii co napis batona.
 - **P5.** Liczby, które się zmieniają albo stoją w kolumnie, mają cyfry równej szerokości i zmieniają się od razu. [W: „dla liczb ma być normalnie”]
 - **P6.** Kroje to Inter (plik `wght`) i Cascadia Code, dołączone do paczki. [W]
-- **P7.** Jasne litery na ciemnym są o 50 cieńsze od swojej roli, bo ekran je pogrubia: przy tej samej grubości mają o 30 % więcej tuszu i główny baton wyglądał na najsłabszy. Napis na pełnym wypełnieniu liczy się od swojego koloru, nie od trybu:
+- **P7.** Jasne litery są o 50 cieńsze od swojej roli, bo ekran je pogrubia, a ciemne na jasnej płytce w ciemnym trybie o 50 grubsze, bo płytka je podjada. Przy jednej grubości różnią się o 30 % tuszu i w ciemnym główny baton wygląda na najsłabszy. Napis na akcencie liczy się od swojego koloru, tak samo jak na tuszu:
 
 | Grubość        | Jasny | Ciemny | Co             |
 | -------------- | ----- | ------ | -------------- |
 | `grade`        | 0     | −50    | każdy tekst    |
-| `grade-on-ink` | −50   | 0      | napis na tuszu |
+| `grade-on-ink` | −50   | 50     | napis na tuszu |
 
 **Jak to wygląda:** na rozmytym zrzucie widać kolejność: tytuł, treść, opis.
 

@@ -3,11 +3,11 @@ import { open } from '../../../test/browser/open'
 
 test('button runs its action with a click, Enter and Space', async ({ page }) => {
   await open(page, 'button/Preview')
-  const save = page.getByRole('button', { name: /^Save/ })
+  const save = page.getByRole('button', { name: 'Save changes' })
   await save.click()
   await save.press('Enter')
   await save.press('Space')
-  await expect(save).toHaveText('Saved 3')
+  await expect(page.getByText('Used 3 times')).toBeVisible()
 })
 
 test('button with an icon alone keeps its name and stays square', async ({ page }) => {

@@ -52,7 +52,7 @@ export const THEME = {
   storageKey: 'tessera',
   changeEvent: 'tessera-theme',
   holdAttribute: 'data-motion-hold',
-  ownAccent: '--ts-in-accent',
+  ownAccent: '--ts-axis-accent',
 } as const
 
 export type ThemeSettings = typeof THEME

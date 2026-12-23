@@ -1,5 +1,5 @@
 import type { ElementType, ReactNode } from 'react'
-import { Cell, type CellPlaces } from '../cell/cell'
+import { Cell, edgesOf, type CellPlaces } from '../cell/cell'
 import { flag, isFilled, type PolymorphicProps } from '../cell/native'
 import { Mark } from '../mark/mark'
 import { ring } from '../ring/ring'
@@ -44,6 +44,7 @@ export function Box<Tag extends ElementType = 'span'>(props: BoxProps<Tag>) {
       data-shape={shape}
       data-lines={lines}
       data-axis={axis}
+      {...edgesOf(places)}
       data-square={flag(isSquare(places, input))}
       data-hug={flag(hug)}
       data-busy={flag(busy)}

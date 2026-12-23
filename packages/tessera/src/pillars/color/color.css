@@ -15,6 +15,7 @@
     --ts-color-warning: #db640e;
     --ts-color-info: #256fde;
     --ts-color-danger: #ad2626;
+    --ts-color-danger-edge: transparent;
     --ts-color-knob: #ffffff;
     --ts-color-keyword: #cf222e;
     --ts-color-string: #0a3069;
@@ -38,6 +39,7 @@
     --ts-color-warning: #ffbf4b;
     --ts-color-info: #59a4ff;
     --ts-color-danger: #ff7a7a;
+    --ts-color-danger-edge: rgb(255 122 122 / 24%);
     --ts-color-knob: #f2f2f2;
     --ts-color-keyword: #ff7b72;
     --ts-color-string: #a5d6ff;
@@ -48,6 +50,11 @@
 
   :root {
     --ts-color-underline: color-mix(in srgb, currentcolor 30%, transparent);
+  }
+
+  :root,
+  [data-mode] {
+    color: var(--ts-color-ink);
   }
 
   [data-accent='ink'] {
@@ -134,13 +141,15 @@
   }
 
   [data-accent='custom'] {
-    --_ts-color-accent: oklch(from var(--ts-in-accent) clamp(0.55, l, 0.82) c h);
+    --_ts-color-accent: oklch(from var(--ts-axis-accent) clamp(0.55, l, 0.82) c h);
   }
 
   [data-accent]:not([data-accent='ink']) {
     --_ts-color-on-accent: oklch(from var(--_ts-color-accent) clamp(0.19, (0.75 - l) * 1000, 1) 0 0);
     --_ts-color-knob-on: var(--ts-color-knob);
-    --_ts-color-full-mix: #000000;
+    --_ts-color-full-mix: oklch(
+      from var(--_ts-color-accent) calc(l * 0.6 + (1 - l * 0.6) * clamp(0, (l - 0.75) * 1000, 1)) calc(c * 0.6 * clamp(0, (0.75 - l) * 1000, 1)) h
+    );
   }
 
   :root,
@@ -149,7 +158,7 @@
     --ts-color-accent: var(--_ts-color-accent, var(--ts-color-ink));
     --ts-color-on-accent: var(--_ts-color-on-accent, var(--ts-color-on-ink));
     --ts-color-knob-on: var(--_ts-color-knob-on, var(--ts-color-on-ink));
-    --ts-color-full-mix: var(--_ts-color-full-mix, var(--ts-color-on-ink));
+    --ts-color-full-mix: var(--_ts-color-full-mix, color-mix(in srgb, var(--ts-color-on-ink) 50%, var(--ts-color-ink)));
     --ts-color-series-1: var(--ts-color-accent);
     --ts-color-series-2: color-mix(in srgb, var(--ts-color-ink) 70%, transparent);
     --ts-color-series-3: color-mix(in srgb, var(--ts-color-ink) 50%, transparent);

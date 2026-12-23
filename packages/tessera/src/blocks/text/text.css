@@ -9,7 +9,7 @@
     color: var(--ts-color-ink);
     font-family: var(--ts-type-family);
     font-size: var(--_size);
-    font-weight: var(--_weight);
+    font-weight: calc(var(--_weight) + var(--ts-type-grade));
     line-height: var(--_line);
     letter-spacing: var(--_spacing);
     overflow-wrap: anywhere;

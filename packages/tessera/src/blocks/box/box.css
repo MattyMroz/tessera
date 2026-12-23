@@ -6,6 +6,11 @@
     --_chosen: var(--ts-state-2-solid);
     --_edge: none;
     --_ink: var(--ts-color-ink);
+    --_grade: var(--ts-type-grade);
+    --_centered: calc((var(--ts-own-size) - var(--ts-own-icon)) / 2);
+    --_beside: max(var(--ts-own-side) - var(--ts-fit-gap), var(--_centered));
+    --_start: var(--ts-own-side);
+    --_finish: var(--ts-own-side);
     position: relative;
     display: inline-grid;
     grid-template-columns: minmax(0, 1fr);
@@ -21,7 +26,7 @@
     color: var(--_ink);
     font-family: var(--ts-type-family);
     font-size: var(--ts-type-label-size);
-    font-weight: var(--ts-type-label-weight);
+    font-weight: calc(var(--ts-type-label-weight) + var(--_grade));
     line-height: var(--ts-type-label-line);
     letter-spacing: var(--ts-type-label-spacing);
     text-align: start;
@@ -40,11 +45,53 @@
       scale var(--ts-motion-move) var(--ts-motion-spring);
   }
 
+  [data-block='box'][data-start='icon'] {
+    --_start: var(--_beside);
+  }
+
+  [data-block='box'][data-finish='icon'] {
+    --_finish: var(--_beside);
+  }
+
+  [data-block='box'][data-look='field'][data-start='icon'] {
+    --_start: var(--ts-own-side);
+  }
+
+  [data-block='box'][data-look='field'][data-finish='icon'] {
+    --_finish: var(--_centered);
+  }
+
+  [data-block='box'][data-start='cells'] {
+    --_start: var(--ts-fit-inset);
+  }
+
+  [data-block='box'][data-finish='cells'] {
+    --_finish: var(--ts-fit-inset);
+  }
+
+  [data-block='box'][data-square] {
+    --_start: var(--_centered);
+    --_finish: var(--_centered);
+    inline-size: var(--ts-own-size);
+  }
+
+  [data-block='box'][data-finish='icon']:not([data-look='field']) > [data-block='cell']::before {
+    content: '';
+    flex: 1 1 0;
+    max-inline-size: calc(var(--ts-own-icon) + var(--ts-fit-gap) + var(--_finish) - var(--_start));
+    margin-inline-end: calc(var(--ts-fit-gap) * -1);
+  }
+
+  [data-block='box'][data-finish='icon']:not([data-look='field']) > [data-block='cell'] > :is(:first-child, [data-slot='iconEnd']) {
+    margin-inline-start: auto;
+  }
+
   [data-block='box'][data-look='solid'] {
     --_rest: var(--ts-color-accent);
-    --_hover: color-mix(in srgb, var(--ts-color-full-mix) var(--ts-state-full-hover), var(--ts-color-accent));
-    --_press: color-mix(in srgb, var(--ts-color-full-mix) var(--ts-state-full-press), var(--ts-color-accent));
+    --_hover: var(--ts-state-full-hover-solid);
+    --_press: var(--ts-state-full-press-solid);
     --_ink: var(--ts-color-on-accent);
+    --_grade: var(--ts-type-grade-on-accent);
   }
 
   [data-block='box'][data-look='soft'] {
@@ -56,10 +103,10 @@
   }
 
   [data-block='box'][data-look='raised'] {
-    --_rest: var(--ts-depth-tile);
-    --_hover: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-1), var(--ts-depth-tile));
-    --_press: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-2), var(--ts-depth-tile));
-    --_edge: var(--ts-depth-tile-shadow);
+    --_rest: var(--ts-depth-raised);
+    --_hover: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-1), var(--ts-depth-raised));
+    --_press: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-2), var(--ts-depth-raised));
+    --_edge: var(--ts-depth-raised-shadow);
   }
 
   [data-block='box'][data-tone='danger'] {
@@ -72,6 +119,7 @@
     --_rest: var(--ts-state-danger-1);
     --_hover: var(--ts-state-danger-2);
     --_press: var(--ts-state-danger-3);
+    --_edge: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-danger-edge);
   }
 
   [data-block='box']:is([data-look='solid'], [data-look='soft'], [data-look='raised']):not([data-hug], [data-square])::before {
@@ -79,14 +127,6 @@
     grid-area: 1 / 1;
     inline-size: calc(var(--ts-own-size) * 2.5);
     max-inline-size: 100%;
-  }
-
-  [data-block='box'][data-square] {
-    inline-size: var(--ts-own-size);
-  }
-
-  [data-block='box'][data-square] > [data-block='cell'] {
-    padding-inline: 0;
   }
 
   @media (hover: hover) {
@@ -116,6 +156,7 @@
     --_hover: var(--ts-state-1);
     --_edge: none;
     --_ink: var(--ts-state-muted);
+    --_grade: var(--ts-type-grade);
     cursor: default;
   }
 

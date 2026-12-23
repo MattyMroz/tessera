@@ -5,7 +5,7 @@ import { Text } from '@mattymroz/tessera/text'
 export function Preview() {
   return (
     <Group gap="gap">
-      <Spinner label="Loading" />
+      <Spinner label="Loading" quiet />
       <Text quiet>Looking for bubbles</Text>
     </Group>
   )

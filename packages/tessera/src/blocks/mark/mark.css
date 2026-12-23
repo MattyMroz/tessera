@@ -22,6 +22,10 @@
     --_size: var(--ts-size-cell);
   }
 
+  [data-block='mark'][data-quiet] {
+    color: var(--ts-color-quiet);
+  }
+
   [data-block='mark'][data-tone='danger'] {
     color: var(--ts-color-danger);
   }

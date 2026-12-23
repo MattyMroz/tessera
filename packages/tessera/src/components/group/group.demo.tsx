@@ -44,7 +44,7 @@ export function Grid() {
 
 export function Extremes() {
   return (
-    <Group wrap>
+    <Group>
       <Button variant="soft">A group that wraps</Button>
       <Button variant="soft">keeps one distance</Button>
       <Button variant="soft">between its controls</Button>

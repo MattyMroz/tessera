@@ -6,17 +6,25 @@ import { Text } from '@mattymroz/tessera/text'
 import ChevronDown from 'lucide-react/icons/chevron-down'
 import Copy from 'lucide-react/icons/copy'
 import Plus from 'lucide-react/icons/plus'
-import Trash2 from 'lucide-react/icons/trash-2'
+import Trash from 'lucide-react/icons/trash'
 import { useState } from 'react'
 
 export function Preview() {
-  const [saved, setSaved] = useState(0)
+  const [used, setUsed] = useState(0)
+  const use = () => setUsed((count) => count + 1)
   return (
-    <Group wrap>
-      <Button onClick={() => setSaved((count) => count + 1)}>{saved === 0 ? 'Save changes' : `Saved ${saved}`}</Button>
-      <Button variant="soft">Cancel</Button>
-      <Button variant="raised">Preview</Button>
-      <Button variant="ghost">Skip</Button>
+    <Group>
+      <Button onClick={use}>Save changes</Button>
+      <Button variant="soft" onClick={use}>
+        Cancel
+      </Button>
+      <Button variant="raised" onClick={use}>
+        Preview
+      </Button>
+      <Button variant="ghost" onClick={use}>
+        Skip
+      </Button>
+      <Text quiet numeric>{`Used ${used} times`}</Text>
     </Group>
   )
 }
@@ -27,7 +35,7 @@ export function InRow() {
 
 export function Icons() {
   return (
-    <Group wrap>
+    <Group>
       <Button icon={<Plus />}>New page</Button>
       <Button variant="soft" iconEnd={<ChevronDown />}>
         Options
@@ -38,15 +46,15 @@ export function Icons() {
       <Button icon={<Plus />} label="Add" />
       <Button variant="soft" icon={<Copy />} label="Copy" />
       <Button variant="raised" icon={<Copy />} label="Copy to the board" />
-      <Button variant="ghost" icon={<Trash2 />} label="Delete" />
+      <Button variant="ghost" icon={<Trash />} label="Delete" />
     </Group>
   )
 }
 
 export function Danger() {
   return (
-    <Group wrap>
-      <Button variant="soft" tone="danger" icon={<Trash2 />}>
+    <Group>
+      <Button variant="soft" tone="danger" icon={<Trash />}>
         Delete page
       </Button>
       <Button variant="ghost" tone="danger">
@@ -79,7 +87,7 @@ export function Busy() {
 export function Extremes() {
   return (
     <Group axis="column" align="start">
-      <Group wrap>
+      <Group>
         <Button disabled>Save changes</Button>
         <Button variant="soft" disabled>
           Cancel
@@ -94,12 +102,21 @@ export function Extremes() {
           Delete
         </Button>
       </Group>
-      <Group wrap>
+      <Group>
         <Button busy>Save changes</Button>
         <Button variant="soft" icon={<Copy />} busy>
           Copying
         </Button>
         <Button variant="ghost" icon={<Plus />} label="Add" busy />
+      </Group>
+      <Group axis="column" align="stretch" gap="gap">
+        <Button variant="soft">Save as a draft</Button>
+        <Button variant="soft" iconEnd={<ChevronDown />}>
+          Save as a draft
+        </Button>
+        <Button variant="soft" icon={<Copy />}>
+          Save as a draft of a longer name
+        </Button>
       </Group>
       <Button hug>OK</Button>
       <Button variant="soft" icon={<Copy />} iconEnd={<ChevronDown />}>

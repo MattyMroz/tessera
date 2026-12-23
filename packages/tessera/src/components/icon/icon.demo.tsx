@@ -41,6 +41,9 @@ export function Sizes() {
 export function Tones() {
   return (
     <Group>
+      <Icon quiet label="Folder">
+        <Folder />
+      </Icon>
       <Icon tone="success" label="Done">
         <CircleCheck />
       </Icon>
