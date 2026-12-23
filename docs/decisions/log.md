@@ -41,3 +41,36 @@ Decyzje techniczne, których powodu nie wyraża kod. Zasady biblioteki stoją w 
 - **Kolumna nazw przy `aside` ma stałą szerokość `tile`,** więc kontrolki zaczynają się na jednej linii bez wspólnej siatki rodzica.
 - **Inline edit jest zawsze polem, które wygląda jak tekst wokół.** Nic się nie podmienia, więc nic nie może się przesunąć. Enter i wyjście zapisują, Escape oddaje.
 - **`spec.ts` ma tylko element z klawiaturą w `doc.ts`.** Element bez zachowania sprawdzają testy przekrojowe.
+
+### Znaki, etykiety i tooltip
+
+- **Znak z napisem to `box` z `look="bare"` jako `<label>`, a rolę i fokus nosi sam znak.** Nazwę daje zawsze `aria-labelledby`, bo w Field Base UI podpisuje każdy znak nazwą pola.
+- **Wyłączenie z grupy i z Field niesie `OffScope`,** z którego czytają też kontrolki spoza Base UI (Slider, Date field, Dropzone).
+- **Pudełko z własną mniejszą wysokością (`inner`, `line`, `tall`) ma rolę `caption`,** więc Tag i Tooltip są jednym pismem.
+- **Tooltip ma własny silnik,** a Base UI daje mu tylko portal, położenie i przejścia. Base UI wymaga zarejestrowanego wyzwalacza (ucięty napis go nie ma), skacze między wyzwalaczami i przy każdym stawia nasłuchy.
+- **W locie tooltipa zamienia się cała treść naraz,** tło rysuje ruszająca się ramka, a brzegi gasną gradientem w kolorze kapsuły. Lot przez osobny `Pill` odpadł, bo napis trzeba by przycinać drugi raz.
+- **Rzecz w pełnym pudełku stoi na podłożu `ink`:** filary podają tam tusz, cichy, krawędź i kroki z przeciwnego trybu, więc Kbd i Badge w pełnym batonie są czytelne bez własnych reguł.
+
+### Listy
+
+- **Stany `box` i `row` mają jeden zapis w `cell.css`,** dlatego ten plik stoi w `tessera.css` po obu.
+- **Kolumny listy robi `subgrid`,** więc napisy stoją na jednej linii bez liczenia ikon w skrypcie.
+- **Wybór w wierszu ma tło tylko z `<Pill look="chosen" />`.** W Menu i Select zostaje sam znak, bo tło wyboru obok jadącego podświetlenia czytało się jak dwa kursory.
+- **Podmenu prowadzi własny nasłuch,** bo trójkąt Base UI zamyka po czasie i blokuje wiersze po drodze.
+- **Lista Select liczy miejsce z pełnej wysokości treści.** Wysokość, którą przycina samo położenie, wracała do wzoru i lista skakała co klatkę między trzema miejscami. Dowód: pole w dolnej części okna 700 × 720.
+- **Nieaktywny wiersz pokazuje tylko pierścień klawiatury,** bez tła, bo S3 każe mu stać pod kursorem.
+- **`text-wrap-style` zamiast `text-wrap`.** Skrót włącza zawijanie i kasuje `nowrap` z komórki, więc pusty Select w wąskim polu łamał napis na cztery linie.
+
+### Rzędy, które się zawijają
+
+- **Tytuł karty i nazwa pola mają co najmniej szerokość najdłuższego słowa** (`flex-basis: min-content`, `overflow-wrap: break-word`), a reszta rzędu schodzi niżej. Próg szerokości odpadł, bo o tym, czy słowo się zmieści, decyduje treść.
+
+### Suwak i postęp
+
+- **Kafelek to ramka i wypełnienie, które się tylko przesuwają,** więc zmiana wartości nie liczy układu. W zakresie obie krawędzie dają dwa przesunięcia o tym samym czasie.
+- **W ręku widać surowy udział, a wartość idzie po krokach.** Krok od `near` pikseli jest widoczny: kafelek dojeżdża przejściem i rusza dopiero, gdy kursor dojdzie do kroku; drobniejszy idzie za ręką. Klik wybiera najbliższy krok.
+- **Czas przejścia skrypt skraca przez `--ts-motion-move` na torze,** więc lot po wciśnięciu kończy się pod kursorem po `move`, także gdy ręka już jedzie. Wyłączenie przejścia przy pierwszym ruchu dawało skok.
+- **Palec niczego nie rusza, dopóki nie wiadomo, że nie przewija strony.** Escape i utrata wskaźnika oddają wartość sprzed ciągnięcia.
+- **Wpisywana wartość to cały napis z zaznaczoną liczbą,** więc jednostka i cyfry stoją przy otwarciu. Osobne części przed i za liczbą odpadły.
+- **Fokus zakresu:** tor bierze go od myszy i oddaje uchwytowi, bo fokus ustawiony skryptem pokazuje pierścień także po kliknięciu (Chromium nie zna `focusVisible: false`).
+- **Szyna w odcinkach to okna na jedno wspólne wypełnienie.** Osobne wypełnienie w każdym oknie ruszało trzy odcinki naraz.
