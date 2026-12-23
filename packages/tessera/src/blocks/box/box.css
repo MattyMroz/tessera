@@ -199,7 +199,7 @@
     --_edge: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-danger-edge);
   }
 
-  [data-block='box']:is([data-look='solid'], [data-look='soft'], [data-look='raised']):not([data-hug], [data-square])::before {
+  [data-block='box']:is([data-look='solid'], [data-look='soft'], [data-look='raised']):not([data-hug], [data-square], [data-finish='icon'])::before {
     content: '';
     grid-area: 1 / 1;
     inline-size: var(--ts-place-least);
