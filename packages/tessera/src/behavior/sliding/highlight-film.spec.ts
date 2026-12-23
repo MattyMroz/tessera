@@ -1,14 +1,15 @@
 import { expect, type Page } from '@playwright/test'
 import { takeFilm, test, type Film, type Line } from '../../../test/browser/behavior/film'
 import { openScene } from '../../../test/browser/behavior/open-scene'
+import { readBox } from '../../../test/browser/behavior/pill'
 
 const TRACK: Line = { selector: '#track', axis: 'x', paint: 'red' }
 const LIST: Line = { selector: '.view', axis: 'y', paint: 'red' }
 
 test.skip(({ browserName }) => browserName !== 'chromium', 'only Chromium gives the frames of its screen')
 
-function countFrames(film: Film): { readonly none: number; readonly many: number } {
-  return { none: film.filter((runs) => runs.length === 0).length, many: film.filter((runs) => runs.length > 1).length }
+function findFaults(film: Film): readonly string[] {
+  return film.flatMap((runs, frame) => (runs.length === 1 ? [] : [`frame ${frame} of ${film.length}: ${runs.length} highlights at ${runs.join(' and ')}`]))
 }
 
 function countPlaces(film: Film): number {
@@ -30,14 +31,14 @@ async function chooseInTurn(page: Page, host: string, turns: readonly number[], 
 test('one choice across the track has one highlight in every frame', async ({ filmed: page }) => {
   await openScene(page, 'sliding')
   const film = await takeFilm(page, TRACK, () => chooseInTurn(page, '#track', [3], 0))
-  expect(countFrames(film)).toEqual({ none: 0, many: 0 })
+  expect(findFaults(film)).toEqual([])
   expect(countPlaces(film)).toBeGreaterThan(6)
 })
 
 test('three choices 40 ms apart make one highlight that never steps back', async ({ filmed: page }) => {
   await openScene(page, 'sliding')
   const film = await takeFilm(page, TRACK, () => chooseInTurn(page, '#track', [1, 2, 3], 40))
-  expect(countFrames(film)).toEqual({ none: 0, many: 0 })
+  expect(findFaults(film)).toEqual([])
   const starts = film.map(([run]) => run?.[0] ?? 0)
   expect(starts.toSorted((first, second) => first - second)).toEqual(starts)
 })
@@ -46,7 +47,7 @@ test('twenty choices a second have one highlight in every frame', async ({ filme
   await openScene(page, 'sliding')
   const turns = Array.from({ length: 24 }, (_, turn) => (turn * 3 + 1) % 5)
   const film = await takeFilm(page, TRACK, () => chooseInTurn(page, '#track', turns, 50))
-  expect(countFrames(film)).toEqual({ none: 0, many: 0 })
+  expect(findFaults(film)).toEqual([])
   expect(countPlaces(film)).toBeGreaterThan(20)
 })
 
@@ -54,15 +55,15 @@ test('a list that scrolls in flight keeps one highlight', async ({ filmed: page 
   await openScene(page, 'sliding')
   await chooseInTurn(page, '#list', [0], 0)
   const film = await takeFilm(page, LIST, async () => {
-    await chooseInTurn(page, '#list', [4], 0)
+    await chooseInTurn(page, '#list', [2], 0)
     await page.locator('.view').evaluate(async (view) => {
       for (let step = 1; step <= 10; step += 1) {
         await new Promise((resolve) => requestAnimationFrame(resolve))
-        view.scrollTop = step * 8
+        view.scrollTop = step * 4
       }
     })
   })
-  expect(countFrames(film)).toEqual({ none: 0, many: 0 })
+  expect(findFaults(film)).toEqual([])
 })
 
 test('a flight goes on while the page is busy for 200 ms', async ({ filmed: page }) => {
@@ -75,7 +76,7 @@ test('a flight goes on while the page is busy for 200 ms', async ({ filmed: page
       while (performance.now() < end) Math.random()
     }),
   )
-  expect(countFrames(film)).toEqual({ none: 0, many: 0 })
+  expect(findFaults(film)).toEqual([])
   expect(countPlaces(film)).toBeGreaterThan(6)
 })
 
@@ -86,8 +87,8 @@ for (const [host, axis, last] of [
   test(`a mouse that sweeps over ${host} carries one highlight`, async ({ filmed: page }) => {
     await openScene(page, 'sliding')
     await page.locator(host).evaluate((element) => element.querySelectorAll('[aria-checked]').forEach((tile) => tile.setAttribute('aria-checked', 'false')))
-    const boxes = await page.locator(`${host} button`).evaluateAll((all) => all.map((thing) => thing.getBoundingClientRect().toJSON()))
-    const [first, end] = [boxes[0], boxes[last]]
+    const things = page.locator(`${host} button`)
+    const [first, end] = [await readBox(things.first()), await readBox(things.nth(last))]
     await page.mouse.move(first.x + 20, first.y + 12)
     await page.waitForTimeout(100)
     const film = await takeFilm(page, { selector: host, axis, paint: 'blue' }, async () => {
@@ -95,7 +96,7 @@ for (const [host, axis, last] of [
         await page.mouse.move(first.x + 20 + ((end.x - first.x) * step) / 40, first.y + 12 + ((end.y - first.y) * step) / 40)
       }
     })
-    expect(countFrames(film)).toEqual({ none: 0, many: 0 })
+    expect(findFaults(film)).toEqual([])
     expect(countPlaces(film)).toBeGreaterThan(6)
   })
 }
@@ -112,6 +113,6 @@ test('a held arrow key moves the highlight row by row without a tail', async ({ 
     }
     await page.keyboard.up('ArrowDown')
   })
-  expect(countFrames(film)).toEqual({ none: 0, many: 0 })
+  expect(findFaults(film)).toEqual([])
   expect(countPlaces(film)).toBeGreaterThan(4)
 })

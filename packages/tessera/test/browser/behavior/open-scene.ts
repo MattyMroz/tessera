@@ -38,5 +38,8 @@ export async function openScene(page: Page, name: string, axes: SceneAxes = {}):
   const attributes = Object.entries(axes).map(([axis, value]) => `${axis === 'dir' ? '' : 'data-'}${axis}="${value}"`)
   await page.setContent(`<!doctype html><html lang="en" ${attributes.join(' ')}><head><title>${name}</title></head><body></body></html>`)
   await page.addScriptTag({ content: await code })
+  await page.evaluate(async () => {
+    for (let frame = 0; frame < 2; frame += 1) await new Promise((resolve) => requestAnimationFrame(resolve))
+  })
   if (problems.length > 0) throw new Error(`The scene did not start: ${problems.join(' | ')}`)
 }
