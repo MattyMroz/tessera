@@ -13,6 +13,7 @@ export type Axes = {
   readonly motion?: 'on' | 'off'
   readonly platform?: 'app' | 'site'
   readonly dir?: 'ltr' | 'rtl'
+  readonly in?: 'row' | 'column'
 }
 
 const START_LIMIT = 10_000
