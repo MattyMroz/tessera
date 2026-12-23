@@ -12,7 +12,7 @@ import { Slider } from '@mattymroz/tessera/slider'
 import { Switch } from '@mattymroz/tessera/switch'
 import { Text } from '@mattymroz/tessera/text'
 import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
-import { useState, type SyntheticEvent } from 'react'
+import { useRef, useState, type SyntheticEvent } from 'react'
 
 const LANGUAGES = [
   { id: 'en', title: 'English' },
@@ -126,6 +126,22 @@ export function LedValues() {
           Reset
         </Button>
         <Text>{`Told ${told} times`}</Text>
+      </Group>
+    </Group>
+  )
+}
+
+export function Choices() {
+  const [items, setItems] = useState(LANGUAGES)
+  const language = useRef<HTMLButtonElement>(null)
+  return (
+    <Group as="form" axis="column">
+      <Select ref={language} id="language" data-kept="yes" label="Language" name="language" items={items} placeholder="Choose" defaultValue="pl" required />
+      <Select label="City" items={[]} placeholder="Choose" empty="No city yet" />
+      <Select label="Street" items={[]} placeholder="Choose" />
+      <Group>
+        <Button onClick={() => setItems(LANGUAGES.slice(0, 1))}>Shorten</Button>
+        <Button onClick={() => language.current?.focus()}>Save</Button>
       </Group>
     </Group>
   )

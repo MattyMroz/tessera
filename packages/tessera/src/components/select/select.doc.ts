@@ -10,6 +10,7 @@ export const doc: ElementDoc = {
       items: 'What can be chosen: { id, title } and, when needed, icon, end, description and disabled. A group is { title, items }.',
       label: 'The name for screen readers when the select stands without a Field.',
       placeholder: 'Quiet words that stand there until something is chosen.',
+      empty: 'What the list says when there is nothing in it. Without it an empty list does not open.',
       value: 'The id of the chosen item, when the app decides. Null is nothing.',
       defaultValue: 'The id of the item that is chosen at the start.',
       onValueChange: 'Runs with the id of the newly chosen item.',

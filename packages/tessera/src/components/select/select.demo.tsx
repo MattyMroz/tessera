@@ -64,7 +64,7 @@ export function Extremes() {
         placeholder="Choose"
         defaultValue="long"
       />
-      <Select label="Nothing" items={[]} placeholder="Nothing to choose from" />
+      <Select label="Nothing" items={[]} placeholder="Choose a character" empty="Nobody has a name in this chapter yet" />
       <Select label="Open" items={VIEWS} placeholder="Choose a view" defaultValue="two" defaultOpen />
     </Group>
   )
