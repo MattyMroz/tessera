@@ -37,7 +37,8 @@ function weigh([red, green, blue]: Color, [ofRed, ofGreen, ofBlue]: Weights, cur
 }
 
 function toLinear(channel: number): number {
-  return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4
+  const light = Math.abs(channel)
+  return Math.sign(channel) * (light <= 0.04045 ? light / 12.92 : ((light + 0.055) / 1.055) ** 2.4)
 }
 
 function toScreen(channel: number): number {

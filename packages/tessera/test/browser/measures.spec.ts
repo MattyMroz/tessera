@@ -7,6 +7,7 @@ import { analyzeMotion } from '../perf/motion-frames'
 import { COMMIT_MARK } from '../perf/react-commits'
 import { recordTrace } from '../perf/trace'
 import { touchPiece } from '../perf/visit'
+import { waitForStage } from './open'
 
 const STYLES = `
   :root { --ink: #141417 } [data-mode='dark'] { --ink: #f2f2f2 }
@@ -81,6 +82,11 @@ test('the render of a choice and the renders of something that opens are counted
 })
 
 test('React names the pieces it renders', async ({ browser, baseURL }) => {
-  const rendered = await withLab({ browser, origin: baseURL ?? '' }, { pieces: 'each' }, async (lab) => lab.commits(() => lab.page.reload()))
+  const rendered = await withLab({ browser, origin: baseURL ?? '' }, { pieces: 'each' }, ({ page, commits }) => {
+    return commits(async () => {
+      await page.reload()
+      await waitForStage(page)
+    })
+  })
   expect(rendered.join(' ')).not.toBe('')
 })
