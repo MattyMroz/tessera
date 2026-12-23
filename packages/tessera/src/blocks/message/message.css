@@ -58,6 +58,8 @@
     display: flex;
     grid-area: 1 / 3;
     gap: var(--ts-fit-near);
+    align-items: center;
+    min-block-size: var(--ts-size-cell);
     margin-block: var(--_middle);
     margin-inline-start: var(--ts-fit-near);
   }

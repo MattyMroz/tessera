@@ -13,7 +13,7 @@ const OWN_ACCENT = 'custom'
 
 const LATER = [
   ...['waiting', 'language'].map((thing) => `text.${thing}`),
-  ...['height', 'shape', 'axis'].map((thing) => `box.${thing}`),
+
   ...['look=number', 'share', 'paint'].map((thing) => `mark.${thing}`),
   ...['bar', 'corner', 'joined', 'cut'].map((thing) => `surface.${thing}`),
   ...['snap', 'count'].map((thing) => `view.${thing}`),

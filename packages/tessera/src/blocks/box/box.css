@@ -134,37 +134,46 @@
   }
 
 
-  [data-block='box'][data-lines='many'] > [data-block='cell'] {
-    align-items: start;
-    block-size: auto;
-    min-block-size: var(--ts-own-size);
-    padding-block: calc((var(--ts-own-size) - 1lh) / 2);
-    white-space: normal;
-  }
-
-  [data-block='box'][data-lines='many'] > [data-block='cell'] > :is([data-slot='icon'], [data-slot='cells']) {
-    align-content: center;
-    align-items: center;
-    block-size: 1lh;
-  }
-
-  [data-block='box'][data-lines='many'] > [data-block='cell'] > [data-slot='label'] {
-    margin-block: 0;
-    overflow-x: visible;
-    overflow-wrap: anywhere;
-  }
-
-  [data-block='box'][data-lines='many'] > [data-block='cell'] > [data-slot='label'] > [data-block='text'] {
-    display: block;
-  }
 
   [data-block='box'][data-disabled] > [data-block='cell'] > [data-slot='label'] > [data-block='text'] {
     color: inherit;
   }
 
-  [data-block='box'][data-lines='many'] > [data-block='cell'] > [data-slot='input'] {
-    block-size: auto;
-    min-block-size: calc(3 * 1lh);
+
+  [data-block='box'][data-height='inner'] {
+    --ts-place-size: var(--ts-size-inner);
+  }
+
+  [data-block='box'][data-height='tall'] {
+    --ts-place-size: var(--ts-size-tall);
+  }
+
+  [data-block='box'][data-height='line'] {
+    --ts-place-size: var(--ts-type-body-line);
+    --ts-place-icon: var(--ts-size-icon-small);
+    --ts-place-side: var(--ts-fit-near);
+    font-size: var(--ts-type-caption-size);
+    font-weight: calc(var(--ts-type-caption-weight) + var(--_grade));
+    line-height: var(--ts-type-caption-line);
+    letter-spacing: var(--ts-type-caption-spacing);
+    cursor: inherit;
+  }
+
+  [data-block='text'][data-kind='caption'] [data-block='box'][data-height='line'] {
+    --ts-place-size: var(--ts-type-caption-line);
+  }
+
+  [data-block='box'][data-shape='label'] {
+    --ts-place-corner: var(--ts-shape-label);
+  }
+
+  [data-block='box'][data-shape='key'] {
+    --ts-place-corner: var(--ts-shape-key);
+  }
+
+  [data-block='box'][data-axis='column'] > [data-block='cell'] {
+    flex-direction: column;
+    gap: var(--ts-fit-inset);
   }
 
   [data-block='box'][data-look='bare'] {
