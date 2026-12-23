@@ -73,6 +73,7 @@ async function listPassed({ bench }: Table, name: string): Promise<Passed[]> {
 function judgePassed({ name, path, marks, isRefOnMark, isRefFocusable }: Passed): Finding[] {
   if (marks === 0) return [{ what: `${name} drops a native attribute`, where: path }]
   if (marks > 1) return [{ what: `${name} writes a native attribute on ${marks} nodes`, where: path }]
-  if (!isRefOnMark) return [{ what: `${name} gives its ref no node, or another one`, where: path }]
-  return isRefFocusable === false ? [{ what: `${name} does not take the focus from its ref`, where: path }] : []
+  if (isRefFocusable === false) return [{ what: `${name} does not take the focus from its ref`, where: path }]
+  const isRight = isRefFocusable ?? isRefOnMark
+  return isRight ? [] : [{ what: `${name} gives its ref no node, or another one`, where: path }]
 }
