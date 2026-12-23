@@ -1,4 +1,4 @@
-import type { Seen } from './bench/bench'
+import type { Bench, Seen } from './bench/bench'
 import type { Finding } from './findings'
 import { passTime, putBack, takeAway, type Table } from './vanish-ways'
 
@@ -9,8 +9,7 @@ const AFTER_OPENING = 700
 
 export async function passFocus(table: Table, name: string): Promise<Finding[]> {
   const { page, bench } = table
-  const things = await bench.evaluate((one) => one.list().map((thing) => ({ ...thing, isUsable: thing.isShown && one.focus(thing.path) })))
-  const seen = things.filter(({ isUsable }) => isUsable)
+  const seen = await bench.evaluate(listUsable)
   const findings: Finding[] = []
   for (const thing of seen.filter(({ element }) => element === name)) {
     const heir = findHeir(seen, thing)
@@ -28,6 +27,13 @@ export async function passFocus(table: Table, name: string): Promise<Finding[]> 
     }
   }
   return findings
+}
+
+function listUsable(one: Bench): Seen[] {
+  const layer = [...document.querySelectorAll("[data-block='layer']")].at(-1)
+  const behind = [...document.querySelectorAll('a, button, input, [tabindex]')].filter((node) => layer && !layer.contains(node))
+  const pathsBehind = new Set(behind.flatMap((node) => one.pathsAt(node)))
+  return one.list().filter(({ path, isShown }) => isShown && !pathsBehind.has(path) && one.focus(path))
 }
 
 function findHeir(seen: readonly Seen[], thing: Seen): Seen | undefined {

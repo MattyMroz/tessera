@@ -2,9 +2,9 @@
 
 import { Dialog as BaseDialog } from '@base-ui/react/dialog'
 import X from 'lucide-react/icons/x'
-import { useRef, type ComponentPropsWithRef, type ReactElement, type ReactNode } from 'react'
+import type { ComponentPropsWithRef, ReactElement, ReactNode } from 'react'
 import { WindowScope } from '../../behavior/field-scope'
-import { findFirstField, OWN_FORM } from '../../behavior/window-form'
+import { useWindow } from '../../behavior/use-window'
 import { BARE, isFilled, type NativeProps } from '../../blocks/cell/native'
 import { Group } from '../../blocks/group/group'
 import { Layer, LAYER_CONTENT } from '../../blocks/layer/layer'
@@ -38,14 +38,14 @@ export type DialogCloseProps = Closing<ButtonProps>
 
 export function Dialog(props: DialogProps) {
   const { trigger, open, defaultOpen, onOpenChange, title, description, actions, closeLabel, width, onSubmit, children, ...rest } = props
-  const popup = useRef<HTMLDivElement>(null)
+  const part = useWindow()
   return (
     <BaseDialog.Root open={open} defaultOpen={defaultOpen} onOpenChange={(next) => onOpenChange?.(next)}>
       {trigger && <BaseDialog.Trigger {...rest} {...BARE} render={trigger} />}
       <BaseDialog.Portal>
         <BaseDialog.Backdrop render={<Layer place="center" scrim />} />
         <BaseDialog.Viewport render={<Layer place="center" />}>
-          <BaseDialog.Popup ref={popup} {...LAYER_CONTENT} {...OWN_FORM} initialFocus={(way) => findFirstField(way, popup.current)}>
+          <BaseDialog.Popup {...LAYER_CONTENT} {...part}>
             <WindowScope>
               <DialogWindow {...{ title, description, actions, closeLabel, width, onSubmit, children }} />
             </WindowScope>

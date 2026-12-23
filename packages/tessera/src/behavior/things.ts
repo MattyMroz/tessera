@@ -1,5 +1,5 @@
 const GROUP = ":is([role='group'], [role='radiogroup'], [role='rowgroup'], [role='grid'] > [role='row'])"
-const USABLE = ":is(a[href], button, input, select, textarea, [tabindex], [role='option'])"
+const USABLE = ":is(a[href], button, input, select, textarea, [tabindex], [role='option']):not([aria-hidden='true'], [type='hidden'])"
 
 export const DISABLED = ":is(:disabled, [aria-disabled='true'], [data-disabled])"
 

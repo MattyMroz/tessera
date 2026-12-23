@@ -9,13 +9,8 @@ import { takeOffWaiting, type Waiting } from './waiting'
 type Case = Thing & { readonly name: string }
 
 const TRIGGER = '[aria-haspopup]:not(:disabled)'
-const WAITING: readonly Waiting[] = [
-  { number: 1, says: 'the whole page is gone', witness: 'button' },
-  { number: 1, says: '--ts-fit-near is ""', witness: 'button' },
-  { number: 1, says: '--ts-motion-lead is ""' },
-  { number: 23, says: '--ts-motion-press is ""', witness: 'button' },
-]
-const FOCUS_WAITING: readonly Waiting[] = [{ number: 15, says: 'is lost when it vanishes', witness: 'toggle-group' }]
+const WAITING: readonly Waiting[] = []
+const FOCUS_WAITING: readonly Waiting[] = []
 
 for (const name of ELEMENT_NAMES) {
   test(`${name} may vanish under the cursor and in a press`, async ({ page }) => {

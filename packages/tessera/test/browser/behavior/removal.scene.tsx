@@ -1,7 +1,7 @@
 import { StrictMode, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
-import { keepFocusAfterRemoval } from '../../../src/behavior/focus-after-removal'
+import { watchRemovedFocus } from '../../../src/behavior/focus-after-removal'
 
 type RowProps = { readonly name: string; readonly disabled: boolean; readonly onRemove: () => void; readonly onReplace: () => void }
 
@@ -26,13 +26,9 @@ function Row({ name, disabled, onRemove, onReplace }: RowProps) {
 
 function Scene() {
   const [names, setNames] = useState(NAMES)
-  const list = useRef<HTMLDivElement>(null)
   const input = useRef<HTMLInputElement>(null)
   const [isFollowed, setFollowed] = useState(document.documentElement.dataset.late === undefined)
-  useLayoutEffect(() => {
-    if (!isFollowed || !list.current) return undefined
-    return keepFocusAfterRemoval(list.current, { whenEmpty: () => input.current })
-  }, [isFollowed])
+  useLayoutEffect(() => (isFollowed ? watchRemovedFocus(document) : undefined), [isFollowed])
   const remove = (gone: readonly string[]): void => setNames(names.filter((name) => !gone.includes(name)))
   const replace = (name: string): void => {
     flushSync(() => remove([name]))
@@ -45,7 +41,7 @@ function Scene() {
       .map((name) => <Row key={name} name={name} disabled={name === 'three'} onRemove={() => remove([name])} onReplace={() => replace(name)} />)
   return (
     <div role="dialog" aria-label="Dialog" tabIndex={-1}>
-      <div ref={list} id="list">
+      <div id="list">
         {draw([first])}
         <p>Title</p>
         <div role="group" aria-label="Rest">

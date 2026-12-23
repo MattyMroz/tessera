@@ -1,6 +1,7 @@
 'use client'
 
 import { Button } from '@mattymroz/tessera/button'
+import { Card } from '@mattymroz/tessera/card'
 import { Checkbox } from '@mattymroz/tessera/checkbox'
 import { Dialog } from '@mattymroz/tessera/dialog'
 import { Field } from '@mattymroz/tessera/field'
@@ -9,6 +10,7 @@ import { Input } from '@mattymroz/tessera/input'
 import { Menu, MenuItem } from '@mattymroz/tessera/menu'
 import { Slider } from '@mattymroz/tessera/slider'
 import { Text } from '@mattymroz/tessera/text'
+import Ellipsis from 'lucide-react/icons/ellipsis'
 import X from 'lucide-react/icons/x'
 import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
 
@@ -106,6 +108,38 @@ export function InForm() {
         <Checkbox>I have read them</Checkbox>
       </Dialog>
       <Text>{`Sent: ${sent.join(', ')}.`}</Text>
+    </Group>
+  )
+}
+
+export function Cards() {
+  const [names, setNames] = useState(['Winter', 'Spring', 'Summer', 'Autumn'])
+  const [doomed, setDoomed] = useState<string>()
+  const remove = (gone: string | undefined): void => {
+    setNames(names.filter((name) => name !== gone))
+    setDoomed(undefined)
+  }
+  return (
+    <Group axis="column">
+      {names.map((name) => (
+        <Card
+          key={name}
+          title={name}
+          action={
+            <Menu trigger={<Button variant="ghost" icon={<Ellipsis />} label={`More about ${name}`} />}>
+              <MenuItem onSelect={() => remove(name)}>Delete</MenuItem>
+              <MenuItem onSelect={() => setDoomed(name)}>Ask and delete</MenuItem>
+            </Menu>
+          }
+        />
+      ))}
+      <Dialog
+        open={doomed !== undefined}
+        onOpenChange={() => setDoomed(undefined)}
+        title="Delete it?"
+        closeLabel="Close"
+        actions={<Button onClick={() => remove(doomed)}>Delete for good</Button>}
+      />
     </Group>
   )
 }

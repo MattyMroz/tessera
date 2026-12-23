@@ -1,30 +1,64 @@
+import { listHeirs } from './focus-heirs'
+import { enterTrail, isInSight, watchPaths, type Step } from './focus-trail'
 import { sharePageWatch } from './page-watch'
-import { findThing, isUsable, listControls, listThings } from './things'
+import { DISABLED } from './things'
 
-export type RemovalRules = { readonly whenEmpty?: (() => HTMLElement | null) | undefined }
-
-type Focused = { readonly thing: Element; readonly control: number }
-
-const LIST = "[data-block='group'], [data-block='track']"
+const waysBack = new WeakMap<Document, () => HTMLElement | undefined>()
 
 export const watchRemovedFocus = sharePageWatch((page: Document) => {
   const listening = new AbortController()
-  let followed: HTMLElement | null = null
-  let drop = (): void => undefined
+  let openers: readonly Step[] = []
+  let focused: Step | undefined
+  let isCaught = false
 
-  const follow = ({ target }: FocusEvent): void => {
-    const list = target instanceof Element ? target.closest<HTMLElement>(LIST) : null
-    if (list === followed) return
-    drop()
-    followed = list
-    drop = list ? keepFocusAfterRemoval(list, { whenEmpty: () => findNeighbour(list) }) : () => undefined
+  const trail = (): readonly Step[] => (focused ? [...openers, focused] : openers)
+  const stand = (before: readonly Step[], now: Step | undefined): void => {
+    openers = before
+    focused = now
+    isCaught = false
+    paths.follow(trail())
   }
-  page.addEventListener('focusin', follow, { capture: true, signal: listening.signal })
+  const enter = (target: EventTarget | null): void => {
+    if (!(target instanceof Element) || target === page.body) return
+    if (focused?.element.isConnected === false) {
+      isCaught ||= target.contains(focused.place.startContainer)
+      return
+    }
+    const next = enterTrail(trail(), target)
+    stand(next.slice(0, -1), next.at(-1))
+  }
+  const passOn = (): void => {
+    const steps = trail()
+    const at = steps.findLastIndex(isInSight)
+    const step = steps[at]
+    const around = steps.slice(0, Math.max(at, 0))
+    if (!step || step.element.isConnected) return stand(around, step)
+    const isLost = isCaught || isNobody(page.activeElement, step) || isAmong(around, page.activeElement)
+    stand(around, undefined)
+    if (isLost) focusHeir(step)
+    enter(page.activeElement)
+    const heir = page.activeElement
+    queueMicrotask(() => heir instanceof HTMLElement && isAmong(around, page.activeElement) && heir.focus())
+  }
+  const forgetIfLeft = (): void => {
+    if (focused && !focused.layer && focused.element.isConnected && page.activeElement === page.body) stand([], undefined)
+  }
+  const paths = watchPaths(() => (focused?.element.isConnected === false ? passOn() : paths.follow(trail())))
+
+  page.addEventListener('focusin', ({ target }) => enter(target), { capture: true, signal: listening.signal })
+  page.addEventListener('focusout', () => queueMicrotask(forgetIfLeft), { capture: true, signal: listening.signal })
+  waysBack.set(page, () => findHeirOf(openers.findLast(isInSight)))
+  enter(page.activeElement)
   return () => {
     listening.abort()
-    drop()
+    paths.stop()
+    waysBack.delete(page)
   }
 })
+
+export function findWayBack(page: Document): HTMLElement | undefined {
+  return waysBack.get(page)?.()
+}
 
 export function findHeir<Thing>(before: readonly Thing[], now: readonly Thing[], gone: Thing): Thing | undefined {
   const place = before.indexOf(gone)
@@ -32,49 +66,23 @@ export function findHeir<Thing>(before: readonly Thing[], now: readonly Thing[],
   return place < 0 ? undefined : (before.slice(place + 1).find(stays) ?? before.slice(0, place).findLast(stays))
 }
 
-export function keepFocusAfterRemoval(list: HTMLElement, { whenEmpty }: RemovalRules): () => void {
-  const page = list.ownerDocument
-  const listening = new AbortController()
-  let things = listThings(list)
-  let focused = findFocused(list, page.activeElement)
-
-  const forgetIfLeft = (): void => {
-    if (focused?.thing.isConnected && !list.contains(page.activeElement)) focused = undefined
-  }
-  const passOn = (): void => {
-    const before = things
-    things = listThings(list)
-    if (!focused || focused.thing.isConnected) return
-    const { thing, control } = focused
-    focused = undefined
-    if (page.activeElement && !page.activeElement.contains(list)) return
-    const usable = things.filter(isUsable)
-    const heir = findHeir(before, usable, thing) ?? usable.at(-1)
-    const controls = heir ? listControls(heir) : []
-    const next = controls[control] ?? controls[0] ?? whenEmpty?.()
-    next?.focus()
-  }
-
-  const removals = new MutationObserver(passOn)
-  removals.observe(list, { childList: true, subtree: true })
-  list.addEventListener('focusin', ({ target }) => (focused = findFocused(list, target)), { signal: listening.signal })
-  list.addEventListener('focusout', () => queueMicrotask(forgetIfLeft), { signal: listening.signal })
-  return () => {
-    removals.disconnect()
-    listening.abort()
-  }
+function isNobody(active: Element | null, { place }: Step): boolean {
+  return !active || active.matches(DISABLED) || active.contains(place.startContainer)
 }
 
-function findNeighbour(list: HTMLElement): HTMLElement | null {
-  const outer = list.parentElement?.closest<HTMLElement>(LIST)
-  const here = outer && findThing(outer, list)
-  if (!outer || !here) return null
-  const things = listThings(outer)
-  const heir = findHeir(things, things.filter(isUsable), here)
-  return (heir && listControls(heir)[0]) ?? findNeighbour(outer)
+function isAmong(trail: readonly Step[], active: Element | null): boolean {
+  return trail.some(({ element }) => element === active)
 }
 
-function findFocused(list: HTMLElement, target: EventTarget | null): Focused | undefined {
-  const thing = findThing(list, target)
-  return thing && { thing, control: listControls(thing).findIndex((control) => control === target) }
+function findHeirOf(opener: Step | undefined): HTMLElement | undefined {
+  if (!opener || opener.element.isConnected) return undefined
+  const [heir] = listHeirs(opener)
+  return heir
+}
+
+function focusHeir(step: Step): void {
+  for (const control of listHeirs(step)) {
+    control.focus()
+    if (control === control.ownerDocument.activeElement) return
+  }
 }
