@@ -9,6 +9,7 @@ import { findCrookedLetters, writeStems } from './fit-letters'
 import { judgeMark, readMarks } from './fit-marks'
 import { judgeList, readLists, ROW_NUMBERS } from './fit-rows'
 import { judgeMessage, judgeSurface, readMessages, readSurfaces } from './fit-surfaces'
+import { readFromStart } from './mirror'
 import { CORNERS, FINGER, open, openStill, SCREEN_SCALES, SIZES, withPage, withScreenScale, type Axes } from './open'
 import { readValues } from './pillar-values'
 
@@ -21,12 +22,14 @@ const WIDEST = [
   { corners: 'lg', widest: 0.8 },
 ] as const
 
-testOnScreens('elements: all of them fit beside each other', (page) => checkTogether(page, ELEMENT_NAMES))
+test.describe.configure({ timeout: 90_000 })
+
+testOnScreens('elements: all of them fit beside each other', (page, axes) => checkTogether(page, ELEMENT_NAMES, axes))
 
 for (const name of ELEMENT_NAMES) {
-  testOnScreens(`${name} fits beside others and inside`, async (page) => {
-    await checkTogether(page, [name])
-    await checkAlone(page, name)
+  testOnScreens(`${name} fits beside others and inside`, async (page, axes) => {
+    await checkTogether(page, [name], axes)
+    await checkAlone(page, name, axes)
   })
 }
 
@@ -44,23 +47,25 @@ for (const { corners, widest } of WIDEST) {
     }))
 }
 
-function testOnScreens(title: string, check: (page: Page) => Promise<void>): void {
+function testOnScreens(title: string, check: (page: Page, axes?: Axes) => Promise<void>): void {
   test(title, ({ page }) => check(page))
 
-  test(`${title} under a finger`, ({ browser }) => withPage(browser, FINGER, check))
+  test(`${title} from the right`, ({ page }) => check(page, { dir: 'rtl' }))
+
+  test(`${title} under a finger`, ({ browser }) => withPage(browser, FINGER, (page) => check(page)))
 
   for (const scale of SCREEN_SCALES.filter((one) => one !== 1)) {
     test(`${title} on a screen of ${scale * 100}%`, async ({ browserName, baseURL }) => {
       test.skip(browserName !== 'chromium', 'only Chromium takes the real scale of a screen')
-      await withScreenScale(scale, baseURL ?? '', check)
+      await withScreenScale(scale, baseURL ?? '', (page) => check(page))
     })
   }
 }
 
-async function checkTogether(page: Page, names: readonly string[]): Promise<void> {
+async function checkTogether(page: Page, names: readonly string[], axes?: Axes): Promise<void> {
   const findings: Finding[] = []
-  for (const [demo, axes] of placesFor(names)) {
-    await openStill(page, demo, axes)
+  for (const [demo, place] of placesFor(names)) {
+    await openStill(page, demo, { ...place, ...axes })
     findings.push(...(await measureSteps(page)))
   }
   expect(gather(findings)).toEqual([])
@@ -74,10 +79,10 @@ function placesFor(names: readonly string[]): Address[] {
   return [...rows, ...(inCard.length > 0 ? [[withCompany(inCard), { in: 'card' }] as const] : [])]
 }
 
-async function checkAlone(page: Page, name: string): Promise<void> {
+async function checkAlone(page: Page, name: string, axes?: Axes): Promise<void> {
   const findings: Finding[] = []
   for (const demo of pagesOf(name)) {
-    await openStill(page, demo)
+    await openStill(page, demo, axes)
     findings.push(...(await measureSteps(page)))
     const names = await writeStems(page)
     for (const size of names.length > 0 ? SIZES : []) {
@@ -97,8 +102,15 @@ async function measureSteps(page: Page): Promise<Finding[]> {
 async function measure(page: Page, step: Pick<Axes, 'size' | 'corners'>): Promise<Finding[]> {
   const where = `at ${step.size} with ${step.corners} corners`
   const look = await readValues(page, step, [...GROUP_NUMBERS, ...ROW_NUMBERS])
-  const [groups, cells, marks, bars] = [await readGroups(page), await readCells(page), await readMarks(page), await readBars(page)]
-  const [surfaces, messages, lists] = [await readSurfaces(page), await readMessages(page), await readLists(page)]
+  const { groups, cells, marks, bars, surfaces, messages, lists } = await readFromStart(page, async () => ({
+    groups: await readGroups(page),
+    cells: await readCells(page),
+    marks: await readMarks(page),
+    bars: await readBars(page),
+    surfaces: await readSurfaces(page),
+    messages: await readMessages(page),
+    lists: await readLists(page),
+  }))
   return [
     ...groups.flatMap((group) => judgeGroup(group, look, where)),
     ...cells.flatMap((cell) => judgeCell(cell, where)),

@@ -29,7 +29,8 @@ function measureBars(bars: readonly Element[]): Bar[] {
     const [well, shown, whole, mark] = [bar, frame, tile, line].map((part) => part.getBoundingClientRect())
     if (!well || !shown || !whole || !mark) return []
     const [left, right] = [Math.max(shown.left, whole.left), Math.min(shown.right, whole.right)]
-    const [before, after] = getComputedStyle(bar).direction === 'rtl' ? [well.right - right, mark.left - left] : [left - well.left, right - mark.right]
+    const isTurned = getComputedStyle(bar).direction !== getComputedStyle(document.documentElement).direction
+    const [before, after] = isTurned ? [well.right - right, mark.left - left] : [left - well.left, right - mark.right]
     const isAlone = bar.querySelector("[data-slot='gripStart']") === null
     const square = readInside('--ts-place-size')
     return [

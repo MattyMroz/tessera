@@ -15,7 +15,8 @@ type Message = {
   readonly name: string
   readonly line: number | undefined
   readonly starts: readonly number[]
-  readonly actions: readonly { readonly name: string; readonly away: number }[]
+  readonly actions: readonly { readonly name: string; readonly beside: string; readonly away: number }[]
+  readonly rooms: readonly { readonly slot: string; readonly given: number; readonly wanted: number }[]
 }
 
 const LETTER_STEP = 1
@@ -37,11 +38,12 @@ export function judgeSurface({ name, isStretched, pad, left, right, top, bottom 
   ]
 }
 
-export function judgeMessage({ name, line, starts, actions }: Message, where: string): Finding[] {
+export function judgeMessage({ name, line, starts, actions, rooms }: Message, where: string): Finding[] {
   const wanted = line ?? starts[0] ?? 0
   return [
     ...starts.flatMap((start) => compareLengths(`the title and the description of ${name} do not start on one line`, start, wanted, where)),
-    ...actions.flatMap(({ name: action, away }) => judgeLetters(`the middle of ${action} is not the middle of the letters of the title of ${name}`, away, 0, where)),
+    ...actions.flatMap(({ name: action, beside, away }) => judgeLetters(`the middle of ${action} is not the middle of ${beside} of ${name}`, away, 0, where)),
+    ...rooms.flatMap(({ slot, given, wanted: room }) => compareLengths(`the ${slot} of ${name} do not stand --ts-fit-near after the thing before them`, given, room, where)),
   ]
 }
 
@@ -92,12 +94,21 @@ function measureMessages(messages: readonly Element[]): Message[] {
     const { left, width } = words.getBoundingClientRect()
     return width > 0 ? left : (text.querySelector("[data-slot='input']") ?? text).getBoundingClientRect().left
   }
+  const readNear = (message: Element): number => {
+    const probe = message.appendChild(document.createElement('i'))
+    probe.style.cssText = 'position: absolute; inline-size: var(--ts-fit-near)'
+    const { width } = probe.getBoundingClientRect()
+    probe.remove()
+    return width
+  }
   return messages.map((message) => {
+    const isLine = message.matches("[data-flow='row']")
+    const inLine = isLine ? [...message.querySelectorAll(":scope > [data-part='body'] > :is([data-slot='actions'], [data-slot='close'])")] : []
     const [title, description] = ['title', 'description'].map((slot) => message.querySelector(`[data-slot='${slot}'] [data-block='text']`))
     const letter = document.createElement('i')
     letter.style.cssText = 'display: inline-block; block-size: 1cap'
     title?.prepend(letter)
-    const { top, bottom } = letter.getBoundingClientRect()
+    const { top, bottom } = (isLine ? message : letter).getBoundingClientRect()
     letter.remove()
     const actions = title ? [...message.querySelectorAll(":scope > [data-part='body'] > [data-slot='close'] > [data-block='box']")] : []
     return {
@@ -106,8 +117,13 @@ function measureMessages(messages: readonly Element[]): Message[] {
       starts: [title, description].flatMap((text) => (text ? [startOf(text)] : [])),
       actions: actions.map((box) => {
         const { top: above, bottom: below } = box.getBoundingClientRect()
-        return { name: `the action "${box.getAttribute('aria-label') ?? box.textContent}"`, away: (above + below) / 2 - (top + bottom) / 2 }
+        return { name: `the action "${box.getAttribute('aria-label') ?? box.textContent}"`, beside: isLine ? 'the line' : 'the letters of the title', away: (above + below) / 2 - (top + bottom) / 2 }
       }),
+      rooms: inLine.map((slot) => ({
+        slot: slot.getAttribute('data-slot') ?? '',
+        given: slot.getBoundingClientRect().left - (slot.previousElementSibling ?? message).getBoundingClientRect().right,
+        wanted: readNear(message),
+      })),
     }
   })
 }
