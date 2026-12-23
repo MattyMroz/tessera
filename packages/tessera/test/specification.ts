@@ -37,11 +37,17 @@ export function readTables(text: string): Table[] {
   return tables
 }
 
-export function findTable(tables: readonly Table[], section: string, firstColumn: string): Table {
-  const found = tables.filter((table) => table.section === section && table.columns[0] === firstColumn)
+export function findTable(tables: readonly Table[], column: string, isRight: (table: Table) => boolean = () => true): Table {
+  const found = tables.filter((table) => table.columns.includes(column) && isRight(table))
   const [table] = found
-  if (!table || found.length > 1) throw new Error(`The specification has ${found.length} tables "${firstColumn}" in "${section}"`)
+  if (!table || found.length > 1) throw new Error(`The specification has ${found.length} tables with the column "${column}"`)
   return table
+}
+
+export function readRule(text: string, rule: string): string {
+  const found = text.split('\n').find((line) => RULE.exec(line)?.[1] === rule)
+  if (found === undefined) throw new Error(`The specification has no rule ${rule}`)
+  return found
 }
 
 export function namesIn(text: string): string[] {
