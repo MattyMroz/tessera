@@ -1,3 +1,5 @@
+'use client'
+
 import type { ElementType, ReactNode } from 'react'
 import { writeAccent, type Accent } from '../../theme/accent'
 import type { Choices } from '../../theme/choices'

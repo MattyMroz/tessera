@@ -1,3 +1,5 @@
+'use client'
+
 import type { ElementType, ReactNode } from 'react'
 import { Cell, edgesOf, type CellPlaces } from '../cell/cell'
 import { flag, isFilled, type PolymorphicProps } from '../cell/native'

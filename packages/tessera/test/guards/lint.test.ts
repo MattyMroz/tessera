@@ -39,12 +39,13 @@ describe('the language of the repository', () => {
     ['a type assertion', 'export const read = (text: unknown) => text as string', '@typescript-eslint/consistent-type-assertions'],
     ['a default in a destructured parameter', "export const Box = ({ look = 'solid' }) => <b data-look={look} />", SYNTAX],
     ['a default in a helper inside a component', 'export const Box = ({ rows }: Props) => rows.map(({ id = 0 }) => <b key={id} />)', SYNTAX],
-    ['a default in a destructured constant', "export function Box(props: Props) {\n  const { look = 'solid' } = props\n  return <b data-look={look} />\n}", SYNTAX],
+    ['a default in a destructured constant', "'use client'\nexport function Box(props: Props) {\n  const { look = 'solid' } = props\n  return <b data-look={look} />\n}", SYNTAX],
+    ['a component without its client line', 'export function Box() {\n  return <b />\n}', SYNTAX],
     ['a default export', 'export default function Box() {\n  return null\n}', SYNTAX],
     ['a default export by another name', 'const Box = 1\nexport { Box as default }', SYNTAX],
     ['a comment', 'export const side = 4 // px', 'guard/no-comments'],
     ['a value remembered by hand', "import { useMemo } from 'react'\nexport const useSide = (side: number) => useMemo(() => side + 1, [side])", 'no-restricted-imports'],
-    ['a line that React Compiler cannot build', 'export function Box({ read }: Props) {\n  let side = 0\n  try {\n    side = read()\n  } finally {\n    side += 1\n  }\n  return <b data-side={side} />\n}', 'react-hooks/todo'],
+    ['a line that React Compiler cannot build', '\'use client\'\nexport function Box({ read }: Props) {\n  let side = 0\n  try {\n    side = read()\n  } finally {\n    side += 1\n  }\n  return <b data-side={side} />\n}', 'react-hooks/todo'],
     ['a type import that stays in the output', "import { type ReactNode } from 'react'\nexport type Box = ReactNode", '@typescript-eslint/no-import-type-side-effects'],
     ['a function of 51 lines', `export function count() {\n${write(49)}\n}`, 'max-lines-per-function'],
     ['a function of 51 lines called at once', `;(() => {\n${write(49)}\n})()`, 'max-lines-per-function'],
@@ -61,6 +62,8 @@ describe('the language of the repository', () => {
 
   test.each([
     ['a constant tuple and a type made from it', BLOCK, "export const LOOKS = ['solid', 'soft'] as const\nexport type Look = (typeof LOOKS)[number]"],
+    ['a component with its client line', BLOCK, "'use client'\nexport function Box() {\n  return <b />\n}"],
+    ['a function that is not a component', BLOCK, 'export function ring() {\n  return {}\n}'],
     ['a default after the parameter', BLOCK, "export const Box = ({ look }: { look?: string }) => <b data-look={look ?? 'solid'} />"],
     ['a default for a whole parameter', BLOCK, 'export const add = (one: number, two = 1) => one + two'],
     ['a function of 50 lines', BLOCK, `export function count() {\n${write(48)}\n}`],
@@ -81,6 +84,7 @@ describe('an element', () => {
     ['time in a template', ELEMENT, 'export const read = (name: string) => `${name} 240ms`'],
     ['length in a drive file', DRIVE, "export const START = '0.5rem'"],
     ['style written outside a drive file', ELEMENT, "export const hide = (row: HTMLElement) => row.style.removeProperty('translate')"],
+    ['server side', ELEMENT, 'export function Button() {\n  return null\n}'],
   ])('has no %s of its own', async (_, file, code) => {
     expect(await broken(fast, file, code)).toEqual([SYNTAX])
   })

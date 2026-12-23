@@ -1,3 +1,5 @@
+'use client'
+
 import type { ElementType, ReactNode } from 'react'
 import { flag, writeAxes, type PolymorphicProps } from '../cell/native'
 

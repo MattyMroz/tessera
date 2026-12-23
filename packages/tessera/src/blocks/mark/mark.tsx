@@ -1,3 +1,5 @@
+'use client'
+
 import LoaderCircle from 'lucide-react/icons/loader-circle'
 import type { ReactNode } from 'react'
 import { flag, type NativeProps } from '../cell/native'

@@ -31,6 +31,13 @@ const COMPILED = [
   },
 ]
 
+const CLIENT_CODE = [
+  {
+    selector: 'Program:not(:has(> ExpressionStatement[directive="use client"])) > ExportNamedDeclaration > FunctionDeclaration[id.name=/^[A-Z]/]',
+    message: "Start the file with 'use client': what React Compiler makes of a component cannot run on the server.",
+  },
+]
+
 const NAMED_EXPORTS = [
   {
     selector: ':matches(ExportDefaultDeclaration, ExportSpecifier[exported.name="default"])',
@@ -118,10 +125,16 @@ export default defineConfig([
     rules: banned(LANGUAGE, NAMED_EXPORTS, COMPILED),
   },
   {
+    name: 'tessera/blocks',
+    files: ['packages/tessera/src/blocks/**/*.tsx'],
+    ignores: ['**/*.demo.tsx'],
+    rules: banned(LANGUAGE, NAMED_EXPORTS, COMPILED, CLIENT_CODE),
+  },
+  {
     name: 'tessera/elements',
     files: ['packages/tessera/src/components/**/*.{ts,tsx}'],
     ignores: ['**/*.{demo,spec,test}.{ts,tsx}'],
-    rules: banned(LANGUAGE, NAMED_EXPORTS, COMPILED, NO_LOOK, NO_DOM_LOOK),
+    rules: banned(LANGUAGE, NAMED_EXPORTS, COMPILED, CLIENT_CODE, NO_LOOK, NO_DOM_LOOK),
   },
   {
     name: 'tessera/elements-that-touch-the-dom',

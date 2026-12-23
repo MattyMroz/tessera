@@ -1,3 +1,5 @@
+'use client'
+
 import type { ReactNode } from 'react'
 import { isFilled, type NativeProps } from '../cell/native'
 

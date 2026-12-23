@@ -1,3 +1,5 @@
+'use client'
+
 import type { ElementType, ReactNode } from 'react'
 import { BARE, isFilled, type PolymorphicProps } from '../../blocks/cell/native'
 import { Group } from '../../blocks/group/group'
