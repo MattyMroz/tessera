@@ -1,6 +1,6 @@
 import type { RING_PLACES } from '../../blocks/ring/ring'
 import { Row } from '../../blocks/row/row'
-import { type ButtonProps } from '../button/button'
+import type { ButtonProps } from '../button/button'
 import { nameMoment, type Moment } from './sortable-list-drive'
 
 export type SortableItem = {

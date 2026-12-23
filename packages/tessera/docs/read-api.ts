@@ -41,8 +41,8 @@ async function listThings({ source }: Library, floor: 'components' | 'blocks'): 
 
 async function loadDoc(file: string): Promise<unknown> {
   if (!existsSync(file)) return undefined
-  const module: { readonly doc?: unknown } = await import(pathToFileURL(file).href)
-  return module.doc
+  const module: unknown = await import(pathToFileURL(file).href)
+  return typeof module === 'object' && module !== null && 'doc' in module ? module.doc : undefined
 }
 
 function describe(code: Code, { name, entry, demo, doc }: Thing): Described<ElementApi | undefined> {
