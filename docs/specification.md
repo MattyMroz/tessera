@@ -236,6 +236,11 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 
 - **P3.** Mniej ważny tekst jest cichszy kolorem, a dopiero potem mniejszy. Wybór nie zmienia grubości, więc napis się nie rusza.
 - **P4.** Przycięte do liter są: napis, który stoi w komórce sam, oraz góra pierwszej i dół ostatniej linii powierzchni; przycięcie jest zaokrąglone do piksela ekranu. Teksty jeden pod drugim zachowują pełne linie, a odstęp z Z1 liczy się między liniami, więc ogonki nie dotykają liter pod spodem. Tekst do pisania stoi na tej samej linii co napis batona.
+
+| Litera | Wartość | Co                                                                     |
+| ------ | ------- | ---------------------------------------------------------------------- |
+| `cap`  | 0,727   | wysokość wersalika Intera jako część wielkości pisma, do środka tytułu |
+
 - **P5.** Liczby, które się zmieniają albo stoją w kolumnie, mają cyfry równej szerokości i zmieniają się od razu. [W: „dla liczb ma być normalnie”]
 - **P6.** Kroje to Inter (plik `wght`) i Cascadia Code, dołączone do paczki. [W]
 - **P7.** Jasne litery są o 50 cieńsze od swojej roli, bo ekran je pogrubia, a ciemne na jasnej płytce w ciemnym trybie o 50 grubsze, bo płytka je podjada. Przy jednej grubości różnią się o 30 % tuszu i w ciemnym główny baton wygląda na najsłabszy. Napis na akcencie liczy się od swojego koloru, tak samo jak na tuszu:
@@ -511,7 +516,15 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 - **U6.** Całą aplikację układa się z liści: panel przenosi się do innego liścia, wyjmuje z zakładki, dzieli i zwija, a układ się zapisuje. [W] Podgląd miejsca pokazuje dokładnie to, co powstanie po puszczeniu. Krawędź do ciągnięcia ma magnes na ¼, ½ i ¾. [W]
 - **U7. Okienko** stoi `near` od rzeczy, która je otwiera, wyrównane do jej początku, i co najmniej `near` od brzegu okna przeglądarki; gdy się nie mieści, przechodzi na drugą stronę i dostaje przewijanie. Menu ma szerokość treści od `tile` do `narrow`, ale nie mniejszą niż rzecz, która je otwiera; lista rozwijana zawsze zakrywa całe pole, także gdy przesuwa się w bok, żeby położyć tekst na tekście; na dotyku stoi pod polem. Otwarcie nie rusza strony i nie chowa jej paska przewijania. [W]
 - **U8. Podmenu** zachodzi na menu o `inset`, a jego pierwszy wiersz leży na wysokości wiersza, który je otworzył. Droga kursora po skosie go nie zamyka. [W] Gdy obok nie ma miejsca, kładzie się na menu przesunięte o S; na dotyku otwiera je stuknięcie.
-- **U9. Kolejność warstw:** rzeczy przyklejone; okienka i okna w kolejności otwarcia, więc lista otwarta w oknie leży nad nim; toast; tooltip.
+- **U9. Kolejność warstw:** okienka i okna leżą w kolejności otwarcia, więc lista otwarta w oknie leży nad nim:
+
+| Warstwa       | Wartość | Co                 |
+| ------------- | ------- | ------------------ |
+| `order-stuck` | 1       | rzeczy przyklejone |
+| `order-open`  | 2       | okienka i okna     |
+| `order-toast` | 3       | toast              |
+| `order-tip`   | 4       | tooltip            |
+
 - **U10. Toasty** stoją w prawym dolnym rogu, a gdy okno przeglądarki jest węższe niż `medium`, pośrodku u dołu (mierzy je kontener stosu), `near` od brzegu albo od rzeczy przyklejonej do tego brzegu:
 
 | Stos toastów | Wartość | Co                                                        |

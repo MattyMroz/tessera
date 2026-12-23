@@ -1,5 +1,6 @@
 import type { ElementType, ReactNode } from 'react'
 import { writeAccent, type Accent } from '../../theme/accent'
+import { PlaceScope } from '../../theme/place'
 import { flag, writeAxes, type PolymorphicProps } from '../cell/native'
 import { writeColumns, type Columns } from './columns'
 
@@ -43,7 +44,9 @@ export function Group<Tag extends ElementType = 'div'>(props: GroupProps<Tag>) {
       data-size={size}
       data-accent={name}
     >
-      {children}
+      <PlaceScope size={size} accent={accent}>
+        {children}
+      </PlaceScope>
     </Root>
   )
 }

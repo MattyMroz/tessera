@@ -1,0 +1,36 @@
+'use client'
+
+import type { ComponentPropsWithRef, ElementType, ReactNode } from 'react'
+import { writeAccent } from '../../theme/accent'
+import { usePlace } from '../../theme/place'
+import { flag, writeAxes } from '../cell/native'
+
+export const LAYER_PLACES = ['anchor', 'center', 'side', 'corner', 'sticky'] as const
+
+type LayerOwn = {
+  readonly place: (typeof LAYER_PLACES)[number]
+  readonly scrim?: boolean | undefined
+  readonly children?: ReactNode
+}
+
+export type LayerProps = LayerOwn & Omit<ComponentPropsWithRef<'div'>, keyof LayerOwn>
+
+export function Layer({ place, scrim, children, ...rest }: LayerProps) {
+  const { mode, accent, size } = usePlace()
+  const { name, own } = writeAccent(accent)
+  const Root: ElementType = 'div'
+  return (
+    <Root
+      {...rest}
+      {...writeAxes(rest, { accent: own })}
+      data-block="layer"
+      data-place={place}
+      data-scrim={flag(scrim)}
+      data-mode={mode}
+      data-accent={name}
+      data-size={size}
+    >
+      {children}
+    </Root>
+  )
+}

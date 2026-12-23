@@ -2,6 +2,7 @@
   :root {
     --ts-type-family: 'Inter Variable', system-ui, sans-serif;
     --ts-type-code-family: 'Cascadia Code Variable', ui-monospace, monospace;
+    --ts-type-cap: 0.727;
     --ts-type-label-weight: 500;
     --ts-type-body-weight: 400;
     --ts-type-caption-weight: 400;

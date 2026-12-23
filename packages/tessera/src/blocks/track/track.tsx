@@ -1,6 +1,6 @@
 import type { ElementType, ReactNode } from 'react'
 import { flag, writeAxes, type PolymorphicProps } from '../cell/native'
-import { fade } from '../view/view'
+import { fade } from '../view/fade'
 
 export const TRACK_LOOKS = ['well', 'float', 'none'] as const
 export const TRACK_SHARES = ['equal', 'content'] as const
