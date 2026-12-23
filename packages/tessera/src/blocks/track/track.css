@@ -22,6 +22,7 @@
 
   [data-block='track'] > [data-part='tiles'] {
     --ts-place-ink: var(--ts-color-quiet);
+    --ts-place-quiet: currentcolor;
     --ts-place-bend: var(--ts-state-press-rest);
     --ts-place-least: 0px;
     position: relative;

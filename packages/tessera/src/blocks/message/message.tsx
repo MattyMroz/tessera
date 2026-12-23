@@ -20,6 +20,8 @@ type MessageOwn = {
 export type MessageProps = NativeProps<'div', MessageOwn>
 
 export function Message({ flow, align, icon, title, description, actions, close, ...rest }: MessageProps) {
+  const isRow = flow === 'row'
+  const commands = isFilled(actions) && <div data-slot="actions">{actions}</div>
   return (
     <div
       {...rest}
@@ -29,13 +31,15 @@ export function Message({ flow, align, icon, title, description, actions, close,
       data-start={isFilled(icon) ? 'icon' : undefined}
     >
       {isFilled(icon) && <span data-slot="icon">{icon}</span>}
-      <div data-part="titles">
-        {isFilled(title) && <div data-slot="title">{title}</div>}
-        {isFilled(description) && <div data-slot="description">{description}</div>}
-        {isFilled(actions) && flow !== 'row' && <div data-slot="actions">{actions}</div>}
+      <div data-part="body">
+        <div data-part="titles">
+          {isFilled(title) && <div data-slot="title">{title}</div>}
+          {isFilled(description) && <div data-slot="description">{description}</div>}
+          {!isRow && commands}
+        </div>
+        {isRow && commands}
+        {isFilled(close) && <div data-slot="close">{close}</div>}
       </div>
-      {isFilled(actions) && flow === 'row' && <div data-slot="actions">{actions}</div>}
-      {isFilled(close) && <div data-slot="close">{close}</div>}
     </div>
   )
 }

@@ -5,6 +5,11 @@ import { Text } from '@mattymroz/tessera/text'
 import { useTheme } from '@mattymroz/tessera/theme/use-theme'
 import { ToggleGroup, ToggleGroupItem } from '@mattymroz/tessera/toggle-group'
 
+export function Extremes() {
+  const [choices] = useTheme()
+  return <Text>{choices.mode ?? 'The mode of the system'}</Text>
+}
+
 export function Preview() {
   const [choices, choose] = useTheme()
   return (

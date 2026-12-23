@@ -99,7 +99,7 @@ function measureMessages(messages: readonly Element[]): Message[] {
     title?.prepend(letter)
     const { top, bottom } = letter.getBoundingClientRect()
     letter.remove()
-    const actions = title ? [...message.querySelectorAll(":scope > [data-slot='close'] > [data-block='box']")] : []
+    const actions = title ? [...message.querySelectorAll(":scope > [data-part='body'] > [data-slot='close'] > [data-block='box']")] : []
     return {
       name: `the message "${message.textContent?.trim().slice(0, 30)}" in ${(message.closest('[data-demo]') ?? document.querySelector('[data-demo]'))?.getAttribute('data-demo')}`,
       line: message.querySelector(":scope > [data-slot='icon']") ? undefined : message.getBoundingClientRect().left,

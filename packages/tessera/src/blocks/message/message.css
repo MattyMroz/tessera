@@ -1,16 +1,17 @@
 @layer tessera.blocks {
   [data-block='message'] {
     --_letters: var(--ts-type-title-size);
+    --_line: var(--ts-type-title-line);
     --_middle: round((var(--_letters) * var(--ts-type-cap) - var(--ts-size-cell)) / 2, var(--ts-size-pixel));
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    row-gap: var(--ts-fit-inset);
+    grid-template-columns: auto minmax(0, 1fr);
     align-items: start;
     min-inline-size: 0;
   }
 
   [data-block='message'][data-start='icon'] {
     --_letters: var(--ts-type-label-size);
+    --_line: var(--ts-type-label-line);
   }
 
   [data-block='message'] > [data-slot='icon'] {
@@ -20,60 +21,69 @@
     margin-inline-end: var(--ts-fit-gap);
   }
 
-  [data-block='message'] > [data-part='titles'] {
+  [data-block='message'] > [data-part='body'] {
+    display: flex;
+    flex-wrap: wrap;
+    grid-area: 1 / 2;
+    gap: var(--ts-fit-stack) var(--ts-fit-near);
+    align-items: start;
+    min-inline-size: 0;
+  }
+
+  [data-block='message'] > [data-part='body'] > [data-part='titles'] {
     display: contents;
   }
 
-  [data-block='message'] > [data-part='titles'] > * {
+  [data-block='message'] > [data-part='body'] > [data-part='titles'] > * {
     --ts-place-first: 0;
     --ts-place-last: 0;
+    flex: 1 0 100%;
+    order: 1;
+    min-inline-size: 0;
   }
 
-  [data-block='message'] > [data-part='titles'] > [data-slot='title'] {
+  [data-block='message'] > [data-part='body'] > [data-part='titles'] > [data-slot='title'] {
     --ts-place-first: 1;
-    grid-area: 1 / 2;
+    flex: 1 1 min-content;
+    order: 0;
+    max-inline-size: 100%;
   }
 
-  [data-block='message'] > [data-part='titles'] > :is([data-slot='description'], [data-slot='actions']) {
-    grid-column: 2 / -1;
+  [data-block='message'] > [data-part='body'] > [data-part='titles'] > [data-slot='title'] > [data-block='text'] {
+    overflow-wrap: break-word;
   }
 
-  [data-block='message'] > [data-part='titles'] > :last-child {
+  [data-block='message'] > [data-part='body'] > [data-part='titles'] > [data-slot='title'] + [data-slot='description'] {
+    margin-block-start: calc(var(--ts-fit-inset) - var(--ts-fit-stack));
+  }
+
+  [data-block='message'] > [data-part='body'] > [data-part='titles'] > :last-child {
     --ts-place-last: inherit;
   }
 
   [data-block='message'] [data-slot='actions'] {
     display: flex;
-    flex: none;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--ts-fit-near);
   }
 
-  [data-block='message'] > [data-part='titles'] > [data-slot='actions'] {
-    margin-block-start: calc(var(--ts-fit-stack) - var(--ts-fit-inset));
-  }
-
-  [data-block='message'] > [data-slot='close'] {
+  [data-block='message'] > [data-part='body'] > [data-slot='close'] {
     display: flex;
-    grid-area: 1 / 3;
+    flex: none;
     gap: var(--ts-fit-near);
     align-items: center;
+    max-inline-size: 100%;
     min-block-size: var(--ts-size-cell);
-    margin-block: var(--_middle);
-    margin-inline-start: var(--ts-fit-near);
+    margin-block: var(--_middle) calc(var(--_line) - var(--ts-size-cell) - var(--_middle));
+    margin-inline-start: auto;
   }
 
-  [data-block='message'] > [data-slot='close'] > [data-block='box'] {
-    flex: none;
-    max-inline-size: none;
-  }
-
-  [data-block='message'] > [data-slot='close'] > [data-block='box'][data-look='ghost'] {
+  [data-block='message'] > [data-part='body'] > [data-slot='close'] > [data-block='box'][data-look='ghost'] {
     margin-inline-end: calc(var(--_finish) * -1);
   }
 
-  [data-block='message'] > [data-slot='close'] > [data-block='box'][data-square] {
+  [data-block='message'] > [data-part='body'] > [data-slot='close'] > [data-block='box'][data-square] {
     margin-inline-end: var(--_middle);
   }
 
@@ -83,14 +93,16 @@
     text-align: center;
   }
 
-  [data-block='message'][data-align='center'] > [data-slot='icon'] {
+  [data-block='message'][data-align='center'] > :is([data-slot='icon'], [data-part='body']) {
     grid-area: auto;
-    margin: 0;
-    margin-block-end: calc(var(--ts-fit-stack) - var(--ts-fit-inset));
   }
 
-  [data-block='message'][data-align='center'] > [data-part='titles'] > * {
-    grid-area: auto;
+  [data-block='message'][data-align='center'] > [data-slot='icon'] {
+    margin: 0;
+    margin-block-end: var(--ts-fit-stack);
+  }
+
+  [data-block='message'][data-align='center'] [data-slot='actions'] {
     justify-content: center;
   }
 
@@ -103,7 +115,11 @@
     margin-block: 0;
   }
 
-  [data-block='message'][data-flow='row'] > [data-part='titles'] {
+  [data-block='message'][data-flow='row'] > [data-part='body'] {
+    display: contents;
+  }
+
+  [data-block='message'][data-flow='row'] > [data-part='body'] > [data-part='titles'] {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
@@ -111,7 +127,13 @@
     min-inline-size: 0;
   }
 
-  [data-block='message'][data-flow='row'] > :is([data-slot='actions'], [data-slot='close']) {
+  [data-block='message'][data-flow='row'] > [data-part='body'] > [data-part='titles'] > * {
+    flex: none;
+    margin-block: 0;
+  }
+
+  [data-block='message'][data-flow='row'] > [data-part='body'] > :is([data-slot='actions'], [data-slot='close']) {
+    flex: none;
     margin-block: 0;
     margin-inline-start: var(--ts-fit-near);
   }

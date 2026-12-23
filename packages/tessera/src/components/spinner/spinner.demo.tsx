@@ -11,6 +11,15 @@ export function Preview() {
   )
 }
 
+export function Extremes() {
+  return (
+    <Group gap="gap">
+      <Spinner label="Loading" />
+      <Text>A sentence that is long enough to stand in a few lines beside one small spinner, which keeps its size</Text>
+    </Group>
+  )
+}
+
 export function Sizes() {
   return (
     <Group>

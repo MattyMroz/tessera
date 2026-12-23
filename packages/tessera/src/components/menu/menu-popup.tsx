@@ -19,7 +19,7 @@ export function MenuPopup({ way, children }: MenuPopupProps) {
     <BaseMenu.Positioner {...place} render={<Layer place="anchor" />}>
       <BaseMenu.Popup {...LAYER_CONTENT}>
         <Surface level="popup">
-          <View>
+          <View tabIndex={undefined}>
             <Rows ref={setList} role="presentation">
               <Pill look="hover" />
               <SubmenuScope list={list}>{children}</SubmenuScope>
