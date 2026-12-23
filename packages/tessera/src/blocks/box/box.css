@@ -7,6 +7,7 @@
     --_chosen: var(--ts-place-chosen, var(--ts-state-2-solid));
     --_edge: none;
     --_strong: var(--ts-color-ink);
+    --_quiet: var(--ts-color-quiet);
     --_ink: var(--ts-place-ink, var(--_strong));
     --_grade: var(--ts-type-grade);
     --_centered: calc((var(--ts-own-size) - var(--ts-own-icon)) / 2);
@@ -93,6 +94,7 @@
     --_hover: var(--ts-state-full-hover-solid);
     --_press: var(--ts-state-full-press-solid);
     --_strong: var(--ts-color-on-accent);
+    --_quiet: currentcolor;
     --_grade: var(--ts-type-grade-on-accent);
   }
 
@@ -155,6 +157,7 @@
     --_hover: var(--ts-state-danger-1);
     --_press: var(--ts-state-danger-2);
     --_strong: var(--ts-color-danger);
+    --_quiet: currentcolor;
     --_ink: var(--_strong);
   }
 
@@ -208,6 +211,7 @@
     --_lit: var(--_chosen);
     --_press: var(--_chosen);
     --_edge: var(--ts-place-chosen-edge, none);
+    --_quiet: currentcolor;
     --_ink: var(--ts-place-chosen-ink, var(--_strong));
   }
 
@@ -236,7 +240,8 @@
   [data-block='box']:is(:disabled, [aria-disabled='true'], [data-disabled]):not([aria-busy='true']) {
     --_rest: var(--ts-state-1);
     --_lit: var(--ts-state-1);
-    --_edge: none;
+    --_edge: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-fill-edge);
+    --_quiet: currentcolor;
     --_ink: var(--ts-state-muted);
     --_grade: var(--ts-type-grade);
     cursor: default;
@@ -250,5 +255,6 @@
     ) {
     --_rest: transparent;
     --_lit: transparent;
+    --_edge: none;
   }
 }

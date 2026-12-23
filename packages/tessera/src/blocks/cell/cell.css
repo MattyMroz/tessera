@@ -39,7 +39,7 @@
 
   [data-block='cell'] > [data-slot='end'] {
     flex: none;
-    color: var(--ts-color-quiet);
+    color: var(--_quiet);
     font-size: var(--ts-type-caption-size);
     font-weight: calc(var(--ts-type-caption-weight) + var(--ts-type-grade));
     letter-spacing: var(--ts-type-caption-spacing);

@@ -127,6 +127,11 @@
   }
 
   [data-slot='input'] {
+    --_leading: calc(
+      1lh - round(var(--ts-type-ascent) * 1em, var(--ts-size-pixel)) - round(var(--ts-type-descent) * 1em, var(--ts-size-pixel))
+    );
+    position: relative;
+    inset-block-start: calc(round(down, var(--_leading) + var(--ts-size-pixel) / 4, 2 * var(--ts-size-pixel)) - var(--_leading));
     box-sizing: border-box;
     min-inline-size: 0;
     margin: 0;
@@ -151,6 +156,10 @@
     color: var(--ts-color-quiet);
     opacity: 1;
     -webkit-text-fill-color: currentcolor;
+  }
+
+  [data-block='text'] > [data-slot='input']:disabled {
+    color: var(--ts-state-muted);
   }
 
   [data-slot='input']:disabled::placeholder {

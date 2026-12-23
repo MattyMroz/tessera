@@ -237,9 +237,11 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 - **P3.** Mniej ważny tekst jest cichszy kolorem, a dopiero potem mniejszy. Wybór nie zmienia grubości, więc napis się nie rusza.
 - **P4.** Przycięte do liter są: napis, który stoi w komórce sam, oraz góra pierwszej i dół ostatniej linii powierzchni; przycięcie jest zaokrąglone do piksela ekranu. Teksty jeden pod drugim zachowują pełne linie, a odstęp z Z1 liczy się między liniami, więc ogonki nie dotykają liter pod spodem. Tekst do pisania stoi na tej samej linii co napis batona.
 
-| Litera | Wartość | Co                                                                     |
-| ------ | ------- | ---------------------------------------------------------------------- |
-| `cap`  | 0,727   | wysokość wersalika Intera jako część wielkości pisma, do środka tytułu |
+| Litera    | Wartość | Co                                                                                                                                |
+| --------- | ------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `cap`     | 0,727   | wysokość wersalika Intera jako część wielkości pisma, do środka tytułu                                                            |
+| `ascent`  | 0,96875 | wysokość kroju nad linią; z `descent` mówi, kiedy Chromium stawia tekst w polu o piksel niżej niż napis obok, i o tyle go podnosi |
+| `descent` | 0,2412  | głębokość kroju pod linią                                                                                                         |
 
 - **P5.** Liczby, które się zmieniają albo stoją w kolumnie, mają cyfry równej szerokości i zmieniają się od razu. [W: „dla liczb ma być normalnie”]
 - **P6.** Kroje to Inter (plik `wght`) i Cascadia Code, dołączone do paczki. [W]
@@ -369,7 +371,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | `danger-2`    | 12 %          | 18 %           | o jeden mocniej                                                                                                        |
 | `danger-3`    | 18 %          | 22 %           | o dwa mocniej                                                                                                          |
 | `full-hover`  | 11 %          | 11 %           | domieszka na pełnym wypełnieniu pod kursorem, przeciwna do napisu; bieli na jasnym akcencie dwa razy tyle              |
-| `full-press`  | 16 %          | 16 %           | domieszka na pełnym wypełnieniu wciśniętym, tak samo                                                                   |
+| `full-press`  | 18 %          | 18 %           | domieszka na pełnym wypełnieniu wciśniętym, tak samo; przy 16 % żółty ciemniał o mniej niż próg z B4                   |
 | `press-scale` | 0,97          | 0,97           | ugięcie                                                                                                                |
 | `press-rest`  | 0,99999       | 0,99999        | skala wnętrza każdej komórki w spoczynku; bez niej litery przeskakują przy wciśnięciu i są inaczej wygładzone niż obok |
 | `muted`       | 40 % tuszu    | 40 % tuszu     | napis i znak nieaktywny                                                                                                |
@@ -389,7 +391,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 - **S3.** Hover jest zawsze słabszy od wyboru i jedzie pod nim. [W] Wybór jest kolorem kryjącym, policzonym z podłoża, więc przejeżdżający hover go nie przyciemnia. Hover pojawia się od razu i gaśnie w czasie `out`; wiersz bez jadącego podświetlenia gaśnie od razu. [W] Hover elementu z tonem ma jego ton. [W] Na dotyku hovera nie ma.
 - **S4.** Niewybrany kafelek i zakładka mają napis i ikonę ciche, a pod kursorem i po wyborze w tuszu. Na poziomie `tile`, w kroku 3 i na wypełnieniu, które leży na kroku 2 albo mocniejszym, cały napis jest w tuszu, bo cichy nie miałby kontrastu. Nazwa wiersza menu, listy, drzewa i Nav jest zawsze w tuszu. Rzecz, z której otwarto okienko, wygląda jak pod kursorem, dopóki okienko stoi.
 - **S5.** Wciśnięcie ugina wnętrze: tło, ikonę i napis razem. [W: „Cały baton ma się skalować”] Zewnętrzne pudełko stoi, więc klik przy brzegu nie ginie, a okienko i tooltip nie skaczą. Uginają się batony, znaki i próbki. Lista rozwijana [W], sklejone batony, wiersze i kafelki toru tylko zmieniają kolor. Wciśnięcie kończy się razem z puszczeniem, także gdy otwiera się okienko. [W]
-- **S6.** Nieaktywny (`disabled`) ma napis i znak `muted`. Wypełnienie, jeśli je ma, to krok 1; `solid`, `raised` i czerwony też dostają krok 1 bez cienia, żeby nie były mocniejsze od aktywnych. Przezroczystość całego elementu jest zakazana.
+- **S6.** Nieaktywny (`disabled`) ma napis i znak `muted`. Wypełnienie, jeśli je ma, to krok 1; `solid`, `raised` i czerwony też dostają krok 1 z samą krawędzią wypełnienia, bez cienia, żeby nie były mocniejsze od aktywnych. Przezroczystość całego elementu jest zakazana.
 - **S7.** Błąd pola: czerwona krawędź i płytka, czerwony komunikat pod spodem, wpisana wartość zostaje w tuszu; fokus dodaje poświatę.
 - **S8.** Zajęty: spinner w miejscu ikony, a gdy ikony nie ma, pośrodku zamiast napisu; ukryty napis trzyma szerokość i nazwę. Drugi klik nic nie robi. Czeka na dane: szkielet w kształcie treści. W ręku: poziom `popup`, a miejsce po rzeczy zostaje.
 - **S9.** Nad rzeczą do klikania kursor to strzałka w aplikacji i rączka na stronie; link ma zawsze rączkę. [W] Nad tekstem do pisania stoi kursor tekstowy, nad krawędzią do ciągnięcia podwójna strzałka.
@@ -866,9 +868,9 @@ W środku każdego folderu:
 Maszyna pomiaru to komputer właściciela, scena to strona testowa „Load” z 500 kontrolkami, przeglądarka to Chromium; „×4” znaczy procesor zwolniony czterokrotnie.
 
 - **Q1.** Ruch, który biegnie sam, nie ma w klatce pracy głównego wątku, poza wyjątkami z D8. Ruch za ręką (podział, suwak, przenoszenie) mieści się w 16 ms na klatkę przy ×4.
-- **Q2.** Hover i wciśnięcie nie renderują Reacta, poza listami Base UI, które same oznaczają wskazany wiersz (sześć wierszy myszą kosztuje 0,8 ms przy ×4). Wybór renderuje raz. Zmiana motywu nie renderuje wcale.
+- **Q2.** Hover i wciśnięcie nie renderują Reacta, poza listami Base UI, które same oznaczają wskazany wiersz (sześć wierszy myszą kosztuje 0,8 ms przy ×4), i kontrolką formularza, której wciśnięcie daje fokus (jeden render). Wybór renderuje raz. Zmiana motywu nie renderuje wcale.
 - **Q3.** W spoczynku element nie ma warstwy kompozytora [W], a liczba nasłuchów na dokumencie nie rośnie z liczbą elementów.
-- **Q4.** Na scenie: zmiana trybu do 16 ms i 100 ms przy ×4, zmiana rozmiaru do 32 i 200 ms, odpowiedź na klik do 200 ms przy ×4.
+- **Q4.** Na scenie: zmiana trybu do 50 ms i 250 ms przy ×4, zmiana rozmiaru do 50 i 250 ms, odpowiedź na klik do 200 ms przy ×4. Zmiana trybu układa tekst od nowa, bo P7 zmienia grubość liter.
 - **Q5.** Style całej biblioteki mają najwyżej 30 kB po gzipie, element z własnym kodem najwyżej 3 kB, wyjątki z powodem w `doc.ts`. [W: limit jest miękki]
 - **Q6.** Aktualne Chrome, Edge, Safari i Firefox. Główny cel to WebView2 na Windows. Funkcja tylko z jednej przeglądarki ma wersję zapasową.
 - **Q7.** Telefon nie zacina się przy przewijaniu i otwieraniu. [W] Sprawdzane w emulacji dotyku przy ×4, a na prawdziwym urządzeniu przez właściciela.

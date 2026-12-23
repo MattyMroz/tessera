@@ -28,7 +28,7 @@
 
   :root {
     --ts-state-full-hover: 11%;
-    --ts-state-full-press: 16%;
+    --ts-state-full-press: 18%;
     --ts-state-press-scale: 0.97;
     --ts-state-press-rest: 0.99999;
     --ts-state-cursor: default;
