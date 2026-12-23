@@ -99,6 +99,22 @@ test('a card removed after a question hands the focus on, and not back to a menu
   await expect(named(page, 'More about Spring')).toBeFocused()
 })
 
+test('a thing that was clicked and scrolled away takes nobody back when it goes', async ({ page }) => {
+  await page.setViewportSize({ width: 600, height: 160 })
+  await open(page, 'popups/Cards')
+  const winter = named(page, 'More about Winter')
+  await winter.click()
+  await winter.click()
+  await expect(page.getByRole('menu')).toHaveCount(0)
+  await expect(winter).toBeFocused()
+  await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight))
+  const place = await page.evaluate(() => scrollY)
+  expect(place).toBeGreaterThan(100)
+  await page.evaluate(() => dispatchEvent(new Event('leave')))
+  await expect(named(page, 'More about Spring')).toBeFocused()
+  expect(await page.evaluate(() => document.documentElement.scrollHeight - innerHeight - scrollY)).toBeLessThan(2)
+})
+
 test('a row that only changes its place keeps the focus', async ({ page }) => {
   await openScene(page, 'removal')
   await named(page, 'four').focus()

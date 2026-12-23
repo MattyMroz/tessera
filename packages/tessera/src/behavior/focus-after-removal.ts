@@ -3,6 +3,8 @@ import { enterTrail, isInSight, watchPaths, type Step } from './focus-trail'
 import { sharePageWatch } from './page-watch'
 import { DISABLED } from './things'
 
+const LED_BY_KEYS = ':focus-visible'
+
 const waysBack = new WeakMap<Document, () => HTMLElement | undefined>()
 
 export const watchRemovedFocus = sharePageWatch((page: Document) => {
@@ -38,7 +40,7 @@ export const watchRemovedFocus = sharePageWatch((page: Document) => {
     if (isLost) focusHeir(step)
     enter(page.activeElement)
     const heir = page.activeElement
-    queueMicrotask(() => heir instanceof HTMLElement && isAmong(around, page.activeElement) && heir.focus())
+    queueMicrotask(() => heir instanceof HTMLElement && isAmong(around, page.activeElement) && heir.focus({ preventScroll: true }))
   }
   const forgetIfLeft = (): void => {
     if (focused && !focused.layer && focused.element.isConnected && page.activeElement === page.body) stand([], undefined)
@@ -82,7 +84,9 @@ function findHeirOf(opener: Step | undefined): HTMLElement | undefined {
 
 function focusHeir(step: Step): void {
   for (const control of listHeirs(step)) {
-    control.focus()
-    if (control === control.ownerDocument.activeElement) return
+    control.focus({ preventScroll: true })
+    if (control !== control.ownerDocument.activeElement) continue
+    if (control.matches(LED_BY_KEYS)) control.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    return
   }
 }

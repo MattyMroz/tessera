@@ -123,6 +123,7 @@ export function Cards() {
     setNames(names.filter((name) => name !== gone))
     setDoomed(undefined)
   }
+  useSignal('leave', () => remove(names[0]))
   return (
     <Group axis="column">
       {names.map((name) => (
