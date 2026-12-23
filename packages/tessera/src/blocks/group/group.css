@@ -67,7 +67,7 @@
   }
 
   [data-block='group'][data-axis='row'][data-gap='near']
-    > :is([data-look='bare'], [data-block='mark'][data-frame]):not(:nth-last-child(1 of [data-block])) {
+    > :is([data-look='bare'], [data-block='mark'][data-frame]:not([data-paint])):not(:nth-last-child(1 of [data-block])) {
     margin-inline-end: calc(var(--ts-fit-stack) - var(--ts-fit-near));
   }
 
@@ -83,8 +83,7 @@
 
   [data-block='group'][data-axis='row']
     > [data-block='field'][data-labelled]
-    ~ :is([data-block='box'], [data-block='track'], [data-block='media'], [data-block='group'], [data-block='text'], [data-block='mark']),
-  [data-block='group'][data-axis='row'] > [data-block='field'][data-labelled] ~ [data-block='field']:not([data-labelled]) {
+    ~ [data-block]:where(:not([data-labelled], [data-block='surface'], [data-block='split'])) {
     --_tall: var(--ts-own-size);
     align-self: start;
     margin-block-start: calc((1 - var(--_stacked)) * (var(--_middle) - var(--_tall) / 2));

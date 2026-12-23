@@ -103,7 +103,7 @@
     --_shown: round(up, var(--_to), 1);
     --_whole: round(down, var(--_to), 1);
     --_tip: atan2(var(--ts-size-rail), var(--_size) - var(--ts-size-rail));
-    display: grid;
+    display: inline-grid;
     flex: none;
     place-items: center;
     inline-size: var(--_size);

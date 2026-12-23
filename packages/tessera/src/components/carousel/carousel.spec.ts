@@ -17,7 +17,7 @@ function row(page: Page): Locator {
 }
 
 function dots(page: Page): Locator {
-  return page.locator("[data-part='dot']")
+  return page.locator("[data-part='stop']")
 }
 
 async function expectAt(page: Page, index: number): Promise<void> {

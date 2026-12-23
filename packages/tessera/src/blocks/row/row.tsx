@@ -56,7 +56,7 @@ export function Row<Tag extends ElementType = 'div'>(props: RowProps<Tag>) {
   const hasActions = isFilled(actions)
   const places: CellPlaces = { icon, children, input, end: hasActions ? undefined : end, iconEnd, cells, cellsEnd }
   const edges = edgesOf(places)
-  const isTurned = isFilled(toggle) && level === undefined
+  const [hasToggle, isBranch] = [isFilled(toggle), level !== undefined]
   return (
     <Root
       {...ring('inside')}
@@ -64,12 +64,12 @@ export function Row<Tag extends ElementType = 'div'>(props: RowProps<Tag>) {
       {...writeAxes(rest, { level })}
       data-block="row"
       data-tone={tone}
-      data-level={flag(level !== undefined)}
+      data-level={flag(isBranch)}
       data-lines={lines}
       data-head={flag(head)}
       data-described={flag(isFilled(description))}
-      {...edges}
-      data-finish={hasActions ? 'actions' : isTurned ? 'icon' : edges['data-finish']}
+      data-start={hasToggle && isBranch ? 'toggle' : edges['data-start']}
+      data-finish={hasActions ? 'actions' : hasToggle && !isBranch ? 'toggle' : edges['data-finish']}
     >
       <Cell
         {...places}
@@ -141,7 +141,7 @@ export function RowColumn({ numeric, children, ...rest }: RowColumnProps) {
 
 export function RowEmpty({ children, ...rest }: RowPartProps) {
   return (
-    <div {...rest} data-part="empty">
+    <div {...rest} data-part="blank">
       {typeof children === 'string' ? <Text quiet>{children}</Text> : children}
     </div>
   )
