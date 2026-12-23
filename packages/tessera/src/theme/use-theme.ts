@@ -2,40 +2,16 @@
 
 import { useSyncExternalStore } from 'react'
 import { THEME, type Choices } from './choices'
-import { readSaved } from './start-theme'
+import { choose, readFacts, watchFacts, type ThemeFacts } from './page-theme'
+import { settleTheme, type Theme } from './settle-theme'
+import { useApps } from './theme-scope'
 
-const NOTHING_CHOSEN: Choices = {}
+export type ThemeControl = Theme & { readonly choose: (change: Choices) => void }
 
-let saved: Choices | undefined
+const ON_SERVER: ThemeFacts = { script: {}, saved: {}, isDark: false }
 
-function readChoices(): Choices {
-  saved ??= readSaved(THEME.storageKey)
-  return saved
-}
-
-function followChoices(notify: () => void): () => void {
-  const reread = (): void => {
-    saved = undefined
-    notify()
-  }
-  addEventListener('storage', reread)
-  addEventListener(THEME.changeEvent, notify)
-  return () => {
-    removeEventListener('storage', reread)
-    removeEventListener(THEME.changeEvent, notify)
-  }
-}
-
-export function saveChoices(change: Choices): void {
-  saved = { ...readChoices(), ...change }
-  try {
-    localStorage.setItem(THEME.storageKey, JSON.stringify(saved))
-  } finally {
-    dispatchEvent(new CustomEvent(THEME.changeEvent, { detail: saved }))
-  }
-}
-
-export function useTheme(): readonly [Choices, (change: Choices) => void] {
-  const choices = useSyncExternalStore(followChoices, readChoices, () => NOTHING_CHOSEN)
-  return [choices, saveChoices]
+export function useTheme(): ThemeControl {
+  const apps = useApps()
+  const { script, saved, isDark } = useSyncExternalStore(watchFacts, readFacts, () => ON_SERVER)
+  return { ...settleTheme([script, ...apps, saved], isDark, THEME), choose }
 }

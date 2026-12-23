@@ -2,7 +2,7 @@
 
 import type { ElementType, HTMLAttributes, ReactNode } from 'react'
 import { writeAccent, type Accent } from '../../theme/accent'
-import type { Choices } from '../../theme/choices'
+import type { Mode } from '../../theme/choices'
 import { PlaceScope } from '../../theme/place'
 import { flag, isFilled, writeAxes, type PolymorphicProps } from '../cell/native'
 import { Group, type SIZES } from '../group/group'
@@ -19,7 +19,7 @@ type SurfaceOwn = Pick<HTMLAttributes<HTMLElement>, 'dir'> & {
   readonly width?: (typeof SURFACE_WIDTHS)[number] | undefined
   readonly edge?: 'round' | 'flush' | undefined
   readonly size?: (typeof SIZES)[number] | undefined
-  readonly mode?: Choices['mode']
+  readonly mode?: Mode | undefined
   readonly accent?: Accent | undefined
   readonly media?: ReactNode
   readonly children?: ReactNode

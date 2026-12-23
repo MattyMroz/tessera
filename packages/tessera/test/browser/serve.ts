@@ -1,6 +1,9 @@
 import { existsSync } from 'node:fs'
 import { basename, resolve } from 'node:path'
-import { renderToString } from 'react-dom/server'
+import { CHOICES } from '@mattymroz/tessera/theme/choices'
+import { ThemeScript } from '@mattymroz/tessera/theme/theme-script'
+import { createElement } from 'react'
+import { renderToStaticMarkup, renderToString } from 'react-dom/server'
 import { demoList, demosOnServer, findDemos } from './demo-list'
 import { stageOf, type Demos } from './stage'
 import { ASSET_ROUTE, readStyles } from './styles'
@@ -8,22 +11,18 @@ import { ASSET_ROUTE, readStyles } from './styles'
 const PACKAGE = resolve(import.meta.dirname, '../..')
 const ENTRY = resolve(import.meta.dirname, 'main.tsx')
 const PAGE_STYLE = 'body{margin:0;background:var(--ts-depth-page)}main{display:grid;justify-items:start;gap:24px;padding:24px}main>[data-block=field]{justify-self:stretch}main[data-in]{grid-template-columns:minmax(0,1fr);justify-items:stretch}'
-const OWN_PARAMETERS = new Set(['demo', 'in', 'dir', 'server'])
 
 type HarnessOptions = { readonly port: number; readonly from: 'src' | 'dist'; readonly style?: string | undefined }
 
-function attributesOf(search: URLSearchParams): string {
-  const choices = new Map([['mode', 'light'], ...search])
-  return [...choices]
-    .filter(([name]) => !OWN_PARAMETERS.has(name))
-    .map(([name, value]) => `data-${Bun.escapeHTML(name)}="${Bun.escapeHTML(value)}"`)
-    .join(' ')
+function writeTheme(search: URLSearchParams): string {
+  const app: object = Object.fromEntries([['mode', 'light'] as const, ...search].filter(([name]) => name in CHOICES))
+  return renderToStaticMarkup(createElement(ThemeScript, app))
 }
 
 async function writePage(search: URLSearchParams, demos: Demos): Promise<string> {
   const html = search.has('server') ? renderToString(await stageOf(demos, search)) : ''
   const direction = search.get('dir') === 'rtl' ? 'rtl' : 'ltr'
-  return `<!doctype html><html lang="en" dir="${direction}" ${attributesOf(search)}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Tessera</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/tessera.css"><style>${PAGE_STYLE}</style></head><body><div id="root">${html}</div><script type="module" src="/main.js"></script></body></html>`
+  return `<!doctype html><html lang="en" dir="${direction}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">${writeTheme(search)}<title>Tessera</title><link rel="icon" href="data:,"><link rel="stylesheet" href="/tessera.css"><style>${PAGE_STYLE}</style></head><body><div id="root">${html}</div><script type="module" src="/main.js"></script></body></html>`
 }
 
 async function buildScripts(files: ReadonlyMap<string, string>, from: HarnessOptions['from']): Promise<ReadonlyMap<string, Blob>> {

@@ -7,7 +7,7 @@ export const doc: ElementDoc = {
   inRow: false,
   parts: {
     Tessera: {
-      mode: 'Light or dark. Without it the page follows the system.',
+      mode: 'Light, dark or system, which follows the screen of the person and is the default. What a person has chosen with useTheme wins over it, on this and on every other axis.',
       accent: 'The color of the main button, of marks that are on and of progress: ink, one of nineteen named colors or your own.',
       corners: 'How round every corner of the library is.',
       size: 'The step that every control starts from.',
@@ -17,7 +17,13 @@ export const doc: ElementDoc = {
       children: 'The whole app.',
     },
   },
-  examples: [],
+  examples: [
+    {
+      demo: 'Extremes',
+      title: 'What the page shows',
+      text: 'useTheme gives the whole choice, the mode that is seen now and choose, which saves a change in this browser; undefined forgets it. On a page from a server put ThemeScript in the head. It takes the same look and a nonce, and paints the page before the first frame, so Tessera needs no look of its own. The html tag needs suppressHydrationWarning, because the script writes on it before React.',
+    },
+  ],
   keyboard: [],
   sources: [],
 }

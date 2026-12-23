@@ -3,14 +3,14 @@
 import { DirectionProvider } from '@base-ui/react/direction-provider'
 import { createContext, useContext, type ReactNode } from 'react'
 import type { Accent } from './accent'
-import type { Choices } from './choices'
+import type { Choices, Mode } from './choices'
 
 export const DIRECTIONS = ['ltr', 'rtl'] as const
 
 export type Direction = (typeof DIRECTIONS)[number]
 
 export type Place = {
-  readonly mode?: Choices['mode']
+  readonly mode?: Mode | undefined
   readonly accent?: Accent | undefined
   readonly size?: Choices['size']
   readonly dir?: Direction | undefined

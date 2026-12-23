@@ -1,5 +1,7 @@
+export const MODES = ['light', 'dark'] as const
+
 export const CHOICES = {
-  mode: ['light', 'dark'],
+  mode: [...MODES, 'system'],
   accent: [
     'ink',
     'red',
@@ -30,6 +32,8 @@ export const CHOICES = {
 
 type Values = typeof CHOICES
 
+export type Mode = (typeof MODES)[number]
+
 export type ChoiceAxis = keyof Values
 
 export type AccentName = Values['accent'][number]
@@ -45,14 +49,16 @@ export type Choices = {
   readonly platform?: Values['platform'][number] | undefined
 }
 
+export type FullChoices = { readonly [Axis in ChoiceAxis]: Exclude<Choices[Axis], undefined> }
+
 export const THEME = {
   choices: CHOICES,
-  defaults: { accent: 'ink', corners: 'full', size: 'md', motion: 'on', platform: 'app' },
+  defaults: { mode: 'system', accent: 'ink', corners: 'full', size: 'md', motion: 'on', platform: 'app' },
   darkScreen: '(prefers-color-scheme: dark)',
   storageKey: 'tessera',
-  changeEvent: 'tessera-theme',
+  scriptAttribute: 'data-tessera',
   holdAttribute: 'data-motion-hold',
-  ownAccent: '--ts-axis-accent',
+  ownAccent: { name: 'custom', variable: '--ts-axis-accent' },
 } as const
 
 export type ThemeSettings = typeof THEME

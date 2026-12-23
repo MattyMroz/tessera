@@ -5,10 +5,10 @@ import { Surface } from '@mattymroz/tessera/blocks/surface'
 import { Text } from '@mattymroz/tessera/blocks/text'
 import { Badge } from '@mattymroz/tessera/badge'
 import { Card } from '@mattymroz/tessera/card'
-import { CHOICES } from '@mattymroz/tessera/theme/choices'
+import { MODES, type Mode } from '@mattymroz/tessera/theme/choices'
 import type { CSSProperties, ReactNode } from 'react'
 
-type PageProps = { readonly mode: (typeof CHOICES.mode)[number]; readonly children: ReactNode }
+type PageProps = { readonly mode: Mode; readonly children: ReactNode }
 
 const FRAME: CSSProperties = {
   padding: 'var(--ts-fit-pad)',
@@ -29,7 +29,7 @@ function Page({ mode, children }: PageProps) {
 export function Preview() {
   return (
     <Group columns="fit" gap="pad">
-      {CHOICES.mode.map((mode) => (
+      {MODES.map((mode) => (
         <Page key={mode} mode={mode}>
           <Group axis="column" gap="pad">
             <Text kind="label">page</Text>

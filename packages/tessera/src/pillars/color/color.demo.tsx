@@ -8,7 +8,7 @@ import { Group } from '@mattymroz/tessera/group'
 import { Progress } from '@mattymroz/tessera/progress'
 import { Select } from '@mattymroz/tessera/select'
 import { Switch } from '@mattymroz/tessera/switch'
-import { CHOICES, type AccentName } from '@mattymroz/tessera/theme/choices'
+import { CHOICES, MODES, type AccentName } from '@mattymroz/tessera/theme/choices'
 import { useState, type CSSProperties } from 'react'
 
 const ACCENTS = CHOICES.accent.map((name) => ({ id: name, title: name }))
@@ -33,7 +33,7 @@ export function Preview() {
     <Group axis="column" gap="section">
       <Select label="Accent" items={ACCENTS} placeholder="Choose an accent" value={accent} onValueChange={pick} />
       <Group columns="fit">
-        {CHOICES.mode.map((mode) => (
+        {MODES.map((mode) => (
           <Card key={mode} mode={mode} accent={accent} title={mode === 'light' ? 'Light' : 'Dark'} actions={<Button>Save</Button>}>
             <Checkbox defaultChecked>Colored</Checkbox>
             <Switch defaultChecked>Sound</Switch>
