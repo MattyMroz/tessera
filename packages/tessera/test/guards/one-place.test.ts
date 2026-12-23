@@ -5,8 +5,10 @@ import { findSources } from './sources'
 const BESIDE_CODE = /\.(?:test|spec|doc|demo)\.tsx?$/
 const CODE = findSources(/\.tsx?$/).filter(({ path }) => !BESIDE_CODE.test(path))
 
+const DIRECTION: Fact = { name: 'the direction of a thing', written: /getComputedStyle\([^()]*\)\.direction\b|\bdirection\b[^;\n]*= getComputedStyle\(/g, place: 'behavior/direction.ts' }
+
 const FACTS: readonly Fact[] = [
-  { name: 'the direction of a thing', written: /\.direction\b/g, place: 'behavior/direction.ts' },
+  DIRECTION,
   { name: 'the list of sizes', written: /'sm', 'md'/g, place: 'theme/choices.ts' },
   { name: 'the list of modes', written: /'light', 'dark'/g, place: 'theme/choices.ts' },
   { name: 'the list of sides', written: /'top', 'right'/g, place: 'behavior/sides.ts' },
@@ -29,4 +31,12 @@ test('a second place and a place that lost its fact are found', () => {
     'blocks/layer/layer.tsx:2: the list of sides already stands in behavior/sides.ts, take it from there',
   ])
   expect(findCopies([], [sides])).toEqual(['behavior/sides.ts: the list of sides does not stand here any more'])
+})
+
+test('the direction of a style is one fact, and the direction in which a table is sorted is another', () => {
+  const read = (path: string, text: string) => ({ path, text })
+  const own = read('behavior/direction.ts', "return getComputedStyle(element).direction === 'rtl'")
+  const sorted = read('components/table/table-order.ts', "const way = sort.direction === 'ascending' ? 1 : -1")
+  const copies = [read('components/tree/tree.tsx', "const mirrored = getComputedStyle(event.row).direction === 'rtl'"), read('behavior/way.ts', 'const { direction } = getComputedStyle(bar)')]
+  expect(findCopies([own, sorted, ...copies], [DIRECTION])).toHaveLength(copies.length)
 })
