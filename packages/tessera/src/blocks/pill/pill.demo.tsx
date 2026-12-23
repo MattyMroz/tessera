@@ -63,6 +63,25 @@ export function FolderThatScrolls() {
   )
 }
 
+export function Range() {
+  const weeks = [0, 7, 14].map((start) => Array.from({ length: 7 }, (_, index) => start + index + 1))
+  return (
+    <Track look="none" columns={7} role="grid" aria-label="Days">
+      <Pill look="hover" />
+      <Pill look="full" range />
+      {weeks.map((week) => (
+        <div key={week[0]} role="row">
+          {week.map((day) => (
+            <Box key={day} as="button" look="ghost" role="gridcell" data-press="" aria-selected={day >= 5 && day <= 17} data-chosen={day === 5 || day === 17 ? '' : undefined}>
+              {day}
+            </Box>
+          ))}
+        </div>
+      ))}
+    </Track>
+  )
+}
+
 export function Line() {
   const [chosen, choose] = useState(0)
   return (

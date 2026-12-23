@@ -1,4 +1,4 @@
-const GROUP = ":is([role='group'], [role='radiogroup'], [role='rowgroup'], [role='grid'] > [role='row'])"
+const GROUP = ":is([role='group'], [role='radiogroup'], [role='rowgroup'], [role='grid'] > [role='row'], [role='grid'] > [data-part='tiles'] > [role='row'])"
 const USABLE = ":is(a[href], button, input, select, textarea, [tabindex], [role='option'])"
 
 export const DISABLED = ":is(:disabled, [aria-disabled='true'], [data-disabled])"

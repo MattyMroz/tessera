@@ -55,6 +55,32 @@
     --ts-place-chosen-ink: var(--ts-color-on-accent);
   }
 
+  [data-block='pill'][data-range] ~ * [aria-selected='true']:not([data-chosen]) {
+    --ts-place-chosen: transparent;
+    --ts-place-chosen-ink: var(--ts-color-on-chosen);
+    --ts-place-chosen-ring: var(--ts-focus-ring-chosen-color);
+  }
+
+  [data-block='pill'][data-range] ~ * :is([aria-selected='true'], [data-hovering])::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
+    corner-shape: inherit;
+    background-color: var(--ts-state-1-solid);
+  }
+
+  [data-block='pill'][data-range] ~ * [aria-selected='true']::before {
+    background-color: var(--ts-state-2-solid);
+  }
+
+  [data-block='pill'][data-range] ~ * :is([aria-selected='true'], [data-hovering]) + :is([aria-selected='true'], [data-hovering])::before {
+    inset-inline-start: calc(-50% - var(--ts-fit-seam));
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+
   [data-block='pill'] [data-part] {
     position: absolute;
     inset: 0;

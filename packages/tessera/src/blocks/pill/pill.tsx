@@ -6,10 +6,11 @@ import { readPillar } from '../../behavior/pillar'
 import { createFolder } from '../../behavior/sliding/folder'
 import { followHighlight, type HighlightPace } from '../../behavior/sliding/highlight'
 import { createSlices } from '../../behavior/sliding/slices'
+import { flag } from '../cell/native'
 
 export const PILL_LOOKS = ['hover', 'chosen', 'raised', 'full', 'knob', 'folder', 'line'] as const
 
-export type PillProps = { readonly look: (typeof PILL_LOOKS)[number]; readonly tone?: 'danger' | undefined }
+export type PillProps = { readonly look: (typeof PILL_LOOKS)[number]; readonly tone?: 'danger' | undefined; readonly range?: boolean | undefined }
 
 function readPace(element: Element): HighlightPace {
   return {
@@ -35,7 +36,7 @@ function drawAs(look: PillProps['look'], pill: HTMLElement, host: HTMLElement | 
   return { drawing: host && look === 'line' ? createSlices(pill, host) : undefined, stop: undefined }
 }
 
-export function Pill({ look, tone }: PillProps) {
+export function Pill({ look, tone, range }: PillProps) {
   const pill = useRef<HTMLSpanElement>(null)
 
   useEffect(() => {
@@ -56,7 +57,7 @@ export function Pill({ look, tone }: PillProps) {
   }, [look])
 
   return (
-    <span ref={pill} data-block="pill" data-look={look} data-tone={tone} aria-hidden="true">
+    <span ref={pill} data-block="pill" data-look={look} data-tone={tone} data-range={flag(range)} aria-hidden="true">
       {look === 'folder' ? <Folder /> : look === 'line' ? <Slices /> : <Plate />}
     </span>
   )

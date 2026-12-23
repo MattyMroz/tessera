@@ -1,7 +1,7 @@
 'use client'
 
 import type { ElementType, ReactNode } from 'react'
-import { flag, writeAxes, type PolymorphicProps } from '../cell/native'
+import { flag, isFilled, writeAxes, type PolymorphicProps } from '../cell/native'
 import { fade } from '../view/fade'
 
 export const TRACK_LOOKS = ['well', 'float', 'folder', 'none'] as const
@@ -48,7 +48,11 @@ export function Track<Tag extends ElementType = 'div'>(props: TrackProps<Tag>) {
         {look === 'folder' && <SheetCorners />}
         {children}
       </div>
-      {more}
+      {isFilled(more) && (
+        <div data-slot="more" {...PLACES[look]}>
+          {more}
+        </div>
+      )}
     </Root>
   )
 }

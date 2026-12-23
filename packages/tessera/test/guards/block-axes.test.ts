@@ -18,8 +18,7 @@ const LATER = [
   ...['bar', 'corner', 'cut'].map((thing) => `surface.${thing}`),
   ...['snap', 'count'].map((thing) => `view.${thing}`),
   ...['place=side', 'place=corner', 'place=sticky', 'align', 'stack'].map((thing) => `layer.${thing}`),
-  'pill.range',
-  'track.more',
+
   ...['toggle', 'actions', 'panel', 'branches', 'column', 'level', 'columns', 'numeric', 'head'].map((thing) => `row.${thing}`),
   ...['grip', 'drag'].map((thing) => `split.${thing}`),
   'bar.shape',
