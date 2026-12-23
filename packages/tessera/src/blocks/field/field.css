@@ -50,8 +50,12 @@
     min-inline-size: 0;
   }
 
-  [data-block='field'] > [data-slot='control'] > :is([data-block='track'][data-look='well']:not([data-hug]), [data-block='group']) {
+  [data-block='field'] > [data-slot='control'] > * {
     justify-self: stretch;
+  }
+
+  [data-block='field'] > [data-slot='control'] > :is([data-block='box']:not([data-look='field']), [data-block='mark'], [data-block='track']:is(:not([data-look='well']), [data-hug])) {
+    justify-self: auto;
   }
 
   [data-block='field'] > :is([data-slot='hint'], [data-slot='error']) {
