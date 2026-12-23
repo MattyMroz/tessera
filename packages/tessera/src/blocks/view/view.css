@@ -54,6 +54,15 @@
     block-size: calc(var(--ts-size-scroll) + 2 * var(--ts-fit-seam));
   }
 
+  [data-block='surface'] > [data-part='content'] > [data-block='group'] > [data-block='view'] > [data-part='bar'][data-axis='y'] {
+    padding-block: max(var(--ts-fit-seam), var(--ts-place-first, 0) * var(--ts-shape-surface))
+      max(var(--ts-fit-seam), var(--ts-place-last, 0) * var(--ts-shape-surface));
+  }
+
+  [data-block='surface'] > [data-part='content'] > [data-block='group'] > [data-block='view'] > [data-part='bar'][data-axis='x'] {
+    padding-inline: max(var(--ts-fit-seam), var(--ts-place-last, 0) * var(--ts-shape-surface));
+  }
+
   [data-block='view'] > [data-part='bar']:is([data-scrolling], [data-hovering]) {
     opacity: 1;
     transition-duration: 0s;
