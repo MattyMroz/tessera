@@ -84,4 +84,21 @@
     --ts-state-2-solid: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-2), var(--ts-own-ground));
     --ts-state-3-solid: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-3), var(--ts-own-ground));
   }
+
+  @media (forced-colors: active) {
+    :root,
+    [data-mode],
+    [data-ground='ink'] {
+      --ts-state-muted: GrayText;
+    }
+
+    [data-part='tile'] {
+      --ts-state-muted: HighlightText;
+    }
+
+    [data-block] {
+      --ts-state-2-solid: Highlight;
+      --ts-state-3-solid: Highlight;
+    }
+  }
 }

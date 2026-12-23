@@ -1,7 +1,7 @@
 ---
 kind: session
 status: in-progress
-updated: 2026-12-23T08:26:44Z
+updated: 2026-12-23T08:32:06Z
 transcript: C:/Users/MattyMroz/.claude/projects/c--Users-MattyMroz-Desktop-PROJECTS-tessera/830dd584-267c-4e2e-827d-0940b9bed8c1.jsonl
 ---
 
@@ -69,13 +69,16 @@ Kolejność nakazana przez właściciela: specyfikacja → obalanie → plan →
   - `a28a148a96d5b10b9`: `.worktrees/feat-axes-folders` (`feat/axes-folders`, 4333/4334): `pill` folder, line, range, `surface.joined`, `track.more`; Tabs, Button group, Toolbar, Calendar.
   - `ae27076a7d8f463a0`: `.worktrees/feat-axes-layers` (`feat/axes-layers`, 4335/4336): `layer` side, corner, sticky, align, stack, `surface` bar, corner, cut, `view` snap, count; Sheet, Toast, Popover, Preview card, Choice card, Carousel, Affix, Selection bar.
   - `aa8edb506cf07ce09`: `.worktrees/feat-axes-signs` (`feat/axes-signs`, 4337/4338): `text` waiting, language, `mark` number, share, paint, `media` drawing, spectrum, share, waiting, `bar` ring; Skeleton, Code, Progress ring, Meter, Stepper, Rating, Swatch, Picture, Image compare.
+- Dwaj krytycy bramki „Oddanie” (Opus, tylko do odczytu, uruchomieni 08:30Z), 28 elementów: `a8168ec9741f99871` wygląd, raport `{G}/tmp/build/critic-look/report.md`; `a5da192d81d3f7f5c` zachowanie i kod, raport `{G}/tmp/build/critic-code/report.md`. Po wyniku: znaleziska sprawdzić, każde prawdziwe najpierw dostaje test (E1), potem poprawkę w filarze albo klocku; decyzje do dziennika.
+- Paczki fazy 4 są rozpisane w `{G}/tmp/briefs/packages.md` (A–J, 51 elementów, z kolejnością i wymaganiami); ruszają po odebraniu kroku 8 i poprawkach krytyków.
 - Zakończeni i odebrani: `ac7fae351fd1834c9`, `a5af5209a6b708918`, `a2d4d1d21b5c09199`, `a83f2aee88581beb4`.
 
 ## Stan pracy
 
 - DONE: faza 0; filary; klocki `cell, box, ring, mark, text (bez waiting, language), group, track (bez more), pill (hover, chosen, raised, full, knob), view (bez snap, count), surface (bez bar, corner, joined, cut), message, layer (anchor, over, tip, center), field, media, swap, row (bez toggle, actions, panel, branches, column, level, columns, numeric, head), split (bez grip, drag), bar (bez shape)`; elementy Button, Text, Heading, Link, Icon, Spinner, Group, Tessera, Toggle group, Card, Alert, Dialog, Input, Field, Inline edit, Checkbox, Radio, Switch, Badge, Tag, Kbd, Avatar, Tooltip, Menu, Select, Slider, Progress. Lista braków osi stoi w `LATER` w `test/guards/block-axes.test.ts`.
 - Repozytorium nie ma formatera: `prettier` bez ustawień zepsuł raz styl 28 plików; nigdy więcej na plikach repozytorium.
-- W TOKU u mnie, gdy wykonawcy pracują: przebieg na zbudowanej paczce (`HARNESS_FROM=dist`, `next build`), wymuszone kolory Windows (B10) w filarze barwy, przygotowanie krytyków dla bramki „Oddanie”.
+- Zrobione po tym: przebieg `HARNESS_FROM=dist` `src/components src/behavior` 376 passed, `bun run build` z `next build` 0, wymuszone kolory Windows w filarach (`13d0469`), szerokość akcji w karcie i pola w kolumnie (`2a58034`).
+- W TOKU u mnie, gdy wykonawcy pracują: warstwa danych i strony demo (`apps/demo`).
 - NOT STARTED: pełny przebieg w obu przeglądarkach po dołączeniu `feat/contract`, bramka „Oddanie” dla wszystkich wzorców (dwóch krytyków, dist, osiem błędów celowych, budżet), fazy 4–7. Elementy, które robią już wykonawcy kroku 8, wypadają z paczek P1–P17.
 - Nieobejrzane: dotyk, od prawej w obrazach, `aside` suwaka od progu `medium`, podmenu na 390 px, film wsuwania wartości w Select (`{S}/frames.mjs` pada na animacji przewijania z nieskończonym czasem: trzeba ją pominąć), tooltip w `sm`, `lg`, `xl`.
 
