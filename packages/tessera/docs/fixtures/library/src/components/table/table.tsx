@@ -36,7 +36,13 @@ export function Table<Item extends { readonly id: string }>(props: TableProps<It
         ))}
       </Row>
       {items.map((item) => (
-        <Row key={item.id}>{columns.map(({ cell }) => cell(item))}</Row>
+        <Row key={item.id}>
+          {columns.map((column) => (
+            <span key={column.id} title={column.label ?? 'none'}>
+              {column.cell(item)}
+            </span>
+          ))}
+        </Row>
       ))}
     </div>
   )
