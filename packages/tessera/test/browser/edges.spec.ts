@@ -3,7 +3,7 @@ import { ELEMENT_NAMES, pagesOf } from './demo-names'
 import { judgeLines, readLines } from './edge-lines'
 import { findCutWords, findShortenedLabels, findThingsOutside } from './edge-things'
 import { gather } from './findings'
-import { openStill, settle, showWholePage, withPage } from './open'
+import { openStill, settle, showWholePage, withPage, type Axes } from './open'
 
 const MARGINS = 48
 const HEIGHT = 900
@@ -17,15 +17,20 @@ for (const name of ELEMENT_NAMES) {
   for (const width of PLACES) {
     test(`${name} keeps everything inside in a place of ${width} px`, async ({ page }) => {
       await page.setViewportSize({ width: NARROWEST_WINDOW, height: HEIGHT })
-      await checkPages(page, name, `main { box-sizing: border-box; inline-size: ${width + MARGINS}px }`)
+      await checkPages(page, name, { style: `main { box-sizing: border-box; inline-size: ${width + MARGINS}px }` })
     })
   }
+
+  test(`${name} keeps everything inside from the right`, async ({ page }) => {
+    await page.setViewportSize({ width: NARROWEST_WINDOW, height: HEIGHT })
+    await checkPages(page, name, { axes: { dir: 'rtl' } })
+  })
 
   test(`${name} keeps everything inside when the page is twice as large`, ({ browser }) => withPage(browser, TWICE_AS_LARGE, (page) => checkPages(page, name)))
 
   test(`${name} keeps everything inside with the spacing of WCAG 1.4.12`, async ({ page }) => {
     await page.setViewportSize({ width: NARROWEST_WINDOW, height: HEIGHT })
-    await checkPages(page, name, SPACING)
+    await checkPages(page, name, { style: SPACING })
   })
 
   test(`${name} cuts no word in a wide window`, async ({ page }) => {
@@ -38,10 +43,10 @@ for (const name of ELEMENT_NAMES) {
   })
 }
 
-async function checkPages(page: Page, name: string, style?: string): Promise<void> {
+async function checkPages(page: Page, name: string, { style, axes }: { readonly style?: string; readonly axes?: Axes } = {}): Promise<void> {
   const problems: string[] = []
   for (const demo of pagesOf(name)) {
-    await openStill(page, demo)
+    await openStill(page, demo, axes)
     if (style !== undefined) await page.addStyleTag({ content: style })
     await settle(page)
     await showWholePage(page)

@@ -9,8 +9,10 @@ for (const name of DEMO_NAMES) {
     page.on('console', (message) => {
       if (message.type() === 'error') problems.push(message.text().split('\n')[0] ?? '')
     })
-    await page.goto(`/?${new URLSearchParams({ demo: name, server: '' })}`)
-    await waitForStage(page, problems)
-    expect(problems).toEqual([])
+    for (const dir of ['ltr', 'rtl']) {
+      await page.goto(`/?${new URLSearchParams({ demo: name, server: '', dir })}`)
+      await waitForStage(page, problems)
+      expect(problems, dir).toEqual([])
+    }
   })
 }
