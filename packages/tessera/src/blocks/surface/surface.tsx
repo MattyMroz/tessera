@@ -37,6 +37,7 @@ export function Surface<Tag extends ElementType = 'div'>(props: SurfaceProps<Tag
   const Root: ElementType = as ?? 'div'
   const { name, own } = writeAccent(accent)
   const ground = GROUNDS[level]
+  const isPressed = Reflect.get(rest, 'data-press') !== undefined
   return (
     <Root
       {...rest}
@@ -52,6 +53,11 @@ export function Surface<Tag extends ElementType = 'div'>(props: SurfaceProps<Tag
       data-mode={mode}
       data-accent={name}
     >
+      {isPressed && (
+        <span data-part="frame">
+          <span data-part="fill" />
+        </span>
+      )}
       <PlaceScope mode={mode} accent={accent} size={size}>
         {isFilled(bar) && (
           <div data-slot="bar" data-place="free" data-ground={ground}>
@@ -67,7 +73,11 @@ export function Surface<Tag extends ElementType = 'div'>(props: SurfaceProps<Tag
           </Group>
         </div>
       </PlaceScope>
-      {isFilled(corner) && <div data-slot="corner">{corner}</div>}
+      {isFilled(corner) && (
+        <div data-slot="corner">
+          <div data-part="cut">{corner}</div>
+        </div>
+      )}
     </Root>
   )
 }

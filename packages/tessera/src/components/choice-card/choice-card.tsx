@@ -8,10 +8,10 @@ import { BARE, flag, isFilled, type NativeProps } from '../../blocks/cell/native
 import { Group } from '../../blocks/group/group'
 import { Mark } from '../../blocks/mark/mark'
 import { Message } from '../../blocks/message/message'
-import { ring } from '../../blocks/ring/ring'
 import { Surface } from '../../blocks/surface/surface'
 import { Text } from '../../blocks/text/text'
 import { wrapWords } from '../../blocks/text/words'
+import { PRESSED_MARK } from '../checkbox/choice'
 import { ManyGroup, OneGroup, type ManyChoices, type OneChoice } from '../checkbox/choice-group'
 
 type ChoiceCardWords = {
@@ -101,13 +101,12 @@ function ChoiceFace({ words, ids, isChosen, isOff, ...rest }: FaceProps) {
   const { icon, title, description, children } = words
   return (
     <Surface
-      {...ring('around')}
+      {...PRESSED_MARK}
       {...rest}
       as="span"
       level="flat"
       cut={isChosen}
       corner={<Mark look="check" frame="circle" height="inner" data-chosen={flag(isChosen)} data-disabled={flag(isOff)} aria-hidden="true" />}
-      data-press=""
     >
       <Message
         icon={isFilled(icon) && <Mark look="icon">{icon}</Mark>}

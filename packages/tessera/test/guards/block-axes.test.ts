@@ -16,8 +16,6 @@ const LATER = [
   ...['look=number', 'share', 'paint'].map((thing) => `mark.${thing}`),
   ...['drawing', 'spectrum', 'share', 'waiting'].map((thing) => `media.${thing}`),
   'surface.joined',
-
-
   ...['range', 'look=folder', 'look=line'].map((thing) => `pill.${thing}`),
   'track.more',
   ...['toggle', 'actions', 'panel', 'branches', 'column', 'level', 'columns', 'numeric', 'head'].map((thing) => `row.${thing}`),
