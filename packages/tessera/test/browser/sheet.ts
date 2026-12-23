@@ -71,7 +71,7 @@ function writeSheet(figures: readonly string[]): string {
 
 async function drawSheet(out: string): Promise<number> {
   const server = await startHarness({ port: 0, from: values.from === 'dist' ? 'dist' : 'src' })
-  const browser = await (values.browser === 'webkit' ? webkit : chromium).launch()
+  const browser = await (values.browser === 'webkit' ? webkit.launch() : chromium.launch({ channel: 'chromium' }))
   const problems = new Set<string>()
   const page = await browser.newPage({ deviceScaleFactor: Number(values.scale), hasTouch: values.touch, isMobile: values.touch })
   page.on('pageerror', (error) => problems.add(String(error)))

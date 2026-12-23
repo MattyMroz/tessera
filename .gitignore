@@ -294,8 +294,7 @@ logs/
 # !workspace/**/.gitkeep
 # data/raw/
 # models/
-apps/docs/test-results/
-apps/docs/playwright-report/
+packages/tessera/test-results/
 
 # ── Re-includes ───────────────────────────────────────────────────────────────
 # Every keeper lives HERE, not next to the rule it escapes — a template pasted
@@ -310,7 +309,6 @@ apps/docs/playwright-report/
 !.claude/skills/
 .claude/skills/*
 !.claude/skills/design-rules/
-!.claude/skills/tessera-element/
 !.worktrees/
 !.worktrees/.gitkeep
 !.vscode/

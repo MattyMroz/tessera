@@ -45,7 +45,7 @@ repos:
         stages: [commit-msg]
         args:
           - --force-scope
-          - --scopes=repo,docs,engine,recipe,component,theme,lib,eslint,lab
+          - --scopes=repo,docs,pillar,block,behavior,component,theme,eslint,demo,engine,recipe,lib,lab
           - feat
           - fix
           - chore
@@ -128,14 +128,14 @@ repos:
         stages: [pre-push]
       - id: browsers
         name: playwright browsers
-        entry: bun run --cwd apps/docs playwright install --with-deps chromium webkit
+        entry: bun run --cwd packages/tessera playwright install --with-deps chromium webkit
         language: system
         pass_filenames: false
         always_run: true
         stages: [manual]
       - id: browser-tests
         name: browser tests
-        entry: bun run --filter @mattymroz/tessera-docs test:browser
+        entry: bun run test:browser
         language: system
         pass_filenames: false
         always_run: true
