@@ -45,7 +45,7 @@ export function Cell({ icon, children, end, iconEnd, cells, cellsEnd, input, cov
           {cellsEnd}
         </span>
       )}
-      {isFilled(cover) && <span data-slot="cover">{cover}</span>}
+      {isFilled(cover) && <span data-part="cover">{cover}</span>}
     </span>
   )
 }

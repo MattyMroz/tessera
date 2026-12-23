@@ -29,9 +29,9 @@ export function Message({ flow, align, icon, title, description, actions, close,
       data-start={isFilled(icon) ? 'icon' : undefined}
     >
       {isFilled(icon) && <span data-slot="icon">{icon}</span>}
-      <div data-slot="titles">
-        {title}
-        {description}
+      <div data-part="titles">
+        {isFilled(title) && <div data-slot="title">{title}</div>}
+        {isFilled(description) && <div data-slot="description">{description}</div>}
         {isFilled(actions) && flow !== 'row' && <div data-slot="actions">{actions}</div>}
       </div>
       {isFilled(actions) && flow === 'row' && <div data-slot="actions">{actions}</div>}

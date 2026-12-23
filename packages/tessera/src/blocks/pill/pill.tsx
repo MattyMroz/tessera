@@ -39,8 +39,8 @@ export function Pill({ look }: PillProps) {
 
   return (
     <span ref={pill} data-block="pill" data-look={look} aria-hidden="true">
-      <span data-slot="frame">
-        <span data-slot="fill" />
+      <span data-part="frame">
+        <span data-part="fill" />
       </span>
     </span>
   )

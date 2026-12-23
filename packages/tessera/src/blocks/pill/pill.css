@@ -22,9 +22,6 @@
     --_fill: var(--ts-state-1);
   }
 
-  [data-block='pill'][data-look='hover'][data-tone='danger'] {
-    --_fill: var(--ts-state-danger-1);
-  }
 
   [data-block='pill'][data-look='chosen'],
   [data-block='pill'][data-look='chosen'] ~ * {
@@ -47,22 +44,22 @@
     --ts-place-chosen-ink: var(--ts-color-on-accent);
   }
 
-  [data-block='pill'] :is([data-slot='frame'], [data-slot='fill']) {
+  [data-block='pill'] [data-part] {
     position: absolute;
     inset: 0;
     border-radius: calc(var(--ts-own-corner) * var(--ts-shape-curve));
     corner-shape: var(--ts-shape-form);
   }
 
-  [data-block='pill'] [data-slot='frame'] {
+  [data-block='pill'] [data-part='frame'] {
     overflow: clip;
   }
 
-  [data-block='pill'] [data-slot='fill'] {
+  [data-block='pill'] [data-part='fill'] {
     background-color: var(--_fill);
   }
 
-  [data-block='pill'][data-look='raised'] [data-slot='fill'] {
+  [data-block='pill'][data-look='raised'] [data-part='fill'] {
     box-shadow: var(--ts-depth-tile-light);
   }
 }

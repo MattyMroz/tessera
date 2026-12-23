@@ -11,19 +11,22 @@ const rules = readFolderRules(text)
 const pillars = [...text.matchAll(/^## \d+\. .+ \(`(\w+)`\)$/gm)].flatMap(([, name]) => name ?? [])
 const blocks = readBlocks(text).map(({ name }) => name)
 
-const BUILT_BLOCKS = ['cell', 'box', 'group', 'mark', 'ring', 'text'].map((name) => `blocks/${name}`)
-const BUILT_ELEMENTS = ['button', 'group', 'heading', 'icon', 'link', 'spinner', 'tessera', 'text'].map((name) => `components/${name}`)
-
 const LATER: Readonly<Record<string, readonly string[]>> = {
-  '.doc.ts': [...pillars.map((name) => `pillars/${name}`), ...BUILT_BLOCKS, ...BUILT_ELEMENTS],
-  '.demo.tsx': [...pillars.filter((name) => name !== 'fit').map((name) => `pillars/${name}`), ...BUILT_BLOCKS.filter((path) => path !== 'blocks/text'), 'components/tessera'],
-  '.spec.ts': BUILT_ELEMENTS.filter((path) => path !== 'components/button'),
+  '.doc.ts': pillars.map((name) => `pillars/${name}`),
+  '.demo.tsx': pillars.filter((name) => name !== 'fit').map((name) => `pillars/${name}`),
 }
+
+const NO_KEYS = /^ {2}keyboard: \[\],$/m
 
 test('every folder of a pillar, a block and an element has the files of the table', () => {
   const later = Object.entries(LATER).flatMap(([ending, folders]) => folders.map((folder) => `${folder}/${folder.split('/')[1]}${ending}`))
   for (const [ending, folders] of Object.entries(LATER)) process.stdout.write(`Left for later: ${ending} of ${folders.join(', ')}\n`)
   expect(findFolderProblems(PATHS, rules, later)).toEqual([])
+})
+
+test('every element that answers to keys has a test in the browser', () => {
+  const answering = findSources(/^components\/.+\.doc\.ts$/).filter(({ text: written }) => !NO_KEYS.test(written))
+  expect(answering.map(({ path }) => path.replace(/doc\.ts$/, 'spec.ts')).filter((path) => !PATHS.includes(path))).toEqual([])
 })
 
 test('the folders of pillars and blocks are the ones the specification names', () => {
@@ -66,7 +69,7 @@ test('a missing, a forbidden, a strange and a misplaced file are found', () => {
     'blocks/box/box.tsx: this file is missing',
     'blocks/box/box.doc.ts: this file is missing',
     'blocks/box/box.demo.tsx: this file is missing',
-    'components/button/button.spec.ts: this file is missing',
+
     'components/button/button.tsx: this file is written, so take it off the list of later files',
   ])
 })

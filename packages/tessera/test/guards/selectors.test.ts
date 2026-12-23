@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { CHOICES, THEME } from '../../src/theme/choices'
 import { readSpecification } from '../specification'
 import { readBlocks } from './block-table'
-import { CONTENTS, findForeignSelectors, MECHANISM, STATES } from './selectors'
+import { CONTENTS, findForeignSelectors, findStrayParts, MECHANISM, STATES } from './selectors'
 import { findSources } from './sources'
 
 const blocks = readBlocks(readSpecification())
@@ -24,6 +24,26 @@ test('every word about the content of a block is written by a block and read by 
   const code = findSources(/^blocks\/.+\.tsx$/).map(({ text }) => text).join('\n')
   const styles = findSources(/^blocks\/.+\.css$/).map(({ text }) => text).join('\n')
   expect([...CONTENTS].filter((word) => !code.includes(word) || !styles.includes(`[${word}`))).toEqual([])
+})
+
+test('every part that a block draws for itself has a rule, and every rule has its part', () => {
+  expect(findStrayParts(findSources(/^blocks\/.+\.css$/), findSources(/^blocks\/.+(?<!\.demo)\.tsx$/))).toEqual([])
+})
+
+test('a part without a rule and a rule without its part are found', () => {
+  const styles = [
+    { path: 'blocks/pill/pill.css', text: "[data-block='pill'] [data-part='frame'] { margin: 0; }" },
+    { path: 'blocks/view/view.css', text: "[data-block='pill'] > [data-part='body'] > [data-block='view'] > [data-part='bar'], i { margin: 0; }" },
+  ]
+  const code = [
+    { path: 'blocks/pill/pill.tsx', text: '<i data-part="fill" />' },
+    { path: 'blocks/view/view.tsx', text: "const BAR = { 'data-part': 'bar' }" },
+  ]
+  expect(findStrayParts(styles, code)).toEqual([
+    'pill.fill: the block draws this part, but no stylesheet knows it',
+    'pill.frame: a stylesheet knows this part, but the block does not draw it',
+    'pill.body: a stylesheet knows this part, but the block does not draw it',
+  ])
 })
 
 test('selectors of pillars know only the choices of the application and the place', () => {

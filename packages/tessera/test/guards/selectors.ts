@@ -12,12 +12,13 @@ export type Words = { readonly attributes: ReadonlySet<string>; readonly blocks:
 type Selector = { readonly line: number; readonly text: string }
 
 const SLOT = 'data-slot'
+const PART = 'data-part'
 const PLACE = 'data-place'
 const RING = 'data-ring'
 
-export const MECHANISM: ReadonlySet<string> = new Set(['data-block', SLOT, PLACE, 'data-ground', RING])
+export const MECHANISM: ReadonlySet<string> = new Set(['data-block', SLOT, PART, PLACE, 'data-ground', RING, 'data-fade'])
 
-export const CONTENTS: ReadonlySet<string> = new Set(['data-start', 'data-finish', 'data-square', 'data-covered'])
+export const CONTENTS: ReadonlySet<string> = new Set(['data-start', 'data-finish', 'data-square'])
 
 export const STATES: ReadonlySet<string> = new Set([
   'aria-pressed',
@@ -27,6 +28,7 @@ export const STATES: ReadonlySet<string> = new Set([
   'aria-haspopup',
   'aria-expanded',
   'aria-disabled',
+  'aria-busy',
   'data-chosen',
   'data-open',
   'data-disabled',
@@ -34,6 +36,11 @@ export const STATES: ReadonlySet<string> = new Set([
   'data-lit',
   'data-highlighted',
   'data-held',
+  'data-flown',
+  'data-covered',
+  'data-flying',
+  'data-scrolling',
+  'data-hovering',
   'data-starting-style',
   'data-ending-style',
 ])
@@ -43,6 +50,7 @@ const OWNER = /\[data-block=['"]?([\w-]+)['"]?\]/
 const NOT_A_NAME = /:(?:nth-[\w-]+|dir|lang)\([^)]*\)|::?[\w-]+/g
 const NAME = /[.#][\w-]+|(?<![\w-])[a-z][\w-]*/gi
 const GLYPH = 'svg'
+const WRITTEN_PART = /data-part['"]?\s*[=:]\s*["']([\w-]+)["']/g
 
 export function readMarks(source: Source): Mark[] {
   const own = source.path.split('/')[1] ?? ''
@@ -69,6 +77,26 @@ export function findForeignSelectors(source: Source, words: Words): string[] {
       ...names.filter((name) => name !== GLYPH).map((name) => `the name ${name}`),
     ]
     return problems.map((problem) => `${source.path}:${line}: a selector has ${problem}`)
+  })
+}
+
+export function findStrayParts(styles: readonly Source[], code: readonly Source[]): string[] {
+  const ruled = new Set(styles.flatMap(readParts))
+  const drawn = new Set(code.flatMap(({ path, text }) => [...text.matchAll(WRITTEN_PART)].map(([, part]) => `${path.split('/')[1]}.${part}`)))
+  return [
+    ...[...drawn].filter((part) => !ruled.has(part)).map((part) => `${part}: the block draws this part, but no stylesheet knows it`),
+    ...[...ruled].filter((part) => !drawn.has(part)).map((part) => `${part}: a stylesheet knows this part, but the block does not draw it`),
+  ]
+}
+
+function readParts(source: Source): string[] {
+  const selectors = readSelectors(source).flatMap(({ text }) => splitAt(text, /,/).map((selector) => splitAt(selector.trim(), /[\s>+~]/)))
+  return selectors.flatMap((compounds) => {
+    let owner = source.path.split('/')[1] ?? ''
+    return compounds.flatMap((compound) => {
+      owner = OWNER.exec(compound)?.[1] ?? owner
+      return readAttributes(compound).flatMap(({ attribute, value }) => (attribute === PART && value !== undefined ? [`${owner}.${value}`] : []))
+    })
   })
 }
 

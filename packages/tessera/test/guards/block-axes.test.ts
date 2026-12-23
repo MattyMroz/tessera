@@ -15,6 +15,11 @@ const LATER = [
   ...['input', 'waiting', 'language'].map((thing) => `text.${thing}`),
   ...['input', 'corner', 'height', 'shape', 'lines', 'axis', 'invalid'].map((thing) => `box.${thing}`),
   ...['look=check', 'look=dash', 'look=dot', 'look=number', 'frame', 'share', 'paint'].map((thing) => `mark.${thing}`),
+  ...['bar', 'corner', 'joined', 'cut'].map((thing) => `surface.${thing}`),
+  ...['snap', 'count'].map((thing) => `view.${thing}`),
+  ...['place=side', 'place=corner', 'place=sticky', 'side', 'align', 'stack'].map((thing) => `layer.${thing}`),
+  ...['range', 'look=folder', 'look=line'].map((thing) => `pill.${thing}`),
+  'track.more',
 ]
 
 const SIGN_TABLE = [

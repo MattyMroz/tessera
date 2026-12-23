@@ -76,7 +76,7 @@
     corner-shape: inherit;
   }
 
-  [data-block='surface'] > [data-slot='content'] {
+  [data-block='surface'] > [data-part='content'] {
     display: flex;
     flex: 1 1 auto;
     flex-direction: column;
@@ -91,7 +91,7 @@
     letter-spacing: var(--ts-type-body-spacing);
   }
 
-  [data-block='surface'] > [data-slot='content'] > [data-block='group'] {
+  [data-block='surface'] > [data-part='content'] > [data-block='group'] {
     --ts-place-first: 1;
     --ts-place-last: 1;
     flex: 1 1 auto;

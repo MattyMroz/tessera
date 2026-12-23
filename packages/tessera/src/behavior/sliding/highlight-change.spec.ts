@@ -85,7 +85,7 @@ test('a chosen thing drawn again as a new node is known to the next flight', asy
 test('a full highlight marks the label of its origin and of its target exactly while it covers them', async ({ page }) => {
   await openScene(page, 'sliding', { labels: '' })
   const turns = await page.locator('#full').evaluate(async (track) => {
-    const [frame, fill] = ['frame', 'fill'].map((slot) => track.querySelector(`[data-slot='${slot}']`))
+    const [frame, fill] = ['frame', 'fill'].map((part) => track.querySelector(`[data-part='${part}']`))
     const seen: string[] = []
     const covers = (thing: Element): boolean => {
       const { left, width } = thing.getBoundingClientRect()

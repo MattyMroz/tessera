@@ -68,7 +68,8 @@
     --_ts-type-display: calc(var(--ts-size-number) * 3 / 4 + 4);
 
     --ts-type-label-size: calc(var(--_ts-type-label) * 1px);
-    --ts-type-label-line: round(min(2 * var(--_ts-type-label) - 8, max(28, var(--_ts-type-label) + 8)) * 1px, var(--ts-size-pixel));
+    --_ts-type-label-room: calc(var(--ts-size-cell) - min(2 * var(--_ts-type-label) - 8, max(28, var(--_ts-type-label) + 8)) * 1px);
+    --ts-type-label-line: calc(var(--ts-size-cell) - 2 * round(var(--_ts-type-label-room) / 2, var(--ts-size-pixel)));
     --ts-type-label-spacing: calc((0.185 * exp(-0.1745 * var(--_ts-type-label)) - 0.0223) * 1em);
 
     --ts-type-body-size: var(--ts-type-label-size);
@@ -78,7 +79,8 @@
     --ts-type-typed-size: calc(max(var(--_ts-type-label), var(--_ts-type-typed)) * 1px);
 
     --ts-type-caption-size: calc(var(--_ts-type-caption) * 1px);
-    --ts-type-caption-line: round((2 * var(--_ts-type-caption) - 8) * 1px, var(--ts-size-pixel));
+    --_ts-type-caption-room: calc(var(--ts-size-cell) - (2 * var(--_ts-type-caption) - 8) * 1px);
+    --ts-type-caption-line: calc(var(--ts-size-cell) - 2 * round(var(--_ts-type-caption-room) / 2, var(--ts-size-pixel)));
     --ts-type-caption-spacing: calc((0.185 * exp(-0.1745 * var(--_ts-type-caption)) - 0.0223) * 1em);
 
     --ts-type-group-size: var(--ts-type-caption-size);

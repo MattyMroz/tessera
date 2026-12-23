@@ -128,7 +128,7 @@
   [data-block='box']:is([data-look='solid'], [data-look='soft'], [data-look='raised']):not([data-hug], [data-square])::before {
     content: '';
     grid-area: 1 / 1;
-    inline-size: calc(var(--ts-own-size) * 2.5);
+    inline-size: var(--ts-place-least);
     max-inline-size: 100%;
   }
 
@@ -178,7 +178,6 @@
     --_edge: none;
     --_ink: var(--_strong);
   }
-
 
   [data-block='box'][data-covered] {
     --_ink: var(--ts-place-chosen-ink, var(--_strong));

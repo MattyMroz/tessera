@@ -12,5 +12,6 @@ export type SignProps = {
   readonly shade?: 'dark' | undefined
   readonly icon?: ReactNode
   readonly corner?: ReactNode
+  readonly title?: undefined
   readonly children?: ReactNode
 }

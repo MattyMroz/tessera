@@ -43,6 +43,7 @@
     --ts-place-size: var(--ts-size-cell);
     --ts-place-corner: var(--ts-shape-cell);
     --ts-place-side: var(--ts-fit-side);
+    --ts-place-least: var(--ts-size-label-min);
   }
 
   [data-place] {
@@ -61,5 +62,6 @@
     --ts-place-size: calc(var(--ts-own-size) - 2 * var(--ts-fit-inset));
     --ts-place-corner: round(max(var(--ts-own-corner) - var(--ts-fit-inset), var(--ts-own-corner) / 2), var(--ts-size-pixel));
     --ts-place-side: calc(var(--ts-own-side) - var(--ts-fit-inset));
+    --ts-place-least: 0px;
   }
 }

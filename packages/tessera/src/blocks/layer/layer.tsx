@@ -5,7 +5,9 @@ import { writeAccent } from '../../theme/accent'
 import { usePlace } from '../../theme/place'
 import { flag, writeAxes } from '../cell/native'
 
-export const LAYER_PLACES = ['anchor', 'center', 'side', 'corner', 'sticky'] as const
+export const LAYER_PLACES = ['anchor', 'center'] as const
+
+export const LAYER_CONTENT = { 'data-part': 'content' } as const
 
 type LayerOwn = {
   readonly place: (typeof LAYER_PLACES)[number]
