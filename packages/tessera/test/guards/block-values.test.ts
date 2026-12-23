@@ -35,7 +35,11 @@ test.each([
   ['opacity: 0.5;', 'opacity has the number 0.5'],
   ['font-weight: 600;', 'font-weight has the number 600'],
   ['--_lift: 3;', '--_lift has the number 3'],
+  ['--_lift: 2;', '--_lift has the number 2'],
+  ['inline-size: calc(var(--ts-own-size) * 2.5);', 'inline-size has the number 2.5'],
+  ['--_wide: calc(var(--ts-own-size) / 22);', '--_wide has the number 22'],
   ['rotate: 45deg;', 'rotate has the angle 45deg'],
+  ['rotate: 0.3turn;', 'rotate has the length 0.3turn'],
 ])('%s is found in a block', (declaration, problem) => {
   expect(judge(declaration)).toContain(problem)
 })
@@ -49,7 +53,10 @@ test('formulas over the pillars, halves, wholes and the height of the text stay'
     'background: color-mix(in srgb, currentcolor 50%, transparent);',
     "content: '8px #fff red';",
     'transition: opacity var(--ts-motion-out) var(--ts-motion-fade);',
+    'transition-duration: 0s, var(--ts-motion-move);',
+    '--_middle: calc((var(--ts-own-size) - var(--ts-own-icon)) / 2);',
     'rotate: -180deg;',
+    'rotate: 1turn;',
     'opacity: 1;',
   ]
   expect(judge(allowed.join('\n'))).toEqual([])

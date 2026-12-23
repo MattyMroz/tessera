@@ -4,10 +4,7 @@ import { readBlocks } from './block-table'
 import { SOURCES } from './sources'
 import { findSharedVariables, findUndefinedVariables } from './variables'
 
-const OWN_ACCENT = '--ts-in-accent'
-
-const axes = readBlocks(readSpecification()).flatMap(({ axes: own }) => [...own.keys()].map((axis) => `--ts-axis-${axis}`))
-const written = new Set([OWN_ACCENT, ...axes])
+const written = new Set(readBlocks(readSpecification()).flatMap(({ axes }) => [...axes.keys()].map((axis) => `--ts-axis-${axis}`)))
 
 test('every variable that is used exists', () => {
   expect(findUndefinedVariables(SOURCES, written)).toEqual([])
@@ -17,19 +14,23 @@ test('every public variable stands in one pillar, under its name', () => {
   expect(findSharedVariables(SOURCES)).toEqual([])
 })
 
-test('a wrong name, a name of nobody and a private name of another file are found', () => {
+test('a wrong name, a name of nobody and a private name of a pillar are found', () => {
   const sources = [
     { path: 'pillars/size/size.css', text: ':root {\n  --ts-size-cell: 32px;\n  --_ts-size-step: 32;\n}' },
+    { path: 'pillars/fit/fit.css', text: ':root {\n  --ts-fit-near: var(--_ts-size-step);\n}' },
+    { path: 'blocks/cell/cell.css', text: 'i {\n  padding: var(--_side) var(--_sied);\n}' },
     { path: 'blocks/box/box.css', text: 'i {\n  --_side: 0;\n  width: var(--ts-size-cel);\n  height: calc(var(--_side) + var(--_ts-size-step));\n}' },
     { path: 'blocks/box/box.tsx', text: "read('--ts-size-cell')\nread('--ts-size-sell')\nconst style = { width: 'var(--ts-axis-lines)' }" },
   ]
   expect(findUndefinedVariables(sources, new Set())).toEqual([
+    'pillars/fit/fit.css:2: --_ts-size-step is used, but this pillar does not declare it',
+    'blocks/cell/cell.css:2: --_sied is used, but no block declares it',
     'blocks/box/box.css:3: --ts-size-cel is used, but no pillar declares it',
-    'blocks/box/box.css:4: --_ts-size-step is used, but this file does not declare it',
+    'blocks/box/box.css:4: --_ts-size-step is used, but no block declares it',
     'blocks/box/box.tsx:2: --ts-size-sell is used, but no pillar declares it',
     'blocks/box/box.tsx:3: --ts-axis-lines is used, but no pillar declares it',
   ])
-  expect(findUndefinedVariables(sources.slice(2), new Set(['--ts-axis-lines', '--ts-size-cell', '--ts-size-sell']))).toEqual([])
+  expect(findUndefinedVariables(sources.slice(4), new Set(['--ts-axis-lines', '--ts-size-cell', '--ts-size-sell']))).toEqual([])
 })
 
 test('a variable in two pillars, in the wrong pillar and in a block is found', () => {

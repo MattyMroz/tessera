@@ -5,7 +5,8 @@ export type SignProps = {
   readonly tone?: 'danger' | 'success' | undefined
   readonly loud?: boolean | undefined
   readonly wrap?: boolean | undefined
-  readonly lines?: number | undefined
+  readonly lines?: number | 'all' | undefined
+  readonly paint?: 'red' | `#${string}` | undefined
   readonly place?: 'center' | 'side' | undefined
   readonly size?: 'sm' | 'md' | 'lg' | 'xl' | undefined
   readonly shade?: 'dark' | undefined

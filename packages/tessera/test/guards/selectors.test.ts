@@ -1,16 +1,16 @@
 import { expect, test } from 'vitest'
+import { CHOICES, THEME } from '../../src/theme/choices'
 import { readSpecification } from '../specification'
 import { readBlocks } from './block-table'
-import { findForeignSelectors, MECHANISM, STATES } from './selectors'
+import { CONTENTS, findForeignSelectors, MECHANISM, STATES } from './selectors'
 import { findSources } from './sources'
-
-const CHOICES = ['mode', 'accent', 'corners', 'size', 'motion', 'motion-hold', 'platform']
 
 const blocks = readBlocks(readSpecification())
 const names = new Set(blocks.map(({ name }) => name))
 const axes = blocks.flatMap((block) => [...block.axes.keys()].map((axis) => `data-${axis}`))
-const wordsOfBlocks = { attributes: new Set([...MECHANISM, ...STATES, ...axes]), blocks: names }
-const wordsOfPillars = { attributes: new Set([...MECHANISM, ...CHOICES.map((choice) => `data-${choice}`)]), blocks: names }
+const wordsOfBlocks = { attributes: new Set([...MECHANISM, ...STATES, ...CONTENTS, ...axes]), blocks: names }
+const choices = [...Object.keys(CHOICES).map((axis) => `data-${axis}`), THEME.holdAttribute]
+const wordsOfPillars = { attributes: new Set([...MECHANISM, ...choices]), blocks: names }
 
 function judge(selector: string): string[] {
   return findForeignSelectors({ path: 'blocks/box/box.css', text: `${selector} { margin: 0; }` }, wordsOfBlocks).map((problem) => problem.replace('blocks/box/box.css:1: a selector has ', ''))
@@ -18,6 +18,12 @@ function judge(selector: string): string[] {
 
 test('selectors of blocks know only blocks, places, axes and states', () => {
   expect(findSources(/^blocks\/.+\.css$/).flatMap((source) => findForeignSelectors(source, wordsOfBlocks))).toEqual([])
+})
+
+test('every word about the content of a block is written by a block and read by a stylesheet', () => {
+  const code = findSources(/^blocks\/.+\.tsx$/).map(({ text }) => text).join('\n')
+  const styles = findSources(/^blocks\/.+\.css$/).map(({ text }) => text).join('\n')
+  expect([...CONTENTS].filter((word) => !code.includes(word) || !styles.includes(`[${word}`))).toEqual([])
 })
 
 test('selectors of pillars know only the choices of the application and the place', () => {

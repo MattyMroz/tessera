@@ -11,11 +11,13 @@ const rules = readFolderRules(text)
 const pillars = [...text.matchAll(/^## \d+\. .+ \(`(\w+)`\)$/gm)].flatMap(([, name]) => name ?? [])
 const blocks = readBlocks(text).map(({ name }) => name)
 
+const BUILT_BLOCKS = ['cell', 'box', 'group', 'mark', 'ring', 'text'].map((name) => `blocks/${name}`)
+const BUILT_ELEMENTS = ['button', 'group', 'heading', 'icon', 'link', 'spinner', 'tessera', 'text'].map((name) => `components/${name}`)
+
 const LATER: Readonly<Record<string, readonly string[]>> = {
-  '.doc.ts': [...pillars.map((name) => `pillars/${name}`), 'blocks/cell', 'blocks/text'],
-  '.demo.tsx': [...pillars.filter((name) => name !== 'fit').map((name) => `pillars/${name}`), 'blocks/cell'],
-  '.css': ['blocks/cell'],
-  '.tsx': ['blocks/cell'],
+  '.doc.ts': [...pillars.map((name) => `pillars/${name}`), ...BUILT_BLOCKS, ...BUILT_ELEMENTS],
+  '.demo.tsx': [...pillars.filter((name) => name !== 'fit').map((name) => `pillars/${name}`), ...BUILT_BLOCKS.filter((path) => path !== 'blocks/text'), 'components/tessera'],
+  '.spec.ts': BUILT_ELEMENTS.filter((path) => path !== 'components/button'),
 }
 
 test('every folder of a pillar, a block and an element has the files of the table', () => {

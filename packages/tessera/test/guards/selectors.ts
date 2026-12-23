@@ -2,7 +2,7 @@ import { readSheet } from './css'
 import type { Source } from './sources'
 
 export type Mark = {
-  readonly block: string
+  readonly block: string | undefined
   readonly attribute: string
   readonly value: string | undefined
 }
@@ -11,7 +11,13 @@ export type Words = { readonly attributes: ReadonlySet<string>; readonly blocks:
 
 type Selector = { readonly line: number; readonly text: string }
 
-export const MECHANISM: ReadonlySet<string> = new Set(['data-block', 'data-slot', 'data-place', 'data-ground'])
+const SLOT = 'data-slot'
+const PLACE = 'data-place'
+const RING = 'data-ring'
+
+export const MECHANISM: ReadonlySet<string> = new Set(['data-block', SLOT, PLACE, 'data-ground', RING])
+
+export const CONTENTS: ReadonlySet<string> = new Set(['data-start', 'data-finish', 'data-square', 'data-covered'])
 
 export const STATES: ReadonlySet<string> = new Set([
   'aria-pressed',
@@ -40,11 +46,15 @@ const GLYPH = 'svg'
 
 export function readMarks(source: Source): Mark[] {
   const own = source.path.split('/')[1] ?? ''
-  return readSelectors(source).flatMap(({ text }) =>
-    splitCompounds(text).flatMap((compound) => {
-      const block = OWNER.exec(compound)?.[1] ?? own
-      return readAttributes(compound).map((mark) => ({ block, ...mark }))
-    }),
+  const selectors = readSelectors(source).flatMap(({ text }) => splitAt(text, /,/).map((selector) => splitAt(selector.trim(), /[\s>+~]/)))
+  return selectors.flatMap((compounds) =>
+    compounds.flatMap((compound, index) =>
+      readAttributes(compound).map(({ attribute, value }) => ({
+        block: OWNER.exec(compound)?.[1] ?? (index === 0 || attribute === SLOT ? own : undefined),
+        attribute: attribute === RING ? PLACE : attribute,
+        value,
+      })),
+    ),
   )
 }
 
@@ -70,14 +80,14 @@ function readAttributes(text: string): Omit<Mark, 'block'>[] {
   return [...text.matchAll(ATTRIBUTE)].map(([, attribute = '', double, single, bare]) => ({ attribute, value: double ?? single ?? bare }))
 }
 
-function splitCompounds(selector: string): string[] {
-  const compounds = ['']
+function splitAt(selector: string, mark: RegExp): string[] {
+  const parts = ['']
   let depth = 0
   for (const character of selector) {
     if (character === '(' || character === '[') depth += 1
     if (character === ')' || character === ']') depth -= 1
-    if (depth === 0 && /[\s>+~,]/.test(character)) compounds.push('')
-    else compounds.push((compounds.pop() ?? '') + character)
+    if (depth === 0 && mark.test(character)) parts.push('')
+    else parts.push((parts.pop() ?? '') + character)
   }
-  return compounds.filter(Boolean)
+  return parts.filter((part, index) => index === 0 || part !== '')
 }

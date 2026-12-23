@@ -5,6 +5,7 @@ type Use = { readonly path: string; readonly line: number; readonly name: string
 
 const STYLES = /\.css$/
 const IN_PILLARS = /^pillars\/([\w-]+)\//
+const IN_BLOCKS = /^blocks\//
 const REGISTERED = /^@property (--[\w-]+)$/
 const IN_STYLES = /var\(\s*(--[\w-]+)/g
 const IN_CODE = /var\(\s*(--[\w-]+)|['"`](--ts-[\w-]+)['"`]/g
@@ -15,10 +16,13 @@ export function findUndefinedVariables(sources: readonly Source[], written: Read
   const styles = sources.filter(({ path }) => STYLES.test(path))
   const own = new Map(styles.map((source) => [source.path, new Set(declaredIn(source))]))
   const known = new Set(styles.filter(({ path }) => IN_PILLARS.test(path)).flatMap(declaredIn))
+  const shared = new Set(styles.filter(({ path }) => IN_BLOCKS.test(path)).flatMap(declaredIn))
+  const isKnown = ({ path, name }: Use): boolean => (PRIVATE.test(name) ? IN_BLOCKS.test(path) && shared.has(name) : known.has(name))
+  const nobody = ({ path, name }: Use): string => (!PRIVATE.test(name) ? 'no pillar declares it' : IN_BLOCKS.test(path) ? 'no block declares it' : 'this pillar does not declare it')
   return sources
     .flatMap(usesIn)
-    .filter(({ path, name }) => !(own.get(path)?.has(name) || written.has(name) || (known.has(name) && !PRIVATE.test(name))))
-    .map(({ path, line, name }) => `${path}:${line}: ${name} is used, but ${PRIVATE.test(name) ? 'this file does not declare it' : 'no pillar declares it'}`)
+    .filter((use) => !(own.get(use.path)?.has(use.name) || written.has(use.name) || isKnown(use)))
+    .map((use) => `${use.path}:${use.line}: ${use.name} is used, but ${nobody(use)}`)
 }
 
 export function findSharedVariables(sources: readonly Source[]): string[] {

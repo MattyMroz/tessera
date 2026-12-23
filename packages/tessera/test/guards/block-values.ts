@@ -19,11 +19,12 @@ const NOT_A_VALUE = /"[^"]*"|'[^']*'|url\([^)]*\)|--[\w-]+/g
 const COLOR = new RegExp(`#[\\da-f]{3,8}\\b|\\b(?:rgba?|hsla?|hwb|lab|lch|oklab|oklch|color|light-dark)\\(|(?<![\\w-])(?:${COLOR_NAMES.join('|')})(?![\\w-])`, 'gi')
 const CURVE = /(?<![\w-])(?:ease(?:-in)?(?:-out)?(?![\w-])|cubic-bezier\(|linear\()/g
 const NUMBER = /(?<![\w.#-])[+-]?((?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)([a-z]+|%)?/gi
+const TWICE_OR_HALF = /[*/] -?2(?![\w.%])/g
 const WIDTH = /--ts-layout-([\w-]+): min\(var\(--ts-size-cell\) \* ([\d.]+),/g
 const ONE_AT_MOST = /^(?:--.+|opacity|scale|zoom|font-weight|line-height|flex-grow|flex-shrink|stroke-width|aspect-ratio)$/
 const PERCENTS = new Set([0, 50, 100])
 const TIMES = new Set(['s', 'ms'])
-const OWN_MEASURES = new Set(['cap', 'lh', 'fr'])
+const OWN_MEASURES = new Set(['cap', 'lh', 'fr', 'turn'])
 const RIGHT_ANGLE = 90
 const LONGEST_BLOCK = 300
 const LONGEST_FLOOR = 3000
@@ -63,9 +64,9 @@ function judgeCondition(text: string, thresholds: ReadonlySet<number>): string[]
 }
 
 function judgeNumbers(words: string, isDesign: boolean): string[] {
-  return [...words.matchAll(NUMBER)].flatMap(([number, digits, unit = '']) => {
+  return [...words.replace(TWICE_OR_HALF, ' ').matchAll(NUMBER)].flatMap(([number, digits, unit = '']) => {
     const amount = Number(digits)
-    if (TIMES.has(unit)) return [`the time ${number}`]
+    if (TIMES.has(unit)) return amount === 0 ? [] : [`the time ${number}`]
     if (unit === '') return Number.isInteger(amount) && !(isDesign && amount > 1) ? [] : [`the number ${number}`]
     if (unit === '%') return PERCENTS.has(amount) ? [] : [`the share ${number}`]
     if (unit === 'deg') return amount % RIGHT_ANGLE === 0 ? [] : [`the angle ${number}`]
