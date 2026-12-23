@@ -37,7 +37,7 @@ Udało się, gdy właściciel patrzy na dowolny ekran złożony z elementów i n
 
 ## Zakres
 
-- Dziesięć filarów, trzynaście klocków, 81 elementów podstawowych z listy niżej, liście (układ całej aplikacji), strona biblioteki z dokumentacją, logo.
+- Dziesięć filarów, czternaście klocków, 82 elementy podstawowe z listy niżej, liście (układ całej aplikacji), kompletne demo z dokumentacją, logo.
 
 ## Poza zakresem
 
@@ -47,9 +47,9 @@ Udało się, gdy właściciel patrzy na dowolny ekran złożony z elementów i n
 
 - **M1.** Są trzy piętra: filar → klocek → element. Piętro czyta tylko piętra niższe. [W]
 - **M2.** Liczba, kolor i czas istnieją tylko w filarze. Klocek liczy z nich wzorem, element nie zna żadnej. [W]
-- **M3.** Klocków jest trzynaście i lista jest zamknięta. Element nie ma własnego pliku wyglądu, bez wyjątków. [W]
+- **M3.** Klocków jest czternaście i lista jest zamknięta. Element nie ma własnego pliku wyglądu, bez wyjątków. [W]
 - **M4.** Gdy elementowi czegoś brakuje, klocek dostaje oś albo miejsce o nazwie rzeczy, nie elementu, dostępne dla wszystkich. W filarze i klocku nie ma selektora z nazwą elementu. Powód: sam zakaz pliku nie wystarczył, bo ponad jedna trzecia wspólnych plików opisywała pojedyncze elementy. [P]
-- **M5.** Element układa swoje klocki (kolejność, siatka) i nic więcej. [P]
+- **M5.** Element ustawia swoje klocki klockiem `group` (rząd, kolumna, siatka), więc w folderze elementu nie ma żadnego pliku CSS. [P]
 - **M6.** Rzecz raz zrobiona nie powstaje drugi raz: jeden baton, jeden znak wyboru, jeden ruch, jedno przeciąganie, jeden układ komunikatu. [W]
 - **M7.** Każda reguła z tej specyfikacji ma strażnika: test, który ją liczy na wszystkich elementach naraz. Reguła bez strażnika jest życzeniem. [P]
 - **M8.** Oś wyglądu istnieje, gdy zmienia ją właściciel albo aplikacja. Zostają: tryb, akcent, szarość, rogi, rozmiar, gęstość, ruch, rodzaj slidingu, platforma. Wypadają: krzywa rogu (jest jedna), zestaw krojów (jest jeden) i dwa z pięciu stopni gęstości. Neon i szkło wracają po przyjęciu podstaw. [P]
@@ -315,7 +315,7 @@ Róg wewnętrzny to zewnętrzny minus odstęp, a gdy odstęp przekracza połowę
 
 # Klocki
 
-Trzynaście i ani jednego więcej. Box, kafelek toru i wiersz to ta sama komórka, zapisana raz.
+Czternaście i ani jednego więcej. Box, kafelek toru i wiersz to ta sama komórka, zapisana raz.
 
 | Klocek    | Co rysuje                                            | Miejsca                                                                                        | Osie                                                                                                                                                                    |
 | --------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -330,8 +330,9 @@ Trzynaście i ani jednego więcej. Box, kafelek toru i wiersz to ta sama komórk
 | `text`    | role z filaru pisma                                  |                                                                                                | role, quiet, lines, numeric, token (składnia kodu), hidden, waiting                                                                                                     |
 | `media`   | przycięty obraz                                      | photo, fallback, over                                                                          | ratio, fit, size, shape (circle, square), pile, cut (wycięcie dla znaku), waiting                                                                                       |
 | `split`   | linia albo krawędź do ciągnięcia                     | dash, label                                                                                    | look (gap, line), drag, folded, axis, place (flow, measured)                                                                                                            |
+| `group`   | kilka rzeczy obok siebie albo pod sobą               | dowolne                                                                                        | axis (row, column, grid), gap (nazwa odstępu z filaru zgrania), columns, align                                                                                          |
 | `field`   | układ nazwy, kontrolki, podpowiedzi i błędu          | label, description, control, count, error, choice                                              | aside                                                                                                                                                                   |
-| `focus`   | pierścień                                            |                                                                                                | place (outside, inside, within, field)                                                                                                                                  |
+| `ring`    | pierścień fokusu                                     |                                                                                                | place (outside, inside, within, field)                                                                                                                                  |
 
 - **C1.** Klocek zna swoje miejsce: `box` w polu albo w torze sam bierze ¾ H, `inset` i róg wewnętrzny. Element niczego nie podaje. `measured` znaczy, że miejsce liczy zachowanie (liście, tooltip, rzecz niesiona w ręku), a klocek tylko je czyta. [P]
 - **C2.** Komórka w liście, torze i osobno ma ten sam napis, tę samą ikonę i ten sam bok. [P]
@@ -340,7 +341,7 @@ Trzynaście i ani jednego więcej. Box, kafelek toru i wiersz to ta sama komórk
 
 # Elementy
 
-81 elementów. „Wzorzec” to element, na którym powstaje klocek; reszta rodziny go powiela. Po myślniku stoją rzeczy szczególne.
+82 elementy. „Wzorzec” to element, na którym powstaje klocek; reszta rodziny go powiela. Po myślniku stoją rzeczy szczególne.
 
 **Batony i tory**, wzorce: Button (`box`), Toggle group (`track`, `pill`)
 
@@ -385,7 +386,81 @@ Trzynaście i ani jednego więcej. Box, kafelek toru i wiersz to ta sama komórk
 - Avatar, Picture, Image compare, Carousel: media.
 - Progress (segmenty [W], ciągły, pierścień), Meter, Spinner, Skeleton: bar, mark, waiting.
 
+**Układ**, wzorzec: Group (`group`)
+
+- Group: rząd, kolumna albo siatka z nazwanym odstępem. — aplikacja nie pisze odstępów sama, więc nie może ich zepsuć.
+
 **Połączone, bo robiły to samo:** Status dot i Counter → Badge, Chip group → Toggle group, Banner → Alert, Progress ring → Progress. Link field wypada, bo to złożenie trzech innych. [P, na podstawie W: „Nie rób podwójnych tych elementów”]
+
+# Struktura folderów
+
+Jedna zasada: **ścieżka mówi, czym jest rzecz, a wszystko o jednej rzeczy leży w jednym folderze.** Filar, klocek i element mają w środku te same rodzaje plików. [W: „na jedno kopyto”; P: kształt]
+
+```text
+tessera/
+├── docs/                         specyfikacja, plan, decyzje, przeglądy właściciela
+├── packages/tessera/             jedyna paczka
+│   ├── src/
+│   │   ├── pillars/              1. FILARY: jedyne miejsce liczb, kolorów i czasów
+│   │   │   ├── size/   fit/   shape/   type/   color/
+│   │   │   ├── depth/  state/ focus/   motion/ layout/
+│   │   │   └── pillars.css       kolejność filarów
+│   │   ├── blocks/               2. KLOCKI: wygląd złożony z filarów
+│   │   │   ├── box/    track/  row/    surface/ mark/  bar/   pill/
+│   │   │   ├── stack/  text/   media/  split/   group/ field/ ring/
+│   │   │   └── blocks.css        kolejność klocków
+│   │   ├── components/           3. KOMPONENTY: to, co importuje aplikacja
+│   │   │   └── button/  select/  …   jeden folder na element, bez plików CSS
+│   │   ├── behavior/             zachowanie bez wyglądu: wciśnięcie, klawiatura, ciągnięcie, jeden wybór
+│   │   ├── theme/                wybory wyglądu, ich zapis i skrypt przed pierwszą klatką
+│   │   ├── eslint/               reguły, które pilnują aplikacji
+│   │   └── tessera.css           jedno wejście stylów
+│   └── test/                     strażnicy bez przeglądarki: warstwy, kolory, kontrakty, paczka
+└── apps/demo/                    kompletne demo, zbudowane tylko z Tessery
+    ├── app/                      adresy stron
+    ├── site/                     rama: nagłówek, kolumny, strona filaru, klocka i elementu
+    ├── screens/                  gotowe ekrany złożone z elementów
+    └── tests/                    strażnicy w przeglądarce: fit, motion, states, focus, edges, wydajność
+```
+
+W środku każdego folderu:
+
+| Plik               | Filar                     | Klocek              | Element                |
+| ------------------ | ------------------------- | ------------------- | ---------------------- |
+| `<nazwa>.css`      | liczby i wzory            | wygląd z filarów    | nie istnieje           |
+| `<nazwa>.tsx`      | tylko `motion` i `layout` | znacznik i miejsca  | kod                    |
+| `<nazwa>.doc.ts`   | co robi, dlaczego, reguły | miejsca i osie      | opis, warianty, propsy |
+| `<nazwa>.demo.tsx` | żywy pokaz reguły         | rysunek z wymiarami | przykłady              |
+| `<nazwa>.spec.ts`  | test wzorów               | test miejsc         | test w przeglądarce    |
+
+- **F1.** Nowy element to nowy folder i żadnej zmiany gdzie indziej: eksport, strona i testy czytają listę z dysku. [P]
+- **F2.** Opis jest jeden: z `doc.ts` powstaje strona, dokument w paczce i lista dla agentów. [P]
+- **F3.** Przykład jest jeden: ten sam `demo.tsx` pokazuje strona i mierzą testy. [P]
+- **F4.** Klocki są wystawione jako `@mattymroz/tessera/blocks/<nazwa>`, żeby aplikacja mogła złożyć własny element, który też się zgrywa. [P]
+
+# Odporność na błędy
+
+[W: „kompletnej demo tessery, która będzie odporna na wszelkie błędy”] Błąd ma być niemożliwy do zrobienia, a dopiero gdy się nie da, wykryty testem.
+
+| Błąd                                                                  | Co go zatrzymuje                                                                                                      |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| elementy w rzędzie mają różne wysokości                               | H dziedziczy się z kontenera; `fit.spec` mierzy każdą parę                                                            |
+| kontrolki się stykają albo mają przypadkowy odstęp                    | rząd robi `group` albo `track`, odstęp ma nazwę, nie liczbę; linter odrzuca rząd bez nich                             |
+| napis, adres albo liczba wychodzi poza element                        | ucinanie i łamanie są w klocku; `edges.spec`: 320 i 120 px, słowo bez spacji, pusty napis, tekst powiększony dwa razy |
+| część stoi w złym miejscu albo kolejności                             | typ jej nie przyjmuje, a uruchomiona zgłasza błąd z nazwą części i miejsca                                            |
+| element bez nazwy dla czytnika, napis wbudowany w bibliotekę          | typ wymaga nazwy; kontrakt źródeł                                                                                     |
+| własny kolor, wielkość albo styl w aplikacji                          | element nie ma takich propów; reguły lintera w paczce                                                                 |
+| ta sama rzecz zrobiona drugi raz                                      | zamknięta lista klocków; reguła `no-rebuilt-elements`                                                                 |
+| okienko poza ekranem, pod innym albo ucięte                           | portal, poziomy głębi, wysokość wolnego miejsca; test w czterech rogach okna                                          |
+| podświetlenie mruga, klik wpada w szczelinę                           | szczelina należy do sąsiada; jeden mechanizm pigułki                                                                  |
+| szybkie klikanie zostawia element w połowie ruchu                     | przerwany ruch zaczyna z bieżącego miejsca; test 20 zmian w sekundę                                                   |
+| wartość poza zakresem, `NaN`, pusta lista                             | jedna funkcja zakresu dla suwaka, liczby, postępu i podziału; test wartości skrajnych                                 |
+| strona mignie w złym motywie albo React zgłosi niezgodność z serwerem | skrypt motywu przed pierwszą klatką; test eksportu statycznego                                                        |
+| rozmycie i szpary przy skali 125 i 150 %                              | pełne piksele z filaru rozmiaru; zrzuty przy czterech skalach                                                         |
+| układ od prawej do lewej, wyłączony ruch, wysoki kontrast             | te same testy w każdym z tych trybów                                                                                  |
+| jeden zepsuty przykład wywraca stronę                                 | każdy przykład ma osłonę, która pokazuje błąd w jego miejscu                                                          |
+
+- **E1.** Błąd znaleziony przez właściciela albo krytyka najpierw dostaje test, który go pokazuje, a dopiero potem poprawkę w filarze albo klocku, więc znika we wszystkich elementach naraz. [W]
 
 # Zachowanie i API
 
@@ -407,9 +482,18 @@ Trzynaście i ani jednego więcej. Box, kafelek toru i wiersz to ta sama komórk
 - **Q7.** Tryb wymuszonych kolorów Windows pokazuje każdy stan.
 - **Q8.** Skale ekranu 100, 125, 150 i 200 % bez szpar i skoków tekstu.
 
-# Strona
+# Demo
 
-- **T1.** Trzy kolumny jak uiarc.dev, biało-czarno, zbudowana tylko z elementów Tessery. [W]
+- **T1.** Trzy kolumny jak uiarc.dev, biało-czarno, wszystko zbudowane tylko z elementów Tessery. [W]
+- **T7.** Demo jest kompletne [W] i ma siedem części \[P\]:
+  - **Start:** jedno zdanie i pod nim działająca aplikacja złożona z liści.
+  - **Filary:** strona na filar: reguła, żywy wzór (przesuwasz H, rogi albo czas i zmienia się cała strona), tabela wartości, przykład dobry i zły.
+  - **Klocki:** strona na klocek: rysunek z wymiarami, miejsca i osie.
+  - **Komponenty:** strona na element według T4.
+  - **Zgranie:** wszystkie elementy jednoliniowe w jednym rzędzie, w jednej kolumnie i w jednej karcie, w pięciu rozmiarach. To żywy dowód i ten sam ekran, który mierzy `fit.spec`.
+  - **Ekrany:** ustawienia, edytor z panelami, lista z filtrami, pulpit, logowanie.
+  - **Review:** oceny właściciela.
+- **T8.** Przełącznik „Measures” w górnym pasku rysuje na każdym przykładzie linie i liczby: wysokość H, linię treści, odstępy i środki rogów. Matematykę widać, nie trzeba w nią wierzyć. [P]
 - **T2.** Na liście stoją tylko elementy, które przeszły „Oddanie”. Reszta wraca, gdy będzie gotowa. [W: „nie pokazujesz mi go”]
 - **T3.** Wariant jest na stronie tylko wtedy, gdy jest poprawny i wygląda inaczej niż pozostałe. Element z jednym dobrym rozwiązaniem ma jedno. [W]
 - **T4.** Strona elementu: podgląd, warianty, użycie, przykłady w zestawie z innymi elementami, API, klawiatura, filary, inspiracja. [W]
