@@ -77,6 +77,7 @@
     --ts-place-chosen-edge: initial;
     --ts-place-chosen-ink: initial;
     --ts-place-chosen-quiet: initial;
+    --ts-place-chosen-ring: initial;
   }
 
   [data-block] {

@@ -50,7 +50,9 @@
 
   [data-block='row'] {
     --_chosen: var(--ts-place-chosen);
+    --_ink-chosen: var(--ts-place-chosen-ink, var(--_strong));
     --_quiet-chosen: var(--ts-place-chosen-quiet, var(--ts-color-quiet));
+    --_ring-chosen: var(--ts-place-chosen-ring, var(--ts-focus-ring-color));
     --_bend: var(--ts-state-press-rest);
     --_off: transparent;
     --_off-edge: none;

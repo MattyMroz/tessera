@@ -101,9 +101,9 @@
     --_off: var(--_off-chosen);
     --_off-edge: var(--_off-chosen-edge);
     --_edge: var(--ts-place-chosen-edge, none);
-    --_ring: var(--ts-focus-ring-chosen-color);
+    --_ring: var(--_ring-chosen);
     --_quiet: var(--_quiet-chosen);
-    --_ink: var(--ts-place-chosen-ink, var(--ts-color-on-chosen));
+    --_ink: var(--_ink-chosen);
   }
 
   :is([data-block='box'], [data-block='row'])[data-flown~='chosen'] {
@@ -113,7 +113,7 @@
   }
 
   :is([data-block='box'], [data-block='row'])[data-covered] {
-    --_ink: var(--ts-place-chosen-ink, var(--ts-color-on-chosen));
+    --_ink: var(--_ink-chosen);
   }
 
   :is([data-block='box'], [data-block='row'])[data-pressing] > [data-block='cell'] {
