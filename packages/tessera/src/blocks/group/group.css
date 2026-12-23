@@ -133,6 +133,10 @@
     align-items: stretch;
   }
 
+  [data-block='group'][data-columns] > :is([data-block='box'], [data-block='track'], [data-block='text']) {
+    align-self: start;
+  }
+
   [data-block='group'][data-span] {
     grid-column: span var(--ts-axis-span);
   }

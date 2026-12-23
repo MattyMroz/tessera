@@ -35,7 +35,7 @@ for (const { corners, widest } of WIDEST) {
     withPage(browser, { deviceScaleFactor: SHARP }, async (page) => {
       const problems: string[] = []
       for (const size of SIZES) {
-        await open(page, 'pillars/fit/Corners', { size, corners })
+        await open(page, 'places/Corners', { size, corners })
         const gaps = await readGaps(page)
         expect(gaps).toHaveLength(2)
         problems.push(...gaps.filter(({ side, corner }) => Math.abs(corner - side) > widest).map(({ side, corner }) => `${size}: ${corner}px in the corner, ${side}px on the side`))
