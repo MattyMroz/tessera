@@ -176,6 +176,15 @@
     }
   }
 
+  @container (max-width: 10em) {
+    [data-block='group'][data-below='narrow'] {
+      --_stacked: 1;
+      display: flex;
+      flex-flow: column nowrap;
+      align-items: stretch;
+    }
+  }
+
   @container (max-width: 15em) {
     [data-block='group'][data-below='medium'] {
       --_stacked: 1;

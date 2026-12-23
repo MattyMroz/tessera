@@ -8,7 +8,7 @@ import { writeColumns, type Columns } from './columns'
 
 export const GROUP_GAPS = ['seam', 'inset', 'gap', 'near', 'stack', 'section', 'pad'] as const
 export const GROUP_ALIGNS = ['start', 'center', 'end', 'stretch'] as const
-export const THRESHOLDS = ['side', 'medium', 'wide'] as const
+export const THRESHOLDS = ['side', 'narrow', 'medium', 'wide'] as const
 export const SIZES = ['sm', 'md', 'lg', 'xl'] as const
 
 type GroupOwn = {

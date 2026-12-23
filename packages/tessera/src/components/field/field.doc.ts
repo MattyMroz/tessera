@@ -20,7 +20,7 @@ export const doc: ElementDoc = {
   },
   examples: [
     { demo: 'Checked', title: 'Checked when you leave', text: 'The browser checks the address, the app checks the rest, and the words stand under the field.' },
-    { demo: 'Aside', title: 'The name beside', text: 'All controls start on one line. In a narrow card the names go back above.' },
+    { demo: 'Aside', title: 'The name beside', text: 'All controls end on one line, and a short one stands at that end. In a narrow card the names go back above.' },
     { demo: 'OverARow', title: 'Over a row', text: 'The name stands over the whole row, so the button is level with the field.' },
     { demo: 'Extremes', title: 'Edges', text: 'A long name, a long mistake and a field that is off.' },
   ],
