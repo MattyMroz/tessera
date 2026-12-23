@@ -59,7 +59,7 @@ function standAtEdge(stander: Stander): () => void {
 }
 
 function settle(page: Document): void {
-  const all = standers.list(page)
+  const all = standers.list(page).filter(({ layer }) => layer.isConnected)
   for (const [rank, kind] of EDGE_KINDS.entries()) {
     if (kind === 'bar') continue
     for (const stander of all.filter((one) => one.kind === kind)) {
