@@ -9,10 +9,11 @@
     outline-offset: var(--ts-focus-away);
   }
 
-  [data-ring='inside']:focus-visible {
+  [data-ring='inside'][data-block]:focus-visible {
     outline: none;
   }
 
+  [data-ring='inside']:not([data-block]):focus-visible,
   [data-ring='inside']:focus-visible > [data-block='cell'] {
     outline: var(--ts-focus-ring) solid var(--ts-focus-ring-color);
     outline-offset: calc(var(--ts-focus-ring) * -1);

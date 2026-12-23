@@ -4,7 +4,7 @@ import { isValidElement, useState, type ReactNode } from 'react'
 import type { NativeProps } from '../cell/native'
 
 export const SWAP_FLOWS = ['fade', 'slide'] as const
-export const SWAP_ALIGNS = ['start', 'center'] as const
+export const SWAP_ALIGNS = ['start', 'center', 'end'] as const
 
 type SwapOwn = {
   readonly longest?: readonly string[] | undefined

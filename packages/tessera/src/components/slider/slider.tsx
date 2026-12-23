@@ -1,0 +1,65 @@
+'use client'
+
+import { useRef, type ReactNode } from 'react'
+import { useOff } from '../../behavior/off-scope'
+import { focusGrip } from '../../behavior/slide/focus-grip'
+import { useSlide } from '../../behavior/slide/use-slide'
+import { BARE, flag, isFilled, type NativeProps } from '../../blocks/cell/native'
+import { Field, type FieldProps } from '../../blocks/field/field'
+import { Text } from '../../blocks/text/text'
+import { SliderForm } from './slider-form'
+import { SliderTrack } from './slider-track'
+import { useSliderValues, type SliderValues } from './slider-values'
+import { SliderWords } from './slider-words'
+
+type SliderOwn = SliderValues &
+  Pick<FieldProps, 'aside'> & {
+    readonly label: string
+    readonly bare?: boolean | undefined
+    readonly dots?: boolean | undefined
+    readonly format?: ((value: number) => string) | undefined
+    readonly hint?: ReactNode
+    readonly name?: string | undefined
+    readonly disabled?: boolean | undefined
+    readonly children?: undefined
+  }
+
+export type SliderProps = NativeProps<'div', SliderOwn>
+
+export function Slider(props: SliderProps) {
+  const { native, names, limits, values, slide, settle, reset } = useSliderValues(props)
+  const { label, aside, bare, dots, format, hint, name, disabled, ...rest } = native
+  const track = useRef<HTMLDivElement>(null)
+  const isOff = useOff(disabled)
+  const held = useSlide(track, { values, range: limits, disabled: isOff, onSlide: slide, onSettle: settle })
+  const shared = { label, names, limits, values, words: values.map((value) => format?.(value) ?? String(value)), isOff }
+
+  const write = (next: readonly number[]): void => {
+    slide(next)
+    settle(next)
+  }
+
+  return (
+    <Field
+      {...rest}
+      {...BARE}
+      aside={aside}
+      data-disabled={flag(isOff)}
+      label={!bare && <Text kind="label">{label}</Text>}
+      value={!bare && <SliderWords {...shared} onWrite={write} onLeave={(grip) => track.current && focusGrip(track.current, grip)} />}
+      control={
+        <>
+          <SliderTrack {...shared} ref={track} held={held} dots={dots} onWrite={write} />
+          {name !== undefined && <SliderForm name={name} values={values} isOff={isOff} onReset={reset} />}
+        </>
+      }
+      hint={
+        isFilled(hint) && (
+          <Text as="p" kind="caption" quiet>
+            {hint}
+          </Text>
+        )
+      }
+    />
+  )
+}

@@ -15,7 +15,7 @@
     line-height: var(--_line);
     letter-spacing: var(--_spacing);
     overflow-wrap: anywhere;
-    text-wrap: pretty;
+    text-wrap-style: pretty;
   }
 
   [data-block='text'][data-kind='label'] {
@@ -77,7 +77,7 @@
   }
 
   [data-block='text']:is([data-kind='title'], [data-kind='heading'], [data-kind='display'], [data-kind='hero']) {
-    text-wrap: balance;
+    text-wrap-style: balance;
   }
 
   [data-block='text'] [data-block='text'] {
@@ -131,7 +131,9 @@
       1lh - round(var(--ts-type-ascent) * 1em, var(--ts-size-pixel)) - round(var(--ts-type-descent) * 1em, var(--ts-size-pixel))
     );
     position: relative;
-    inset-block-start: calc(round(down, var(--_leading) + var(--ts-size-pixel) / 2, 2 * var(--ts-size-pixel)) - var(--_leading));
+    inset-block-start: calc(
+      var(--_lift, 1) * (round(down, var(--_leading) + var(--ts-size-pixel) / 2, 2 * var(--ts-size-pixel)) - var(--_leading))
+    );
     box-sizing: border-box;
     min-inline-size: 0;
     margin: 0;
@@ -171,15 +173,30 @@
     background-clip: text;
   }
 
+  [data-block='text'][data-drag] {
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+    transition: color var(--ts-motion-out) var(--ts-motion-fade);
+  }
+
+  @media (hover: hover) {
+    [data-block='text'][data-drag]:hover {
+      color: var(--ts-color-ink);
+      transition-duration: 0s;
+    }
+  }
+
   [data-block='text'][data-typed] {
-    --_reach: max((var(--ts-size-cell) - 1lh) / 2, var(--ts-fit-inset));
+    --_reach: max((var(--ts-own-size) - 1lh) / 2, var(--ts-fit-seam));
+    --_lift: 0;
     position: relative;
     isolation: isolate;
     display: inline-grid;
     box-sizing: border-box;
-    max-inline-size: calc(100% + var(--ts-fit-side));
-    margin-inline-start: calc(var(--ts-fit-side) * -1);
-    padding-inline: var(--ts-fit-side);
+    max-inline-size: calc(100% + var(--ts-own-side));
+    margin-inline-start: calc(var(--ts-own-side) * -1);
+    padding-inline: var(--ts-own-side);
     vertical-align: top;
     cursor: text;
   }
@@ -188,7 +205,7 @@
     inset-block: calc(var(--_reach) * -1);
     z-index: -1;
     pointer-events: auto;
-    border-radius: calc(var(--ts-shape-cell) * var(--ts-shape-curve));
+    border-radius: calc(var(--ts-own-corner) * var(--ts-shape-curve));
     corner-shape: var(--ts-shape-form);
     transition: background-color var(--ts-motion-out) var(--ts-motion-fade);
   }

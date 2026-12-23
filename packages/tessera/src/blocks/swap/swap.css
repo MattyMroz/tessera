@@ -11,6 +11,10 @@
     justify-items: center;
   }
 
+  [data-block='swap'][data-align='end'] {
+    justify-items: end;
+  }
+
   [data-block='swap'] > :is([data-part='room'], [data-part='shown']) {
     grid-area: 1 / 1;
     min-inline-size: 0;
@@ -43,6 +47,10 @@
 
   [data-block='swap'][data-align='center'] > [data-part='gone'] {
     justify-self: unsafe center;
+  }
+
+  [data-block='swap'][data-align='end'] > [data-part='gone'] {
+    justify-self: unsafe end;
   }
 
   [data-block='swap'] > [data-part='gone'] + [data-part='shown'] {

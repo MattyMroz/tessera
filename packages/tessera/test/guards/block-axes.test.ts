@@ -22,6 +22,7 @@ const LATER = [
   'track.more',
   ...['toggle', 'actions', 'panel', 'branches', 'column', 'level', 'columns', 'numeric', 'head'].map((thing) => `row.${thing}`),
   ...['grip', 'drag'].map((thing) => `split.${thing}`),
+  'bar.shape',
 ]
 
 const DRAWN_BY_THE_BLOCK = ['mark.look']
