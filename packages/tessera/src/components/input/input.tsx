@@ -9,6 +9,8 @@ import { TYPED } from '../../blocks/text/text'
 
 export const INPUT_TYPES = ['text', 'email', 'url', 'tel'] as const
 
+const WITHOUT_WORDS: ReadonlySet<string> = new Set(['email', 'url', 'tel'])
+
 type InputOwn = {
   readonly label?: string | undefined
   readonly type?: (typeof INPUT_TYPES)[number] | undefined
@@ -36,7 +38,7 @@ export function Input({ label, icon, end, onValueChange, ...rest }: InputProps) 
           invalid={valid === false}
           data-disabled={flag(disabled)}
           onMouseDown={focusTyped}
-          input={<input {...props} {...BARE} {...TYPED} />}
+          input={<input spellCheck={WITHOUT_WORDS.has(rest.type ?? '') ? false : undefined} {...props} {...BARE} {...TYPED} />}
         />
       )}
     />

@@ -23,6 +23,12 @@ test('input takes a click on its icon and on its unit, with the caret at the nea
   expect(await readCaret(page, 'Width')).toBe(4)
 })
 
+test('input does not check the spelling of an address', async ({ page }) => {
+  await open(page, 'field/Checked')
+  const spellings = await page.locator('input').evaluateAll((all) => all.map((input) => (input instanceof HTMLInputElement ? `${input.type} ${input.spellcheck}` : '')))
+  expect(spellings).toContain('email false')
+})
+
 test('input leaves a click on its button to the button', async ({ page }) => {
   await open(page, 'input/Ends')
   await page.getByRole('button', { name: 'Copy the address' }).click()
