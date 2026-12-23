@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test'
 import { round, type Finding } from './findings'
+import { settle } from './open'
 import { colorAt, takePicture, type Picture } from './picture'
 
 type Letter = {
@@ -8,11 +9,13 @@ type Letter = {
   readonly top: number
   readonly bottom: number
   readonly middle: number
+  readonly isHidden: boolean
 }
 
 const LABELS = [
   "[data-block='box']:is(:not([aria-busy='true']), [data-start='icon']) > [data-block='cell'] > [data-slot='label']",
   "[data-block='group'][data-axis='row'] > [data-block='text']:not(:has(> input))",
+  "[data-block='row']:not([data-described]) > [data-block='cell'] > [data-slot='label']",
   "[data-block='box'] > [data-block='cell'] > input",
   "[data-block='group'][data-axis='row'] > [data-block='text'] > input",
 ].join(', ')
@@ -42,10 +45,12 @@ export async function writeStems(page: Page): Promise<string[]> {
 }
 
 export async function findCrookedLetters(page: Page, names: readonly string[], step: string): Promise<Finding[]> {
+  await settle(page)
   const letters = await page.locator(LABELS).evaluateAll(measureLetters)
   const scale = await page.evaluate(() => devicePixelRatio)
   const picture = await takePicture(page)
-  const inks = letters.map((letter, index) => ({ name: names[index], away: (findMiddleOfInk(picture, letter, scale) ?? Number.NaN) - letter.middle }))
+  const seen = letters.map((letter, index) => ({ letter, name: names[index] })).filter(({ letter }) => !letter.isHidden)
+  const inks = seen.map(({ letter, name }) => ({ name, away: (findMiddleOfInk(picture, letter, scale) ?? Number.NaN) - letter.middle }))
   const isLooseInWebkit = step === FARTHEST_IN_WEBKIT.step && (await isFingerInWebkit(page))
   const limit = isLooseInWebkit ? FARTHEST_IN_WEBKIT.limit : scale === COARSE_SCALE ? FARTHEST_ON_COARSE : FARTHEST
   const crooked = inks.filter(({ away }) => !(Math.abs(away) <= limit + EXACT)).toSorted((first, second) => Math.abs(second.away) - Math.abs(first.away))
@@ -79,9 +84,12 @@ function brightnessAt(picture: Picture, x: number, y: number): number {
 }
 
 function measureLetters(labels: readonly Element[]): Letter[] {
+  const LAYER = "[data-block='layer']"
+  const SHADOW = 24
   return labels.map((label) => {
     const words = document.createRange()
-    words.selectNodeContents(document.createTreeWalker(label, NodeFilter.SHOW_TEXT).nextNode() ?? label)
+    const text = document.createTreeWalker(label, NodeFilter.SHOW_TEXT).nextNode()
+    words.selectNodeContents(text ?? label)
     const isInput = label instanceof HTMLInputElement
     const { left, right, top, bottom } = (isInput ? label : words).getBoundingClientRect()
     const cell = label.closest("[data-block='cell']")
@@ -89,6 +97,9 @@ function measureLetters(labels: readonly Element[]): Letter[] {
     const edge = cell ? 2 : 0
     const end = isInput ? left + Number.parseFloat(getComputedStyle(label).fontSize) / 2 : right
     const [above, below] = [Math.max(top, host.top + edge), Math.min(bottom, host.bottom - edge)]
-    return { left: left + scrollX, right: end + scrollX, top: above + scrollY, bottom: below + scrollY, middle: (host.top + host.bottom) / 2 + scrollY }
+    const heights = [above - SHADOW, above, (above + below) / 2, below, below + SHADOW]
+    const layers = heights.flatMap((height) => document.elementFromPoint((left + end) / 2, height)?.closest(LAYER) ?? [])
+    const isHidden = layers.some((layer) => layer !== label.closest(LAYER)) || (!isInput && !text)
+    return { left: left + scrollX, right: end + scrollX, top: above + scrollY, bottom: below + scrollY, middle: (host.top + host.bottom) / 2 + scrollY, isHidden }
   })
 }

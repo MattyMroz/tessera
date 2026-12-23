@@ -35,10 +35,14 @@ export async function waitForStage(page: Page, problems: readonly string[] = [])
 }
 
 export async function open(page: Page, demo: string, axes: Axes = {}): Promise<void> {
+  const [examples = '', list] = demo.split('#')
   const problems: string[] = []
   page.on('pageerror', (error) => problems.push(String(error)))
-  await page.goto(addressOf(demo, axes))
+  await page.goto(addressOf(examples, axes))
   await waitForStage(page, problems)
+  if (list === undefined) return
+  await page.getByRole('button', { name: list }).or(page.getByRole('combobox', { name: list })).click()
+  await settle(page)
 }
 
 export async function openStill(page: Page, demo: string, axes: Axes = {}): Promise<void> {
@@ -52,6 +56,13 @@ export async function openStill(page: Page, demo: string, axes: Axes = {}): Prom
     }
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
   }, THEME.holdAttribute)
+}
+
+export async function settle(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const wait = (frames: number): Promise<void> => (frames === 0 ? Promise.resolve() : new Promise((resolve) => requestAnimationFrame(() => resolve(wait(frames - 1)))))
+    await wait(4)
+  })
 }
 
 export async function showWholePage(page: Page): Promise<void> {

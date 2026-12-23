@@ -23,7 +23,7 @@ const INKS = {
 } as const
 const FILL_EDGE = 'var(--ts-color-fill-edge)'
 const EDGES: Readonly<Record<string, string>> = { soft: FILL_EDGE, field: FILL_EDGE, 'soft danger': 'var(--ts-color-danger-edge)', mark: 'var(--ts-color-mark-edge)' }
-const WITHOUT_FILL: ReadonlySet<string> = new Set(['ghost', 'tile', 'bare', 'mark'])
+const WITHOUT_FILL: ReadonlySet<string> = new Set(['ghost', 'tile', 'bare', 'mark', 'row'])
 
 export async function judgeLasting(page: Page, thing: Thing, { rows }: Pick<Rules, 'rows'>): Promise<string[]> {
   const state = thing.isChosen ? 'chosen' : thing.isOpen ? 'hover' : 'rest'
@@ -44,18 +44,18 @@ export async function judgeStates(page: Page, thing: Thing, { rows, limits }: Ru
   const judge = async (sight: Sight, state: State, before?: Sight): Promise<string[]> => judgeSight(thing, sight, before, state, rows)
   await page.mouse.move(0, 0)
   const rest = await lookAt(page, box)
-  const restState = thing.isChosen ? 'chosen' : thing.isOpen ? 'hover' : 'rest'
+  const scale = await readScale(thing)
+  const restState = thing.isChosen ? 'chosen' : thing.isOpen || rest.isLit ? 'hover' : 'rest'
   await handle.hover()
   const hover = await lookAt(page, box)
   const problems = [...(await judge(rest, restState)), ...(await judge(hover, thing.isChosen ? 'chosen' : 'hover', rest))]
-  if (thing.isChosen || thing.isOpen) return problems
+  if (thing.isChosen || thing.isOpen || rest.isLit) return problems
   await page.mouse.down()
   const press = await lookAt(page, box)
   await page.mouse.move(0, 0)
   await page.mouse.up()
   await page.evaluate(() => getSelection()?.empty())
-  const after = await lookAt(page, box)
-  const scale = await readScale(thing)
+  const after = (await box.count()) > 0 ? await lookAt(page, box) : rest
   return [
     ...problems,
     ...(await judge(press, 'press', hover)),
@@ -96,14 +96,14 @@ async function judgeSight(thing: Thing, sight: Sight, before: Sight | undefined,
   ]
 }
 
-async function judgeLetters(thing: Thing, { letters, end }: Sight, state: State | 'disabled'): Promise<string[]> {
-  const { box, name, look } = thing
+async function judgeLetters(thing: Thing, { letters, quiets }: Sight, state: State | 'disabled'): Promise<string[]> {
+  const { box, name, look, tone } = thing
   const wanted = inkOf(thing, state)
-  const wantedEnd = state === 'disabled' ? INKS.muted : look === 'tile' && state === 'chosen' ? INKS.ink : INKS.quiet
+  const wantedEnd = state === 'disabled' ? INKS.muted : look === 'tile' || tone === 'danger' ? wanted : INKS.quiet
   const [ink, endInk] = await readColors(box, [wanted, wantedEnd])
   return [
     ...(!letters || !ink || isClose(letters, ink) ? [] : [`the letters of ${name} in ${state} are ${showColor(letters)} instead of ${showColor(ink)} (${wanted})`]),
-    ...(!end || !endInk || isClose(end, endInk) ? [] : [`the letters at the end of ${name} in ${state} are ${showColor(end)} instead of ${showColor(endInk)} (${wantedEnd})`]),
+    ...quiets.flatMap((quiet) => (!endInk || isClose(quiet, endInk) ? [] : [`the quiet letters of ${name} in ${state} are ${showColor(quiet)} instead of ${showColor(endInk)} (${wantedEnd})`])),
   ]
 }
 

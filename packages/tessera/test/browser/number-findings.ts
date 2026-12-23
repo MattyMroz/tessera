@@ -9,7 +9,7 @@ type Finding = { readonly thing: string; readonly text: string; readonly place: 
 const HEIGHT = 900
 const CLOSE = 0.02
 const SPACING = /-spacing$/
-const FREE_OF_PIXELS = /^--ts-(?:size-stroke|type-\w+-size|layout-text)$/
+const FREE_OF_PIXELS = /^--ts-(?:size-stroke|type-\w+-size|layout-text|motion-word)$/
 
 export async function findDifferences(page: Page, claims: readonly Claim[], names: readonly string[]): Promise<string[]> {
   const findings: Finding[] = []

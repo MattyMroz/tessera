@@ -30,8 +30,8 @@ const PIXEL = '--ts-size-pixel'
 const PILED_BY = '--ts-fit-near'
 const HEIGHTS: Readonly<Record<string, string>> = { cell: '--ts-size-cell', inner: '--ts-size-inner', line: '--ts-type-body-line', tall: '--ts-size-tall' }
 const GAPS = ['seam', 'inset', 'gap', 'near', 'stack', 'section', 'pad'].map((gap) => `--ts-fit-${gap}`)
-const ONE_LINE: ReadonlySet<string> = new Set(['box', 'track', 'bar'])
-const LOST_ON_THE_WAY = 0.25
+const ONE_LINE: ReadonlySet<string> = new Set(['box', 'track', 'bar', 'bare field'])
+const LOST_ON_THE_WAY = 0.1
 const ON_THE_LINE: ReadonlySet<string> = new Set(['', 'start', 'stretch'])
 
 export const GROUP_NUMBERS: readonly string[] = [PIXEL, ...Object.values(HEIGHTS), ...GAPS]
@@ -54,7 +54,7 @@ function judgeRow({ things, gap, isSpread }: Group, look: Look, where: string): 
       const distance = before ? thing.left - before.right : wanted
       const isPushed = isSpread && thing === things.at(-1) && distance >= wanted
       return [
-        ...judgeHeight(thing, look, where),
+        ...judgeHeight(thing, tallest.top, look, where),
         ...compareLengths(`the middle of ${thing.name} is not the middle of its row`, (thing.top + thing.bottom) / 2, middle, where),
         ...(isPushed ? [] : compareLengths(`${thing.name} does not stand --ts-fit-${gap} after the thing before it`, distance, wanted, where)),
       ]
@@ -67,22 +67,22 @@ function judgeColumn({ things, gap, align, left }: Group, look: Look, where: str
   return things.flatMap((thing, index) => {
     const before = things[index - 1]
     return [
-      ...judgeHeight(thing, look, where),
+      ...judgeHeight(thing, before?.bottom ?? thing.top, look, where),
       ...(ON_THE_LINE.has(align) ? compareLengths(`${thing.name} does not start on the line of its column`, thing.start, left, where) : []),
       ...(before ? compareLengths(`${thing.name} does not stand --ts-fit-${gap} under the thing before it`, thing.top - before.bottom, wanted, where) : []),
     ]
   })
 }
 
-function judgeHeight({ name, block, height, isGrowing, top, bottom }: Thing, look: Look, where: string): Finding[] {
+function judgeHeight({ name, block, height, isGrowing, top, bottom }: Thing, neighbor: number, look: Look, where: string): Finding[] {
   const wanted = HEIGHTS[height]
   if (!ONE_LINE.has(block) || wanted === undefined) return []
   const least = lengthOf(look, wanted)
   const pixel = lengthOf(look, PIXEL)
-  const broken = [top, bottom].filter((edge) => Math.abs(edge / pixel - Math.round(edge / pixel)) > LOST_ON_THE_WAY)
+  const broken = [top, bottom].map((edge) => (edge - neighbor) / pixel).filter((edge) => Math.abs(edge - Math.round(edge)) > LOST_ON_THE_WAY)
   return [
     ...compareLengths(`${name} is not as high as ${wanted}`, isGrowing ? Math.min(bottom - top, least) : bottom - top, least, where),
-    ...broken.map((edge) => ({ what: `${name} has an edge between two pixels of the screen`, where: `${round(edge / pixel)} ${where}` })),
+    ...broken.map((edge) => ({ what: `${name} has an edge between two pixels of the screen`, where: `${round(edge)} from the thing beside it ${where}` })),
   ]
 }
 
@@ -99,20 +99,22 @@ function splitLines(things: readonly Thing[]): Thing[][] {
 function measureGroups(groups: readonly Element[]): Group[] {
   const startOf = (thing: Element): number => {
     const isGroup = thing.getAttribute('data-block') === 'group' && ['', 'start', 'stretch'].includes(thing.getAttribute('data-align') ?? '')
-    const hasNoFill = thing.matches("[data-look='ghost'], [data-block='text']:has(> [data-slot='input'])")
+    const hasNoFill = thing.matches("[data-look='ghost'], [data-block='view'], [data-block='text']:has(> [data-slot='input'])")
     const first = hasNoFill ? thing.querySelector('[data-slot]') : isGroup ? thing.firstElementChild : null
     return first ? startOf(first) : thing.getBoundingClientRect().left
   }
   return groups.map((group) => {
     const example = (group.closest('[data-demo]') ?? document.querySelector('[data-demo]'))?.getAttribute('data-demo') ?? ''
     const shown = group.getAttribute('data-shown')?.split(' ') ?? []
-    const things = [...group.children].map((thing, index) => {
+    const isPlaced = (thing: Element): boolean => thing.checkVisibility() && !['absolute', 'fixed'].includes(getComputedStyle(thing).position) && !thing.hasAttribute('aria-owns')
+    const things = [...group.children].filter(isPlaced).map((thing, index) => {
       const { left, right, top, bottom } = thing.getBoundingClientRect()
-      const block = thing.getAttribute('data-block') ?? ''
+      const isBare = thing.matches("[data-block='field']:not(:has([data-look='rail'], > :is([data-part='head'], [data-slot='label'], [data-slot='hint'], [data-slot='error']:not(:empty))))")
+      const block = isBare ? 'bare field' : (thing.getAttribute('data-block') ?? '')
       const words = thing.getAttribute('aria-label') ?? thing.textContent?.trim().slice(0, 30)
       const name = shown[index] ?? `${block} "${words}" in ${example}`
       const [height, isGrowing] = [thing.getAttribute('data-height') ?? 'cell', thing.getAttribute('data-lines') === 'many']
-      return { name, block, height, isGrowing, isPiled: thing.hasAttribute('data-pile'), left, right, top: top + scrollY, bottom: bottom + scrollY, start: startOf(thing) }
+      return { name, block, height, isGrowing, isPiled: thing.hasAttribute('data-pile'), left, right, top, bottom, start: startOf(thing) }
     })
     const { left } = group.getBoundingClientRect()
     const read = (axis: string): string => group.getAttribute(`data-${axis}`) ?? ''
