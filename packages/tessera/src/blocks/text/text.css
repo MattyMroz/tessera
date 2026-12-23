@@ -200,6 +200,7 @@
   [data-block='text'][data-drag] {
     cursor: ew-resize;
     touch-action: pan-y;
+    -webkit-user-select: none;
     user-select: none;
     transition: color var(--ts-motion-out) var(--ts-motion-fade);
   }

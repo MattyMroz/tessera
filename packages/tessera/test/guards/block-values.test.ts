@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest'
 import { readSpecification } from '../specification'
 import { readThresholdNames } from './block-table'
-import { findLongBlocks, findLooseValues, readThresholds } from './block-values'
+import { findLongBlocks, findLooseValues, findWithoutPrefix, readThresholds } from './block-values'
 import { findSources } from './sources'
 
 const BLOCKS = findSources(/^blocks\/.+\.css$/)
@@ -71,6 +71,13 @@ test('a container query uses only the thresholds of the layout pillar', () => {
   expect([...thresholds].flatMap((times) => judge(`@container (inline-size < ${times}em) { gap: 0; }`))).toEqual([])
   expect(judge('@container (inline-size < 1em) { gap: 0; }')).toEqual(['@container (inline-size < 1em) has the threshold 1em, which the layout pillar does not have'])
   expect(judge('@media (min-width: 600px) { gap: 0; }')).toEqual(['@media (min-width: 600px) has the length 600px'])
+})
+
+test('a block says to Safari too what can be selected', () => {
+  const sheet = (text: string) => ({ path: 'x.css', text: `i {\n${text}\n}` })
+  expect(BLOCKS.flatMap(findWithoutPrefix)).toEqual([])
+  expect(findWithoutPrefix(sheet('-webkit-user-select: none;\nuser-select: none;'))).toEqual([])
+  expect(findWithoutPrefix(sheet('user-select: none;'))).toEqual(['x.css:2: user-select stands without -webkit-user-select, the only name Safari knows'])
 })
 
 test('a block and all blocks together stay short', () => {

@@ -68,6 +68,7 @@
     transition: scale var(--ts-motion-move) var(--ts-motion-spring);
     cursor: default;
     touch-action: pan-y;
+    -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
   }

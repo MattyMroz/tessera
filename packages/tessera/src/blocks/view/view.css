@@ -42,6 +42,7 @@
     padding: var(--ts-fit-seam);
     opacity: 0;
     transition: opacity var(--ts-motion-linger) var(--ts-motion-fade);
+    -webkit-user-select: none;
     user-select: none;
   }
 

@@ -85,6 +85,7 @@
     font-size: calc(var(--ts-own-size) * var(--ts-type-initials));
     font-weight: calc(var(--ts-type-label-weight) + var(--ts-type-grade));
     line-height: var(--ts-own-size);
+    -webkit-user-select: none;
     user-select: none;
   }
 

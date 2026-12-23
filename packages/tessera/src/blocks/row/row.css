@@ -32,6 +32,7 @@
     padding-block-end: var(--ts-fit-inset);
     padding-inline: var(--ts-fit-side);
     cursor: default;
+    -webkit-user-select: none;
     user-select: none;
   }
 

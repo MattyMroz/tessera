@@ -26,6 +26,7 @@ const PERCENTS = new Set([0, 50, 100])
 const TIMES = new Set(['s', 'ms'])
 const OWN_MEASURES = new Set(['cap', 'em', 'lh', 'fr', 'turn'])
 const RIGHT_ANGLE = 90
+const ONLY_WITH_PREFIX = 'user-select'
 const LONGEST_BLOCK = 300
 const LONGEST_FLOOR = 3000
 
@@ -40,6 +41,15 @@ export function findLooseValues(source: Source, thresholds: ReadonlySet<number>)
     ...declarations.flatMap(({ line, property, value }) => judgeValue(value, property).map((problem) => `${source.path}:${line}: ${property} has ${problem}`)),
     ...conditions.flatMap(({ line, text }) => judgeCondition(text, thresholds).map((problem) => `${source.path}:${line}: ${text} has ${problem}`)),
   ]
+}
+
+export function findWithoutPrefix(source: Source): string[] {
+  const { declarations } = readSheet(source)
+  return declarations.flatMap(({ line, property, value }, index) => {
+    const before = declarations[index - 1]
+    const isPaired = before?.property === `-webkit-${property}` && before.value === value
+    return property !== ONLY_WITH_PREFIX || isPaired ? [] : [`${source.path}:${line}: ${property} stands without -webkit-${property}, the only name Safari knows`]
+  })
 }
 
 export function findLongBlocks(sources: readonly Source[]): string[] {

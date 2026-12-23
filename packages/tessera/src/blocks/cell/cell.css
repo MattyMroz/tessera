@@ -33,6 +33,7 @@
     text-decoration: none;
     appearance: none;
     cursor: var(--ts-state-cursor);
+    -webkit-user-select: none;
     user-select: none;
     -webkit-tap-highlight-color: transparent;
   }
