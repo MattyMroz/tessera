@@ -11,7 +11,6 @@ const rules = readFolderRules(text)
 const pillars = [...text.matchAll(/^## \d+\. .+ \(`(\w+)`\)$/gm)].flatMap(([, name]) => name ?? [])
 const blocks = readBlocks(text).map(({ name }) => name)
 
-
 const NO_KEYS = /^ {2}keyboard: \[\],$/m
 
 test('every folder of a pillar, a block and an element has the files of the table', () => {

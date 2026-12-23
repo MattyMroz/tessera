@@ -44,7 +44,6 @@ async function listThings({ source }: Library, floor: 'components' | 'blocks'): 
   return (await Promise.all(things)).filter(({ entry }) => existsSync(entry))
 }
 
-
 function describe(code: Code, { name, entry, demo, doc }: Thing): Described<ElementApi | undefined> {
   if (!isElementDoc(doc)) return { result: undefined, problems: [`${name}: no document. Export doc, typed ElementDoc, from ${name}.doc.ts.`] }
   return describeElement(name, doc, readElement(code, entry, demo, doc))

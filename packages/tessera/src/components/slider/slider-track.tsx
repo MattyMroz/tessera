@@ -62,7 +62,6 @@ export function SliderTrack({ ref, label, names, limits, values, words, isOff, h
   )
 }
 
-
 function listStops({ min, max, step }: SliderLimits): readonly number[] {
   const steps = Math.floor((max - min) / step)
   return Array.from({ length: steps + 1 }, (_, index) => toShare(min + index * step, { min, max }))

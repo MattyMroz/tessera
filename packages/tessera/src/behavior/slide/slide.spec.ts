@@ -8,7 +8,6 @@ const FAR = 400
 const STEP = 1.7
 const PIXEL = 0.6
 
-
 for (const [dir, sign] of [
   ['ltr', 1],
   ['rtl', -1],
@@ -126,7 +125,6 @@ test('the number dragged sideways moves the tile one to one', async ({ page }) =
   await page.mouse.up()
   await expect(page.getByRole('textbox')).toHaveCount(0)
 })
-
 
 test('a number that the app refuses comes back when the hand lets go', async ({ page }) => {
   await open(page, 'slider/Limit')

@@ -25,7 +25,6 @@ async function reload(page: Page): Promise<void> {
   await waitForStage(page)
 }
 
-
 test('the choice of a person wins over the app, the app over the default, and the page says what is seen', async ({ page }) => {
   await open(page, 'themes/App')
   await expectLook(page, { mode: 'dark', accent: 'blue', size: 'lg', corners: 'full', motion: 'on', platform: 'app' })
