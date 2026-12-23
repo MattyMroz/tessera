@@ -1,7 +1,6 @@
 'use client'
 
 import { Avatar } from '@mattymroz/tessera/avatar'
-import { Badge } from '@mattymroz/tessera/badge'
 import { Button } from '@mattymroz/tessera/button'
 import { Card } from '@mattymroz/tessera/card'
 import { Field } from '@mattymroz/tessera/field'
@@ -68,9 +67,7 @@ export function KnownWords() {
                 {place}
               </Text>
             </Group>
-            <Group>
-              <Badge>{role}</Badge>
-            </Group>
+            <Text quiet>{role}</Text>
           </Group>
         ))}
       </Skeleton>
