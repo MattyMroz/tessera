@@ -732,7 +732,7 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 - Icon: znak z lucide w rozmiarze i kolorze tekstu obok.
 - **Avatar** (`media`): koło ze zdjęciem albo inicjałami; stos z odstępem w kolorze tła; status w wycięciu.
 - Picture: obraz z podpisem, miejsce ma proporcję przed wczytaniem.
-- Image compare: dwa obrazy pod jedną linią do ciągnięcia.
+- Image compare: dwa obrazy pod jedną linią do ciągnięcia. Uchwyt jest zawsze cały w obrazie, także gdy widać tylko jeden z nich, i w obu trybach jasny, bo obraz nie zmienia się z trybem.
 - Carousel (`view`): rząd obrazów, sąsiednie wystają; strzałki i kropka-kapsuła bieżącego.
 - Chart: linia, pole, słupki i pierścień w barwach serii z B2; podpisy osi ciche, wartość pod kursorem.
 

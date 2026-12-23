@@ -71,7 +71,11 @@ export function Media<Tag extends ElementType = 'span'>(props: MediaProps<Tag>) 
         </span>
       )}
       {isFilled(over) && <span data-slot="over">{over}</span>}
-      {isFilled(grip) && <span data-slot="grip">{grip}</span>}
+      {isFilled(grip) && (
+        <span data-slot="grip" data-mode="light">
+          <span data-part="path">{grip}</span>
+        </span>
+      )}
     </Root>
   )
 }
