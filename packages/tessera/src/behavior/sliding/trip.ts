@@ -1,4 +1,4 @@
-import { createAim, type Goal } from './aim'
+import { createAim } from './aim'
 import { createCoverMarks } from './cover'
 import { planFlight, restOn, type Box, type Flight, type Pace } from './flight'
 import type { Followed } from './look'
@@ -21,7 +21,7 @@ export type Trip = {
   readonly stop: () => void
 }
 
-type Ride = { readonly flight: Flight; readonly goal: Goal; readonly passed: ReadonlyMap<Element, Box> }
+type Ride = { readonly flight: Flight; readonly place: Box; readonly passed: ReadonlyMap<Element, Box> }
 
 const FULL = 1
 
@@ -42,11 +42,12 @@ export function createTrip(host: HTMLElement, pieces: Pieces, { follows, marksCo
     isSeen: () => rider.look() !== undefined,
     fly(from, to) {
       const seen = rider.look()
+      aim.claim(to)
       const pace = readPace()
       const mirrored = isMirrored(host)
       const ride = planRide(host, from, to, seen, pace)
       if (!ride || (ride.flight.duration === 0 && (seen?.strength ?? FULL) === FULL)) return stop()
-      aim.take(ride.goal)
+      aim.hold(ride.place)
       rider.ride(ride.flight, mirrored)
       rider.appear(pace)
       marks?.follow(ride.flight, ride.passed)
@@ -72,7 +73,7 @@ function planRide(host: HTMLElement, from: Element | undefined, to: Element, see
   if (!sides || !isDrawn(place)) return undefined
   const passed = new Map([[to, place]])
   if (from && origin) passed.set(from, origin)
-  return { flight: planFlight(sides, place, pace), goal: { thing: to, place }, passed }
+  return { flight: planFlight(sides, place, pace), place, passed }
 }
 
 function isMirrored(host: HTMLElement): boolean {

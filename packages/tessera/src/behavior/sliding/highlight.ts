@@ -10,9 +10,10 @@ export type HighlightRules = {
   readonly follows: Followed
   readonly marksCovered?: boolean | undefined
   readonly readPace: () => HighlightPace
+  readonly onMark?: ((thing: Element, host: HTMLElement) => void) | undefined
 }
 
-export function followHighlight(pill: HTMLElement, { follows, marksCovered, readPace }: HighlightRules): () => void {
+export function followHighlight(pill: HTMLElement, { follows, marksCovered, readPace, onMark }: HighlightRules): () => void {
   const host = findHost(pill)
   const page = host.ownerDocument
   const trip = createTrip(host, findPieces(pill), { follows, marksCovered: marksCovered ?? false, readPace })
@@ -30,8 +31,11 @@ export function followHighlight(pill: HTMLElement, { follows, marksCovered, read
     else if (step === 'leave') trip.leave(placeOf(before))
     else if (to && !isKeyHeld(page) && (step === 'fly' || trip.isSeen())) trip.fly(placeOf(before), to)
     else trip.stop()
+    if (to && step !== 'stay') onMark?.(to, host)
   }
 
+  const first = placeOf(look)
+  if (first) onMark?.(first, host)
   const changes = new MutationObserver(update)
   changes.observe(host, { subtree: true, childList: true, attributes: true, attributeFilter: [...STATES[follows]] })
   return () => {

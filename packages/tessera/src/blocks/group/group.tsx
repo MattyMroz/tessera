@@ -1,0 +1,49 @@
+import type { ElementType, ReactNode } from 'react'
+import { writeAccent, type Accent } from '../../theme/accent'
+import { flag, writeAxes, type PolymorphicProps } from '../cell/native'
+import { writeColumns, type Columns } from './columns'
+
+export const GROUP_GAPS = ['seam', 'inset', 'gap', 'near', 'stack', 'section', 'pad'] as const
+export const GROUP_ALIGNS = ['start', 'center', 'end', 'stretch'] as const
+export const THRESHOLDS = ['side', 'medium', 'wide'] as const
+export const SIZES = ['sm', 'md', 'lg', 'xl'] as const
+
+type GroupOwn = {
+  readonly axis?: 'row' | 'column' | undefined
+  readonly gap?: (typeof GROUP_GAPS)[number] | undefined
+  readonly columns?: Columns | undefined
+  readonly span?: number | undefined
+  readonly align?: (typeof GROUP_ALIGNS)[number] | undefined
+  readonly spread?: boolean | undefined
+  readonly below?: (typeof THRESHOLDS)[number] | undefined
+  readonly size?: (typeof SIZES)[number] | undefined
+  readonly accent?: Accent | undefined
+  readonly children?: ReactNode
+}
+
+export type GroupProps<Tag extends ElementType = 'div'> = PolymorphicProps<Tag, GroupOwn>
+
+export function Group<Tag extends ElementType = 'div'>(props: GroupProps<Tag>) {
+  const { as, axis, gap, columns, span, align, spread, below, size, accent, children, ...rest } = props
+  const Root: ElementType = as ?? 'div'
+  const direction = axis ?? 'row'
+  const { name, own } = writeAccent(accent)
+  return (
+    <Root
+      {...rest}
+      {...writeAxes(rest, { columns: columns && writeColumns(columns), span, accent: own })}
+      data-block="group"
+      data-axis={direction}
+      data-gap={gap ?? (direction === 'row' ? 'near' : 'stack')}
+      data-columns={flag(columns !== undefined)}
+      data-span={flag(span !== undefined)}
+      data-align={align}
+      data-spread={flag(spread)}
+      data-below={below}
+      data-size={size}
+      data-accent={name}
+    >
+      {children}
+    </Root>
+  )
+}

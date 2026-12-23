@@ -1,0 +1,65 @@
+@layer tessera.blocks {
+  [data-block='mark'] {
+    --_size: var(--ts-own-icon);
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: var(--_size);
+    block-size: var(--_size);
+    vertical-align: middle;
+  }
+
+  [data-block='mark'][data-height='dot'] {
+    --_size: var(--ts-size-dot);
+  }
+
+  [data-block='mark'][data-height='inner'] {
+    --_size: var(--ts-size-inner);
+  }
+
+  [data-block='mark'][data-height='cell'] {
+    --_size: var(--ts-size-cell);
+  }
+
+  [data-block='mark'][data-quiet] {
+    color: var(--ts-color-quiet);
+  }
+
+  [data-block='mark'][data-tone='danger'] {
+    color: var(--ts-color-danger);
+  }
+
+  [data-block='mark'][data-tone='success'] {
+    color: var(--ts-color-success);
+  }
+
+  [data-block='mark'][data-tone='warning'] {
+    color: var(--ts-color-warning);
+  }
+
+  [data-block='mark'][data-tone='info'] {
+    color: var(--ts-color-info);
+  }
+
+  [data-block='mark'] > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    stroke-width: var(--ts-size-stroke);
+  }
+
+  [data-block='mark'] > svg > * {
+    vector-effect: non-scaling-stroke;
+  }
+
+  [data-block='mark'][data-look='spinner'] {
+    animation: tessera-turn var(--ts-motion-busy-turn) linear infinite;
+  }
+
+  @keyframes tessera-turn {
+    to {
+      rotate: 1turn;
+    }
+  }
+}

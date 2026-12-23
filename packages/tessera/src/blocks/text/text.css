@@ -9,7 +9,7 @@
     color: var(--ts-color-ink);
     font-family: var(--ts-type-family);
     font-size: var(--_size);
-    font-weight: var(--_weight);
+    font-weight: calc(var(--_weight) + var(--ts-type-grade));
     line-height: var(--_line);
     letter-spacing: var(--_spacing);
     overflow-wrap: anywhere;
@@ -76,6 +76,15 @@
 
   [data-block='text']:is([data-kind='title'], [data-kind='heading'], [data-kind='display'], [data-kind='hero']) {
     text-wrap: balance;
+  }
+
+  [data-block='text'] [data-block='text']:not([data-kind]) {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  [data-block='text'] [data-block='text']:not([data-kind], [data-link]) {
+    color: inherit;
   }
 
   [data-block='text'][data-quiet] {

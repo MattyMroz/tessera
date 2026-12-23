@@ -1,3 +1,15 @@
+@property --ts-layout-fade-start {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
+@property --ts-layout-fade-end {
+  syntax: '<length>';
+  inherits: false;
+  initial-value: 0px;
+}
+
 @layer tessera.pillars {
   :root,
   [data-size],
@@ -11,7 +23,7 @@
     --ts-layout-medium: min(var(--ts-size-cell) * 15, var(--_ts-layout-room));
     --ts-layout-wide: min(var(--ts-size-cell) * 22.5, var(--_ts-layout-room));
     --ts-layout-page: min(var(--ts-size-cell) * 36, 100vw - 2 * var(--ts-fit-pad));
-    --ts-layout-text: 65ch;
+    --ts-layout-text: min(65ch, var(--_ts-layout-room));
     --ts-layout-peek: var(--ts-fit-near);
   }
 

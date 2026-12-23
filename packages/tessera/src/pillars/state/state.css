@@ -10,6 +10,9 @@
     --ts-state-share-1: 6%;
     --ts-state-share-2: 11%;
     --ts-state-share-3: 16%;
+    --_ts-state-danger-share-1: 6%;
+    --_ts-state-danger-share-2: 12%;
+    --_ts-state-danger-share-3: 18%;
     --ts-state-on-ink-1: rgb(255 255 255 / 4.3%);
   }
 
@@ -17,6 +20,9 @@
     --ts-state-share-1: 4.3%;
     --ts-state-share-2: 8%;
     --ts-state-share-3: 12%;
+    --_ts-state-danger-share-1: 12%;
+    --_ts-state-danger-share-2: 18%;
+    --_ts-state-danger-share-3: 22%;
     --ts-state-on-ink-1: color-mix(in srgb, var(--ts-color-on-ink) 6%, transparent);
   }
 
@@ -37,10 +43,27 @@
     --ts-state-1: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-1), transparent);
     --ts-state-2: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-2), transparent);
     --ts-state-3: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-3), transparent);
-    --ts-state-danger-1: color-mix(in srgb, var(--ts-color-danger) 6%, transparent);
-    --ts-state-danger-2: color-mix(in srgb, var(--ts-color-danger) 12%, transparent);
-    --ts-state-danger-3: color-mix(in srgb, var(--ts-color-danger) 18%, transparent);
+    --ts-state-danger-1: color-mix(in srgb, var(--ts-color-danger) var(--_ts-state-danger-share-1), transparent);
+    --ts-state-danger-2: color-mix(in srgb, var(--ts-color-danger) var(--_ts-state-danger-share-2), transparent);
+    --ts-state-danger-3: color-mix(in srgb, var(--ts-color-danger) var(--_ts-state-danger-share-3), transparent);
     --ts-state-muted: color-mix(in srgb, var(--ts-color-ink) 40%, transparent);
+  }
+
+  :root,
+  [data-mode],
+  [data-accent] {
+    --ts-state-full-hover-solid: color-mix(in srgb, var(--ts-color-full-mix) calc(var(--ts-state-full-hover) * 2), var(--ts-color-accent));
+    --ts-state-full-press-solid: color-mix(in srgb, var(--ts-color-full-mix) calc(var(--ts-state-full-press) * 2), var(--ts-color-accent));
+  }
+
+  [data-place] {
+    --ts-place-ink: initial;
+    --ts-place-bend: initial;
+    --ts-place-under: initial;
+    --ts-place-out: initial;
+    --ts-place-chosen: initial;
+    --ts-place-chosen-edge: initial;
+    --ts-place-chosen-ink: initial;
   }
 
   [data-block] {

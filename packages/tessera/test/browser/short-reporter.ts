@@ -14,6 +14,10 @@ export default class ShortReporter implements Reporter {
   private passed = 0
   private failed = 0
 
+  onStdOut(chunk: string | Buffer): void {
+    process.stdout.write(chunk)
+  }
+
   onTestEnd(test: TestCase, { status, errors }: TestResult): void {
     if (status === 'skipped') return
     if (status === 'passed') this.passed += 1

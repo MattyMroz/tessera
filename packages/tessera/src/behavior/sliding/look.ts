@@ -12,19 +12,20 @@ export const LIT = 'data-lit'
 export const HIGHLIGHTED = '[data-highlighted]'
 
 export const STATES: Readonly<Record<Followed, readonly string[]>> = {
-  lit: [LIT, 'data-highlighted', 'aria-expanded', 'data-open'],
+  lit: [LIT, 'data-highlighted', 'aria-expanded', 'data-open', 'data-flown'],
   chosen: ['aria-pressed', 'aria-checked', 'aria-selected', 'aria-current', 'data-chosen'],
 }
 
 const TICKED = "[aria-pressed='true'], [aria-pressed='mixed'], [aria-checked='true'], [aria-checked='mixed'], [aria-selected='true']"
 const CHOSEN = `:is(${TICKED}, [aria-current]:not([aria-current='false']), [data-chosen])`
 const OPEN = ":is([aria-haspopup][aria-expanded='true'], [data-open])"
+const REACHED_BY_CHOICE = "[data-flown~='chosen']"
 
 export function readLook(host: Element, followed: Followed): Look<Element> {
   if (followed === 'chosen') return { marked: takeOnly(listThings(host, CHOSEN)), open: undefined }
   const highlighted = listThings(host, HIGHLIGHTED)
-  const marked = highlighted.length > 0 ? highlighted : listThings(host, `[${LIT}]`)
-  return { marked: takeOnly(marked), open: takeOnly(listThings(host, OPEN)) }
+  const marked = takeOnly(highlighted.length > 0 ? highlighted : listThings(host, `[${LIT}]`))
+  return { marked: marked?.matches(REACHED_BY_CHOICE) ? undefined : marked, open: takeOnly(listThings(host, OPEN)) }
 }
 
 export function placeOf<Thing>({ marked, open }: Look<Thing>): Thing | undefined {

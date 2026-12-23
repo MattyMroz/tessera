@@ -1,4 +1,4 @@
-import type { Browser, BrowserContextOptions, Page } from '@playwright/test'
+import { chromium, type Browser, type BrowserContextOptions, type Page } from '@playwright/test'
 
 export const MODES = ['light', 'dark'] as const
 export const SIZES = ['sm', 'md', 'lg', 'xl'] as const
@@ -16,6 +16,7 @@ export type Axes = {
 }
 
 const START_LIMIT = 10_000
+const WIDE_WINDOW = '--window-size=2600,900'
 
 export const FINGER: BrowserContextOptions = { hasTouch: true, isMobile: true, viewport: { width: 1280, height: 900 } }
 
@@ -44,5 +45,16 @@ export async function withPage(browser: Browser, options: BrowserContextOptions,
     await run(await context.newPage())
   } finally {
     await context.close()
+  }
+}
+
+export async function withScreenScale(scale: number, baseURL: string, run: (page: Page) => Promise<void>): Promise<void> {
+  const browser = await chromium.launch({ channel: 'chromium', args: [`--force-device-scale-factor=${scale}`, WIDE_WINDOW] })
+  const options: BrowserContextOptions = { baseURL, viewport: null }
+  Object.assign(options, { deviceScaleFactor: undefined })
+  try {
+    await withPage(browser, options, run)
+  } finally {
+    await browser.close()
   }
 }

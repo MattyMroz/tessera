@@ -1,0 +1,67 @@
+@layer tessera.blocks {
+  [data-block='cell'] {
+    position: relative;
+    display: flex;
+    grid-area: 1 / 1;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ts-fit-gap);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    block-size: var(--ts-own-size);
+    padding-inline: var(--_start) var(--_finish);
+    border-radius: calc(var(--ts-own-corner) * var(--ts-shape-curve));
+    corner-shape: var(--ts-shape-form);
+    white-space: nowrap;
+    scale: var(--ts-state-press-rest);
+  }
+
+  [data-block='cell'] > :is([data-slot='icon'], [data-slot='iconEnd']) {
+    display: grid;
+    flex: none;
+    inline-size: var(--ts-own-icon);
+    block-size: var(--ts-own-icon);
+  }
+
+  [data-block='cell'] > [data-slot='label'] {
+    min-inline-size: 0;
+    margin-block: round((1cap - 1lh) / 2, var(--ts-size-pixel));
+    overflow-x: clip;
+    text-overflow: ellipsis;
+  }
+
+  [data-block='cell'] > [data-slot='end'] {
+    flex: none;
+    color: var(--ts-color-quiet);
+    font-size: var(--ts-type-caption-size);
+    font-weight: calc(var(--ts-type-caption-weight) + var(--ts-type-grade));
+    letter-spacing: var(--ts-type-caption-spacing);
+  }
+
+  [data-block='cell'] > :is([data-slot='cells'], [data-slot='cellsEnd']) {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--ts-fit-inset);
+    max-inline-size: 100%;
+  }
+
+
+  [data-block='cell'] > [data-slot='cover'] {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+  }
+
+  [data-block='cell'] > :is([data-slot='icon'], [data-slot='iconEnd']) > svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    stroke-width: var(--ts-size-stroke);
+  }
+
+  [data-block='cell'] > :is([data-slot='icon'], [data-slot='iconEnd']) > svg > * {
+    vector-effect: non-scaling-stroke;
+  }
+}

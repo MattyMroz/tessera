@@ -1,0 +1,93 @@
+@layer tessera.blocks {
+  [data-block='track'] {
+    position: relative;
+    display: inline-flex;
+    box-sizing: border-box;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    margin: 0;
+    border-radius: calc(var(--ts-own-corner) * var(--ts-shape-curve));
+    corner-shape: var(--ts-shape-form);
+  }
+
+  [data-block='track'][data-look='well'] {
+    background-color: var(--ts-state-1);
+    box-shadow: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-fill-edge);
+  }
+
+  [data-block='track'][data-look='float'] {
+    background-color: var(--ts-depth-popup);
+    box-shadow: var(--ts-depth-popup-shadow);
+  }
+
+  [data-block='track'] > [data-slot='tiles'] {
+    --ts-place-ink: var(--ts-color-quiet);
+    --ts-place-bend: var(--ts-state-press-rest);
+    position: relative;
+    display: grid;
+    flex: 1 1 auto;
+    grid-auto-columns: minmax(max-content, 1fr);
+    grid-auto-flow: column;
+    gap: var(--ts-fit-seam);
+    box-sizing: border-box;
+    min-inline-size: 0;
+    padding: var(--ts-fit-inset);
+    border-radius: inherit;
+    corner-shape: inherit;
+    overflow: auto hidden;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+  }
+
+  [data-block='track'][data-look='none'] > [data-slot='tiles'] {
+    padding: 0;
+  }
+
+  [data-block='track'][data-share='content'] > [data-slot='tiles'] {
+    grid-auto-columns: max-content;
+  }
+
+  [data-block='track'][data-axis='column'] > [data-slot='tiles'] {
+    grid-auto-flow: row;
+    grid-auto-columns: minmax(0, 1fr);
+    overflow: visible;
+  }
+
+  [data-block='track'][data-columns] > [data-slot='tiles'] {
+    grid-template-columns: repeat(var(--ts-axis-columns), minmax(0, 1fr));
+    grid-auto-flow: row;
+    overflow: visible;
+  }
+
+  [data-block='track'][data-wrap] > [data-slot='tiles'] {
+    display: flex;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  [data-block='track'] > [data-slot='tiles'] > [data-block='box'] {
+    inline-size: auto;
+    min-inline-size: max(var(--ts-own-size), var(--ts-size-target) - var(--ts-fit-seam));
+  }
+
+  [data-block='track'] > [data-slot='tiles'] > [data-block='box']::after {
+    content: '';
+    position: absolute;
+    inset-block: calc(var(--ts-fit-inset) * -1);
+    inset-inline: calc(var(--ts-fit-seam) / -2);
+  }
+
+  [data-block='track'][data-look='none'] > [data-slot='tiles'] > [data-block='box']::after {
+    inset-block: 0;
+  }
+
+  [data-block='track'][data-joint] > [data-slot='tiles'] > [data-block='box']:not(:first-of-type) > [data-block='cell'] {
+    border-start-start-radius: var(--ts-shape-joint);
+    border-end-start-radius: var(--ts-shape-joint);
+  }
+
+  [data-block='track'][data-joint] > [data-slot='tiles'] > [data-block='box']:not(:last-of-type) > [data-block='cell'] {
+    border-start-end-radius: var(--ts-shape-joint);
+    border-end-end-radius: var(--ts-shape-joint);
+  }
+}
