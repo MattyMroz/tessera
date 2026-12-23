@@ -36,6 +36,7 @@
     padding: var(--ts-fit-inset);
     border-radius: inherit;
     corner-shape: inherit;
+    anchor-scope: --tessera-chosen, --tessera-first;
     overflow: auto hidden;
     overscroll-behavior-inline: contain;
     scrollbar-width: none;
@@ -43,6 +44,39 @@
 
   [data-block='track'][data-look='none'] > [data-part='tiles'] {
     padding: 0;
+  }
+
+  [data-block='track'][data-look='folder'] {
+    --ts-own-side: var(--ts-fit-pad);
+    --_room: max(var(--ts-fit-pad), var(--ts-shape-surface) * var(--ts-shape-curve));
+    display: flex;
+    block-size: var(--ts-own-size);
+    contain: layout;
+  }
+
+  [data-block='track'][data-look='folder'] > [data-part='tiles'] {
+    --_reach: calc(var(--_room) + var(--ts-fit-side));
+    gap: calc(var(--ts-fit-inset) * 2);
+    margin: calc(var(--_room) * -1);
+    padding: calc(var(--_room) + var(--ts-fit-inset));
+    pointer-events: none;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    [data-block='track'][data-look='folder'] > [data-part='tiles'] {
+      animation-name: tessera-fade-strip, tessera-fade-end;
+      animation-range:
+        0% var(--ts-fit-inset),
+        calc(100% - var(--ts-fit-inset)) 100%;
+    }
+  }
+
+  [data-block='track'][data-look='folder'] > [data-part='tiles'] > [data-block='box'] {
+    pointer-events: auto;
+  }
+
+  [data-block='track'][data-look='folder'] > [data-part='tiles'] > [data-block='box']::after {
+    inset-inline: calc(var(--ts-fit-inset) * -1);
   }
 
   [data-block='track'][data-share='content'] > [data-part='tiles'] {
@@ -91,5 +125,29 @@
   [data-block='track'][data-joint] > [data-part='tiles'] > [data-block='box']:not(:last-of-type) > [data-block='cell'] {
     border-start-end-radius: var(--ts-shape-joint);
     border-end-end-radius: var(--ts-shape-joint);
+  }
+
+  @keyframes tessera-fade-strip {
+    from {
+      --ts-layout-fade-start: 0px;
+      mask-image: linear-gradient(
+        var(--_way),
+        transparent max(0px, var(--ts-layout-fade-start) - var(--ts-fit-side)),
+        currentcolor var(--ts-layout-fade-start),
+        currentcolor calc(100% - var(--ts-layout-fade-end)),
+        transparent calc(100% - max(0px, var(--ts-layout-fade-end) - var(--ts-fit-side)))
+      );
+    }
+
+    to {
+      --ts-layout-fade-start: var(--_reach);
+      mask-image: linear-gradient(
+        var(--_way),
+        transparent max(0px, var(--ts-layout-fade-start) - var(--ts-fit-side)),
+        currentcolor var(--ts-layout-fade-start),
+        currentcolor calc(100% - var(--ts-layout-fade-end)),
+        transparent calc(100% - max(0px, var(--ts-layout-fade-end) - var(--ts-fit-side)))
+      );
+    }
   }
 }

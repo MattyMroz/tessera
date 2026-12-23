@@ -56,6 +56,14 @@
     --_inset: 0px;
   }
 
+  [data-block='surface'][data-joined='top'] {
+    position: static;
+  }
+
+  [data-block='surface'][data-joined='top'] > :is([data-slot='media'], [data-part='content']) {
+    position: relative;
+  }
+
   [data-block='surface'][data-edge='flush'] {
     --_corner: 0px;
   }

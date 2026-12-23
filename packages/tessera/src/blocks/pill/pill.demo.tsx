@@ -1,11 +1,17 @@
 'use client'
 
 import { Box } from '@mattymroz/tessera/blocks/box'
-import { Pill, PILL_LOOKS } from '@mattymroz/tessera/blocks/pill'
+import { Pill } from '@mattymroz/tessera/blocks/pill'
+import { ring } from '@mattymroz/tessera/blocks/ring'
+import { Surface } from '@mattymroz/tessera/blocks/surface'
 import { Track } from '@mattymroz/tessera/blocks/track'
 import { useState } from 'react'
 
 const TILES = ['One', 'Two', 'Three'] as const
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September'] as const
+const IN_A_WELL = ['hover', 'chosen', 'raised', 'full', 'knob'] as const
+
+type FolderProps = { readonly first: string; readonly tabs: readonly string[] }
 
 function Tiles() {
   const [chosen, choose] = useState<string>('One')
@@ -16,11 +22,57 @@ function Tiles() {
   ))
 }
 
+function Tabs({ first, tabs }: FolderProps) {
+  const [chosen, choose] = useState(first)
+  return (
+    <div>
+      <Track look="folder" share="content" role="tablist" aria-label="Files">
+        <Pill look="hover" />
+        <Pill look="folder" />
+        {tabs.map((name) => (
+          <Box key={name} as="button" {...ring('inside')} look="ghost" role="tab" data-press="" aria-selected={name === chosen} onClick={() => choose(name)}>
+            {name}
+          </Box>
+        ))}
+      </Track>
+      <Surface level="card" joined="top" width="narrow">
+        {chosen}
+      </Surface>
+    </div>
+  )
+}
+
 export function Preview() {
-  return PILL_LOOKS.map((look) => (
+  return IN_A_WELL.map((look) => (
     <Track key={look} look="well">
       <Pill look={look} />
       <Tiles />
     </Track>
   ))
+}
+
+export function Folder() {
+  return TILES.map((first) => <Tabs key={first} first={first} tabs={TILES} />)
+}
+
+export function FolderThatScrolls() {
+  return (
+    <div style={{ inlineSize: 'var(--ts-layout-narrow)' }}>
+      <Tabs first="April" tabs={MONTHS} />
+    </div>
+  )
+}
+
+export function Line() {
+  const [chosen, choose] = useState(0)
+  return (
+    <Track look="none" share="content">
+      <Pill look="line" />
+      {[4, 8, 1, 5, 1, 6].map((digit, index) => (
+        <Box key={digit + index * 10} as="button" look="field" data-chosen={index === chosen ? '' : undefined} onClick={() => choose(index)}>
+          {digit}
+        </Box>
+      ))}
+    </Track>
+  )
 }

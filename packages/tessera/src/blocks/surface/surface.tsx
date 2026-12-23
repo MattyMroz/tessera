@@ -17,6 +17,7 @@ type SurfaceOwn = {
   readonly tone?: 'danger' | undefined
   readonly inset?: (typeof SURFACE_INSETS)[number] | undefined
   readonly width?: (typeof SURFACE_WIDTHS)[number] | undefined
+  readonly joined?: 'top' | undefined
   readonly edge?: 'round' | 'flush' | undefined
   readonly size?: (typeof SIZES)[number] | undefined
   readonly mode?: Choices['mode']
@@ -30,7 +31,7 @@ export type SurfaceProps<Tag extends ElementType = 'div'> = PolymorphicProps<Tag
 const GROUNDS = { flat: 'fill', canvas: 'canvas', card: 'card', popup: 'popup', window: 'window' } as const
 
 export function Surface<Tag extends ElementType = 'div'>(props: SurfaceProps<Tag>) {
-  const { as, level, tone, inset, width, edge, size, mode, accent, media, children, ...rest } = props
+  const { as, level, tone, inset, width, joined, edge, size, mode, accent, media, children, ...rest } = props
   const Root: ElementType = as ?? 'div'
   const { name, own } = writeAccent(accent)
   return (
@@ -42,6 +43,7 @@ export function Surface<Tag extends ElementType = 'div'>(props: SurfaceProps<Tag
       data-tone={tone}
       data-inset={inset ?? 'pad'}
       data-width={flag(width !== undefined)}
+      data-joined={joined}
       data-edge={edge}
       data-size={size}
       data-mode={mode}

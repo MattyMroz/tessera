@@ -8,6 +8,8 @@ export type Pace = { readonly lead: number; readonly trail: number; readonly mov
 
 export type Flight = { readonly to: Box; readonly duration: number; readonly at: (elapsed: number) => Sides }
 
+export type Moment = { readonly offset: number; readonly sides: Sides }
+
 export type Frames = { readonly frame: Keyframe[]; readonly fill: Keyframe[]; readonly words: Keyframe[] }
 
 const SAMPLES_PER_MILLISECOND = 0.24
@@ -44,13 +46,16 @@ export function measureSpare({ to, duration, at }: Flight): number {
   return Math.max(0, ...widths.map((width) => width - to.width))
 }
 
-export function drawFrames({ to, duration, at }: Flight, mirrored: boolean): Frames {
-  const rest = restOn(to)
-  const steps = sampleTimes(duration).map((time) => {
-    const { left, right, top } = at(time)
+export function sampleFlight({ duration, at }: Flight): readonly Moment[] {
+  return sampleTimes(duration).map((time) => ({ offset: duration > 0 ? time / duration : 1, sides: at(time) }))
+}
+
+export function drawFrames(flight: Flight, mirrored: boolean): Frames {
+  const rest = restOn(flight.to)
+  const steps = sampleFlight(flight).map(({ offset, sides: { left, right, top } }) => {
     const sides = [right.at - rest.right.at, left.at - rest.left.at] as const
     const [held, free] = mirrored ? [sides[1], sides[0]] : sides
-    return { offset: duration > 0 ? time / duration : 1, held, inside: free - held, down: top.at - rest.top.at }
+    return { offset, held, inside: free - held, down: top.at - rest.top.at }
   })
   return {
     frame: steps.map(({ offset, held, down }) => ({ offset, translate: `${trim(held)}px ${trim(down)}px` })),
@@ -75,6 +80,6 @@ function sampleTimes(duration: number): number[] {
   return Array.from({ length: steps + 1 }, (_, index) => (index / steps) * duration)
 }
 
-function trim(length: number): number {
+export function trim(length: number): number {
   return Number(length.toFixed(DECIMALS))
 }

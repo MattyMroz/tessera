@@ -4,7 +4,7 @@ import type { ElementType, ReactNode } from 'react'
 import { flag, writeAxes, type PolymorphicProps } from '../cell/native'
 import { fade } from '../view/fade'
 
-export const TRACK_LOOKS = ['well', 'float', 'none'] as const
+export const TRACK_LOOKS = ['well', 'float', 'folder', 'none'] as const
 export const TRACK_SHARES = ['equal', 'content'] as const
 
 type TrackOwn = {
@@ -24,6 +24,7 @@ export type TrackProps<Tag extends ElementType = 'div'> = PolymorphicProps<Tag, 
 const PLACES = {
   well: { 'data-place': 'in', 'data-ground': 'fill' },
   float: { 'data-place': 'in', 'data-ground': 'popup' },
+  folder: { 'data-place': 'in' },
   none: {},
 } as const
 
