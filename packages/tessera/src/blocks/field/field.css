@@ -10,11 +10,19 @@
   }
 
   [data-block='field'] > [data-part='head'] {
-    --ts-place-last: 0;
     display: flex;
     flex-wrap: wrap;
     column-gap: var(--ts-fit-near);
     min-inline-size: 0;
+    margin-block-start: calc(
+      var(--ts-place-first, 0) *
+        round((var(--ts-type-label-size) * var(--ts-type-cap) - var(--ts-type-label-line)) / 2, var(--ts-size-pixel))
+    );
+  }
+
+  [data-block='field'] > [data-part='head'] > * {
+    --ts-place-first: 0;
+    --ts-place-last: 0;
   }
 
   [data-block='field'] > [data-part='head'] > [data-slot='label'] {
@@ -70,7 +78,6 @@
     }
 
     [data-block='field'][data-aside] > [data-part='head'] {
-      --ts-place-first: 0;
       margin-block: calc((var(--ts-size-cell) - var(--ts-type-label-line)) / 2);
     }
 

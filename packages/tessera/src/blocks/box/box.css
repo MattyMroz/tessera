@@ -155,7 +155,25 @@
     --_start: 0px;
     --_finish: 0px;
     --_weight: var(--ts-type-body-weight);
+    --_sign: var(--ts-own-icon);
+    --_last: var(--ts-place-last, 0);
     min-inline-size: 0;
+    margin-block: calc(var(--ts-place-first, 0) * (var(--_sign) - var(--ts-own-size)) / 2)
+      calc(var(--_last) * (var(--_sign) - var(--ts-own-size)) / 2);
+  }
+
+  [data-block='box'][data-look='bare'][data-start='cells'] {
+    --_sign: var(--ts-size-inner);
+  }
+
+  [data-block='box'][data-look='bare'] > [data-block='cell'] > [data-slot='label'] > [data-block='text'] {
+    margin-block-end: calc(
+      var(--_last) *
+        (
+          (var(--ts-type-label-line) - var(--_sign)) / 2 +
+            round((var(--ts-type-caption-size) * var(--ts-type-cap) - var(--ts-type-caption-line)) / 2, var(--ts-size-pixel))
+        )
+    );
   }
 
   [data-block='box'] > [data-slot='corner'] {
