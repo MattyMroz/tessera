@@ -97,6 +97,8 @@
     --ts-size-icon-small: calc(var(--ts-size-second) - 2 * var(--_ts-size-sixteenth));
     --ts-size-icon-edge: var(--_ts-size-sixteenth);
     --ts-size-dot: calc(var(--ts-size-icon) - 2 * var(--_ts-size-eighth));
+    --ts-size-tip-down: round(var(--ts-size-icon) / 4, var(--ts-size-pixel));
+    --ts-size-tip-side: round(var(--ts-size-icon) * 3 / 8, var(--ts-size-pixel));
     --ts-size-rail: var(--_ts-size-eighth);
     --ts-size-bar: calc(var(--ts-size-cell) + 2 * var(--_ts-size-eighth));
     --ts-size-tall: round(var(--ts-size-cell) * 1.5, var(--ts-size-pixel));

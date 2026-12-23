@@ -3,7 +3,7 @@ import { compareLengths, round, type Finding } from './findings'
 
 type Part = { readonly slot: string; readonly left: number; readonly right: number; readonly middle: number }
 
-type Numbers = Readonly<Record<'size' | 'side' | 'icon' | 'gap' | 'inset' | 'least', number>>
+type Numbers = Readonly<Record<'size' | 'side' | 'icon' | 'gap' | 'inset' | 'least' | 'tip', number>>
 
 export type Cell = {
   readonly name: string
@@ -46,12 +46,12 @@ export function judgeCell(cell: Cell, where: string): Finding[] {
   ]
 }
 
-function sideAt({ slot }: Part, look: string, { size, side, icon, gap, inset }: Numbers, isAlone: boolean): number {
+function sideAt({ slot }: Part, look: string, { size, side, icon, gap, inset, tip }: Numbers, isAlone: boolean): number {
   const centered = (size - icon) / 2
   if (CELLS.has(slot)) return inset
   if (!ICONS.has(slot)) return side
   if (isAlone) return centered
-  if (look === 'field') return slot === 'icon' ? side : centered
+  if (look === 'field') return slot === 'icon' ? side : side - tip
   return Math.max(side - gap, centered)
 }
 
@@ -80,7 +80,7 @@ function measureCells(cells: readonly (HTMLElement | SVGElement)[], places: type
     const words = root.getAttribute('aria-label') ?? root.querySelector('input')?.getAttribute('aria-label') ?? root.textContent?.trim().slice(0, 30)
     const own = { size: read('--ts-own-size'), side: read(root.getAttribute('data-height') === 'line' ? '--ts-fit-near' : '--ts-own-side'), icon: read('--ts-own-icon') }
     const least = root.closest("[data-block='track']") ? read('--ts-size-target') - read('--ts-fit-seam') : 0
-    const numbers = { ...own, gap: read('--ts-fit-gap'), inset: read('--ts-fit-inset'), least }
+    const numbers = { ...own, gap: read('--ts-fit-gap'), inset: read('--ts-fit-inset'), tip: read('--ts-size-tip-down'), least }
     const example = root.closest('[data-demo]') ?? document.querySelector('[data-demo]')
     const name = `box "${words}" in ${example?.getAttribute('data-demo')}`
     return { name, look: root.getAttribute('data-look') ?? '', left, right, parts, numbers }

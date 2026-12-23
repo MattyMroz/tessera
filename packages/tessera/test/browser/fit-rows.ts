@@ -23,12 +23,12 @@ export type List = {
   readonly surface: Pick<Row, 'left' | 'right' | 'top' | 'bottom'> | undefined
 }
 
-const [CELL, BAR, ICON] = ['--ts-size-cell', '--ts-size-bar', '--ts-size-icon']
+const [CELL, BAR, ICON, TIP] = ['--ts-size-cell', '--ts-size-bar', '--ts-size-icon', '--ts-size-tip-side']
 const [SIDE, INSET, SEAM, GAP, NEAR, STACK] = ['side', 'inset', 'seam', 'gap', 'near', 'stack'].map((name) => `--ts-fit-${name}`)
 const [NAME_LINE, DESCRIPTION_LINE] = ['--ts-type-label-line', '--ts-type-caption-line']
 const LEADING: ReadonlySet<string> = new Set(['icon', 'cells'])
 
-export const ROW_NUMBERS: readonly string[] = [BAR, ICON, SIDE, NAME_LINE, DESCRIPTION_LINE].flatMap((name) => name ?? [])
+export const ROW_NUMBERS: readonly string[] = [BAR, ICON, TIP, SIDE, NAME_LINE, DESCRIPTION_LINE].flatMap((name) => name ?? [])
 
 export async function readLists(page: Page): Promise<List[]> {
   return page.locator("[data-part='rows']").evaluateAll(measureLists)
@@ -67,7 +67,7 @@ function judgeRow({ name, kind, isDescribed, left, right, top, bottom, parts }: 
 }
 
 function judgePart({ slot, left, right, middle }: Part, row: Pick<Row, 'name' | 'left' | 'right' | 'top' | 'bottom'>, { read, labelAt, line }: Rules & { readonly line: number }, where: string): Finding[] {
-  const ends: Readonly<Record<string, number>> = { end: read(SIDE), iconEnd: (read(CELL) - read(ICON)) / 2 }
+  const ends: Readonly<Record<string, number>> = { end: read(SIDE), iconEnd: read(SIDE) - read(TIP) }
   const end = ends[slot]
   return [
     ...(slot === 'label' ? compareLengths(`the words of the row ${row.name} do not start on the line of the list`, left - row.left, labelAt, where) : compareLengths(`the ${slot} of the row ${row.name} is not in the middle of its line`, middle - row.top, line, where)),

@@ -30,7 +30,7 @@
   }
 
   [data-block='box'][data-look='field'][data-finish='icon'] {
-    --_finish: var(--_centered);
+    --_finish: calc(var(--ts-own-side) - var(--ts-size-tip-down));
   }
 
   [data-block='box'][data-start='cells'] {

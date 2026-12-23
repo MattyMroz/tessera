@@ -81,7 +81,7 @@
   }
 
   [data-block='row'][data-finish='icon'] {
-    --_finish: var(--_centered);
+    --_finish: calc(var(--ts-own-side) - var(--ts-size-tip-side));
   }
 
   [data-block='row'][data-start='cells'] {
