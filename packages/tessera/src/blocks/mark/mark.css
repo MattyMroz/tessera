@@ -122,8 +122,8 @@
 
   [data-block='mark'][data-frame][data-paint] {
     --_rest: var(--ts-axis-paint);
-    --_hover: color-mix(in srgb, var(--ts-color-full-mix) var(--ts-state-full-hover), var(--ts-axis-paint));
-    --_press: color-mix(in srgb, var(--ts-color-full-mix) var(--ts-state-full-press), var(--ts-axis-paint));
+    --_hover: color-mix(in srgb, var(--ts-color-full-mix) calc(var(--ts-state-full-hover) * 2), var(--ts-axis-paint));
+    --_press: color-mix(in srgb, var(--ts-color-full-mix) calc(var(--ts-state-full-press) * 2), var(--ts-axis-paint));
     --_edge: inset 0 0 0 var(--ts-size-pixel) var(--_line);
     --_off: color-mix(in srgb, var(--ts-axis-paint) 50%, transparent);
   }
