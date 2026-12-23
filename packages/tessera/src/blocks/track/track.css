@@ -228,7 +228,7 @@
     border-end-end-radius: var(--ts-shape-joint);
   }
 
-  [data-block='track'][data-joint] > [data-part='tiles'] > [data-block='box']:not([data-look='field']) {
+  [data-block='track']:is([data-joint], [data-look='folder']) > [data-part='tiles'] > [data-block='box']:not([data-look='field']) {
     inline-size: calc-size(max-content, round(up, size, var(--ts-size-pixel)));
   }
 

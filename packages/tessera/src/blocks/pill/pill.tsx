@@ -85,13 +85,13 @@ function Folder() {
   return (
     <>
       <Slices />
+      <span data-part="bridge" />
       <span data-part="gapLeft">
         <span data-part="foot" />
       </span>
       <span data-part="gapRight">
         <span data-part="foot" />
       </span>
-      <span data-part="bridge" />
     </>
   )
 }

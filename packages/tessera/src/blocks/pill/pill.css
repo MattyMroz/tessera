@@ -241,10 +241,15 @@
   }
 
   [data-block='pill'] > [data-part='bridge'] {
-    inset: auto calc(var(--_right) + var(--ts-size-pixel)) calc(var(--_bottom) - var(--_lap)) calc(var(--_left) + var(--ts-size-pixel));
-    block-size: calc(var(--_lap) * 2);
+    --_low: calc(var(--ts-fit-inset) - var(--_lap));
+    inset: auto var(--_right) calc(var(--_bottom) - var(--ts-fit-inset)) var(--_left);
+    block-size: calc(var(--ts-fit-inset) * 2);
     transform-origin: 0 0;
     background-color: var(--_fill);
+    box-shadow: var(--_edge);
+    clip-path: inset(
+      var(--_low) min(var(--_gap-right, var(--ts-size-pixel)), var(--ts-size-pixel)) var(--_low) min(var(--_gap-left, var(--ts-size-pixel)), var(--ts-size-pixel))
+    );
   }
 
   [data-block='pill'] > [data-part='gapLeft'] {

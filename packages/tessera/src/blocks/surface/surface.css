@@ -128,7 +128,7 @@
   [data-block='track'] > [data-part='tiles'] > :is([data-part='cornerLeft'], [data-part='cornerRight'])::before {
     content: '';
     position: absolute;
-    inset: 0 calc(var(--_lap) * -1) calc(var(--_lap) * -1) 0;
+    inset: 0 calc(var(--ts-fit-inset) * -1) calc(var(--ts-fit-inset) * -1) 0;
     border-top-left-radius: clamp(0px, var(--_gap) - min(var(--_gap) / 2, var(--ts-shape-cell)), var(--_sheet));
     corner-shape: var(--ts-shape-form);
     background-color: var(--ts-depth-card);
@@ -146,7 +146,7 @@
   [data-block='track'] > [data-part='tiles'][data-flying] > :is([data-part='cornerLeft'], [data-part='cornerRight'])::after {
     content: '';
     position: absolute;
-    inset: 0 calc(var(--_lap) * -1) calc(var(--_lap) * -1) 0;
+    inset: 0 calc(var(--ts-fit-inset) * -1) calc(var(--ts-fit-inset) * -1) 0;
     box-shadow: var(--ts-depth-card-shadow);
   }
 

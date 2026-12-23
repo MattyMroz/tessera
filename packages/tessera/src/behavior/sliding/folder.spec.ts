@@ -28,6 +28,12 @@ for (const scale of SCREEN_SCALES) {
 
 test('a folder tab and its sheet are one piece without a line inside', async ({ page }) => checkEveryLook(page))
 
+test('a folder tab and its sheet are one piece without a line inside in a picture of twice the size', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL: baseURL ?? '', deviceScaleFactor: 2 })
+  await checkEveryLook(page)
+  await page.close()
+})
+
 async function checkEveryLook(page: Page): Promise<void> {
   const problems: string[] = []
   for (const corners of CORNERS) for (const mode of MODES) problems.push(...(await findLines(page, { corners, mode })))
@@ -40,10 +46,26 @@ async function findLines(page: Page, axes: Axes): Promise<string[]> {
   const folders = await page.getByRole('tablist').evaluateAll(measureFolders)
   const [scale, picture] = [await page.evaluate(() => devicePixelRatio), await takePicture(page)]
   return folders.flatMap((folder) => {
-    const lines = listStrange(folder, picture, scale)
-    const [first] = lines
-    return first ? [`${folder.name} with ${Object.values(axes).join(' ')} has ${lines.length} strange pixels, the first ${first.x}, ${first.y} from the sheet`] : []
+    const look = `${folder.name} with ${Object.values(axes).join(' ')}`
+    const [lines, teeth] = [listStrange(folder, picture, scale), listTeeth(folder, picture, scale)]
+    const [first, tooth] = [lines[0], teeth[0]]
+    return [
+      ...(first ? [`${look} has ${lines.length} strange pixels, the first ${first.x}, ${first.y} from the sheet`] : []),
+      ...(tooth ? [`${look} has an edge that is not straight in ${teeth.length} pixels, the first ${tooth.x}, ${tooth.y} from the sheet`] : []),
+    ]
   })
+}
+
+function listTeeth({ left, sheet, gaps }: Folder, picture: Picture, scale: number): Point[] {
+  if (gaps[0] >= EDGE) return []
+  const [edge, first] = [Math.round(left * scale), Math.ceil((sheet - DEEP) * scale)]
+  const columns = Array.from({ length: Math.ceil(EDGE * 2 * scale) }, (_, index) => edge + index)
+  const rows = Array.from({ length: Math.floor((sheet + DEEP) * scale) - first }, (_, index) => first + index)
+  const isStrange = (column: number, row: number): boolean => {
+    const wanted = colorAt(picture, column, first)
+    return colorAt(picture, column, row).some((channel, index) => Math.abs(channel - (wanted[index] ?? 0)) > NOISE)
+  }
+  return rows.flatMap((row) => columns.filter((column) => isStrange(column, row)).map((column) => ({ x: (column - edge) / scale, y: row / scale - sheet })))
 }
 
 function listStrange(folder: Folder, picture: Picture, scale: number): Point[] {
