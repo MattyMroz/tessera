@@ -1,3 +1,5 @@
+'use client'
+
 import type { ElementType } from 'react'
 import { BARE } from '../../blocks/cell/native'
 import { Group as GroupBlock, type GroupProps as GroupBlockProps } from '../../blocks/group/group'

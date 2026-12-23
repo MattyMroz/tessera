@@ -45,6 +45,11 @@
     --ts-place-side: var(--ts-fit-side);
   }
 
+  [data-place] {
+    --ts-place-first: 0;
+    --ts-place-last: 0;
+  }
+
   [data-block] {
     --ts-own-size: var(--ts-place-size);
     --ts-own-corner: var(--ts-place-corner);

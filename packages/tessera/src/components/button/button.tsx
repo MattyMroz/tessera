@@ -2,6 +2,8 @@
 
 import { Button as BaseButton } from '@base-ui/react/button'
 import type { ReactNode } from 'react'
+import { refuseClick, useBusySign, type BusyTimes } from '../../behavior/busy'
+import { readPillar } from '../../behavior/pillar'
 import { Box } from '../../blocks/box/box'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 
@@ -23,25 +25,26 @@ type LinkProps = NativeProps<'a', { readonly href: string; readonly disabled?: u
 
 export type ButtonProps = Shared & (ActionProps | LinkProps)
 
+function readBusyTimes(): BusyTimes {
+  const root = document.documentElement
+  return { wait: readPillar(root, '--ts-motion-busy-wait'), stay: readPillar(root, '--ts-motion-busy-stay') }
+}
+
 export function Button({ variant, tone, icon, iconEnd, hug, label, busy, children, ...rest }: ButtonProps) {
-  const look = { look: variant ?? 'solid', tone, icon, iconEnd, hug, busy, 'aria-label': label, 'data-press': '' }
+  const hasSign = useBusySign(busy === true, readBusyTimes)
+  const isWaiting = busy === true || hasSign
+  const state = { 'aria-label': label, 'aria-busy': isWaiting ? true : undefined, 'data-press': '' }
+  const look = { ...state, look: variant ?? 'solid', tone, icon, iconEnd, hug, busy: hasSign }
   if (rest.href !== undefined) {
     return (
-      <Box as="a" {...look} {...rest} {...BARE}>
+      <Box as="a" {...look} {...rest} {...BARE} onClickCapture={isWaiting ? refuseClick : rest.onClickCapture}>
         {children}
       </Box>
     )
   }
   const { disabled, ...native } = rest
   return (
-    <BaseButton
-      {...native}
-      {...BARE}
-      disabled={disabled === true || busy === true}
-      focusableWhenDisabled={busy === true}
-      aria-busy={busy === true ? true : undefined}
-      render={<Box as="button" {...look} />}
-    >
+    <BaseButton {...native} {...BARE} disabled={disabled === true || isWaiting} focusableWhenDisabled={isWaiting} render={<Box as="button" {...look} />}>
       {children}
     </BaseButton>
   )

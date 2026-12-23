@@ -4,8 +4,10 @@
     --_line: var(--ts-type-body-line);
     --_weight: var(--ts-type-body-weight);
     --_spacing: var(--ts-type-body-spacing);
+    --_trim: round((1cap - 1lh) / 2, var(--ts-size-pixel));
     min-inline-size: 0;
-    margin: 0;
+    margin-inline: 0;
+    margin-block: calc(var(--ts-place-first, 0) * var(--_trim)) calc(var(--ts-place-last, 0) * var(--_trim));
     color: var(--ts-color-ink);
     font-family: var(--ts-type-family);
     font-size: var(--_size);
@@ -76,6 +78,10 @@
 
   [data-block='text']:is([data-kind='title'], [data-kind='heading'], [data-kind='display'], [data-kind='hero']) {
     text-wrap: balance;
+  }
+
+  [data-block='text'] [data-block='text'] {
+    margin-block: 0;
   }
 
   [data-block='text'] [data-block='text']:not([data-kind]) {

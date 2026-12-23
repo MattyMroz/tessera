@@ -56,6 +56,16 @@
     --ts-state-full-press-solid: color-mix(in srgb, var(--ts-color-full-mix) calc(var(--ts-state-full-press) * 2), var(--ts-color-accent));
   }
 
+  [data-place] {
+    --ts-place-ink: initial;
+    --ts-place-bend: initial;
+    --ts-place-under: initial;
+    --ts-place-out: initial;
+    --ts-place-chosen: initial;
+    --ts-place-chosen-edge: initial;
+    --ts-place-chosen-ink: initial;
+  }
+
   [data-block] {
     --ts-state-1-solid: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-1), var(--ts-own-ground));
     --ts-state-2-solid: color-mix(in srgb, var(--ts-color-tint) var(--ts-state-share-2), var(--ts-own-ground));

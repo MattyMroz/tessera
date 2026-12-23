@@ -49,7 +49,8 @@ export function startTheme(initial: Choices, settings: ThemeSettings, paint: Pai
     repaint()
   })
   addEventListener(settings.changeEvent, (event) => {
-    if (event instanceof CustomEvent) saved = event.detail
+    const chosen: unknown = event instanceof CustomEvent ? event.detail : undefined
+    if (typeof chosen === 'object' && chosen !== null) saved = chosen
     repaint()
   })
 }

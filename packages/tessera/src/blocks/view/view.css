@@ -1,0 +1,123 @@
+@layer tessera.blocks {
+  [data-block='view'] {
+    position: relative;
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-inline-size: 0;
+    min-block-size: 0;
+  }
+
+  [data-block='surface'] > [data-slot='content'] > [data-block='group'] > [data-block='view'] {
+    max-inline-size: none;
+    margin-inline: calc(var(--ts-fit-pad) * -1);
+  }
+
+  [data-block='surface'] > [data-slot='content'] > [data-block='group'] > [data-block='view'] > [data-slot='content'] {
+    padding-inline: var(--ts-fit-pad);
+  }
+
+  [data-block='view'] > [data-slot='content'] {
+    box-sizing: border-box;
+    min-block-size: 0;
+    outline: none;
+    overscroll-behavior: contain;
+  }
+
+  [data-block='view'] > [data-slot='bar'] {
+    display: flex;
+    justify-content: center;
+    box-sizing: border-box;
+    padding: var(--ts-fit-seam);
+    opacity: 0;
+    transition: opacity var(--ts-motion-linger) var(--ts-motion-fade);
+    user-select: none;
+  }
+
+  [data-block='view'] > [data-slot='bar'][data-orientation='vertical'] {
+    inline-size: calc(var(--ts-size-scroll) + 2 * var(--ts-fit-seam));
+  }
+
+  [data-block='view'] > [data-slot='bar'][data-orientation='horizontal'] {
+    flex-direction: column;
+    block-size: calc(var(--ts-size-scroll) + 2 * var(--ts-fit-seam));
+  }
+
+  [data-block='view'] > [data-slot='bar']:is([data-scrolling], [data-hovering]) {
+    opacity: 1;
+    transition-duration: 0s;
+  }
+
+  [data-block='view'] > [data-slot='bar'] > [data-slot='thumb'] {
+    flex: 1 1 auto;
+    border-radius: var(--ts-size-scroll);
+    background-color: var(--ts-state-3);
+  }
+
+  [data-block='view'] > [data-slot='bar']:hover > [data-slot='thumb'] {
+    background-color: var(--ts-state-muted);
+  }
+
+  [data-fade] {
+    --_way: to right;
+    --_reach: var(--ts-fit-side);
+  }
+
+  [dir='rtl'] [data-fade] {
+    --_way: to left;
+  }
+
+  [data-fade='y'] {
+    --_way: to bottom;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    [data-fade] {
+      animation:
+        tessera-fade-start linear both,
+        tessera-fade-end linear both;
+      animation-timeline: scroll(self inline);
+      animation-range:
+        0% var(--_reach),
+        calc(100% - var(--_reach)) 100%;
+    }
+
+    [data-fade='y'] {
+      animation-timeline: scroll(self block);
+    }
+  }
+
+  @keyframes tessera-fade-start {
+    from {
+      --ts-layout-fade-start: 0px;
+      mask-image: linear-gradient(
+        var(--_way),
+        transparent,
+        currentcolor var(--ts-layout-fade-start),
+        currentcolor calc(100% - var(--ts-layout-fade-end)),
+        transparent
+      );
+    }
+
+    to {
+      --ts-layout-fade-start: var(--_reach);
+      mask-image: linear-gradient(
+        var(--_way),
+        transparent,
+        currentcolor var(--ts-layout-fade-start),
+        currentcolor calc(100% - var(--ts-layout-fade-end)),
+        transparent
+      );
+    }
+  }
+
+  @keyframes tessera-fade-end {
+    from {
+      --ts-layout-fade-end: var(--_reach);
+    }
+
+    to {
+      --ts-layout-fade-end: 0px;
+    }
+  }
+}

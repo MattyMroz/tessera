@@ -32,7 +32,6 @@
 
   [data-block='cell'] > [data-slot='end'] {
     flex: none;
-    margin-inline-start: calc(var(--ts-fit-stack) - var(--ts-fit-gap));
     color: var(--ts-color-quiet);
     font-size: var(--ts-type-caption-size);
     font-weight: calc(var(--ts-type-caption-weight) + var(--ts-type-grade));
@@ -47,9 +46,6 @@
     max-inline-size: 100%;
   }
 
-  [data-block='cell'][data-covered] > [data-slot='label'] {
-    color: transparent;
-  }
 
   [data-block='cell'] > [data-slot='cover'] {
     position: absolute;
