@@ -1,4 +1,8 @@
 @layer tessera.blocks {
+  [data-block][hidden] {
+    display: none !important;
+  }
+
   [data-block='cell'] {
     position: relative;
     display: flex;

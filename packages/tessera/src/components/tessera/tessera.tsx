@@ -2,6 +2,7 @@
 
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { giveVoice } from '../../behavior/announce'
+import { watchRemovedFocus } from '../../behavior/focus-after-removal'
 import { readPillar } from '../../behavior/pillar'
 import { watchPresses } from '../../behavior/press/press'
 import { Text } from '../../blocks/text/text'
@@ -21,6 +22,7 @@ export function Tessera({ children, ...initial }: TesseraProps) {
     if (!document.documentElement.hasAttribute('data-mode')) startTheme(initial, THEME, paintChoices, readSaved)
   })
   useLayoutEffect(() => watchPresses(document), [])
+  useEffect(() => watchRemovedFocus(document), [])
   useEffect(() => (voice.current ? giveVoice(voice.current, readVoiceStay) : undefined), [])
   return (
     <>
