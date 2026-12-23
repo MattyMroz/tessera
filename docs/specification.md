@@ -287,6 +287,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | `danger`      | #ad2626    | #ff7a7a        | znak, napis i płytka błędu i rzeczy niszczącej                             |
 | `danger-edge` | brak       | 24 % czerwieni | krawędź czerwonej płytki, zamiast `fill-edge`                              |
 | `knob`        | #ffffff    | #f2f2f2        | kciuk Switcha; `on-ink` tylko na włączonym w tuszu                         |
+| `on-chosen`   | tusz       | tusz           | napis wybranego kafelka i wiersza; w wymuszonych kolorach systemowy        |
 | `series-1`    | akcent     | akcent         | pierwsza seria wykresu i część miernika                                    |
 | `series-2`    | 70 % tuszu | 70 % tuszu     | druga; więcej niż trzy to osobny wykres                                    |
 | `series-3`    | 50 % tuszu | 50 % tuszu     | trzecia                                                                    |
@@ -311,7 +312,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 - **B7.** Status niesie znak: kropka albo ikona, zawsze ta sama (`circle-check`, `triangle-alert`, `info`, `circle-alert`). Napis jest w tuszu, tło to zwykłe wypełnienie. [W: czerwony „wypala oczy”, Badge „radioaktywne”] Wyjątkiem jest błąd i rzecz niszcząca: czerwony napis na płytce. Pełnego czerwonego batona nie ma.
 - **B8.** Tryb jasny zostaje: „White jest, myślę, że poprawnie zrobiony”. [W] Tryb ciemny to wierne przełożenie uiarc.dev w wersji z 21.12, którą właściciel wskazał jako wzór strony. [W: „Nie wymyślaj tego samoistnie, tylko szukaj w internecie”] Pomiar i porównanie trzech wzorów: `docs/research/dark.md`.
 - **B9.** Fragment strony może mieć własny tryb i akcent; tekst, tło i cień idą wtedy za nim razem. Tryb daje tylko powierzchnia z kryjącym tłem, nigdy `flat`, bo tekst musi mieć pod sobą tło tego samego trybu; akcent daje także Group. [W: „tekst się nie zmienia, bo jest ustawiony na light mode”]
-- **B10.** W wymuszonych kolorach Windows wypełnienie i powierzchnia dostają krawędź w kolorze tekstu, a wybór i włączony znak tło zaznaczenia.
+- **B10.** W wymuszonych kolorach Windows filary podają kolory systemu: wypełnienie i powierzchnia dostają krawędź w kolorze tekstu, a wybór, główny baton i włączony znak tło zaznaczenia. Klocek nic o tym nie wie.
 - **B11.** Składnia kodu ma barwy GitHuba:
 
 | Składnia   | Jasny   | Ciemny  |
