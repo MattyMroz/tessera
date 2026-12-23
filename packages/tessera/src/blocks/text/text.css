@@ -117,7 +117,7 @@
     letter-spacing: inherit;
   }
 
-  [data-block='text'] [data-block='text']:not([data-kind], [data-link]) {
+  [data-block='text'] [data-block='text']:not([data-kind], [data-link], [data-quiet], [data-tone]) {
     color: inherit;
   }
 
