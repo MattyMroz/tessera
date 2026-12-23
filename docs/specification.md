@@ -552,7 +552,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | `peek`       | `near`  | o ile wystaje starszy; tyle samo dzieli je po rozsunięciu |
 | `shrink`     | 5 %     | o ile mniejszy jest każdy starszy                         |
 
-- **U11.** Pasek przewijania jest nasz wszędzie: cienki, bez rynny. Ściemnienie krawędzi mówi, że jest coś dalej.
+- **U11.** Pasek przewijania jest nasz wszędzie: cienki, bez rynny. Ściemnienie krawędzi mówi, że jest coś dalej; ma długość H, więc zawsze dotyka ostatniego napisu, który widać.
 
 **Jak to wygląda:** ta sama aplikacja na 1440, 800 i 390 px wygląda, jakby każdą wersję ułożono osobno.
 

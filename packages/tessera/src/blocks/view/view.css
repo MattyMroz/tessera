@@ -81,7 +81,7 @@
 
   [data-fade] {
     --_way: to right;
-    --_reach: var(--ts-fit-side);
+    --_reach: var(--ts-size-cell);
   }
 
   [dir='rtl'] [data-fade] {
