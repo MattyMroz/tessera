@@ -246,6 +246,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | `descent`  | 0,2412  | głębokość kroju pod linią                                                                                                         |
 | `initials` | 0,375   | inicjały jako część wysokości awatara: dwie najszersze litery mieszczą się w kole                                                 |
 | `rows`     | 3       | najmniej linii, które widać w polu na wiele linii                                                                                 |
+| `tab`      | 2       | wcięcie w kodzie                                                                                                                  |
 
 - **P5.** Liczby, które się zmieniają albo stoją w kolumnie, mają cyfry równej szerokości i zmieniają się od razu. [W: „dla liczb ma być normalnie”]
 - **P6.** Kroje to Inter (plik `wght`) i Cascadia Code, dołączone do paczki. [W]

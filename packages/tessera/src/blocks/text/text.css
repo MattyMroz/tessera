@@ -49,7 +49,7 @@
     unicode-bidi: isolate;
     font-variant-ligatures: none;
     white-space: pre;
-    tab-size: calc(1 * 2);
+    tab-size: var(--ts-type-tab);
   }
 
   [data-block='text'] > [data-part='keyword'] {
@@ -266,7 +266,7 @@
 
   [data-block='media'][data-waiting] [data-block='text']:empty {
     display: block;
-    inline-size: calc(1em * 2 * 2 * 2);
+    inline-size: calc(var(--ts-layout-tile) / 2);
     max-inline-size: 100%;
     min-block-size: round(var(--ts-axis-lines, 1) * 1lh, var(--ts-size-pixel));
   }
