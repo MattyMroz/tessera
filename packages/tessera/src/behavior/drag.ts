@@ -52,7 +52,7 @@ function holdPointer(handle: HTMLElement, press: PointerEvent, start: DragStart,
     listening.abort()
     onEnd()
     if (handle.hasPointerCapture(press.pointerId)) handle.releasePointerCapture(press.pointerId)
-    if (drag && rules) swallowClick(handle.ownerDocument, how === 'released')
+    if (drag && rules) swallowClick(handle.ownerDocument)
     drag?.end(how)
   }
   const begin = (): void => {
