@@ -15,6 +15,7 @@ type Lane = {
   readonly scroller: HTMLElement
   readonly readWay: () => 1 | -1
   readonly readPlace: () => number
+  readonly isStale: () => boolean
   readonly listPlaces: () => readonly number[]
   readonly moveTo: (place: number, isSmooth: boolean) => void
   readonly hold: (isHeld: boolean) => void
@@ -63,11 +64,14 @@ function openLane(row: HTMLElement): Lane {
   if (!scroller) throw new Error('A carousel needs a view to scroll')
   const readWay = (): 1 | -1 => (getComputedStyle(scroller).direction === 'rtl' ? -1 : 1)
   const readPlace = (): number => scroller.scrollLeft * readWay()
+  let [room, length] = [0, 0]
   return {
     scroller,
     readWay,
     readPlace,
+    isStale: () => scroller.clientWidth !== room || scroller.scrollWidth !== length,
     listPlaces() {
+      ;[room, length] = [scroller.clientWidth, scroller.scrollWidth]
       const frame = scroller.getBoundingClientRect()
       const [way, at] = [readWay(), readPlace()]
       const scale = scroller.offsetWidth === 0 ? 1 : frame.width / scroller.offsetWidth
@@ -75,7 +79,7 @@ function openLane(row: HTMLElement): Lane {
         const { left, width } = thing.getBoundingClientRect()
         return at + (way * (left + width / 2 - frame.left - frame.width / 2)) / scale
       })
-      return clampPlaces(middles, scroller.scrollWidth - scroller.clientWidth)
+      return clampPlaces(middles, length - room)
     },
     moveTo: (place, isSmooth) => scroller.scrollTo({ left: place * readWay(), behavior: isSmooth ? 'smooth' : 'instant' }),
     hold: (isHeld) => void scroller.parentElement?.toggleAttribute('data-held', isHeld),
@@ -90,6 +94,11 @@ function measure(course: Course): void {
   course.stops = numberStops(places)
   rules.onStops(course.stops)
   if (hand !== 'grips') lane.moveTo(places[goal ?? near] ?? 0, false)
+}
+
+function readNear(course: Course): number {
+  if (course.lane.isStale()) measure(course)
+  return findNearest(course.places, course.lane.readPlace())
 }
 
 function show(course: Course, index: number): void {
@@ -125,7 +134,7 @@ function visit(course: Course, index: number): void {
 function follow(course: Course): void {
   if (course.goal !== undefined) return
   if (course.hand === 'away') course.hand = 'scrolls'
-  show(course, findNearest(course.places, course.lane.readPlace()))
+  show(course, readNear(course))
 }
 
 function settle(course: Course): void {
@@ -133,7 +142,7 @@ function settle(course: Course): void {
   course.hand = 'away'
   course.goal = undefined
   course.lane.hold(false)
-  show(course, findNearest(course.places, course.lane.readPlace()))
+  show(course, readNear(course))
   tell(course)
 }
 

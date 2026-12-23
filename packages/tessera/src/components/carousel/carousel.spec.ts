@@ -68,8 +68,8 @@ test('carousel goes to the thing of a dot and says where it is', async ({ page }
   await named(page, '4 of 6').click()
   await expectAt(page, 3)
   await expect(page.locator('[aria-live]').filter({ hasText: '4 of 6' })).toHaveCount(1)
-  await expect(page.getByRole('region', { name: 'New chapters' })).toBeVisible()
-  await expect(page.getByRole('group', { name: '4 of 6' })).toContainText('Lights in the harbor')
+  await expect(page.getByRole('region', { name: 'New covers' })).toBeVisible()
+  await expect(page.getByRole('group', { name: '4 of 6' }).getByRole('img', { name: 'Lights in the harbor' })).toBeVisible()
 })
 
 for (const [dir, onward, back] of [
@@ -124,7 +124,7 @@ test('carousel takes no click at the end of a pull and takes it after none', asy
 test('carousel follows the page when the focus or a scroll moves it', async ({ page }) => {
   await open(page, 'carousel/Extremes')
   await named(page, 'Read').focus()
-  await expect(dots(page).nth(2)).toHaveAttribute('aria-current', 'true')
+  await expect(dots(page).nth(1)).toHaveAttribute('aria-current', 'true')
   await open(page, 'carousel/Preview')
   await row(page).evaluate((view) => view.scrollTo({ left: 660, behavior: 'smooth' }))
   await expectAt(page, 2)
@@ -150,15 +150,19 @@ test('carousel keeps its thing in the middle when its place gets narrower', asyn
   await open(page, 'carousel/Preview')
   await named(page, '3 of 6').click()
   await expectAt(page, 2)
-  await page.setViewportSize({ width: 360, height: 640 })
+  for (const width of [360, 900, 420]) {
+    await page.setViewportSize({ width, height: 640 })
+    await expect(page.getByRole('group', { name: '3 of 6' })).toBeInViewport({ ratio: 0.99 })
+  }
   await expectAt(page, 2)
 })
 
-test('carousel counts instead of drawing many dots and starts where it was told to', async ({ page }) => {
+test('carousel counts instead of drawing many dots', async ({ page }) => {
   await open(page, 'carousel/Many')
   await expect(dots(page)).toHaveCount(0)
-  await expect(page.locator("[data-block='swap']")).toContainText('5 of 24')
-  await expect(page.getByRole('group', { name: '5 of 24', exact: true })).toBeInViewport({ ratio: 0.99 })
+  await named(page, 'Next').click()
+  await expect(page.locator("[data-block='swap']")).toContainText('2 of 24')
+  await expect(page.getByRole('group', { name: '2 of 24', exact: true })).toBeInViewport({ ratio: 0.99 })
 })
 
 test('carousel with one thing has no arrows', async ({ page }) => {

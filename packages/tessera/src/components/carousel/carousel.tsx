@@ -5,6 +5,7 @@ import ChevronLeft from 'lucide-react/icons/chevron-left'
 import ChevronRight from 'lucide-react/icons/chevron-right'
 import { Children, isValidElement, useEffect, useEffectEvent, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode, type RefObject } from 'react'
 import { moveByKey, NOTHING_TYPED } from '../../behavior/collection'
+import { Box } from '../../blocks/box/box'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Group } from '../../blocks/group/group'
 import { Swap } from '../../blocks/swap/swap'
@@ -69,11 +70,11 @@ export function Carousel(props: CarouselProps) {
             <PlaceInRow at={stop} count={count} placeLabel={placeLabel} onPick={pick} />
             <Button variant="soft" icon={<Ahead />} label={nextLabel} aria-disabled={stop === count - 1} onClick={() => stop < count - 1 && pick(stop + 1)} />
           </Group>
-          <Text spoken aria-live="polite">
-            {placeLabel(stop + 1, count)}
-          </Text>
         </Group>
       )}
+      <Text spoken aria-live="polite">
+        {count > 1 && placeLabel(stop + 1, count)}
+      </Text>
     </Group>
   )
 }
@@ -87,11 +88,13 @@ function findStop({ currentTarget, nativeEvent }: KeyboardEvent<HTMLDivElement>,
 function PlaceInRow({ at, count, placeLabel, onPick }: PlaceProps) {
   if (count <= MOST_DOTS) return <ViewDots names={Array.from({ length: count }, (_, stop) => placeLabel(stop + 1, count))} at={at} onPick={onPick} />
   return (
-    <Text quiet numeric aria-hidden="true">
-      <Swap longest={[placeLabel(count, count)]} align="center">
-        {placeLabel(at + 1, count)}
-      </Swap>
-    </Text>
+    <Box look="bare" aria-hidden="true">
+      <Text quiet numeric>
+        <Swap longest={[placeLabel(count, count)]} align="center">
+          {placeLabel(at + 1, count)}
+        </Swap>
+      </Text>
+    </Box>
   )
 }
 
