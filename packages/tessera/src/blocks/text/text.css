@@ -93,6 +93,17 @@
     color: inherit;
   }
 
+  [data-block='text'] > [data-block='box'][data-height='line'] {
+    margin-block: calc((var(--_line) - var(--ts-own-size)) / 2);
+    vertical-align: top;
+  }
+
+  [data-block='text'] > [data-block='group'] {
+    display: inline-flex;
+    min-block-size: var(--_line);
+    vertical-align: top;
+  }
+
   [data-block='text'][data-quiet] {
     color: var(--ts-color-quiet);
   }
@@ -158,6 +169,10 @@
     color: var(--ts-color-quiet);
     opacity: 1;
     -webkit-text-fill-color: currentcolor;
+  }
+
+  [data-block='text'] > [data-slot='input'] {
+    block-size: 1lh;
   }
 
   [data-block='text'] > [data-slot='input']:disabled {

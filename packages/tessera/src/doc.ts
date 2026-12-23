@@ -40,3 +40,10 @@ export type ElementDoc = {
 export type BlockDoc = {
   readonly summary: string
 }
+
+export type PillarDoc = {
+  readonly title: string
+  readonly summary: string
+  readonly right: string
+  readonly wrong: string
+}

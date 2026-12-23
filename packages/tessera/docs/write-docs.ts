@@ -12,7 +12,7 @@ export async function writeDocs(folder: string, output: string): Promise<void> {
   for (const element of api.elements) writeFileSync(`${target}/${element.name}.md`, writeElement(element))
 }
 
-function writeApi({ elements, blocks }: Api): string {
-  const [elementLines, blockLines] = [elements, blocks].map((things) => things.map((thing) => JSON.stringify(thing)).join(',\n'))
-  return `{"elements":[\n${elementLines}\n],\n"blocks":[\n${blockLines}\n]}\n`
+function writeApi(api: Api): string {
+  const floors = Object.entries(api).map(([floor, things]) => `"${floor}":[\n${things.map((thing) => JSON.stringify(thing)).join(',\n')}\n]`)
+  return `{${floors.join(',\n')}}\n`
 }

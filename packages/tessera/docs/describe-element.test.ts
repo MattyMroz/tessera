@@ -11,5 +11,6 @@ test('documents that do not match the code are refused with every mistake and it
     '  badge, Many: no such example. Export function Many from badge.demo.tsx.',
     "  badge, Badge.tone: 2 default values, 'success' and 'danger'. Write the default once.",
     '  chip: no document. Export doc, typed ElementDoc, from chip.doc.ts.',
+    '  size: no document. Export doc, typed PillarDoc, from size.doc.ts.',
   ])
 })

@@ -10,7 +10,21 @@
   :root,
   [data-mode] {
     --ts-focus-ring-color: color-mix(in srgb, var(--ts-color-ink) 60%, transparent);
+    --ts-focus-ring-chosen-color: var(--ts-focus-ring-color);
     --ts-focus-edge-color: color-mix(in srgb, var(--ts-color-ink) 50%, transparent);
     --ts-focus-glow-color: color-mix(in srgb, var(--ts-color-ink) 6%, transparent);
+  }
+
+  @media (forced-colors: active) {
+    :root,
+    [data-mode] {
+      --ts-focus-ring-color: CanvasText;
+      --ts-focus-ring-chosen-color: HighlightText;
+      --ts-focus-edge-color: Highlight;
+    }
+
+    [data-ground='tile'] {
+      --ts-focus-ring-color: HighlightText;
+    }
   }
 }
