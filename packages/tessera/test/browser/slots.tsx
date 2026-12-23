@@ -1,4 +1,5 @@
 import { Alert } from '@mattymroz/tessera/alert'
+import { THRESHOLDS } from '@mattymroz/tessera/blocks/group'
 import { Button } from '@mattymroz/tessera/button'
 import { Card } from '@mattymroz/tessera/card'
 import { Field } from '@mattymroz/tessera/field'
@@ -70,6 +71,17 @@ export const SLOTS: Readonly<Record<SlotName, ComponentType<SlotProps>>> = {
       }
     />
   ),
+}
+
+export function Stacks() {
+  return THRESHOLDS.map((below) => (
+    <Card key={below} title={below}>
+      <Group below={below}>
+        {LATER}
+        <Button>Replace everything</Button>
+      </Group>
+    </Card>
+  ))
 }
 
 export function Icon() {

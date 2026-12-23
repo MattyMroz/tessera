@@ -32,17 +32,27 @@ for (const thing of [...FROM_ELEMENTS, ...WITHOUT_ROW, ONLY_AT_END]) {
   })
 }
 
-test('a quiet action stands on the line of an alert and in the middle of a stack', async ({ page }) => {
+test('a quiet first action stands on the line of the words of an alert', async ({ page }) => {
   await openStill(page, 'button/InRow', { in: 'alert' })
-  const [title = 0, later = 0] = await readEdges(page, ["[data-slot='title'] > *", "[data-slot='actions'] > :first-child [data-slot='label']"], 'left')
-  expect(round(later - title)).toBe(0)
+  const words = page.locator("[data-slot='title'] > *, [data-slot='actions'] > :first-child [data-slot='label']")
+  const [title, later] = await words.evaluateAll((all) => all.map((one) => one.getBoundingClientRect().left))
+  expect(round((later ?? Number.NaN) - (title ?? 0))).toBe(0)
+})
+
+test('actions of a narrow surface stand one under another with their words in the middle, below every threshold', async ({ page }) => {
   await page.setViewportSize({ width: NARROW, height: NARROW })
-  await openStill(page, 'button/InRow', { in: 'actions' })
-  const labels = ['[data-below] > :first-child', '[data-below] > :last-child']
-  const [quiet = 0, loud = 0] = await readEdges(page, labels, 'middle')
-  const [above = 0, below = 0] = await readEdges(page, labels, 'top')
-  expect(below).toBeGreaterThan(above)
-  expect(Math.abs(quiet - loud)).toBeLessThanOrEqual(CLOSE)
+  await openStill(page, 'slots/Stacks')
+  const stacks = await page.locator('[data-below]').evaluateAll((all) =>
+    all.map((stack) => {
+      const words = [...stack.querySelectorAll("[data-slot='label']")].map((label) => label.getBoundingClientRect())
+      return { below: stack.getAttribute('data-below'), tops: words.map(({ top }) => top), middles: words.map(({ left, right }) => (left + right) / 2) }
+    }),
+  )
+  expect(stacks.map(({ below }) => below)).toEqual(['side', 'narrow', 'medium', 'wide'])
+  for (const { tops, middles } of stacks) {
+    expect(tops[1]).toBeGreaterThan(tops[0] ?? Number.NaN)
+    expect(Math.abs((middles[1] ?? Number.NaN) - (middles[0] ?? 0))).toBeLessThanOrEqual(CLOSE)
+  }
 })
 
 async function measureSlot(page: Page, slot: SlotName): Promise<Finding[]> {
@@ -68,15 +78,4 @@ async function readSlot(page: Page, thing: string, slot: SlotName): Promise<stri
     }
   }
   return unread
-}
-
-async function readEdges(page: Page, selectors: readonly string[], edge: 'left' | 'top' | 'middle'): Promise<number[]> {
-  return page.evaluate(
-    ([wanted, side]) =>
-      wanted.map((selector) => {
-        const { left, right, top } = document.querySelector(selector)?.getBoundingClientRect() ?? new DOMRect(Number.NaN)
-        return side === 'middle' ? (left + right) / 2 : side === 'left' ? left : top
-      }),
-    [selectors, edge] as const,
-  )
 }
