@@ -131,6 +131,14 @@
     cursor: inherit;
   }
 
+  [data-block='box'][data-height='line'] > [data-block='cell'] > [data-slot='icon'] {
+    inline-size: auto;
+  }
+
+  [data-block='box'][data-height='line'] > [data-block='cell'] > [data-slot='icon'] > [data-height='dot'] {
+    margin-inline-start: calc((var(--ts-own-icon) - var(--ts-size-dot)) / 2);
+  }
+
   [data-block='text'][data-kind='caption'] [data-block='box'][data-height='line'],
   [data-block='box'][data-height='inner'] [data-block='box'][data-height='line'] {
     --ts-place-size: var(--ts-type-caption-line);
