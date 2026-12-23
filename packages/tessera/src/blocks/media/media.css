@@ -80,6 +80,7 @@
   }
 
   [data-block='media'] > [data-part='window'] > [data-slot='fallback'] {
+    scale: var(--ts-state-press-rest);
     color: var(--ts-color-ink);
     font-family: var(--ts-type-family);
     font-size: calc(var(--ts-own-size) * var(--ts-type-initials));

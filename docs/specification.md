@@ -384,7 +384,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | `full-hover`  | 11 %          | 11 %           | domieszka na pełnym wypełnieniu pod kursorem, przeciwna do napisu; bieli na jasnym akcencie dwa razy tyle              |
 | `full-press`  | 18 %          | 18 %           | domieszka na pełnym wypełnieniu wciśniętym, tak samo; przy 16 % żółty ciemniał o mniej niż próg z B4                   |
 | `press-scale` | 0,97          | 0,97           | ugięcie                                                                                                                |
-| `press-rest`  | 0,99999       | 0,99999        | skala wnętrza każdej komórki w spoczynku; bez niej litery przeskakują przy wciśnięciu i są inaczej wygładzone niż obok |
+| `press-rest`  | 0,99999       | 0,99999        | skala każdej komórki, tekstu i inicjałów w spoczynku; bez niej litery skaczą przy wciśnięciu i różnią się wygładzeniem |
 | `muted`       | 40 % tuszu    | 40 % tuszu     | napis i znak nieaktywny                                                                                                |
 
 | Co                                           | Spoczynek | Pod kursorem       | Wciśnięty              | Wybrany albo włączony |

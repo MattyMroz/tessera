@@ -16,6 +16,7 @@
     letter-spacing: var(--_spacing);
     overflow-wrap: anywhere;
     text-wrap-style: pretty;
+    scale: var(--ts-state-press-rest);
   }
 
   [data-block='text'][data-kind='label'] {
