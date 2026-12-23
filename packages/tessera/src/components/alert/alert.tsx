@@ -42,7 +42,7 @@ export function Alert({ tone, icon, title, description, actions, ...rest }: Aler
         }
         description={
           isFilled(description) && (
-            <Text as="p" quiet={!isDanger}>
+            <Text as="p" quiet>
               {description}
             </Text>
           )
