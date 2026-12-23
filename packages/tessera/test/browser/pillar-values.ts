@@ -50,8 +50,10 @@ export function isSame(expected: Value, actual: Value, slack = 0): boolean {
 export function show(value: Value): string {
   if ('amount' in value) return `${Number(value.amount.toFixed(6))}${UNITS[value.kind]}`
   if ('text' in value) return value.text
-  if (value.kind === 'nothing') return 'nothing'
-  const [red, green, blue, alpha] = value.color
+  return value.kind === 'nothing' ? 'nothing' : showColor(value.color)
+}
+
+export function showColor([red, green, blue, alpha]: Color): string {
   return `rgb(${[red, green, blue].map((channel) => Math.round(channel * 255)).join(' ')} / ${Number((alpha * 100).toFixed(2))}%)`
 }
 
@@ -97,7 +99,7 @@ function toValue(texts: Texts): Value {
   return { kind: 'nothing' }
 }
 
-function toColor(text: string): Color {
+export function toColor(text: string): Color {
   const [red, green, blue, alpha = 1] = (/^color\(srgb (.+)\)$/.exec(text)?.[1] ?? '').split(/[\s/]+/).map(Number)
   if (red === undefined || green === undefined || blue === undefined) throw new Error(`The browser gave a color this test cannot read: ${text}`)
   return [red, green, blue, alpha]

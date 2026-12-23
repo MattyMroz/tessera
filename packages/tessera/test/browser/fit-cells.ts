@@ -17,9 +17,10 @@ export type Cell = {
 const CLOSE = 0.05
 const ICONS: ReadonlySet<string> = new Set(['icon', 'iconEnd'])
 const CELLS: ReadonlySet<string> = new Set(['cells', 'cellsEnd'])
+const PLACES = ['icon', 'label', 'end', 'iconEnd', 'cells', 'cellsEnd'] as const
 
 export async function readCells(page: Page): Promise<Cell[]> {
-  return page.locator("[data-block='box'] > [data-block='cell']").evaluateAll(measureCells)
+  return page.locator("[data-block='box'] > [data-block='cell']").evaluateAll(measureCells, PLACES)
 }
 
 export function judgeCell(cell: Cell, where: string): Finding[] {
@@ -54,7 +55,7 @@ function judgeGap({ name, numbers: { gap, stack } }: Cell, before: Part, { slot,
   return distance >= gap - CLOSE ? [] : [{ what: `the ${slot} of ${name} stands closer than --ts-fit-gap to the thing before it`, where: `${round(distance)}px ${where}` }]
 }
 
-function measureCells(cells: readonly (HTMLElement | SVGElement)[]): Cell[] {
+function measureCells(cells: readonly (HTMLElement | SVGElement)[], places: typeof PLACES): Cell[] {
   return cells.map((cell) => {
     const root = cell.parentElement ?? cell
     const { left, right } = root.getBoundingClientRect()
@@ -65,8 +66,8 @@ function measureCells(cells: readonly (HTMLElement | SVGElement)[]): Cell[] {
       return length
     }
     const parts = [...cell.children].flatMap((part) => {
-      const slot = part.getAttribute('data-slot')
-      if (slot === null || slot === 'cover') return []
+      const slot = places.find((place) => place === part.getAttribute('data-slot'))
+      if (!slot) return []
       const { left: start, right: end } = part.getBoundingClientRect()
       return [{ slot, left: start, right: end }]
     })

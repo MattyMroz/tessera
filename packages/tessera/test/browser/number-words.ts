@@ -1,3 +1,4 @@
+import { layOver } from './contrast'
 import { NUMBER, readNumber } from './number-formulas'
 import type { Choices, Color, Look, Value } from './pillar-values'
 
@@ -88,10 +89,7 @@ export function onGround(expect: Expect): Expect {
   return (look) => {
     const value = expect(look)
     if (value.kind !== 'color') throw new Error('Only a color lies on the ground')
-    const [red, green, blue, alpha] = value.color
-    const ground = colorOf(look, GROUND)
-    const lay = (channel: number, under: number): number => channel * alpha + under * (1 - alpha)
-    return { kind: 'color', color: [lay(red, ground[0]), lay(green, ground[1]), lay(blue, ground[2]), 1] }
+    return { kind: 'color', color: layOver(value.color, colorOf(look, GROUND)) }
   }
 }
 
