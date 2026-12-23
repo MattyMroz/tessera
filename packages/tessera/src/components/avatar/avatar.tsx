@@ -2,6 +2,7 @@
 
 import { Avatar as BaseAvatar } from '@base-ui/react/avatar'
 import { createContext, useContext, type ReactNode } from 'react'
+import { MOST_COUNTED, writeCount } from '../../behavior/count'
 import { BARE, isFilled, type NativeProps } from '../../blocks/cell/native'
 import { Group } from '../../blocks/group/group'
 import { Mark, type MarkProps } from '../../blocks/mark/mark'
@@ -29,8 +30,6 @@ type AvatarGroupOwn = {
 }
 
 export type AvatarGroupProps = NativeProps<'div', AvatarGroupOwn>
-
-const MOST_COUNTED = 99
 
 const PileContext = createContext(false)
 
@@ -62,7 +61,7 @@ export function AvatarGroup({ label, size, more, children, ...rest }: AvatarGrou
     <Group role="group" aria-label={label} {...rest} {...BARE} gap="seam" size={size}>
       <PileContext value>
         {children}
-        {more !== undefined && <Media shape="circle" pile fallback={more > MOST_COUNTED ? `${MOST_COUNTED}+` : `+${more}`} />}
+        {more !== undefined && more > 0 && <Media shape="circle" pile fallback={more > MOST_COUNTED ? writeCount(more) : `+${more}`} />}
       </PileContext>
     </Group>
   )

@@ -16,11 +16,11 @@ export const doc: ElementDoc = {
     AvatarGroup: {
       label: 'Who these people are, for screen readers.',
       size: 'The step of all of them.',
-      more: 'How many more there are. Above 99 it says 99+.',
+      more: 'How many more there are. Above 99 it says 99+, and at 0 nothing.',
       children: 'The avatars.',
     },
   },
-  examples: [{ demo: 'Extremes', title: 'Edges', text: 'Every step, and a picture that never comes.' }],
+  examples: [{ demo: 'Extremes', title: 'Edges', text: 'Every step, a picture that never comes, a name in small letters, and groups with many more people and with nobody more.' }],
   keyboard: [],
   sources: [
     { title: 'Haz on a cut around a sign', url: 'https://x.com/diegohaz/status/2130820943236730979', took: 'The cut has the middle of the dot, so the gap is even.' },

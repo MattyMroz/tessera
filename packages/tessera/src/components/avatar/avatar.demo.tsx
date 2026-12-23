@@ -33,6 +33,14 @@ export function Extremes() {
       <Avatar label="Ada Lovelace" size="lg" src={PORTRAIT} status={{ tone: 'danger', label: 'busy' }} />
       <Avatar label="Ada Lovelace" size="xl" status={{ tone: 'info', label: 'reading' }} />
       <Avatar label="A picture that never comes" src="data:image/png;base64,none" />
+      <Avatar label="ilya ivanov" />
+      <AvatarGroup label="Everybody" more={120}>
+        <Avatar label="Alan Turing" />
+      </AvatarGroup>
+      <AvatarGroup label="Both of them" more={0}>
+        <Avatar label="Ada Lovelace" />
+        <Avatar label="Alan Turing" />
+      </AvatarGroup>
     </Group>
   )
 }
