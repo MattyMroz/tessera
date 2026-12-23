@@ -4,7 +4,7 @@ import { nameOfDemo } from './demo-names'
 import type { Demos } from './stage'
 
 const SOURCE = resolve(import.meta.dirname, '../../src')
-const SCENES = ['load', 'places'].map((name) => [name, resolve(import.meta.dirname, `${name}.tsx`)] as const)
+const SCENES = ['load', 'places', 'popups'].map((name) => [name, resolve(import.meta.dirname, `${name}.tsx`)] as const)
 const DEMO_FILES = new Bun.Glob('{pillars,blocks,components}/*/*.demo.tsx')
 
 type DemoFiles = ReadonlyMap<string, string>

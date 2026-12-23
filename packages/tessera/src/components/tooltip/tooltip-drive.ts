@@ -12,6 +12,8 @@ export type TooltipDrive = {
   readonly covers: TipRules['covers']
 }
 
+export type Stand = { readonly near: number; readonly place: Place }
+
 const HOLDER = "[data-block='track'], [data-block='group'], [data-block='surface']"
 
 export function createTooltipDrive(): TooltipDrive {
@@ -57,7 +59,8 @@ export function readRidePace(anchor: Element): Pace {
   }
 }
 
-export function readAnchorPlace(anchor: Element): Place {
+export function readStand(anchor: Element): Stand {
   const read = (axis: string): string | null | undefined => anchor.closest(`[data-${axis}]`)?.getAttribute(`data-${axis}`)
-  return { mode: CHOICES.mode.find((mode) => mode === read('mode')), size: CHOICES.size.find((size) => size === read('size')) }
+  const place = { mode: CHOICES.mode.find((mode) => mode === read('mode')), size: CHOICES.size.find((size) => size === read('size')) }
+  return { near: readPillar(anchor, '--ts-fit-near'), place }
 }

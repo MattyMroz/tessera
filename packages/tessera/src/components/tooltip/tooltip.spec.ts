@@ -105,6 +105,22 @@ test('gives its words and its keys to readers', async ({ page }) => {
   await expect(copy).toHaveAttribute('aria-keyshortcuts', 'Control+Shift+C')
 })
 
+test('a thing that goes away takes nothing with it, whether its tooltip waits or stands', async ({ page }) => {
+  const problems: string[] = []
+  page.on('pageerror', (error) => problems.push(String(error)))
+  for (const time of [100, 250, 380, 700]) {
+    await open(page, 'popups/Leaving')
+    await named(page, 'Remove').hover()
+    await page.waitForTimeout(time)
+    await page.evaluate(() => dispatchEvent(new Event('leave')))
+    await expect(named(page, 'Remove')).toHaveCount(0)
+    await page.waitForTimeout(600)
+    await expect(page.getByText('The app stands'), `gone after ${time} ms`).toBeVisible()
+    await expect(tipOf(page)).toHaveCount(0)
+  }
+  expect(problems).toEqual([])
+})
+
 test('stands on the side it was given and passes to the other when there is no room', async ({ page }) => {
   await open(page, 'tooltip/Sides')
   const leaveRoom = (padding: string) => page.locator('#root').evaluate((root, size) => root.style.setProperty('padding', size), padding)
