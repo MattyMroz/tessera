@@ -24,6 +24,7 @@ export type Trip = {
 type Ride = { readonly flight: Flight; readonly place: Box; readonly passed: ReadonlyMap<Element, Box> }
 
 const FULL = 1
+const TONE = 'data-tone'
 
 export function createTrip(host: HTMLElement, pieces: Pieces, { follows, marksCovered, readPace }: TripRules): Trip {
   const marks = marksCovered ? createCoverMarks() : undefined
@@ -43,6 +44,7 @@ export function createTrip(host: HTMLElement, pieces: Pieces, { follows, marksCo
     fly(from, to) {
       const seen = rider.look()
       aim.claim(to)
+      copyTone(to, pieces.pill)
       const pace = readPace()
       const mirrored = isMirrored(host)
       const ride = planRide(host, from, to, seen, pace)
@@ -74,6 +76,12 @@ function planRide(host: HTMLElement, from: Element | undefined, to: Element, see
   const passed = new Map([[to, place]])
   if (from && origin) passed.set(from, origin)
   return { flight: planFlight(sides, place, pace), place, passed }
+}
+
+function copyTone(thing: Element, pill: HTMLElement): void {
+  const tone = thing.getAttribute(TONE)
+  if (tone === null) pill.removeAttribute(TONE)
+  else pill.setAttribute(TONE, tone)
 }
 
 function isMirrored(host: HTMLElement): boolean {

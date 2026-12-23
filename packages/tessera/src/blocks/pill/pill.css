@@ -22,10 +22,14 @@
     --_fill: var(--ts-state-1);
   }
 
+  [data-block='pill'][data-look='hover'][data-tone='danger'] {
+    --_fill: var(--ts-state-danger-1);
+  }
 
   [data-block='pill'][data-look='chosen'],
   [data-block='pill'][data-look='chosen'] ~ * {
     --ts-place-chosen: var(--ts-state-2-solid);
+    --ts-place-chosen-quiet: currentcolor;
   }
 
   [data-block='pill'][data-look='raised'],

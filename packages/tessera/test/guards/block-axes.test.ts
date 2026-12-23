@@ -17,9 +17,11 @@ const LATER = [
   ...['drawing', 'spectrum', 'share', 'waiting'].map((thing) => `media.${thing}`),
   ...['bar', 'corner', 'joined', 'cut'].map((thing) => `surface.${thing}`),
   ...['snap', 'count'].map((thing) => `view.${thing}`),
-  ...['place=side', 'place=corner', 'place=sticky', 'side', 'align', 'stack'].map((thing) => `layer.${thing}`),
+  ...['place=side', 'place=corner', 'place=sticky', 'align', 'stack'].map((thing) => `layer.${thing}`),
   ...['range', 'look=folder', 'look=line'].map((thing) => `pill.${thing}`),
   'track.more',
+  ...['toggle', 'actions', 'panel', 'branches', 'column', 'level', 'columns', 'numeric', 'head'].map((thing) => `row.${thing}`),
+  ...['grip', 'drag'].map((thing) => `split.${thing}`),
 ]
 
 const DRAWN_BY_THE_BLOCK = ['mark.look']

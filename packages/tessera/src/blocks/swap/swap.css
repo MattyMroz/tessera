@@ -17,6 +17,13 @@
     max-inline-size: 100%;
   }
 
+  [data-block='swap'][data-flow='slide'] > :is([data-part='shown'], [data-part='gone']) {
+    max-inline-size: 100%;
+    overflow-x: clip;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   [data-block='swap'][data-longest] > [data-part='room'] {
     visibility: hidden;
     block-size: 0;

@@ -50,6 +50,7 @@
   [data-place] {
     --ts-place-first: 0;
     --ts-place-last: 0;
+    --ts-place-line: 1;
   }
 
   [data-block] {

@@ -18,6 +18,7 @@ type CellProps = CellPlaces & {
   readonly cover?: ReactNode
   readonly edge?: boolean | undefined
   readonly ground: 'fill' | 'ink'
+  readonly description?: ReactNode
 }
 
 type Edge = 'cells' | 'icon' | undefined
@@ -32,7 +33,7 @@ export function edgesOf({ icon, iconEnd, cells, cellsEnd }: CellPlaces): Edges {
   }
 }
 
-export function Cell({ icon, children, input, end, iconEnd, cells, cellsEnd, cover, edge, ground }: CellProps) {
+export function Cell({ icon, children, input, end, iconEnd, cells, cellsEnd, cover, edge, ground, description }: CellProps) {
   const inside = { 'data-place': 'in', 'data-ground': ground }
   return (
     <span data-block="cell">
@@ -43,6 +44,7 @@ export function Cell({ icon, children, input, end, iconEnd, cells, cellsEnd, cov
       )}
       {isFilled(icon) && <span data-slot="icon">{icon}</span>}
       {isFilled(children) && <span data-slot="label">{children}</span>}
+      {isFilled(description) && <span data-slot="description">{description}</span>}
       {input}
       {isFilled(end) && <span data-slot="end">{end}</span>}
       {isFilled(iconEnd) && <span data-slot="iconEnd">{iconEnd}</span>}

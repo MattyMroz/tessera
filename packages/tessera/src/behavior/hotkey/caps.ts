@@ -32,6 +32,10 @@ export function listCaps(hotkey: string, system: System, names?: KeyNames): read
   return listKeys(hotkey, system).map((key) => names?.[key] ?? SYSTEM_CAPS[system][key] ?? CAPS[key] ?? nameNumpad(key, NUMPAD_CAP))
 }
 
+export function writeCaps(hotkey: string, system: System): string {
+  return listCaps(hotkey, system).join(system === 'mac' ? '' : ' ')
+}
+
 export function sayHotkey(hotkey: string, system: System, names?: KeyNames): string {
   const words = listKeys(hotkey, system).map((key) => names?.[key] ?? SYSTEM_WORDS[system][key] ?? key.replace(WORD_START, ' '))
   return words.join(' ')
