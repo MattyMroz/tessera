@@ -6,6 +6,8 @@ const PACKAGE = resolve(import.meta.dirname, '../../..')
 const SOURCES = `${resolve(PACKAGE, 'src')}${sep}`
 const BUILT = `${resolve(PACKAGE, 'dist')}${sep}`
 
+const USE_CLIENT = 'MODULE_LEVEL_DIRECTIVE'
+
 const bundles = new Map<string, Promise<string>>()
 
 const readBuiltPackage: Plugin = {
@@ -22,6 +24,7 @@ async function bundleScene(name: string): Promise<string> {
     platform: 'browser',
     transform: { define: { 'process.env.NODE_ENV': JSON.stringify('development') } },
     plugins: process.env.HARNESS_FROM === 'dist' ? [readBuiltPackage] : [],
+    onLog: (level, log, report) => log.code === USE_CLIENT || report(level, log),
   })
   const { output } = await bundle.generate({ format: 'iife' })
   await bundle.close()
