@@ -61,7 +61,7 @@ export function Mark({ look, frame, height, quiet, tone, share, paint, children,
 function Shared({ children }: { readonly children: ReactNode }) {
   return (
     <>
-      <span data-part="empty">{children}</span>
+      <span data-part="base">{children}</span>
       <span data-part="full">{children}</span>
     </>
   )

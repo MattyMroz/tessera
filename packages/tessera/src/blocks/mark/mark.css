@@ -43,7 +43,7 @@
     vector-effect: non-scaling-stroke;
   }
 
-  [data-block='mark'] > :is([data-part='empty'], [data-part='full']) {
+  [data-block='mark'] > :is([data-part='base'], [data-part='full']) {
     grid-area: 1 / 1;
     justify-self: start;
     color: var(--ts-state-3);
