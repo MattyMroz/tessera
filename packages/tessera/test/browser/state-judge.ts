@@ -11,18 +11,23 @@ const CLOSE = 2 / 255
 const GROUND = 'var(--ts-own-ground)'
 const SHRUNK = 'var(--ts-state-press-scale)'
 const CLEAR = /^rgba\(0, 0, 0, 0\) 0px 0px 0px [\d.]+px inset$/
+const [INK, QUIET, DANGER, ON_ACCENT, MUTED] = ['color-ink', 'color-quiet', 'color-danger', 'color-on-accent', 'state-muted'].map((name) => `var(--ts-${name})`)
 const EDGES: Readonly<Record<string, string>> = { soft: 'var(--ts-color-fill-edge)', 'soft danger': 'var(--ts-color-danger-edge)' }
+
+export async function judgeLasting(page: Page, thing: Thing, { rows }: Pick<Rules, 'rows'>): Promise<string[]> {
+  const state = thing.isChosen ? 'chosen' : thing.isOpen ? 'hover' : 'rest'
+  return judgeSight(thing, await lookAt(page, thing.box), undefined, state, rows)
+}
 
 export async function judgeStates(page: Page, thing: Thing, { rows, limits }: Rules): Promise<string[]> {
   const { box, name } = thing
-  const row = rowOf(rows, thing)
-  const judge = async (sight: Sight, state: State, before?: Sight): Promise<string[]> => judgePaint(thing, sight, before, paintOf(row, state, thing), state)
+  const judge = async (sight: Sight, state: State, before?: Sight): Promise<string[]> => judgeSight(thing, sight, before, state, rows)
   await page.mouse.move(0, 0)
   const rest = await lookAt(page, box)
   const restState = thing.isChosen ? 'chosen' : thing.isOpen ? 'hover' : 'rest'
   await box.hover()
   const hover = await lookAt(page, box)
-  const problems = [...(await judge(rest, restState)), ...(await judge(hover, thing.isChosen ? 'chosen' : 'hover', rest)), ...(await judgeEdges(thing, [rest, hover]))]
+  const problems = [...(await judge(rest, restState)), ...(await judge(hover, thing.isChosen ? 'chosen' : 'hover', rest))]
   if (thing.isChosen || thing.isOpen) return problems
   await page.mouse.down()
   const press = await lookAt(page, box)
@@ -33,7 +38,6 @@ export async function judgeStates(page: Page, thing: Thing, { rows, limits }: Ru
   return [
     ...problems,
     ...(await judge(press, 'press', hover)),
-    ...(await judgeEdges(thing, [press])),
     ...judgeStep(`${name} under the cursor`, rest, hover, limits.hoverStep),
     ...(thing.look === 'field' ? [] : judgeStep(`${name} in a press`, hover, press, limits.pressStep)),
     ...(press.scale === (thing.isBending ? scale : rest.scale) ? [] : [`${name} has the scale ${press.scale} in a press`]),
@@ -43,24 +47,42 @@ export async function judgeStates(page: Page, thing: Thing, { rows, limits }: Ru
 }
 
 export async function judgeDisabled(page: Page, thing: Thing): Promise<string[]> {
-  const { box, name, look } = thing
+  const { box, name } = thing
   await page.mouse.move(0, 0)
   const rest = await lookAt(page, box)
   await box.hover({ force: true })
   const hover = await lookAt(page, box)
-  const [muted = [0, 0, 0, 0]] = await readColors(box, ['var(--ts-state-muted)'])
   const faded = await box.evaluate((element) => {
     const around: Element[] = []
     for (let one: Element | null = element; one; one = one.parentElement) around.push(one)
     return around.filter((one) => getComputedStyle(one).opacity !== '1').length
   })
-  const wanted = look === 'ghost' ? [] : ['var(--ts-state-1)']
+  const hasNoFill = ['ghost', 'tile'].includes(thing.look) && !thing.isChosen
   return [
-    ...(await judgePaint(thing, rest, undefined, { layers: wanted }, 'disabled')),
+    ...(await judgePaint(thing, rest, undefined, { layers: hasNoFill ? [] : ['var(--ts-state-1)'] }, 'disabled')),
+    ...(await judgeLetters(thing, rest, 'disabled')),
     ...(isClose(rest.background, hover.background) ? [] : [`${name} changes under the cursor although it is disabled`]),
-    ...(rest.letters.every((channel, index) => Math.abs(channel - (muted[index] ?? 0)) <= CLOSE) ? [] : [`the letters of ${name} are ${showColor(rest.letters)} instead of muted ${showColor(muted)}`]),
     ...(faded === 0 ? [] : [`${name} is faded as a whole`]),
-    ...(look === 'ghost' ? [] : await judgeEdges({ ...thing, look: 'soft', tone: '' }, [rest])),
+    ...(hasNoFill ? [] : await judgeEdge({ ...thing, look: 'soft', tone: '' }, rest, 'disabled')),
+  ]
+}
+
+async function judgeSight(thing: Thing, sight: Sight, before: Sight | undefined, state: State, rows: Rules['rows']): Promise<string[]> {
+  return [
+    ...(await judgePaint(thing, sight, before, paintOf(rowOf(rows, thing), state, thing), state)),
+    ...(await judgeEdge(thing, sight, state)),
+    ...(await judgeLetters(thing, sight, state)),
+  ]
+}
+
+async function judgeLetters({ box, name, look, tone }: Thing, { letters, end }: Sight, state: State | 'disabled'): Promise<string[]> {
+  const isQuiet = look === 'tile' && state === 'rest'
+  const wanted = state === 'disabled' ? MUTED : tone === 'danger' ? DANGER : look === 'solid' ? ON_ACCENT : isQuiet ? QUIET : INK
+  const wantedEnd = state === 'disabled' ? MUTED : look === 'tile' && state === 'chosen' ? INK : QUIET
+  const [ink = letters, endInk = letters] = await readColors(box, [wanted ?? '', wantedEnd ?? ''])
+  return [
+    ...(isClose(letters, ink) ? [] : [`the letters of ${name} in ${state} are ${showColor(letters)} instead of ${showColor(ink)} (${wanted})`]),
+    ...(!end || isClose(end, endInk) ? [] : [`the letters at the end of ${name} in ${state} are ${showColor(end)} instead of ${showColor(endInk)} (${wantedEnd})`]),
   ]
 }
 
@@ -77,11 +99,11 @@ async function judgePaint({ box, name }: Thing, sight: Sight, before: Sight | un
   return isClose(sight.background, wanted) ? [] : [`${name} in ${state} is ${showColor(sight.background)} instead of ${showColor(wanted)} (${paint.layers.join(' on ') || 'nothing'})`]
 }
 
-async function judgeEdges({ box, name, look, tone }: Thing, sights: readonly Sight[]): Promise<string[]> {
+async function judgeEdge({ box, name, look, tone }: Thing, { shadow }: Sight, state: State | 'disabled'): Promise<string[]> {
   const edge = EDGES[`${look} ${tone}`.trim()]
-  const style = look === 'raised' ? 'var(--ts-depth-raised-shadow)' : edge === undefined ? 'none' : `inset 0 0 0 var(--ts-size-pixel) ${edge}`
-  const wanted = (await readShadow(box, style)).replace(CLEAR, 'none')
-  return sights.flatMap(({ shadow }) => (shadow.replace(CLEAR, 'none') === wanted ? [] : [`${name} has the shadow ${shadow} instead of ${wanted}`]))
+  const raised = look === 'raised' ? 'var(--ts-depth-raised-shadow)' : look === 'tile' && state === 'chosen' ? 'var(--ts-depth-tile-shadow)' : undefined
+  const wanted = (await readShadow(box, raised ?? (edge === undefined ? 'none' : `inset 0 0 0 var(--ts-size-pixel) ${edge}`))).replace(CLEAR, 'none')
+  return shadow.replace(CLEAR, 'none') === wanted ? [] : [`${name} in ${state} has the shadow ${shadow} instead of ${wanted}`]
 }
 
 function judgeStep(what: string, before: Sight, after: Sight, least: number): string[] {

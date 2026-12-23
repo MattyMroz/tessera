@@ -1,5 +1,4 @@
 import type { Locator, Page } from '@playwright/test'
-import { THEME } from '../../src/theme/choices'
 import { lightnessOf } from './contrast'
 import { colorAt, takePicture } from './picture'
 import { toColor, type Color } from './pillar-values'
@@ -7,41 +6,46 @@ import type { Kind } from './state-table'
 
 export type Thing = Kind & {
   readonly name: string
+  readonly key: string
   readonly box: Locator
   readonly isChosen: boolean
   readonly isOpen: boolean
   readonly isBusy: boolean
   readonly isDisabled: boolean
   readonly isBending: boolean
+  readonly hasEnd: boolean
 }
 
 export type Sight = {
   readonly background: Color
   readonly letters: Color
+  readonly end: Color | undefined
   readonly shadow: string
   readonly scale: string
   readonly place: string
 }
 
-type Found = Omit<Thing, 'box' | 'letters'> & { readonly index: number; readonly isColored: boolean }
+type Found = Omit<Thing, 'box' | 'letters' | 'key'> & { readonly isColored: boolean; readonly isCovered: boolean }
+
+type Measured = Omit<Sight, 'background' | 'letters' | 'end'> & { readonly letters: string; readonly end: string | undefined; readonly x: number; readonly y: number }
 
 const BOXES = "[data-block='box']"
 const ON_ACCENT = 'var(--ts-color-on-accent)'
 
 export async function listThings(page: Page): Promise<Thing[]> {
-  const found = await page.locator(BOXES).evaluateAll(findThings)
-  const kinds = new Map(found.map((thing) => [JSON.stringify({ ...thing, name: '', index: 0 }), thing] as const).toReversed())
-  return Promise.all(
-    [...kinds.values()].map(async ({ index, isColored, ...thing }) => {
-      const box = page.locator(BOXES).nth(index)
-      const [onAccent] = isColored ? await readColors(box, [ON_ACCENT]) : []
-      return { ...thing, box, letters: !onAccent ? 'ink' : lightnessOf(onAccent) > 0.5 ? 'white' : 'dark' } as const
-    }),
-  )
+  const boxes = await page.locator(BOXES).all()
+  const things = await Promise.all(boxes.map(readThing))
+  const kinds = new Map(things.flatMap((thing) => (thing ? [[thing.key, thing] as const] : [])).toReversed())
+  return [...kinds.values()].toReversed()
 }
 
-export async function stopMotion(page: Page): Promise<void> {
-  await page.evaluate((hold) => document.documentElement.setAttribute(hold, ''), THEME.holdAttribute)
+export async function readThing(box: Locator): Promise<Thing | undefined> {
+  if ((await box.count()) === 0) return undefined
+  const { isColored, isCovered, ...thing } = await box.evaluate(describeThing)
+  if (isCovered) return undefined
+  const [onAccent] = isColored ? await readColors(box, [ON_ACCENT]) : []
+  const letters = !onAccent ? 'ink' : lightnessOf(onAccent) > 0.5 ? 'white' : 'dark'
+  return { ...thing, box, letters, key: JSON.stringify({ ...thing, letters, name: '' }) }
 }
 
 export async function readColors(box: Locator, styles: readonly string[]): Promise<Color[]> {
@@ -68,9 +72,9 @@ export async function readShadow(box: Locator, style: string): Promise<string> {
 }
 
 export async function lookAt(page: Page, box: Locator): Promise<Sight> {
-  const { x, y, letters, ...sight } = await box.evaluate(measureSight)
+  const { x, y, letters, end, ...sight } = await box.evaluate(measureSight)
   const background = colorAt(await takePicture(page, { x, y, width: 1, height: 1 }), 0, 0)
-  return { ...sight, background, letters: toColor(letters) }
+  return { ...sight, background, letters: toColor(letters), end: end === undefined ? undefined : toColor(end) }
 }
 
 function fitScreen([red, green, blue, alpha]: Color): Color {
@@ -78,37 +82,44 @@ function fitScreen([red, green, blue, alpha]: Color): Color {
   return [fit(red), fit(green), fit(blue), alpha]
 }
 
-function findThings(boxes: readonly Element[]): Found[] {
-  return boxes.map((box, index) => {
-    const isOn = (state: string): boolean => box.getAttribute(`aria-${state}`) === 'true'
-    const accent = box.closest('[data-accent]')?.getAttribute('data-accent') ?? 'ink'
-    const look = box.getAttribute('data-look') ?? ''
-    const words = box.getAttribute('aria-label') ?? box.textContent?.trim().slice(0, 30)
-    return {
-      index,
-      name: `${look === 'solid' ? `${accent} ` : ''}${look} "${words}" in ${box.closest('[data-demo]')?.getAttribute('data-demo')}`,
-      look,
-      tone: box.getAttribute('data-tone') ?? '',
-      isChosen: ['pressed', 'checked', 'selected'].some(isOn) || (box.getAttribute('aria-current') ?? 'false') !== 'false' || box.hasAttribute('data-chosen'),
-      isOpen: box.hasAttribute('aria-haspopup') && isOn('expanded'),
-      isBusy: box.hasAttribute('data-busy'),
-      isDisabled: box.matches(":disabled, [aria-disabled='true'], [data-disabled]") && !box.hasAttribute('data-busy'),
-      isBending: box.hasAttribute('data-press') && !box.hasAttribute('aria-haspopup') && !box.closest("[data-block='track']"),
-      isColored: look === 'solid' && accent !== 'ink',
-    }
-  })
+function describeThing(box: Element): Found {
+  const isOn = (state: string): boolean => box.getAttribute(`aria-${state}`) === 'true'
+  const accent = box.closest('[data-accent]')?.getAttribute('data-accent') ?? 'ink'
+  const look = box.closest("[data-block='track'][data-look='well']") ? 'tile' : (box.getAttribute('data-look') ?? '')
+  const words = box.getAttribute('aria-label') ?? box.textContent?.trim().slice(0, 30)
+  const example = (box.closest('[data-demo]') ?? document.querySelector('[data-demo]'))?.getAttribute('data-demo')
+  const { left, top, width, height } = box.getBoundingClientRect()
+  const isBusy = isOn('busy')
+  return {
+    name: `${look === 'solid' ? `${accent} ` : ''}${look} "${words}" in ${example}`,
+    look,
+    tone: box.getAttribute('data-tone') ?? '',
+    isChosen: ['pressed', 'checked', 'selected'].some(isOn) || (box.getAttribute('aria-current') ?? 'false') !== 'false' || box.hasAttribute('data-chosen'),
+    isOpen: box.hasAttribute('aria-haspopup') && isOn('expanded'),
+    isBusy,
+    isDisabled: box.matches(":disabled, [aria-disabled='true'], [data-disabled]") && !isBusy,
+    isBending: box.hasAttribute('data-press') && box.getAttribute('role') !== 'combobox' && !box.closest("[data-block='track']"),
+    hasEnd: box.querySelector("[data-slot='end']") !== null,
+    isColored: look === 'solid' && accent !== 'ink',
+    isCovered: !box.contains(document.elementFromPoint(left + width / 2, top + height / 2)),
+  }
 }
 
-function measureSight(box: Element): Omit<Sight, 'background' | 'letters'> & { readonly letters: string; readonly x: number; readonly y: number } {
+function measureSight(box: Element): Measured {
   const cell = box.querySelector("[data-block='cell']")
   if (!(cell instanceof HTMLElement)) throw new Error('This box has no cell to look at')
   const { left, top, height } = cell.getBoundingClientRect()
   const first = cell.querySelector('[data-slot]')?.getBoundingClientRect().left ?? left
   const outside = box.getBoundingClientRect()
   const { boxShadow, scale } = getComputedStyle(cell)
-  cell.style.setProperty('outline-color', 'color-mix(in srgb, currentcolor, currentcolor)')
-  const { outlineColor } = getComputedStyle(cell)
-  cell.style.removeProperty('outline-color')
+  const inkOf = (part: Element | null): string | undefined => {
+    if (!(part instanceof HTMLElement)) return undefined
+    part.style.setProperty('outline-color', 'color-mix(in srgb, currentcolor, currentcolor)')
+    const { outlineColor } = getComputedStyle(part)
+    part.style.removeProperty('outline-color')
+    return outlineColor
+  }
   const place = [outside.left, outside.top, outside.right, outside.bottom].join(' ')
-  return { x: (left + first) / 2, y: top + height / 2, shadow: boxShadow, letters: outlineColor, scale, place }
+  const colors = { letters: inkOf(cell) ?? '', end: inkOf(cell.querySelector("[data-slot='end']")) }
+  return { x: (left + first) / 2, y: top + height / 2, shadow: boxShadow, scale, place, ...colors }
 }
