@@ -74,6 +74,11 @@
     --_ink: var(--_strong);
   }
 
+  [data-block='box']:is([data-lit], [data-highlighted]):where(:not([data-flown~='lit'])),
+  [data-block='row']:is([data-lit], [data-highlighted]):not([data-flown~='lit']) {
+    --_edge: inset 0 0 0 var(--ts-size-pixel) var(--ts-color-thin-edge);
+  }
+
   :is([data-block='box'], [data-block='row'])[data-flown~='lit'] {
     --_rest: transparent;
     --_lit: transparent;

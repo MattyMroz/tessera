@@ -8,7 +8,7 @@ type Fill = { readonly name: string; readonly box: Box }
 
 const PLACES_ALONG = [0.5, 0.3, 0.7]
 const AROUND_THE_EDGE = [-2, -1, 0, 1]
-const FILLS = "[data-block]:not([data-block='layer'], [data-highlighted] > *), [data-part]:not([data-pile]:not(:last-child) > *)"
+const FILLS = "[data-block]:not([data-block='layer']), [data-part]:not([data-pile]:not(:last-child) > *)"
 
 export async function readFills(page: Page): Promise<Fill[]> {
   return page.locator(FILLS).evaluateAll(listFills)
