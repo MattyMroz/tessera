@@ -8,7 +8,7 @@ const USABLE = 'a, button, input, textarea, [tabindex], [contenteditable]'
 export function focusTyped(press: Press): void {
   const { button, currentTarget, target } = press
   const typed = currentTarget.querySelector(TYPED)
-  if (button !== 0 || !isTyped(typed) || isOnUsable(currentTarget, target)) return
+  if (button !== 0 || !isTyped(typed) || !isOnField(currentTarget, target)) return
   press.preventDefault()
   typed.focus()
   if (typed.selectionStart === null) return
@@ -22,7 +22,8 @@ function isTyped(element: Element | null): element is HTMLInputElement | HTMLTex
   return element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement
 }
 
-function isOnUsable(field: Element, target: EventTarget): boolean {
-  const usable = target instanceof Element ? target.closest(USABLE) : null
-  return usable !== null && usable !== field && field.contains(usable)
+function isOnField(field: Element, target: EventTarget): boolean {
+  if (!(target instanceof Element) || !field.contains(target)) return false
+  const usable = target.closest(USABLE)
+  return usable === null || usable === field || !field.contains(usable)
 }
