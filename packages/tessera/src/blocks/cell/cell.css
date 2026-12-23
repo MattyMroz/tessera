@@ -138,6 +138,8 @@
   }
 
   [data-block='cell'] {
+    --ts-place-first: 0;
+    --ts-place-last: 0;
     position: relative;
     display: flex;
     grid-area: 1 / 1;
