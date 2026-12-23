@@ -184,6 +184,10 @@
     display: inline-flex;
   }
 
+  [data-block='cell'] > [data-slot='label'] > [data-block='text']:not([data-typed]) {
+    display: inline;
+  }
+
   [data-block='cell'] > [data-slot='label'] > [data-block='mark'] {
     margin-block: calc((1lh - var(--_size)) / 2);
   }
@@ -253,14 +257,14 @@
     place-items: center;
   }
 
-  [data-block='cell'] > :is([data-slot='icon'], [data-slot='iconEnd']) > svg {
+  [data-block='cell'] > :is([data-slot='icon'], [data-slot='iconEnd'], [data-slot='cellsEnd']) > svg {
     display: block;
-    inline-size: 100%;
-    block-size: 100%;
+    inline-size: var(--ts-own-icon);
+    block-size: var(--ts-own-icon);
     stroke-width: var(--ts-size-stroke);
   }
 
-  [data-block='cell'] > :is([data-slot='icon'], [data-slot='iconEnd']) > svg > * {
+  [data-block='cell'] > :is([data-slot='icon'], [data-slot='iconEnd'], [data-slot='cellsEnd']) > svg > * {
     vector-effect: non-scaling-stroke;
   }
 }

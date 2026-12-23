@@ -41,6 +41,21 @@
     --_finish: var(--ts-fit-inset);
   }
 
+  [data-block='box'][data-look='field'] > [data-block='cell'] > [data-slot='cellsEnd'] > :is([data-block='text'], [data-look='bare']):last-child {
+    margin-inline-end: calc(var(--ts-fit-side) - var(--ts-fit-inset));
+  }
+
+  [data-block='box'][data-look='field'] > [data-block='cell'] > [data-slot='cellsEnd'] > :is([data-height='line'], [data-gap='seam']):last-child {
+    margin-inline-end: calc((var(--ts-size-inner) - var(--ts-type-body-line)) / 2);
+  }
+
+  [data-block='box'][data-look='field']
+    > [data-block='cell']
+    > [data-slot='cellsEnd']
+    > :is(svg:last-child, [data-block='mark']:not([data-frame='capsule']):nth-last-child(1 of [data-block])) {
+    margin-inline-end: calc((var(--ts-size-inner) - var(--ts-size-icon)) / 2);
+  }
+
   [data-block='box'][data-square] {
     --_start: var(--_centered);
     --_finish: var(--_centered);
