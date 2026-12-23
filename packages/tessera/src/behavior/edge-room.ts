@@ -1,0 +1,101 @@
+import { useImperativeHandle, useLayoutEffect, useRef, type Ref } from 'react'
+import { createPageList } from './page-watch'
+import { readPillar } from './pillar'
+
+const EDGE_KINDS = ['bar', 'float', 'corner', 'stack'] as const
+
+export type EdgeKind = (typeof EDGE_KINDS)[number]
+
+export type Taken = { readonly from: number; readonly to: number; readonly start: number; readonly end: number }
+
+type EdgeSide = 'top' | 'bottom'
+type Port = { readonly top: number; readonly bottom: number }
+type Stander = { readonly layer: HTMLElement; readonly kind: EdgeKind; readonly side: EdgeSide }
+
+const ROOM = '--ts-axis-side'
+const THING = ':scope > [data-part="content"]:not([data-ending-style])'
+const LEAVING = 'data-ending-style'
+const SCROLLS = /auto|scroll|hidden/
+const PIXEL = 1
+
+const standers = createPageList<Stander>()
+
+export function findRoom(self: Taken, others: readonly Taken[], near: number): number {
+  return others
+    .filter(({ start, end }) => start < self.end && end > self.start)
+    .toSorted((one, other) => one.from - other.from)
+    .reduce((room, { from, to }) => (from < room + near + PIXEL ? Math.max(room, to) : room), 0)
+}
+
+export function useEdgeRoom(ref: Ref<HTMLDivElement> | undefined, kind: EdgeKind | undefined, side: string | undefined): Ref<HTMLDivElement> | undefined {
+  const own = useRef<HTMLDivElement>(null)
+  useImperativeHandle<HTMLDivElement | null, HTMLDivElement | null>(kind && ref, () => own.current, [])
+  useLayoutEffect(() => {
+    const layer = own.current
+    return layer && kind && (side === 'top' || side === 'bottom') ? standAtEdge({ layer, kind, side }) : undefined
+  }, [kind, side])
+  return kind ? own : ref
+}
+
+function standAtEdge(stander: Stander): () => void {
+  const { layer } = stander
+  const page = layer.ownerDocument
+  const sizes = new ResizeObserver(() => settle(page))
+  const follow = (): void => {
+    sizes.disconnect()
+    for (const thing of [layer, ...layer.children]) sizes.observe(thing, { box: 'border-box' })
+    settle(page)
+  }
+  const changes = new MutationObserver(follow)
+  const leave = standers.add(page, stander)
+  changes.observe(layer, { childList: true, subtree: true, attributeFilter: [LEAVING] })
+  follow()
+  return () => {
+    changes.disconnect()
+    sizes.disconnect()
+    leave()
+    settle(page)
+  }
+}
+
+function settle(page: Document): void {
+  const all = standers.list(page)
+  for (const [rank, kind] of EDGE_KINDS.entries()) {
+    if (kind === 'bar') continue
+    for (const stander of all.filter((one) => one.kind === kind)) {
+      makeRoom(
+        stander,
+        all.filter((other) => other.side === stander.side && EDGE_KINDS.indexOf(other.kind) < rank),
+      )
+    }
+  }
+}
+
+function makeRoom(stander: Stander, others: readonly Stander[]): void {
+  const { layer, side } = stander
+  const thing = findThing(stander)
+  if (!thing) return
+  const port = findPort(stander)
+  const taken = others.flatMap((other) => findThing(other) ?? []).map((other) => measure(other, side, port))
+  const room = `${findRoom(measure(thing, side, port), taken, readPillar(layer, '--ts-fit-near'))}px`
+  if (layer.style.getPropertyValue(ROOM) !== room) layer.style.setProperty(ROOM, room)
+}
+
+function findThing({ layer, kind }: Stander): Element | null {
+  if (layer.hasAttribute(LEAVING)) return null
+  return kind === 'bar' ? layer : layer.querySelector(THING)
+}
+
+function findPort({ layer, kind }: Stander): Port {
+  const { body, documentElement } = layer.ownerDocument
+  for (let around = layer.parentElement; kind === 'float' && around && around !== body; around = around.parentElement) {
+    if (SCROLLS.test(getComputedStyle(around).overflowY)) return around.getBoundingClientRect()
+  }
+  return { top: 0, bottom: documentElement.clientHeight }
+}
+
+function measure(thing: Element, side: EdgeSide, port: Port): Taken {
+  const { top, bottom, left, right } = thing.getBoundingClientRect()
+  const [from, to] = side === 'top' ? [top - port.top, bottom - port.top] : [port.bottom - bottom, port.bottom - top]
+  return { from, to, start: left, end: right }
+}
