@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { ELEMENT_NAMES, examplesOf, pagesOf, standsInRow } from './demo-names'
 import { gather, type Finding } from './findings'
+import { judgeBar, readBars } from './fit-bars'
 import { judgeCell, readCells } from './fit-cells'
 import { readGaps } from './fit-corners'
 import { GROUP_NUMBERS, judgeGroup, readGroups } from './fit-groups'
@@ -96,12 +97,13 @@ async function measureSteps(page: Page): Promise<Finding[]> {
 async function measure(page: Page, step: Pick<Axes, 'size' | 'corners'>): Promise<Finding[]> {
   const where = `at ${step.size} with ${step.corners} corners`
   const look = await readValues(page, step, [...GROUP_NUMBERS, ...ROW_NUMBERS])
-  const [groups, cells, marks] = [await readGroups(page), await readCells(page), await readMarks(page)]
+  const [groups, cells, marks, bars] = [await readGroups(page), await readCells(page), await readMarks(page), await readBars(page)]
   const [surfaces, messages, lists] = [await readSurfaces(page), await readMessages(page), await readLists(page)]
   return [
     ...groups.flatMap((group) => judgeGroup(group, look, where)),
     ...cells.flatMap((cell) => judgeCell(cell, where)),
     ...marks.flatMap((mark) => judgeMark(mark, where)),
+    ...bars.flatMap((bar) => judgeBar(bar, where)),
     ...surfaces.flatMap((surface) => judgeSurface(surface, where)),
     ...messages.flatMap((message) => judgeMessage(message, where)),
     ...lists.flatMap((list) => judgeList(list, look, where)),

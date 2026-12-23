@@ -7,6 +7,7 @@ export type Target = {
   readonly kind: string
   readonly isLink: boolean
   readonly isInText: boolean
+  readonly isSlider: boolean
   readonly isTyped: boolean
   readonly width: number
   readonly height: number
@@ -33,7 +34,7 @@ export async function watchTargets(page: Page): Promise<void> {
   await page.evaluate((targets) => {
     const watch: Watch = window
     const ownerOf = (element: Element | null): Element | null => {
-      const own = element?.closest(targets) ?? element?.closest('label')?.querySelector(targets)
+      const own = element?.closest(targets) ?? element?.closest("label, [data-block='bar']")?.querySelector(targets)
       return own ?? element?.closest("[data-block='box'], [data-block='text']")?.querySelector("[data-slot='input']") ?? null
     }
     const hits: (number | undefined)[] = []
@@ -101,7 +102,7 @@ function measureTargets(targets: readonly Element[]): Target[] {
   }
   return targets.map((target, index) => {
     const isTyped = target.matches('input, textarea')
-    const box = target.closest(isTyped ? "[data-block='box'], [data-block='text']" : 'label') ?? target
+    const box = target.closest(isTyped ? "[data-block='box'], [data-block='text']" : "label, [data-block='bar']") ?? target
     const { left, right, top, bottom } = box.getClientRects()[0] ?? new DOMRect()
     const center = [(left + right) / 2, (top + bottom) / 2] as const
     const isUnder = layer !== undefined && !layer.contains(target)
@@ -119,6 +120,7 @@ function measureTargets(targets: readonly Element[]): Target[] {
       kind: [target.localName, read('data-look'), read('data-tone'), read('data-square') === '' && box.hasAttribute('data-square') ? 'square' : '', place].join(' '),
       isLink: target.matches("a[data-block='text']"),
       isInText: target.matches("[data-block='text'], [data-block='text'] > [data-slot='input']"),
+      isSlider: target.matches("[role='slider']"),
       isTyped,
       width: across,
       height: along,

@@ -8,6 +8,13 @@ export async function findCutWords(page: Page): Promise<string[]> {
   return page.evaluate(listCutWords)
 }
 
+export async function findShortenedLabels(page: Page): Promise<string[]> {
+  return page.locator("[data-block='cell'] > [data-slot='label']").evaluateAll((labels) => {
+    const shortened = labels.filter((label) => label.checkVisibility() && label.scrollWidth > label.clientWidth + 1)
+    return shortened.map((label) => `the words "${label.textContent?.trim().slice(0, 30)}" are cut in a wide window, ${label.clientWidth}px of ${label.scrollWidth}px are left`)
+  })
+}
+
 function listThingsOutside(): string[] {
   const CLOSE = 0.5
   const KEEPERS = "main, [data-block='surface']"

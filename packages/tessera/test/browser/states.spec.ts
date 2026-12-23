@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { ELEMENT_NAMES, pagesOf } from './demo-names'
 import { readLimits } from './limits'
+import { judgeBars } from './state-bars'
 import { FINGER, MODES, openStill, settle, showWholePage, withPage, type Axes } from './open'
 import { judgeDisabled, judgeLasting, judgeStates, judgeStill } from './state-judge'
 import { paintsOfRow, readStateRows } from './state-table'
@@ -26,6 +27,7 @@ for (const name of ELEMENT_NAMES) {
           const judge = thing.isDisabled ? judgeDisabled : thing.isStill ? judgeStill : judgeStates
           problems.push(...(await judge(page, thing, RULES)))
         }
+        problems.push(...(await judgeBars(page)))
         for await (const thing of repaintSolids(page, seen)) problems.push(...(await judgeStates(page, thing, RULES)))
       }
       expect(problems).toEqual([])

@@ -97,7 +97,8 @@ function describeFocused({ stops, shadows }: { readonly stops: string; readonly 
   const isField = thing.matches("[data-slot='input'], [role='combobox']")
   const edge = isField ? (thing.parentElement?.querySelector(":scope > [data-ring='edge']") ?? thing.querySelector("[data-ring='edge']")) : null
   const isFull = thing.matches("[data-look='solid']")
-  const isInside = !isFull && thing.closest("[data-block='track'], [data-block='row'], [role='listbox'], [role='menu']") !== null
+  const isGrip = !thing.hasAttribute('data-block') && thing.closest("[data-block='bar']") !== null
+  const isInside = isGrip || (!isFull && thing.closest("[data-block='track'], [data-block='row'], [role='listbox'], [role='menu']") !== null)
   const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle((isInside ? thing.querySelector(":scope > [data-block='cell']") : null) ?? thing)
   const rects = (edge ?? thing).getClientRects()
   const { x, y, width, height } = rects[0] ?? new DOMRect()

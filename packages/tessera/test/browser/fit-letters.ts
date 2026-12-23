@@ -9,7 +9,7 @@ type Letter = {
   readonly top: number
   readonly bottom: number
   readonly middle: number
-  readonly isCovered: boolean
+  readonly isHidden: boolean
 }
 
 const LABELS = [
@@ -49,7 +49,7 @@ export async function findCrookedLetters(page: Page, names: readonly string[], s
   const letters = await page.locator(LABELS).evaluateAll(measureLetters)
   const scale = await page.evaluate(() => devicePixelRatio)
   const picture = await takePicture(page)
-  const seen = letters.map((letter, index) => ({ letter, name: names[index] })).filter(({ letter }) => !letter.isCovered)
+  const seen = letters.map((letter, index) => ({ letter, name: names[index] })).filter(({ letter }) => !letter.isHidden)
   const inks = seen.map(({ letter, name }) => ({ name, away: (findMiddleOfInk(picture, letter, scale) ?? Number.NaN) - letter.middle }))
   const isLooseInWebkit = step === FARTHEST_IN_WEBKIT.step && (await isFingerInWebkit(page))
   const limit = isLooseInWebkit ? FARTHEST_IN_WEBKIT.limit : scale === COARSE_SCALE ? FARTHEST_ON_COARSE : FARTHEST
@@ -86,7 +86,8 @@ function brightnessAt(picture: Picture, x: number, y: number): number {
 function measureLetters(labels: readonly Element[]): Letter[] {
   return labels.map((label) => {
     const words = document.createRange()
-    words.selectNodeContents(document.createTreeWalker(label, NodeFilter.SHOW_TEXT).nextNode() ?? label)
+    const text = document.createTreeWalker(label, NodeFilter.SHOW_TEXT).nextNode()
+    words.selectNodeContents(text ?? label)
     const isInput = label instanceof HTMLInputElement
     const { left, right, top, bottom } = (isInput ? label : words).getBoundingClientRect()
     const cell = label.closest("[data-block='cell']")
@@ -95,7 +96,7 @@ function measureLetters(labels: readonly Element[]): Letter[] {
     const end = isInput ? left + Number.parseFloat(getComputedStyle(label).fontSize) / 2 : right
     const [above, below] = [Math.max(top, host.top + edge), Math.min(bottom, host.bottom - edge)]
     const layer = document.elementFromPoint((left + end) / 2, (above + below) / 2)?.closest("[data-block='layer']")
-    const isCovered = layer ? layer !== label.closest("[data-block='layer']") : false
-    return { left: left + scrollX, right: end + scrollX, top: above + scrollY, bottom: below + scrollY, middle: (host.top + host.bottom) / 2 + scrollY, isCovered }
+    const isHidden = layer ? layer !== label.closest("[data-block='layer']") : !isInput && !text
+    return { left: left + scrollX, right: end + scrollX, top: above + scrollY, bottom: below + scrollY, middle: (host.top + host.bottom) / 2 + scrollY, isHidden }
   })
 }

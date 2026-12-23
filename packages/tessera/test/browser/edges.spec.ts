@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 import { ELEMENT_NAMES, pagesOf } from './demo-names'
 import { judgeLines, readLines } from './edge-lines'
-import { findCutWords, findThingsOutside } from './edge-things'
+import { findCutWords, findShortenedLabels, findThingsOutside } from './edge-things'
 import { gather } from './findings'
 import { openStill, settle, showWholePage, withPage } from './open'
 
@@ -9,6 +9,7 @@ const MARGINS = 48
 const HEIGHT = 900
 const NARROWEST_WINDOW = 320 + MARGINS
 const PLACES = [320, 120] as const
+const WITH_LONG_WORDS = '/Extremes'
 const TWICE_AS_LARGE = { deviceScaleFactor: 2, viewport: { width: 640, height: HEIGHT / 2 } }
 const SPACING = '* { line-height: 1.5 !important; letter-spacing: 0.12em !important; word-spacing: 0.16em !important } p { margin-block-end: 2em !important }'
 
@@ -25,6 +26,15 @@ for (const name of ELEMENT_NAMES) {
   test(`${name} keeps everything inside with the spacing of WCAG 1.4.12`, async ({ page }) => {
     await page.setViewportSize({ width: NARROWEST_WINDOW, height: HEIGHT })
     await checkPages(page, name, SPACING)
+  })
+
+  test(`${name} cuts no word in a wide window`, async ({ page }) => {
+    const cut: string[] = []
+    for (const demo of pagesOf(name).filter((examples) => !examples.endsWith(WITH_LONG_WORDS))) {
+      await openStill(page, demo)
+      cut.push(...(await findShortenedLabels(page)))
+    }
+    expect(cut).toEqual([])
   })
 }
 

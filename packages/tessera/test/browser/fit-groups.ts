@@ -30,7 +30,7 @@ const PIXEL = '--ts-size-pixel'
 const PILED_BY = '--ts-fit-near'
 const HEIGHTS: Readonly<Record<string, string>> = { cell: '--ts-size-cell', inner: '--ts-size-inner', line: '--ts-type-body-line', tall: '--ts-size-tall' }
 const GAPS = ['seam', 'inset', 'gap', 'near', 'stack', 'section', 'pad'].map((gap) => `--ts-fit-${gap}`)
-const ONE_LINE: ReadonlySet<string> = new Set(['box', 'track', 'bar'])
+const ONE_LINE: ReadonlySet<string> = new Set(['box', 'track', 'bar', 'bare field'])
 const LOST_ON_THE_WAY = 0.25
 const ON_THE_LINE: ReadonlySet<string> = new Set(['', 'start', 'stretch'])
 
@@ -109,7 +109,8 @@ function measureGroups(groups: readonly Element[]): Group[] {
     const isPlaced = (thing: Element): boolean => thing.checkVisibility() && !['absolute', 'fixed'].includes(getComputedStyle(thing).position) && !thing.hasAttribute('aria-owns')
     const things = [...group.children].filter(isPlaced).map((thing, index) => {
       const { left, right, top, bottom } = thing.getBoundingClientRect()
-      const block = thing.getAttribute('data-block') ?? ''
+      const isBare = thing.matches("[data-block='field']:not(:has([data-look='rail'], > :is([data-part='head'], [data-slot='label'], [data-slot='hint'], [data-slot='error']:not(:empty))))")
+      const block = isBare ? 'bare field' : (thing.getAttribute('data-block') ?? '')
       const words = thing.getAttribute('aria-label') ?? thing.textContent?.trim().slice(0, 30)
       const name = shown[index] ?? `${block} "${words}" in ${example}`
       const [height, isGrowing] = [thing.getAttribute('data-height') ?? 'cell', thing.getAttribute('data-lines') === 'many']
