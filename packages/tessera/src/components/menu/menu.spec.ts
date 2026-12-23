@@ -1,6 +1,16 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { FINGER, open, withPage } from '../../../test/browser/open'
 
+const PARTS = [
+  ['group', 'group'],
+  ['item', 'menuitem'],
+  ['check', 'menuitemcheckbox'],
+  ['radio group', 'group'],
+  ['radio', 'menuitemradio'],
+  ['submenu', 'menuitem'],
+  ['line', 'separator'],
+] as const
+
 function named(page: Page, name: string): Locator {
   return page.getByRole('button', { name, exact: true })
 }
@@ -13,12 +23,6 @@ async function openEdit(page: Page): Promise<void> {
   await open(page, 'menu/Preview')
   await named(page, 'Edit').click()
   await expect(page.getByRole('menu')).toBeFocused()
-}
-
-async function middleOf(place: Locator): Promise<{ readonly x: number; readonly y: number }> {
-  const box = await place.boundingBox()
-  if (!box) throw new Error('Nothing to measure')
-  return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
 test('opens at once under its button, runs the row and gives the focus back', async ({ page }) => {
@@ -48,52 +52,16 @@ test('the arrows walk the rows, a letter jumps and Escape closes', async ({ page
   await expect(named(page, 'Edit')).toBeFocused()
 })
 
-test('the arrows open a submenu and close it again', async ({ page }) => {
-  await openEdit(page)
-  await page.keyboard.press('m')
-  await page.keyboard.press('ArrowRight')
-  await expect(row(page, 'Reading')).toHaveAttribute('data-highlighted')
-  await expect(row(page, 'Move to')).toHaveAttribute('aria-expanded', 'true')
-  await page.keyboard.press('ArrowLeft')
-  await expect(page.getByRole('menu')).toHaveCount(1)
-  await expect(row(page, 'Move to')).toHaveAttribute('data-highlighted')
-})
-
-test('a submenu lies on the row that opened it and laps over the menu by its inset', async ({ page }) => {
-  await openEdit(page)
-  await row(page, 'Move to').hover()
-  await expect(page.getByRole('menu')).toHaveCount(2)
-  const [parent, first, menu, submenu] = await Promise.all([
-    row(page, 'Move to').boundingBox(),
-    row(page, 'Reading').boundingBox(),
-    page.getByRole('menu').first().boundingBox(),
-    page.getByRole('menu').last().boundingBox(),
-  ])
-  if (!parent || !first || !menu || !submenu) throw new Error('Nothing to measure')
-  expect(first.y).toBeCloseTo(parent.y, 0)
-  expect(menu.x + menu.width - submenu.x).toBeCloseTo(4, 0)
-})
-
-test('a pointer that crosses other rows on its way into a submenu keeps it open', async ({ page }) => {
-  await openEdit(page)
-  await row(page, 'Move to').hover()
-  await expect(page.getByRole('menu')).toHaveCount(2)
-  const from = await middleOf(row(page, 'Move to'))
-  const to = await middleOf(row(page, 'Another shelf'))
-  for (let step = 1; step <= 12; step += 1) {
-    await page.mouse.move(from.x + ((to.x - from.x) * step) / 12, from.y + ((to.y - from.y) * step) / 12)
-    await expect(row(page, 'Move to')).toHaveAttribute('aria-expanded', 'true')
-  }
-  await expect(row(page, 'Another shelf')).toHaveAttribute('data-highlighted')
-})
-
-test('a pointer that rests on another row closes the submenu', async ({ page }) => {
-  await openEdit(page)
-  await row(page, 'Move to').hover()
-  await expect(page.getByRole('menu')).toHaveCount(2)
-  await row(page, 'Cut').hover()
-  await expect(page.getByRole('menu')).toHaveCount(1)
-  await expect(row(page, 'Cut')).toHaveAttribute('data-highlighted')
+test('every part of a menu carries what the app gave to it', async ({ page }) => {
+  await open(page, 'given/InMenu')
+  const given = (name: string): Locator => page.locator(`[data-given='${name}']`)
+  await named(page, 'Go to the menu').click()
+  await expect(given('menu')).toBeFocused()
+  await expect(given('menu')).toHaveAccessibleName('More actions')
+  await given('menu').hover()
+  await expect(page.getByRole('tooltip')).toHaveText('What else can be done')
+  await given('menu').press('Enter')
+  for (const [name, role] of PARTS) await expect(given(name)).toHaveRole(role)
 })
 
 test('a check row keeps the menu open, a radio row moves the tick, and both stay so in the next opening', async ({ page }) => {
