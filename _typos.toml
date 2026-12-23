@@ -2,6 +2,10 @@
 # Unicode classes in regular expressions, such as \p{Nd}.
 extend-ignore-re = ['\\[pP]\{[\w=]+\}']
 
+[default.extend-identifiers]
+# Option of the ESLint rule max-lines-per-function.
+IIFEs = "IIFEs"
+
 [default.extend-words]
-# Stylus file extension, matched by the no-local-css rule.
+# Stylus file extension, matched by the no-own-css rule.
 styl = "styl"

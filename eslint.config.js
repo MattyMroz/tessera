@@ -1,29 +1,127 @@
+import { resolve } from 'node:path'
 import js from '@eslint/js'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
+import { guard } from './packages/tessera/test/guards/rules/index.ts'
 
+const ROOT = import.meta.dirname
 const LONGEST_FILE = 200
 const LONGEST_FUNCTION = 50
 
+const CHECKS_OUTSIDE_VALUES = []
+
+const NEEDS_DEFAULT_EXPORT = [
+  '**/*.config.{js,ts}',
+  'apps/demo/app/**/{layout,page,template,loading,error,global-error,not-found,default,sitemap,robots,manifest,icon}.{ts,tsx}',
+  'packages/tessera/test/browser/short-reporter.ts',
+]
+
+const LANGUAGE = [
+  { selector: 'TSEnumDeclaration', message: 'Write a tuple `as const` and derive the type from it.' },
+  { selector: ':matches(VariableDeclarator, PropertyDefinition)[definite=true]', message: 'Give it a value or `| undefined` instead of `!`.' },
+  {
+    selector: ':matches(ObjectPattern > Property, ArrayPattern) > AssignmentPattern',
+    message: 'Write the default once, as `value ?? fallback`: React Compiler stops the build on a default inside destructuring.',
+  },
+]
+
+const NAMED_EXPORTS = [
+  {
+    selector: ':matches(ExportDefaultDeclaration, ExportSpecifier[exported.name="default"])',
+    message: 'Export it by name: only Next and configuration files need a default export.',
+  },
+]
+
+const UNIT = String.raw`/\d(px|r?(em|ch|ex|cap|lh)|[sld]?v([whib]|min|max)|cq([whib]|min|max)|fr|m?s|deg|turn|%)(?![\w%])/`
+
+const NO_LOOK = [
+  {
+    selector: ':matches(JSXAttribute[name.name=/^(class|className|style)$/], ObjectExpression > Property[key.name=/^(className|style)$/])',
+    message: 'An element has no look of its own: give the block an axis or a place.',
+  },
+  {
+    selector: `:matches(Literal[value=${UNIT}], TemplateElement[value.raw=${UNIT}])`,
+    message: 'An element knows no number: take the value from a pillar.',
+  },
+]
+
+const NO_DOM_LOOK = [
+  {
+    selector: 'MemberExpression[property.name=/^(className|classList|style)$/]',
+    message: 'Leave the look to the block; what has to move by hand stands in <element>-drive.ts.',
+  },
+]
+
+const banned = (...lists) => ({ 'no-restricted-syntax': ['error', ...lists.flat()] })
+
+const breaksTheBuild = ['invariant', 'syntax', 'todo', 'unsupported-syntax', 'incompatible-library', 'exhaustive-deps']
+
+const typeAware = [
+  'await-thenable',
+  'no-floating-promises',
+  'no-misused-promises',
+  'prefer-promise-reject-errors',
+  'use-unknown-in-catch-callback-variable',
+  'no-unsafe-argument',
+  'no-unsafe-assignment',
+  'no-unsafe-call',
+  'no-unsafe-member-access',
+  'no-unsafe-return',
+]
+
+const errors = (plugin, names) => Object.fromEntries(names.map((name) => [`${plugin}/${name}`, 'error']))
+
 export default defineConfig([
-  globalIgnores(['**/dist', '**/.next', '**/out', '**/node_modules', '**/test-results', '.worktrees', '.claude', 'tmp']),
+  globalIgnores(['**/dist', '**/.next', '**/out', '**/node_modules', '**/test-results', '**/next-env.d.ts', '.worktrees', '.claude', 'tmp']),
   {
     name: 'tessera/every-file',
     files: ['**/*.{js,ts,tsx}'],
     extends: [js.configs.recommended, tseslint.configs.strict, reactHooks.configs.flat.recommended],
+    plugins: { guard },
+    linterOptions: { noInlineConfig: true },
     languageOptions: { globals: { ...globals.browser, ...globals.node } },
     rules: {
+      ...banned(LANGUAGE, NAMED_EXPORTS),
+      ...errors('react-hooks', breaksTheBuild),
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
       '@typescript-eslint/consistent-type-definitions': ['error', 'type'],
-      '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
+      '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports', disallowTypeAnnotations: false }],
+      '@typescript-eslint/no-import-type-side-effects': 'error',
+      'guard/no-comments': 'error',
       'max-lines': ['error', LONGEST_FILE],
-      'max-lines-per-function': ['error', LONGEST_FUNCTION],
-      'no-restricted-syntax': [
+      'max-lines-per-function': ['error', { max: LONGEST_FUNCTION, IIFEs: true }],
+      'no-restricted-imports': [
         'error',
-        { selector: 'TSEnumDeclaration', message: 'Write a tuple `as const` and derive the type from it.' },
-        { selector: 'TSNonNullExpression', message: 'Check the value instead of asserting it.' },
+        { name: 'react', importNames: ['memo', 'useCallback', 'useMemo'], message: 'React Compiler remembers values; nothing does it by hand.' },
       ],
     },
   },
+  {
+    name: 'tessera/types',
+    files: ['packages/**/*.{ts,tsx}', 'apps/**/*.{ts,tsx}'],
+    languageOptions: { parserOptions: { project: ['packages/*/tsconfig.json', 'apps/*/tsconfig.json'], tsconfigRootDir: ROOT } },
+    rules: {
+      ...errors('@typescript-eslint', typeAware),
+      'guard/import-direction': ['error', { source: resolve(ROOT, 'packages/tessera/src') }],
+    },
+  },
+  {
+    name: 'tessera/elements',
+    files: ['packages/tessera/src/components/**/*.{ts,tsx}'],
+    ignores: ['**/*.{demo,spec,test}.{ts,tsx}'],
+    rules: banned(LANGUAGE, NAMED_EXPORTS, NO_LOOK, NO_DOM_LOOK),
+  },
+  {
+    name: 'tessera/elements-that-touch-the-dom',
+    files: ['packages/tessera/src/components/**/*-drive.ts'],
+    rules: banned(LANGUAGE, NAMED_EXPORTS, NO_LOOK),
+  },
+  { name: 'tessera/default-exports', files: NEEDS_DEFAULT_EXPORT, rules: banned(LANGUAGE) },
+  ...CHECKS_OUTSIDE_VALUES.map((file) => ({
+    name: `tessera/checks-outside-values/${file}`,
+    files: [file],
+    rules: { '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'as' }] },
+  })),
 ])
