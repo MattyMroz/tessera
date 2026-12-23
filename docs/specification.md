@@ -6,7 +6,7 @@ updated: 2026-12-23
 
 # Specyfikacja: Tessera, standardy
 
-Stan: w toku, wersja 7, po pięciu rundach obalania; ostatnia nie znalazła nic, co łamie cel albo kosztuje.
+Stan: w toku, wersja 8, po pięciu rundach obalania i trzech ocenach planu, z których każda budowała z niej próbę.
 
 Jedyne miejsce, w którym stoją zasady biblioteki. Znacznik **[W]** mówi, że zasada to słowa właściciela (cytat, data i plik: `docs/decisions/owner.md`). Wszystko bez znacznika to decyzja prowadzącego z upoważnienia („Ja chcę mieć jak najmniejszy udział”, 23.12), którą właściciel cofa jednym słowem.
 
@@ -153,10 +153,10 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 - **Z5. Jeden w drugim:** to, co stoi w torze albo w polu, stoi `inset` od górnej, dolnej i bocznej krawędzi, a jego bok to bok miejsca minus `inset`, nigdy wzór z własnej wysokości. Dlatego napis w kafelku stoi od brzegu toru dokładnie tak daleko jak napis batona od brzegu batona, na dowolną głębokość. Tagi i inne rzeczy obok siebie w polu dzieli `inset`.
 - **Z6. Linia treści:** przez powierzchnię idzie jedna pionowa linia z lewej i jedna z prawej, `pad` od brzegu. Stoją na niej tytuł, opis, pole, nagłówek grupy, komórka tabeli i pierwsza rzecz każdego wiersza. Górę i dół liczy się od liter, więc są równe bokom. [W: „by było symetrycznie do kontenera i średnicy zaokrąglenia”] Akcja i krzyżyk w nagłówku stoją środkiem na środku liter tytułu: krzyżyk tak samo daleko od boku jak od góry, a akcja z tłem kończy się na linii treści; akcja bez tła wystaje o S, a sama ikona stoi jak krzyżyk.
 - **Z7. Komórka bez tła** wystaje poza linię treści o S, więc jej tło po najechaniu stoi `inset` od brzegu powierzchni, a napis zostaje na linii. Dotyczy listy i batona `ghost` stojącego wprost w kolumnie; w rzędzie innym niż nagłówek (Z6) `ghost` stoi jak każdy inny. Lista na początku i na końcu powierzchni wystaje tak samo w górę i w dół, więc okienko z samą listą ma `inset` z każdej strony. Na powierzchni bez tytułu krzyżyk stoi `inset` od góry i od boku.
-- **Z8. Jedna lista:** gdy choć jeden wiersz ma ikonę albo znak, napisy wszystkich wierszy zaczynają się w tym samym miejscu. Gdy żaden nie ma, stoją na linii treści. Znak wyboru w wierszu to ten sam znak co w Checkboxie i stoi w miejscu ikony, przed napisem. [W] Wszystkie jednoliniowe wiersze jednej listy mają tę samą wysokość: `bar`, gdy choć jeden trzyma kontrolkę wysokości H, inaczej H; Switch i znak mieszczą się w H. Przed nagłówkiem grupy, który nie jest pierwszy, stoi jeszcze `near`, więc nagłówek jest bliżej swoich wierszy niż cudzych.
-- **Z9. Formularz:** każdy wiersz ma co najmniej H, także z checkboxem albo Switchem, więc odległości są równe. W Form (dane wysyłane razem) pod każdą kontrolką jest wolna linia na podpowiedź albo błąd, wliczona w odstęp: `gap`, linia, `near`; po ostatnim polu samo `gap` i linia. Znaki pod jedną nazwą (Fieldset, grupa radia) to jedna kontrolka: ich wiersze dzieli `seam`, a wolna linia jest jedna, pod ostatnim. Ustawienia zapisywane od razu to Group z `stack` i wolnej linii nie mają.
+- **Z8. Jedna lista:** gdy choć jeden wiersz ma ikonę albo znak, napisy wszystkich wierszy zaczynają się w tym samym miejscu. Gdy żaden nie ma, stoją na linii treści. Znak wyboru w wierszu to ten sam ptaszek co w Checkboxie, także gdy wybór jest jeden, i stoi w miejscu ikony, przed napisem. [W] Wiersz, który można zaznaczyć, trzyma to miejsce zawsze, bo inaczej pierwsze zaznaczenie przesunęłoby wszystkie napisy. Wszystkie jednoliniowe wiersze jednej listy mają tę samą wysokość: `bar`, gdy choć jeden trzyma kontrolkę wysokości H, inaczej H; Switch i znak mieszczą się w H. Przed nagłówkiem grupy, który nie jest pierwszy, stoi jeszcze `near`, więc nagłówek jest bliżej swoich wierszy niż cudzych.
+- **Z9. Formularz:** każdy wiersz ma co najmniej H, także z checkboxem albo Switchem, więc odległości są równe. Pola z nazwą obok mają wspólną kolumnę nazw, więc ich kontrolki zaczynają się na jednej linii. W Form (dane wysyłane razem) pod każdą kontrolką jest wolna linia na podpowiedź albo błąd, wliczona w odstęp: `gap`, linia, `near`; po ostatnim polu samo `gap` i linia. Znaki pod jedną nazwą (Fieldset, grupa radia) to jedna kontrolka: ich wiersze dzieli `seam`, a wolna linia jest jedna, pod ostatnim. Ustawienia zapisywane od razu to Group z `stack` i wolnej linii nie mają.
 - **Z10. Akcje** stoją przy prawej krawędzi, najważniejsza ostatnia. Poniżej progu `side` stoją jedna pod drugą na całą szerokość.
-- **Z11.** Dwie osobne kontrolki nigdy się nie stykają. [W] Albo dzieli je `near`, albo należą do jednego toru i dzieli je `seam`, albo stoją w jednym polu i dzieli je `inset`. Szczelina w torze i liście należy do sąsiada, więc podświetlenie nie mruga, a klik nie wpada w pustkę ([Haz](https://x.com/diegohaz/status/2129995311670051095)). Wyjątek z nazwy: para strzałek w Number field dzieli się bez szczeliny, bo nie ma na nią piksela.
+- **Z11.** Dwie osobne kontrolki nigdy się nie stykają. [W] Albo dzieli je `near`, albo należą do jednego toru, jednej listy albo jednej grupy znaków i dzieli je `seam`, albo stoją w jednym polu i dzieli je `inset`. Szczelina w torze i liście należy do sąsiada, więc podświetlenie nie mruga, a klik nie wpada w pustkę ([Haz](https://x.com/diegohaz/status/2129995311670051095)). Wyjątek z nazwy: para strzałek w Number field dzieli się bez szczeliny, bo nie ma na nią piksela.
 - **Z12.** Nic nie wychodzi poza rodzica. [W] Długi napis urywa się wielokropkiem i pokazuje całość pod kursorem, a na dotyku po przytrzymaniu; akapit łamie słowo w dowolnym miejscu; tor się przewija. Tooltip nigdy nie jest ucięty. [W]
 - **Z13.** Nic nie rusza się pod ręką. [W: „To skacze”] Po żadnej akcji kontrolka pod kursorem ani jej sąsiedzi nie zmieniają miejsca, chyba że to jest właśnie skutek akcji (rozwinięcie, przeciągnięcie) albo komunikat błędu jest dłuższy niż jedna linia. Zmieniające się słowo i liczba mają zarezerwowane miejsce na najdłuższą wartość.
 
@@ -259,6 +259,8 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | `ink`       | #141417    | #f2f2f2    | tusz: treść, ikony, główny baton, włączony znak                            |
 | `quiet`     | #60606a    | #b4b4b4    | opis, podpowiedź, skrót, wartość pusta, napis i ikona niewybranego kafelka |
 | `on-ink`    | #ffffff    | #141414    | napis na tuszu                                                             |
+| `accent`    | tusz       | tusz       | główny baton, włączony znak, postęp; tusz albo barwa z B6                  |
+| `on-accent` | `on-ink`   | `on-ink`   | napis na akcencie, według B6                                               |
 | `line`      | #e1e1e6    | 7 % bieli  | linia między treścią                                                       |
 | `mark-edge` | 50 % tuszu | 42 % bieli | krawędź pustego znaku (Checkbox, Radio)                                    |
 | `fill-edge` | brak       | 6 % bieli  | krawędź każdego wypełnienia, w każdym stanie                               |
@@ -345,18 +347,19 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 
 - **S1.** Wszystkie stany to jedna drabinka:
 
-| Krok          | Jasny         | Ciemny        | Co                                           |
-| ------------- | ------------- | ------------- | -------------------------------------------- |
-| `1`           | 6 % tuszu     | 4,3 % bieli   | wypełnienie                                  |
-| `2`           | 11 % tuszu    | 8 % bieli     | o jeden mocniej                              |
-| `3`           | 16 % tuszu    | 12 % bieli    | o dwa mocniej                                |
-| `danger-1`    | 6 % czerwieni | 6 % czerwieni | płytka czerwona                              |
-| `danger-2`    | 12 %          | 12 %          | o jeden mocniej                              |
-| `danger-3`    | 18 %          | 18 %          | o dwa mocniej                                |
-| `full-hover`  | 11 %          | 11 %          | domieszka na pełnym wypełnieniu pod kursorem |
-| `full-press`  | 16 %          | 16 %          | domieszka na pełnym wypełnieniu wciśniętym   |
-| `press-scale` | 0,97          | 0,97          | ugięcie                                      |
-| `muted`       | 40 % tuszu    | 40 % tuszu    | napis i znak nieaktywny                      |
+| Krok          | Jasny         | Ciemny        | Co                                                                                                                     |
+| ------------- | ------------- | ------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `1`           | 6 % tuszu     | 4,3 % bieli   | wypełnienie                                                                                                            |
+| `2`           | 11 % tuszu    | 8 % bieli     | o jeden mocniej                                                                                                        |
+| `3`           | 16 % tuszu    | 12 % bieli    | o dwa mocniej                                                                                                          |
+| `danger-1`    | 6 % czerwieni | 6 % czerwieni | płytka czerwona                                                                                                        |
+| `danger-2`    | 12 %          | 12 %          | o jeden mocniej                                                                                                        |
+| `danger-3`    | 18 %          | 18 %          | o dwa mocniej                                                                                                          |
+| `full-hover`  | 11 %          | 11 %          | domieszka na pełnym wypełnieniu pod kursorem                                                                           |
+| `full-press`  | 16 %          | 16 %          | domieszka na pełnym wypełnieniu wciśniętym                                                                             |
+| `press-scale` | 0,97          | 0,97          | ugięcie                                                                                                                |
+| `press-rest`  | 0,99999       | 0,99999       | skala wnętrza każdej komórki w spoczynku; bez niej litery przeskakują przy wciśnięciu i są inaczej wygładzone niż obok |
+| `muted`       | 40 % tuszu    | 40 % tuszu    | napis i znak nieaktywny                                                                                                |
 
 | Co                                           | Spoczynek | Pod kursorem       | Wciśnięty              | Wybrany albo włączony |
 | -------------------------------------------- | --------- | ------------------ | ---------------------- | --------------------- |
@@ -398,7 +401,7 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | `edge` | 1 piksel ekranu | 50 % tuszu | krawędź pola z fokusem                  |
 | `glow` | 3 px            | 6 % tuszu  | poświata wokół pola z fokusem           |
 
-- **O2.** Pierścień widać tylko po klawiaturze. Pole, także z segmentami, nie ma go nigdy: ma krawędź i poświatę, także po myszy. Bez czarnej obwódki. [W]
+- **O2.** Pierścień widać tylko po klawiaturze. Pole, także z segmentami, i lista rozwijana nie mają go nigdy: mają krawędź i poświatę, także po myszy. Bez czarnej obwódki. [W]
 - **O3.** W liście i torze miejsce fokusu pokazuje jadące podświetlenie, a pierścień stoi przy krawędzi kafelka od środka, bez przerwy, i ma jego promień. Rzecz w pełnym tuszu albo akcencie (wybrany dzień, sklejony `solid`) ma pierścień na zewnątrz, jak samotny baton, bo od środka byłby niewidoczny.
 - **O4.** Karta wyboru ma jeden pierścień na całości, a pole z segmentami jedną krawędź. Pierścień znaczy tylko fokus, nigdy wybór.
 - **O5.** Pierścienia nic nie przycina. Po usunięciu rzeczy z fokusem (tag, wiersz, toast, zakładka) fokus idzie do następnej, a gdy jej nie ma, do poprzedniej.
@@ -493,11 +496,11 @@ Każdy filar ma ten sam opis: co robi, dlaczego, zasady, jak to wygląda, wzór,
 | `text`    | 65 znaków     |     |      |      |      | akapit                                                               |
 
 - **U2.** Element reaguje na szerokość treści powierzchni, w której stoi, nie okna przeglądarki. Progi to `side` (poniżej: jedna kolumna), `medium` (od niego: nazwa obok pola) i `wide` (od niego: dwie kolumny). Kontenerem jest karta, okno, panel, kolumna i okienko o stałej szerokości; jego `font-size` równa się H, a próg stoi w `em`, więc rośnie razem z H.
-- **U3.** W kolumnie pole, lista rozwijana, suwak, przełącznik i zakładki w rynnie wypełniają kolumnę, a baton i każdy inny tor mają szerokość treści. W rzędzie pole ma `input`, więc nie rośnie przy pisaniu.
+- **U3.** W kolumnie pole, lista rozwijana, suwak, przełącznik i zakładki w rynnie wypełniają kolumnę, a baton i każdy inny tor mają szerokość treści. W rzędzie pole i lista rozwijana mają `input`, więc nie rosną przy pisaniu ani po wyborze.
 - **U4.** Kafle przekładają się same: kolumna ma co najmniej `tile`, odstęp `near`. \[W: wzór [@davidm_ml](https://x.com/davidm_ml/status/2131830099188371942)\]
 - **U5.** Panele aplikacji (Frame, Sidebar, Leaves) stoją `near` od siebie i od brzegu okna i mają róg R; Card na stronie jest jej treścią i stoi według U1. Wszystkie panele mają jeden kolor, inny ma tylko panel główny. [W]
 - **U6.** Całą aplikację układa się z liści: panel przenosi się do innego liścia, wyjmuje z zakładki, dzieli i zwija, a układ się zapisuje. [W] Podgląd miejsca pokazuje dokładnie to, co powstanie po puszczeniu. Krawędź do ciągnięcia ma magnes na ¼, ½ i ¾. [W]
-- **U7. Okienko** stoi `near` od rzeczy, która je otwiera, wyrównane do jej początku, i co najmniej `near` od brzegu okna przeglądarki; gdy się nie mieści, przechodzi na drugą stronę i dostaje przewijanie. Menu ma szerokość treści od `tile` do `narrow`, ale nie mniejszą niż rzecz, która je otwiera; lista rozwijana zawsze zakrywa całe pole, także gdy przesuwa się w bok, żeby położyć tekst na tekście. Otwarcie nie rusza strony i nie chowa jej paska przewijania. [W]
+- **U7. Okienko** stoi `near` od rzeczy, która je otwiera, wyrównane do jej początku, i co najmniej `near` od brzegu okna przeglądarki; gdy się nie mieści, przechodzi na drugą stronę i dostaje przewijanie. Menu ma szerokość treści od `tile` do `narrow`, ale nie mniejszą niż rzecz, która je otwiera; lista rozwijana zawsze zakrywa całe pole, także gdy przesuwa się w bok, żeby położyć tekst na tekście; na dotyku stoi pod polem. Otwarcie nie rusza strony i nie chowa jej paska przewijania. [W]
 - **U8. Podmenu** zachodzi na menu o `inset`, a jego pierwszy wiersz leży na wysokości wiersza, który je otworzył. Droga kursora po skosie go nie zamyka. [W] Gdy obok nie ma miejsca, kładzie się na menu przesunięte o S; na dotyku otwiera je stuknięcie.
 - **U9. Kolejność warstw:** rzeczy przyklejone; okienka i okna w kolejności otwarcia, więc lista otwarta w oknie leży nad nim; toast; tooltip.
 - **U10. Toasty** stoją w prawym dolnym rogu, a gdy okno przeglądarki jest węższe niż `medium`, pośrodku u dołu (mierzy je kontener stosu), `near` od brzegu albo od rzeczy przyklejonej do tego brzegu:
@@ -543,26 +546,26 @@ Klocek to kawałek wyglądu, z którego składa się elementy. `cell` jest podst
 
 Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie dodaje sam: brak zgłasza prowadzącemu, a tabela, typ i CSS zmieniają się jednym commitem.
 
-| Klocek    | Miejsca                                                                                              | Osie i wartości                                                                                                                                                                                                                                                                 |
-| --------- | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `cell`    | `icon`, `label`, `end`, `iconEnd`, `cells`, `cellsEnd`                                               |                                                                                                                                                                                                                                                                                 |
-| `box`     | jak `cell`; `input`, `corner`                                                                        | `look`: solid, soft, raised, ghost, field; `tone`: danger; `height`: cell, inner, line, tall; `shape`: cell, label, key; `lines`: one, many; `axis`: row, column; `hug`; `busy`; `invalid`                                                                                      |
-| `track`   | kafelki, `more`                                                                                      | `look`: well, float, none; `share`: equal, content; `axis`: row, column; `columns`: liczba; `joint`; `wrap`; `hug`                                                                                                                                                              |
-| `row`     | jak `cell`; `toggle`, `description`, `actions`, `panel`, `branches`; lista: wiersze i nagłówek grupy | `tone`: danger; `level`: liczba; `columns`: liczba                                                                                                                                                                                                                              |
-| `surface` | treść, `media`, `bar`, `corner`                                                                      | `level`: flat, canvas, card, popup, window; `tone`: danger; `inset`: pad, inset, none; `width`: nazwa z U1; `joined`: top; `edge`: round, flush; `cut`; `size`: stopień z R1; `mode`: light, dark; `accent`: nazwa z B6 albo własny kolor                                       |
-| `message` | `icon`, `title`, `description`, `actions`, `close`                                                   | `flow`: row, column; `align`: start, center                                                                                                                                                                                                                                     |
-| `view`    | treść                                                                                                | `axis`: x, y, both; `snap`; `count`: liczba wierszy                                                                                                                                                                                                                             |
-| `layer`   | treść                                                                                                | `place`: anchor, center, side, corner, sticky; `side`: top, right, bottom, left; `align`: start, center, end; `scrim`; `stack`                                                                                                                                                  |
-| `mark`    | ikona albo liczba                                                                                    | `look`: check, dash, dot, icon, number, spinner; `frame`: none, square, circle, capsule; `tone`: danger, success, warning, info; `size`: dot, icon, inner, cell; `part`: 0–1; `paint`: barwa z danych                                                                           |
-| `bar`     | `grip`, `dots`, `inside`                                                                             | `look`: rail, well; `shape`: line, ring; `axis`: row, column; `from`, `to`: 0–1; `parts`: liczba albo lista udziałów 0–1; `grips`: 1, 2; `unknown`                                                                                                                              |
-| `pill`    |                                                                                                      | `look`: hover, chosen, raised, full, folder, line; `range`                                                                                                                                                                                                                      |
-| `swap`    | treść                                                                                                | `longest`: napisy, na które rezerwuje miejsce; `flow`: fade, slide                                                                                                                                                                                                              |
-| `text`    | treść, `input`                                                                                       | `role`: nazwa z P1; `quiet`; `tone`: danger; `lines`: liczba; `numeric`; `link`; `hidden`; `waiting`; `language`: język                                                                                                                                                         |
-| `media`   | `photo`, `drawing`, `fallback`, `over`, `spectrum`                                                   | `ratio`: liczba; `fit`: cover, contain; `shape`: round, circle, none; `size`: xs, sm, md, lg, xl; `pile`; `cut`; `share`: 0–1; `waiting`                                                                                                                                        |
-| `split`   | `label`, `grip`                                                                                      | `axis`: row, column; `drag`                                                                                                                                                                                                                                                     |
-| `group`   | dzieci                                                                                               | `axis`: row, column; `gap`: nazwa z Z1 albo Z2; `columns`: liczba, fit, pairs albo lista z hug, fill i udziałów 0–1; `span`: liczba; `align`: start, center, end, stretch; `spread`; `wrap`; `below`: nazwa progu; `size`: stopień z R1; `accent`: nazwa z B6 albo własny kolor |
-| `field`   | `label`, `value`, `control`, `hint`, `error`                                                         | `aside`                                                                                                                                                                                                                                                                         |
-| `ring`    |                                                                                                      | `place`: around, inside                                                                                                                                                                                                                                                         |
+| Klocek    | Miejsca                                                                                                        | Osie i wartości                                                                                                                                                                                                                                                                 |
+| --------- | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cell`    | `icon`, `label`, `end`, `iconEnd`, `cells`, `cellsEnd`                                                         |                                                                                                                                                                                                                                                                                 |
+| `box`     | jak `cell`; `input`, `corner`                                                                                  | `look`: solid, soft, raised, ghost, field; `tone`: danger; `height`: cell, inner, line, tall; `shape`: cell, label, key; `lines`: one, many; `axis`: row, column; `hug`; `busy`; `invalid`                                                                                      |
+| `track`   | kafelki, `more`                                                                                                | `look`: well, float, none; `share`: equal, content; `axis`: row, column; `columns`: liczba; `joint`; `wrap`; `hug`                                                                                                                                                              |
+| `row`     | jak `cell`; `toggle`, `description`, `actions`, `panel`, `branches`, `column`; lista: wiersze i nagłówek grupy | `tone`: danger; `level`: liczba; `columns`: lista z hug, fill i udziałów 0–1; `numeric`; `lines`; `head`                                                                                                                                                                        |
+| `surface` | treść, `media`, `bar`, `corner`                                                                                | `level`: flat, canvas, card, popup, window; `tone`: danger; `inset`: pad, inset, none; `width`: nazwa z U1; `joined`: top; `edge`: round, flush; `cut`; `size`: stopień z R1; `mode`: light, dark; `accent`: nazwa z B6 albo własny kolor                                       |
+| `message` | `icon`, `title`, `description`, `actions`, `close`                                                             | `flow`: row, column; `align`: start, center                                                                                                                                                                                                                                     |
+| `view`    | treść                                                                                                          | `axis`: x, y, both; `snap`; `count`: liczba wierszy                                                                                                                                                                                                                             |
+| `layer`   | treść                                                                                                          | `place`: anchor, center, side, corner, sticky; `side`: top, right, bottom, left; `align`: start, center, end; `scrim`; `stack`                                                                                                                                                  |
+| `mark`    | ikona albo liczba                                                                                              | `look`: check, dash, dot, icon, number, spinner; `frame`: none, square, circle, capsule; `tone`: danger, success, warning, info; `height`: dot, icon, inner, cell; `share`: 0–1; `paint`: barwa z danych                                                                        |
+| `bar`     | `grip`, `dots`, `inside`                                                                                       | `look`: rail, well; `shape`: line, ring; `axis`: row, column; `from`, `to`: 0–1; `parts`: liczba albo lista udziałów 0–1; `grips`: 1, 2; `unknown`                                                                                                                              |
+| `pill`    |                                                                                                                | `look`: hover, chosen, raised, full, folder, line; `range`                                                                                                                                                                                                                      |
+| `swap`    | treść                                                                                                          | `longest`: napisy, na które rezerwuje miejsce; `flow`: fade, slide                                                                                                                                                                                                              |
+| `text`    | treść, `input`                                                                                                 | `kind`: nazwa z P1; `quiet`; `tone`: danger; `lines`: liczba; `numeric`; `link`; `spoken`; `waiting`; `language`: język                                                                                                                                                         |
+| `media`   | `photo`, `drawing`, `fallback`, `over`, `spectrum`                                                             | `ratio`: liczba; `fit`: cover, contain; `shape`: round, circle, none; `size`: xs, sm, md, lg, xl; `pile`; `cut`; `share`: 0–1; `waiting`                                                                                                                                        |
+| `split`   | `label`, `grip`                                                                                                | `axis`: row, column; `drag`                                                                                                                                                                                                                                                     |
+| `group`   | dzieci                                                                                                         | `axis`: row, column; `gap`: nazwa z Z1 albo Z2; `columns`: liczba, fit, pairs albo lista z hug, fill i udziałów 0–1; `span`: liczba; `align`: start, center, end, stretch; `spread`; `wrap`; `below`: nazwa progu; `size`: stopień z R1; `accent`: nazwa z B6 albo własny kolor |
+| `field`   | `label`, `value`, `control`, `hint`, `error`                                                                   | `aside`                                                                                                                                                                                                                                                                         |
+| `ring`    |                                                                                                                | `place`: around, inside                                                                                                                                                                                                                                                         |
 
 - **C1.** Klocek zna swoje miejsce. Miejsce (wnętrze toru, pola, okienka) podaje, ile daje, a klocek w środku bierze z tego swoją wysokość, róg i bok, na dowolną głębokość. Element niczego nie podaje. Klocek i miejsce to zawsze dwa osobne znaczniki, bo na jednym zmienne wskazują same na siebie. Sprawdzone na prototypie w Chromium i WebKit.
 - **C2.** Komórka w liście, w torze i osobno ma ten sam napis, tę samą ikonę i ten sam bok od brzegu listy, toru i pudełka.
@@ -570,7 +573,7 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 - **C4.** Klocek ma najwyżej 300 linii CSS, a wszystkie razem najwyżej 3000 (dziś przepisy i układy elementów mają 13 313).
 - **C5.** Każda oś ma regułę w CSS i każda reguła ma oś w typie; test sprawdza obie strony. Stany z S1 (wybrany, nieaktywny, otwarty) to atrybuty, które stawia zachowanie, nie osie.
 - **C6.** Okienko w portalu nie stoi w swoim kontenerze, więc `layer` przenosi do niego tryb, akcent, rogi i rozmiar miejsca, z którego je otwarto.
-- **C7.** Gdy w komórce stoją obok siebie dwie kontrolki (zakładka i jej krzyżyk, wiersz i jego akcja), komórka jest zwykłym pudełkiem, a pole trafienia głównej zajmuje całą. Przycisk w przycisku nie powstaje.
+- **C7.** Gdy w komórce stoją obok siebie dwie kontrolki (zakładka i jej krzyżyk, wiersz i jego akcja), komórka jest zwykłym pudełkiem, a główna to goły znacznik w miejscu napisu, którego pole trafienia klocek rozciąga na całą komórkę. Przycisk w przycisku nie powstaje.
 
 # Elementy
 
@@ -645,10 +648,10 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 - Navigation menu: pasek z jednym panelem, który jedzie i zmienia treść.
 - Sidebar: panel z nagłówkiem, przewijaną Nav i stopką; zwinięty zostawia same ikony w tym samym miejscu.
 - Item: wiersz z obrazem, tytułem, opisem i akcjami.
-- Sortable list: Item, który się przeciąga; sąsiedzi robią miejsce, klawiatura też działa.
-- Accordion: wiersze z szewronem, pod nimi treść; jeden albo wiele otwartych. Collapsible: jeden taki wiersz.
+- Sortable list: Item, który przeciąga się za cały wiersz, na dotyku po `hold-wait`; sąsiedzi robią miejsce. Spacja podnosi, strzałki niosą, Spacja kładzie, Escape oddaje.
+- Accordion: wiersze z szewronem na końcu, pod nimi treść; jeden albo wiele otwartych. Collapsible: jeden taki wiersz.
 - Timeline: wiersze ze znakami na wspólnej pionowej linii i czasem po prawej.
-- Table (`view`): wiersze i nagłówek na wspólnych kolumnach, linie poziome, liczby do prawej; sortowanie, zaznaczanie, przyklejony nagłówek.
+- Table (`view`): wiersze i nagłówek na wspólnych kolumnach, linie poziome, liczby do prawej; sortowanie, zaznaczanie, przyklejony nagłówek. To `div` z rolami tabeli, bo wiersz ma dwa znaczniki. Napis nagłówka, po którym się sortuje, klika się w całej komórce, a trzeci klik wraca do kolejności danych. Wiersz reaguje na kursor tylko wtedy, gdy coś robi.
 
 ## Powierzchnie
 
@@ -669,8 +672,8 @@ Miejsca i osie. Oś bez wartości jest włącznikiem. Wykonawca elementu ich nie
 ## Rama i układ
 
 - Frame: rama aplikacji albo strony: nagłówek, kolumny boczne, treść; kolumna staje się Sheet, gdy treści zostałoby mniej niż `medium`.
-- **Leaves** (`surface`, `split`, `track`, `pill`): panele jak wyspy, które się przenosi, łączy w zakładki, dzieli i zwija. [W] Ekrany Start i Settings są bez wysp. [W]
-- Splitter: dwie treści i krawędź do ciągnięcia z krótką kreską po najechaniu. [W: „Bardzo mi się to podoba”]
+- Leaves (`surface`, `split`, `track`, `pill`): panele jak wyspy, które się przenosi, łączy w zakładki, dzieli i zwija. [W] Ekrany Start i Settings są bez wysp. [W]
+- **Splitter** (`split`, `group`): dwie treści i krawędź do ciągnięcia z krótką kreską po najechaniu. [W: „Bardzo mi się to podoba”]
 - Scroll area: przewijana treść z cienkim paskiem, który gaśnie powoli. [W]
 - Separator: linia, także z napisem pośrodku.
 - Affix: dowolna rzecz przyklejona do brzegu albo rogu, na przykład baton „w górę”.
@@ -731,6 +734,7 @@ tessera/
 │   │   ├── eslint/               reguły, które pilnują aplikacji
 │   │   ├── doc.ts                typ opisu elementu
 │   │   └── tessera.css           jedno wejście stylów i kolejność plików
+│   ├── docs/                     czyta typy i pisze dokument konsumenta przy budowaniu
 │   └── test/
 │       ├── browser/              strona testowa bez Next i testy wszystkich elementów naraz
 │       └── guards/               strażnicy źródeł: warstwy, kontrakty, paczka
@@ -766,9 +770,9 @@ W środku każdego folderu:
 - **J4.** Typ propsów nie przyjmuje błędnych połączeń: sama ikona wymaga nazwy, czerwony baton jest tylko `soft` albo `ghost`. Typ jest wystawiony i nazywa się jak element: `ButtonProps`.
 - **J5.** Lista wartości to stała tablica `as const`, a typ się z niej wyprowadza, więc strona i test mają tę samą listę. Bez `enum`, bez `interface`.
 - **J6.** Stan pochodny liczy się w renderze. Efekt służy tylko rozmowie z czymś spoza Reacta. Zapamiętywanie robi React Compiler, ręcznego nie ma.
-- **J7.** Obliczenie jest czystą funkcją z testem, a dotykanie DOM stoi osobno, w `behavior/`. Najpierw wszystkie odczyty, potem wszystkie zapisy. Liczbę z filaru skrypt czyta jedną funkcją, która rzuca błąd, gdy jej nie znajdzie.
+- **J7.** Obliczenie jest czystą funkcją z testem, a dotykanie DOM stoi osobno: wspólne w `behavior/`, a potrzebne jednemu elementowi w `<element>-drive.ts` w jego folderze, z wpisem w `doc.ts`. Gdy użyje go drugi element, prowadzący przenosi go do `behavior/`. Najpierw wszystkie odczyty, potem wszystkie zapisy. Liczbę z filaru skrypt czyta jedną funkcją, która rzuca błąd, gdy jej nie znajdzie.
 - **J8.** Eksport ma nazwę; domyślny tylko tam, gdzie wymaga go Next. Pliki mają nazwy z łącznikami, funkcja zaczyna się od czasownika, typ i komponent od rzeczownika.
-- **J9.** Kierunek importów (filar, klocek, zachowanie, element, demo) i brak pętli pilnuje linter; nieużywany eksport i plik wykrywa Knip.
+- **J9.** Kierunek importów (filar, zachowanie, klocek, element, demo) i brak pętli pilnuje linter; nieużywany eksport i plik wykrywa Knip.
 
 # Odporność na błędy
 
@@ -824,15 +828,23 @@ W środku każdego folderu:
 | `items`, `tabs`                                                 | lista z danych; rzecz ma `id`, `title`, `icon`, `end`, `disabled`                              |
 | `onSelect`, `onRemove`, `onClose`                               | akcja wiersza, usunięcie rzeczy, zamknięcie                                                    |
 | `busy`, `disabled`, `required`, `name`, `format`                | stan i formularz                                                                               |
+| `checked`, `defaultChecked`, `onCheckedChange`                  | włączone albo nie: Checkbox, Switch, Toggle, Choice card, wiersz menu                          |
+| `chosenItems`, `defaultChosenItems`, `onChosenItemsChange`      | wiele wybranych rzeczy, lista `id`                                                             |
+| `order`, `defaultOrder`, `onOrderChange`                        | kolejność, lista `id`                                                                          |
+| `sort`, `defaultSort`, `onSortChange`                           | sortowanie: `{ column, direction }`                                                            |
+| `columns`, `cell`, `numeric`, `compare`                         | kolumny Table                                                                                  |
+| `shortcut`                                                      | skrót w wierszu, w tooltipie i na batonie                                                      |
+| `empty`                                                         | zdanie pustej listy                                                                            |
 
-- **A7.** Element działa sterowany i niesterowany, w formularzu wysyła wartość jak pole natywne i pokazuje komunikat błędu przeglądarki.
+- **A7.** Grupa w `items` to `{ title, items }`. Część pisana ręcznie nazywa się `<Element><Rzecz>`, na przykład `MenuItem`. Napis o jednej rzeczy z listy to funkcja `(item) => string`. Element przekazuje na główny znacznik `ref` i atrybuty natywne.
+- **A8.** Element działa sterowany i niesterowany, w formularzu wysyła wartość jak pole natywne i pokazuje komunikat błędu przeglądarki.
 
 # Wymagania jakościowe
 
-Maszyna pomiaru to komputer właściciela, scena to strona „Load” z 500 kontrolkami, przeglądarka to Chromium; „×4” znaczy procesor zwolniony czterokrotnie.
+Maszyna pomiaru to komputer właściciela, scena to strona testowa „Load” z 500 kontrolkami, przeglądarka to Chromium; „×4” znaczy procesor zwolniony czterokrotnie.
 
 - **Q1.** Ruch, który biegnie sam, nie ma w klatce pracy głównego wątku, poza wyjątkami z D8. Ruch za ręką (podział, suwak, przenoszenie) mieści się w 16 ms na klatkę przy ×4.
-- **Q2.** Hover i wciśnięcie nie renderują Reacta. Wybór renderuje raz. Zmiana motywu nie renderuje wcale.
+- **Q2.** Hover i wciśnięcie nie renderują Reacta, poza listami Base UI, które same oznaczają wskazany wiersz (sześć wierszy myszą kosztuje 0,8 ms przy ×4). Wybór renderuje raz. Zmiana motywu nie renderuje wcale.
 - **Q3.** W spoczynku element nie ma warstwy kompozytora [W], a liczba nasłuchów na dokumencie nie rośnie z liczbą elementów.
 - **Q4.** Na scenie: zmiana trybu do 16 ms i 100 ms przy ×4, zmiana rozmiaru do 32 i 200 ms, odpowiedź na klik do 200 ms przy ×4.
 - **Q5.** Style całej biblioteki mają najwyżej 30 kB po gzipie, element z własnym kodem najwyżej 3 kB, wyjątki z powodem w `doc.ts`. [W: limit jest miękki]
