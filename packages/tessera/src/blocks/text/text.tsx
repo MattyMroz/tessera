@@ -20,10 +20,10 @@ export function Text<Tag extends ElementType = 'span'>({ as, kind, quiet, tone, 
   const Root: ElementType = as ?? 'span'
   return (
     <Root
-      style={writeAxes({ lines })}
       {...rest}
+      {...writeAxes(rest, { lines })}
       data-block="text"
-      data-kind={kind ?? 'body'}
+      data-kind={kind}
       data-quiet={flag(quiet)}
       data-tone={tone}
       data-lines={lines}

@@ -2,6 +2,7 @@
 
 import { Button } from '@mattymroz/tessera/button'
 import { Group } from '@mattymroz/tessera/group'
+import { Text } from '@mattymroz/tessera/text'
 import ChevronDown from 'lucide-react/icons/chevron-down'
 import Copy from 'lucide-react/icons/copy'
 import Plus from 'lucide-react/icons/plus'
@@ -51,6 +52,26 @@ export function Danger() {
       <Button variant="ghost" tone="danger">
         Remove
       </Button>
+    </Group>
+  )
+}
+
+export function Busy() {
+  const [sent, setSent] = useState(0)
+  const [busy, setBusy] = useState(false)
+  const send = () => {
+    setBusy(true)
+    setSent((count) => count + 1)
+  }
+  return (
+    <Group>
+      <Button busy={busy} onClick={send}>
+        Send invite
+      </Button>
+      <Button variant="soft" onClick={() => setBusy(false)}>
+        Answer
+      </Button>
+      <Text numeric>{`Sent ${sent}`}</Text>
     </Group>
   )
 }

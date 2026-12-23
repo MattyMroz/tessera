@@ -78,6 +78,15 @@
     text-wrap: balance;
   }
 
+  [data-block='text'] [data-block='text']:not([data-kind]) {
+    font: inherit;
+    letter-spacing: inherit;
+  }
+
+  [data-block='text'] [data-block='text']:not([data-kind], [data-link]) {
+    color: inherit;
+  }
+
   [data-block='text'][data-quiet] {
     color: var(--ts-color-quiet);
   }

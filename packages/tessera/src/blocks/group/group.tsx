@@ -29,8 +29,8 @@ export function Group<Tag extends ElementType = 'div'>(props: GroupProps<Tag>) {
   const direction = axis ?? 'row'
   return (
     <Root
-      style={writeAxes({ columns: columns && writeColumns(columns), span })}
       {...rest}
+      {...writeAxes(rest, { columns: columns && writeColumns(columns), span })}
       data-block="group"
       data-axis={direction}
       data-gap={gap ?? (direction === 'row' ? 'near' : 'stack')}
