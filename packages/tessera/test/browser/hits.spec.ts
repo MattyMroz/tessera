@@ -1,13 +1,14 @@
 import { expect, test, type Page } from '@playwright/test'
 import { ELEMENT_NAMES, pagesOf } from './demo-names'
 import { gather, type Finding } from './findings'
-import { readFocused, readHits, readTargets, watchTargets, type Target } from './hit-targets'
+import { findGaps, readFocused, readHits, readTargets, watchTargets, type Target } from './hit-targets'
 import { lengthOf } from './number-words'
 import { FINGER, openStill, showWholePage, SIZES, withPage, type Axes } from './open'
 import { readValues } from './pillar-values'
 
 const LEAST = '--ts-size-target'
 const LEFT_TO_BROWSER = 'auto'
+const DRAGGED = "[data-block='text'][data-drag]"
 const PLATFORMS = [
   { platform: 'app', cursor: 'default' },
   { platform: 'site', cursor: 'pointer' },
@@ -30,14 +31,25 @@ for (const name of ELEMENT_NAMES) {
     expect(gather(findings)).toEqual([])
   })
 
+  test(`${name} leaves no gap that answers nobody between the things of one list`, async ({ page }) => {
+    const gaps: string[] = []
+    for (const demo of pagesOf(name)) {
+      await openTargets(page, demo, {})
+      gaps.push(...(await findGaps(page)).map((gap) => `${gap} in ${demo}`))
+    }
+    expect(gaps).toEqual([])
+  })
+
   test(`${name} shows the cursor of what it does`, async ({ page }) => {
     const findings: Finding[] = []
     for (const { platform, cursor } of PLATFORMS) {
       for (const demo of pagesOf(name)) {
-        for (const { name: target, isLink, isTyped, cursor: given } of await openTargets(page, demo, { platform })) {
-          const wanted = isTyped ? 'text' : isLink ? 'pointer' : cursor
+        for (const { name: target, isLink, isSlider, isTyped, cursor: given } of await openTargets(page, demo, { platform })) {
+          const wanted = isTyped ? 'text' : isLink ? 'pointer' : isSlider ? 'default' : cursor
           if (given !== wanted && !(isTyped && given === LEFT_TO_BROWSER)) findings.push({ what: `the cursor over ${target} is "${given}" instead of "${wanted}"`, where: `in the ${platform}` })
         }
+        const dragged = await page.locator(DRAGGED).evaluateAll((things) => things.filter((thing) => getComputedStyle(thing).cursor !== 'ew-resize').map((thing) => thing.textContent))
+        findings.push(...dragged.map((words) => ({ what: `the cursor over the number "${words}" is not the double arrow`, where: `in the ${platform}` })))
       }
     }
     expect(gather(findings)).toEqual([])

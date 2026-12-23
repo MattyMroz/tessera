@@ -26,17 +26,19 @@ type Reachable = { readonly index: number; readonly name: string; readonly isLin
 const ROOM = 8
 const HARDLY_SEEN = 2
 const PLACES_ALONG = [0.5, 0.35, 0.65, 0.2, 0.8]
-const SIDES = ['left', 'top', 'right', 'bottom'] as const
 const LINES = {
   around: [{ depth: -3, beside: -3, isOnGround: true }],
   inside: [{ depth: 1, beside: 3, isOnGround: false }],
   edge: [
-    { depth: 0.25, beside: 2, isOnGround: false },
+    { depth: 0.25, beside: 1, isOnGround: false },
     { depth: 0.25, beside: -5, isOnGround: true },
   ],
 } as const satisfies Readonly<Record<string, readonly Line[]>>
 const STOPS = ['a[href]', 'button', 'input', 'textarea', '[tabindex]'].map((stop) => `${stop}:not([aria-hidden='true'], [data-base-ui-focus-guard])`).join(', ')
+const OPEN_ROWS = "[role^='menuitem'], [role='option']"
 const [EDGE, GLOW] = ['inset 0 0 0 var(--ts-focus-edge)', '0 0 0 var(--ts-focus-glow)']
+
+export const SIDES = ['left', 'top', 'right', 'bottom'] as const
 
 export const SHADOWS = {
   calm: `${EDGE} var(--ts-focus-edge-color), ${GLOW} var(--ts-focus-glow-color)`,
@@ -44,15 +46,17 @@ export const SHADOWS = {
 } as const
 
 export async function listStops(page: Page): Promise<Reachable[]> {
-  return page.locator(STOPS).evaluateAll((stops) =>
-    stops.flatMap((stop, index) => {
-      if (!(stop instanceof HTMLElement) || stop.tabIndex < 0 || stop.matches(':disabled') || !stop.checkVisibility()) return []
+  return page.locator(STOPS).evaluateAll((stops, rows) => {
+    const hasList = document.querySelector(rows) !== null
+    return stops.flatMap((stop, index) => {
+      const isReached = stop instanceof HTMLElement && (hasList ? stop.matches(rows) : stop.tabIndex >= 0)
+      if (!isReached || stop.matches(":disabled, [aria-disabled='true']") || !stop.checkVisibility()) return []
       const { left, right, top, bottom } = stop.getClientRects()[0] ?? new DOMRect()
       const above = document.elementFromPoint((left + right) / 2, (top + bottom) / 2)
       const isCovered = !stop.contains(above) && above?.closest('label')?.contains(stop) !== true
       return isCovered ? [] : [{ index, name: `"${stop.getAttribute('aria-label') ?? stop.textContent?.trim().slice(0, 30)}"`, isLink: stop.matches('a') }]
-    }),
-  )
+    })
+  }, OPEN_ROWS)
 }
 
 export async function readStop(page: Page): Promise<Stop | undefined> {
@@ -78,7 +82,7 @@ export async function judgeSides(page: Page, before: Picture, { name, box, ring,
   ]
 }
 
-function pixelAt({ x, y, width, height }: Box, { side, depth, along }: Place, scale: number): Point {
+export function pixelAt({ x, y, width, height }: Box, { side, depth, along }: Place, scale: number): Point {
   const [left, top, right, bottom] = [x, y, x + width, y + height].map((edge) => Math.round(edge * scale))
   if (left === undefined || top === undefined || right === undefined || bottom === undefined) throw new Error('A box has four edges')
   const inside = Math.floor(depth * scale)
@@ -94,8 +98,9 @@ function describeFocused({ stops, shadows }: { readonly stops: string; readonly 
   const isField = thing.matches("[data-slot='input'], [role='combobox']")
   const edge = isField ? (thing.parentElement?.querySelector(":scope > [data-ring='edge']") ?? thing.querySelector("[data-ring='edge']")) : null
   const isFull = thing.matches("[data-look='solid']")
-  const isInside = !isFull && thing.closest("[data-block='track'], [data-block='row'], [role='listbox'], [role='menu']") !== null
-  const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle(thing)
+  const isGrip = !thing.hasAttribute('data-block') && thing.closest("[data-block='bar']") !== null
+  const isInside = isGrip || (!isFull && thing.closest("[data-block='track'], [data-block='row'], [role='listbox'], [role='menu']") !== null)
+  const { outlineStyle, outlineWidth, outlineOffset } = getComputedStyle((isInside ? thing.querySelector(":scope > [data-block='cell']") : null) ?? thing)
   const rects = (edge ?? thing).getClientRects()
   const { x, y, width, height } = rects[0] ?? new DOMRect()
   const probe = thing.ownerDocument.createElement('i')

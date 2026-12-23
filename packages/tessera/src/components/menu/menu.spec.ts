@@ -12,7 +12,7 @@ function row(page: Page, name: string): Locator {
 async function openEdit(page: Page): Promise<void> {
   await open(page, 'menu/Preview')
   await named(page, 'Edit').click()
-  await expect(page.getByRole('menu')).toBeVisible()
+  await expect(page.getByRole('menu')).toBeFocused()
 }
 
 async function middleOf(place: Locator): Promise<{ readonly x: number; readonly y: number }> {

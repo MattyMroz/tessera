@@ -25,7 +25,7 @@ type Found = Omit<Thing, 'box' | 'handle' | 'letters' | 'key'> & {
   readonly hasWords: boolean
 }
 
-const BOXES = "[data-block='box'], [data-block='mark'][data-frame]"
+const BOXES = "[data-block='box'], [data-block='row'], [data-block='mark'][data-frame]"
 const WORDS = 'xpath=ancestor::label'
 const ON_ACCENT = 'var(--ts-color-on-accent)'
 
@@ -37,21 +37,24 @@ export async function listThings(page: Page): Promise<Thing[]> {
 }
 
 export async function readThing(box: Locator): Promise<Thing | undefined> {
-  if ((await box.count()) === 0) return undefined
-  const { isColored, isCovered, hasWords, ...thing } = await box.evaluate(describeThing, TARGETS)
-  if (isCovered) return undefined
+  const found = await box.evaluateAll(describeThing, TARGETS)
+  if (!found || found.isCovered) return undefined
+  const { isColored, hasWords, ...thing } = found
   const [onAccent] = isColored ? await readColors(box, [ON_ACCENT]) : []
   const letters = !onAccent ? 'ink' : lightnessOf(onAccent) > 0.5 ? 'white' : 'dark'
   return { ...thing, box, letters, handle: hasWords ? box.locator(WORDS) : box, key: JSON.stringify({ ...thing, letters, hasWords, name: '' }) }
 }
 
-function describeThing(box: Element, targets: string): Found {
+function describeThing([box]: readonly Element[], targets: string): Found | undefined {
+  if (!box) return undefined
   const isOn = (state: string): boolean => box.getAttribute(`aria-${state}`) === 'true'
   const accent = box.closest('[data-accent]')?.getAttribute('data-accent') ?? 'ink'
   const frame = box.getAttribute('data-frame') ?? ''
   const isMark = frame !== ''
-  const isChosen = ['pressed', 'checked', 'selected'].some(isOn) || box.matches("[aria-checked='mixed'], [aria-current]:not([aria-current='false']), [data-chosen]")
-  const lookOfBox = box.closest("[data-block='track'][data-look='well']") ? 'tile' : (box.getAttribute('data-look') ?? '')
+  const isRow = box.getAttribute('data-block') === 'row'
+  const isTicked = isRow && box.querySelector("[data-slot='icon'] [data-look='check']") !== null
+  const isChosen = !isTicked && (['pressed', 'checked', 'selected'].some(isOn) || box.matches("[aria-checked='mixed'], [aria-current]:not([aria-current='false']), [data-chosen]"))
+  const lookOfBox = isRow ? 'row' : box.closest("[data-block='track'][data-look='well']") ? 'tile' : (box.getAttribute('data-look') ?? '')
   const lookOfMark = isChosen ? 'solid' : frame === 'capsule' ? 'switch' : 'mark'
   const look = isMark ? lookOfMark : lookOfBox
   const label = isMark ? box.closest('label') : null
@@ -70,7 +73,7 @@ function describeThing(box: Element, targets: string): Found {
     isOpen: box.hasAttribute('aria-haspopup') && isOn('expanded'),
     isBusy,
     isDisabled: box.matches(":disabled, [aria-disabled='true'], [data-disabled]") && !isBusy,
-    isBending: box.hasAttribute('data-press') && frame !== 'capsule' && box.getAttribute('role') !== 'combobox' && !box.closest("[data-block='track']"),
+    isBending: box.hasAttribute('data-press') && !isRow && frame !== 'capsule' && box.getAttribute('role') !== 'combobox' && !box.closest("[data-block='track']"),
     hasEnd: box.querySelector("[data-slot='end']") !== null,
     isColored: look === 'solid' && accent !== 'ink',
     isCovered: !box.contains(document.elementFromPoint(left + width / 2, top + height / 2)),
