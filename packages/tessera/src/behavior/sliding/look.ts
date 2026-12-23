@@ -17,8 +17,17 @@ export const STATES: Readonly<Record<Followed, readonly string[]>> = {
   chosen: ['aria-pressed', 'aria-checked', 'aria-selected', 'aria-current', 'data-chosen'],
 }
 
-const TICKED = "[aria-pressed='true'], [aria-pressed='mixed'], [aria-checked='true'], [aria-checked='mixed'], [aria-selected='true']"
-const CHOSEN = `:is(${TICKED}, [aria-current]:not([aria-current='false']), [data-chosen])`
+export const CHOSEN_BY: readonly string[] = [
+  "[aria-pressed='true']",
+  "[aria-pressed='mixed']",
+  "[aria-checked='true']",
+  "[aria-checked='mixed']",
+  "[aria-selected='true']",
+  "[aria-current]:where(:not([aria-current='false']))",
+  '[data-chosen]',
+]
+
+const CHOSEN = `:is(${CHOSEN_BY.join(', ')})`
 const OPEN = ":is([aria-haspopup][aria-expanded='true'], [data-open])"
 const REACHED_BY_CHOICE = "[data-flown~='chosen']"
 

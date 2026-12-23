@@ -90,11 +90,11 @@
 
   :is([data-block='box'], [data-block='row']):is(
       [aria-pressed='true'],
+      [aria-pressed='mixed'],
       [aria-checked='true'],
+      [aria-checked='mixed'],
       [aria-selected='true'],
-      [aria-current='true'],
-      [aria-current='page'],
-      [aria-current='step'],
+      [aria-current]:where(:not([aria-current='false'])),
       [data-chosen]
     ) {
     --_over: var(--_chosen);
