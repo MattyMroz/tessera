@@ -8,11 +8,11 @@ import { paintOf, rowOf, type Paint, type readStateRows, type State } from './st
 type Rules = { readonly rows: ReturnType<typeof readStateRows>; readonly limits: Limits }
 
 const CLOSE = 2 / 255
-const GROUND = 'var(--ts-own-ground)'
 const SHRUNK = 'var(--ts-state-press-scale)'
 const CLEAR = /^rgba\(0, 0, 0, 0\) 0px 0px 0px [\d.]+px inset$/
 const [INK, QUIET, DANGER, ON_ACCENT, MUTED] = ['color-ink', 'color-quiet', 'color-danger', 'color-on-accent', 'state-muted'].map((name) => `var(--ts-${name})`)
-const EDGES: Readonly<Record<string, string>> = { soft: 'var(--ts-color-fill-edge)', 'soft danger': 'var(--ts-color-danger-edge)' }
+const FILL_EDGE = 'var(--ts-color-fill-edge)'
+const EDGES: Readonly<Record<string, string>> = { soft: FILL_EDGE, field: FILL_EDGE, 'soft danger': 'var(--ts-color-danger-edge)' }
 
 export async function judgeLasting(page: Page, thing: Thing, { rows }: Pick<Rules, 'rows'>): Promise<string[]> {
   const state = thing.isChosen ? 'chosen' : thing.isOpen ? 'hover' : 'rest'
@@ -93,9 +93,8 @@ async function judgePaint({ box, name }: Thing, sight: Sight, before: Sight | un
     const isRight = target && before && lightnessOf(sight.background) > lightnessOf(before.background) === lightnessOf(target) > lightnessOf(before.background)
     return isRight ? [] : [`${name} does not go towards ${paint.towards} in ${state}`]
   }
-  const [ground, ...layers] = await readColors(box, [GROUND, ...paint.layers])
-  if (!ground) throw new Error(`Nobody knows what ${name} stands on`)
-  const wanted = layers.reduceRight<Color>((under, layer) => layOver(layer, under), ground)
+  const layers = await readColors(box, paint.layers)
+  const wanted = layers.reduceRight<Color>((under, layer) => layOver(layer, under), sight.around)
   return isClose(sight.background, wanted) ? [] : [`${name} in ${state} is ${showColor(sight.background)} instead of ${showColor(wanted)} (${paint.layers.join(' on ') || 'nothing'})`]
 }
 

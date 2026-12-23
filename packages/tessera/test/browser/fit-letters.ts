@@ -10,8 +10,12 @@ type Letter = {
   readonly middle: number
 }
 
-const LABELS =
-  "[data-block='box']:is(:not([aria-busy='true']), [data-start='icon']) > [data-block='cell'] > [data-slot='label'], [data-block='group'][data-axis='row'] > [data-block='text']"
+const LABELS = [
+  "[data-block='box']:is(:not([aria-busy='true']), [data-start='icon']) > [data-block='cell'] > [data-slot='label']",
+  "[data-block='group'][data-axis='row'] > [data-block='text']:not(:has(> input))",
+  "[data-block='box'] > [data-block='cell'] > input",
+  "[data-block='group'][data-axis='row'] > [data-block='text'] > input",
+].join(', ')
 const STEM = 'I'
 const FAINT = 0.08
 const FARTHEST = 0.5
@@ -23,7 +27,8 @@ export async function writeStems(page: Page): Promise<string[]> {
   return page.locator(LABELS).evaluateAll((labels, stem) => {
     return labels.map((label) => {
       const example = label.closest('[data-demo]') ?? document.querySelector('[data-demo]')
-      const name = `"${label.textContent?.trim().slice(0, 30)}" in ${example?.getAttribute('data-demo')}`
+      const name = `"${label.getAttribute('aria-label') ?? label.textContent?.trim().slice(0, 30)}" in ${example?.getAttribute('data-demo')}`
+      if (label instanceof HTMLInputElement) label.value = stem
       const texts = document.createTreeWalker(label, NodeFilter.SHOW_TEXT)
       let letter = stem
       for (let text = texts.nextNode(); text; text = texts.nextNode()) {
@@ -71,8 +76,10 @@ function measureLetters(labels: readonly Element[]): Letter[] {
   return labels.map((label) => {
     const words = document.createRange()
     words.selectNodeContents(document.createTreeWalker(label, NodeFilter.SHOW_TEXT).nextNode() ?? label)
-    const { left, right, top, bottom } = words.getBoundingClientRect()
+    const isInput = label instanceof HTMLInputElement
+    const { left, right, top, bottom } = (isInput ? label : words).getBoundingClientRect()
     const host = (label.closest("[data-block='cell']") ?? label).getBoundingClientRect()
-    return { left: left + scrollX, right: right + scrollX, top: top + scrollY, bottom: bottom + scrollY, middle: (host.top + host.bottom) / 2 + scrollY }
+    const end = isInput ? left + Number.parseFloat(getComputedStyle(label).fontSize) / 2 : right
+    return { left: left + scrollX, right: end + scrollX, top: top + scrollY, bottom: bottom + scrollY, middle: (host.top + host.bottom) / 2 + scrollY }
   })
 }

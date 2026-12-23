@@ -61,12 +61,15 @@ function measureSurfaces(surfaces: readonly Element[]): Surface[] {
     const texts = [...thing.querySelectorAll("[data-block='text']")].filter((text) => !text.parentElement?.closest("[data-block='text'], [data-block='box']"))
     const text = thing.matches("[data-block='text']") ? thing : thing.matches("[data-block='message']") && !(isLast && thing.querySelector("[data-slot='actions']")) ? texts.at(isLast ? -1 : 0) : undefined
     if (!text) return thing.getBoundingClientRect()
+    const input = text.querySelector(":scope > [data-slot='input']")?.getBoundingClientRect()
     const letter = document.createElement('i')
-    letter.style.cssText = 'display: inline-block; block-size: 1cap'
+    letter.style.cssText = `display: inline-block; block-size: 1cap; position: ${input ? 'absolute' : 'static'}`
     text.insertBefore(letter, isLast ? null : text.firstChild)
-    const { top, bottom } = letter.getBoundingClientRect()
+    const { top, bottom, height } = letter.getBoundingClientRect()
     letter.remove()
-    return { top, bottom }
+    if (!input) return { top, bottom }
+    const middle = (input.top + input.bottom) / 2
+    return { top: middle - height / 2, bottom: middle + height / 2 }
   }
   return surfaces.flatMap((surface) => {
     const column = surface.querySelector(":scope > [data-place] > [data-block='group']")
@@ -84,8 +87,9 @@ function measureSurfaces(surfaces: readonly Element[]): Surface[] {
 function measureMessages(messages: readonly Element[]): Message[] {
   const startOf = (text: Element): number => {
     const words = document.createRange()
-    words.selectNodeContents(text)
-    return words.getBoundingClientRect().left
+    words.selectNodeContents(text.querySelector("[data-slot='input']") ?? text)
+    const { left, width } = words.getBoundingClientRect()
+    return width > 0 ? left : (text.querySelector("[data-slot='input']") ?? text).getBoundingClientRect().left
   }
   return messages.map((message) => {
     const [title, description] = ['title', 'description'].map((slot) => message.querySelector(`[data-slot='${slot}'] [data-block='text']`))

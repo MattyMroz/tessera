@@ -1,5 +1,5 @@
 import type { Locator, Page } from '@playwright/test'
-import { lightnessOf } from './contrast'
+import { layOver, lightnessOf } from './contrast'
 import { colorAt, takePicture } from './picture'
 import { toColor, type Color } from './pillar-values'
 import type { Kind } from './state-table'
@@ -17,6 +17,7 @@ export type Thing = Kind & {
 }
 
 export type Sight = {
+  readonly around: Color
   readonly background: Color
   readonly letters: Color
   readonly end: Color | undefined
@@ -27,10 +28,17 @@ export type Sight = {
 
 type Found = Omit<Thing, 'box' | 'letters' | 'key'> & { readonly isColored: boolean; readonly isCovered: boolean }
 
-type Measured = Omit<Sight, 'background' | 'letters' | 'end'> & { readonly letters: string; readonly end: string | undefined; readonly x: number; readonly y: number }
+type Measured = Pick<Sight, 'shadow' | 'scale' | 'place'> & {
+  readonly letters: string
+  readonly end: string | undefined
+  readonly grounds: readonly string[]
+  readonly x: number
+  readonly y: number
+}
 
 const BOXES = "[data-block='box']"
 const ON_ACCENT = 'var(--ts-color-on-accent)'
+const WHITE: Color = [1, 1, 1, 1]
 
 export async function listThings(page: Page): Promise<Thing[]> {
   const boxes = await page.locator(BOXES).all()
@@ -72,9 +80,10 @@ export async function readShadow(box: Locator, style: string): Promise<string> {
 }
 
 export async function lookAt(page: Page, box: Locator): Promise<Sight> {
-  const { x, y, letters, end, ...sight } = await box.evaluate(measureSight)
+  const { x, y, grounds, letters, end, ...sight } = await box.evaluate(measureSight)
   const background = colorAt(await takePicture(page, { x, y, width: 1, height: 1 }), 0, 0)
-  return { ...sight, background, letters: toColor(letters), end: end === undefined ? undefined : toColor(end) }
+  const around = grounds.map(toColor).reduceRight<Color>((under, ground) => layOver(ground, under), WHITE)
+  return { ...sight, around, background, letters: toColor(letters), end: end === undefined ? undefined : toColor(end) }
 }
 
 function fitScreen([red, green, blue, alpha]: Color): Color {
@@ -86,7 +95,7 @@ function describeThing(box: Element): Found {
   const isOn = (state: string): boolean => box.getAttribute(`aria-${state}`) === 'true'
   const accent = box.closest('[data-accent]')?.getAttribute('data-accent') ?? 'ink'
   const look = box.closest("[data-block='track'][data-look='well']") ? 'tile' : (box.getAttribute('data-look') ?? '')
-  const words = box.getAttribute('aria-label') ?? box.textContent?.trim().slice(0, 30)
+  const words = box.getAttribute('aria-label') ?? box.querySelector('input')?.getAttribute('aria-label') ?? box.textContent?.trim().slice(0, 30)
   const example = (box.closest('[data-demo]') ?? document.querySelector('[data-demo]'))?.getAttribute('data-demo')
   const { left, top, width, height } = box.getBoundingClientRect()
   const isBusy = isOn('busy')
@@ -110,7 +119,7 @@ function measureSight(box: Element): Measured {
   if (!(cell instanceof HTMLElement)) throw new Error('This box has no cell to look at')
   const { left, top, height } = cell.getBoundingClientRect()
   const first = cell.querySelector('[data-slot]')?.getBoundingClientRect().left ?? left
-  const outside = box.getBoundingClientRect()
+  const own = box.getBoundingClientRect()
   const { boxShadow, scale } = getComputedStyle(cell)
   const inkOf = (part: Element | null): string | undefined => {
     if (!(part instanceof HTMLElement)) return undefined
@@ -119,7 +128,9 @@ function measureSight(box: Element): Measured {
     part.style.removeProperty('outline-color')
     return outlineColor
   }
-  const place = [outside.left, outside.top, outside.right, outside.bottom].join(' ')
+  const place = [own.left, own.top, own.right, own.bottom].join(' ')
   const colors = { letters: inkOf(cell) ?? '', end: inkOf(cell.querySelector("[data-slot='end']")) }
-  return { x: (left + first) / 2, y: top + height / 2, shadow: boxShadow, scale, place, ...colors }
+  const grounds: string[] = []
+  for (let around = box.parentElement; around; around = around.parentElement) grounds.push(getComputedStyle(around).backgroundColor)
+  return { x: (left + first) / 2, y: top + height / 2, grounds, shadow: boxShadow, scale, place, ...colors }
 }

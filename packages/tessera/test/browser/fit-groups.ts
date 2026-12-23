@@ -95,7 +95,8 @@ function splitLines(things: readonly Thing[]): Thing[][] {
 function measureGroups(groups: readonly Element[]): Group[] {
   const startOf = (thing: Element): number => {
     const isGroup = thing.getAttribute('data-block') === 'group' && ['', 'start', 'stretch'].includes(thing.getAttribute('data-align') ?? '')
-    const first = thing.getAttribute('data-look') === 'ghost' ? thing.querySelector('[data-slot]') : isGroup ? thing.firstElementChild : null
+    const hasNoFill = thing.matches("[data-look='ghost'], [data-block='text']:has(> [data-slot='input'])")
+    const first = hasNoFill ? thing.querySelector('[data-slot]') : isGroup ? thing.firstElementChild : null
     return first ? startOf(first) : thing.getBoundingClientRect().left
   }
   return groups.map((group) => {

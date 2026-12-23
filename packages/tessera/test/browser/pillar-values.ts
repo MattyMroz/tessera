@@ -100,7 +100,9 @@ function toValue(texts: Texts): Value {
 }
 
 export function toColor(text: string): Color {
-  const [red, green, blue, alpha = 1] = (/^color\(srgb (.+)\)$/.exec(text)?.[1] ?? '').split(/[\s/]+/).map(Number)
+  const [, space, list = ''] = /^(color\(srgb |rgba?\()(.+)\)$/.exec(text) ?? []
+  const [red, green, blue, alpha = 1] = list.split(/[\s,/]+/).map(Number)
   if (red === undefined || green === undefined || blue === undefined) throw new Error(`The browser gave a color this test cannot read: ${text}`)
-  return [red, green, blue, alpha]
+  const most = space?.startsWith('rgb') ? 255 : 1
+  return [red / most, green / most, blue / most, alpha]
 }

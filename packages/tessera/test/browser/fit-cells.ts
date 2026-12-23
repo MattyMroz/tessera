@@ -17,7 +17,7 @@ export type Cell = {
 const CLOSE = 0.05
 const ICONS: ReadonlySet<string> = new Set(['icon', 'iconEnd'])
 const CELLS: ReadonlySet<string> = new Set(['cells', 'cellsEnd'])
-const PLACES = ['icon', 'label', 'end', 'iconEnd', 'cells', 'cellsEnd'] as const
+const PLACES = ['icon', 'label', 'input', 'end', 'iconEnd', 'cells', 'cellsEnd'] as const
 
 export async function readCells(page: Page): Promise<Cell[]> {
   return page.locator("[data-block='box'] > [data-block='cell']").evaluateAll(measureCells, PLACES)
@@ -70,7 +70,7 @@ function measureCells(cells: readonly (HTMLElement | SVGElement)[], places: type
       const { left: start, right: end } = part.getBoundingClientRect()
       return [{ slot, left: start, right: end }]
     })
-    const words = root.getAttribute('aria-label') ?? root.textContent?.trim().slice(0, 30)
+    const words = root.getAttribute('aria-label') ?? root.querySelector('input')?.getAttribute('aria-label') ?? root.textContent?.trim().slice(0, 30)
     const own = { size: read('--ts-own-size'), side: read('--ts-own-side'), icon: read('--ts-own-icon') }
     const least = root.closest("[data-block='track']") ? read('--ts-size-target') - read('--ts-fit-seam') : 0
     const numbers = { ...own, gap: read('--ts-fit-gap'), inset: read('--ts-fit-inset'), least }

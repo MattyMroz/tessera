@@ -50,7 +50,7 @@ export function rowOf(rows: readonly Row[], { look, letters }: Kind): Row {
 export function paintOf(row: Row, state: State, { look, tone }: Pick<Kind, 'look' | 'tone'>): Paint | undefined {
   const written = row.states[state]
   if (written === '') return undefined
-  if (written.endsWith(FIELD_STAYS) && look === 'field') return paintOf(row, 'rest', { look, tone })
+  if (written.endsWith(FIELD_STAYS) && look === 'field') return paintOf(row, 'hover', { look, tone })
   const text = written.replace(FIELD_STAYS, '')
   const color = tone === 'danger' ? 'danger-' : ''
   const step = STEP.exec(text)?.[1]
