@@ -112,8 +112,18 @@ function readParts(source: Source): string[] {
   })
 }
 
+export function listEndings(selector: string): string[] {
+  return splitAt(selector, /,/).flatMap((one) => {
+    const last = splitAt(one.trim(), /[\s>+~]/).at(-1) ?? ''
+    return last.startsWith(EITHER) ? splitEither(last).flatMap(listEndings) : [last]
+  })
+}
+
 function readBranches(compound: string): readonly string[] {
-  if (!compound.startsWith(EITHER) || !OWNER.test(compound)) return [compound]
+  return compound.startsWith(EITHER) && OWNER.test(compound) ? splitEither(compound) : [compound]
+}
+
+function splitEither(compound: string): readonly string[] {
   let depth = 1
   let end = EITHER.length
   while (depth > 0 && end < compound.length) {

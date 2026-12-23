@@ -1,11 +1,14 @@
 export type CutText = { readonly element: HTMLElement; readonly text: string }
 
+export const CUT_PLACES: readonly string[] = ["[data-slot='label']", "[data-slot='description']", "[data-slot='input']", "[data-part='shown']", "[data-block='text']"]
+
 const NOISE = 0.01
 const WHOLE_PIXEL = 1
+const PLACE = CUT_PLACES.join(', ')
 const TAGS = ['a[href]', 'button', 'label', 'summary']
 const ROLES = [
   ...['button', 'link', 'option', 'menuitem', 'menuitemcheckbox', 'menuitemradio', 'tab', 'radio', 'checkbox', 'switch'],
-  ...['treeitem', 'row', 'cell', 'gridcell', 'columnheader', 'rowheader'],
+  ...['treeitem', 'cell', 'gridcell', 'columnheader', 'rowheader'],
 ]
 const CONTROL = [...TAGS, ...ROLES.map((role) => `[role='${role}']`)].join(', ')
 
@@ -16,14 +19,14 @@ export function findCutText(target: EventTarget | null): CutText | undefined {
 }
 
 function findAround(target: Element): Element | null {
-  let element: Element | null = target
-  while (element && !isCut(element)) element = element.parentElement
-  return element
+  let place = target.closest(PLACE)
+  while (place && !isCut(place)) place = place.parentElement?.closest(PLACE) ?? null
+  return place
 }
 
 function findInControl(target: Element): Element | undefined {
   const control = target.closest(CONTROL)
-  return [...(control?.querySelectorAll('*') ?? [])].find((element) => isCut(element) && element.closest(CONTROL) === control)
+  return [...(control?.querySelectorAll(PLACE) ?? [])].find((place) => place.closest(CONTROL) === control && isCut(place))
 }
 
 function isCut(element: Element): boolean {

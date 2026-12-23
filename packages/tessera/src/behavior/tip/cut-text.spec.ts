@@ -9,7 +9,7 @@ function shown(page: Page): Locator {
 
 test('the whole control shows its cut label and a label that fits shows nothing', async ({ page }) => {
   await openScene(page, 'cut-text')
-  for (const place of ['#long .label', '#long i', '#long']) {
+  for (const place of ['#long span', '#long i', '#long']) {
     await page.locator(place).hover({ position: place === '#long' ? { x: 2, y: 2 } : { x: 4, y: 4 } })
     await expect(shown(page)).toHaveText(`long: ${LONG}`)
   }
@@ -66,13 +66,21 @@ test('a control inside another one answers only for itself', async ({ page }) =>
 
 test('the label of a disabled control is read as well', async ({ page }) => {
   await openScene(page, 'cut-text')
-  await page.locator('#disabled .label').hover({ force: true })
+  await page.locator('#disabled span').hover({ force: true })
   await expect(shown(page)).toHaveText(`disabled: ${LONG}, disabled`)
+})
+
+test('a pointer asks only the few places that can be cut, however deep it is and however wide the row', async ({ page }) => {
+  await openScene(page, 'cut-text')
+  for (const place of ['#deep', '#cells']) {
+    await page.locator(place).hover()
+    await expect(page.locator('#reads'), place).toHaveText(/^[012]$/)
+  }
 })
 
 test('a press hides the text until the pointer comes back and a pointer that leaves the page hides it', async ({ page }) => {
   await openScene(page, 'cut-text')
-  await page.locator('#long .label').hover()
+  await page.locator('#long span').hover()
   await page.mouse.down()
   await expect(shown(page)).toHaveText('')
   await page.mouse.up()
