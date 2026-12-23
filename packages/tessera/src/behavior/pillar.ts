@@ -1,7 +1,11 @@
 const MILLISECONDS_PER_SECOND = 1000
 const NUMBER_WITH_UNIT = /^(-?[\d.]+(?:e-?\d+)?)(px|ms|s)?$/
+const ON_EVERY_STYLED_PAGE = '--ts-size-cell'
+const NO_STYLES = "This page has no styles of Tessera, so every size and time is 0. Import '@mattymroz/tessera/tessera.css' in the app."
 
 export type PillarName = `--ts-${string}`
+
+let isWarned = false
 
 export function toNumber(name: PillarName, written: string): number {
   const [, amount, unit] = NUMBER_WITH_UNIT.exec(written.trim()) ?? []
@@ -10,5 +14,13 @@ export function toNumber(name: PillarName, written: string): number {
 }
 
 export function readPillar(element: Element, name: PillarName): number {
-  return toNumber(name, getComputedStyle(element).getPropertyValue(name))
+  const written = getComputedStyle(element).getPropertyValue(name)
+  return written === '' && hasNoStyles(element.ownerDocument) ? 0 : toNumber(name, written)
+}
+
+function hasNoStyles({ documentElement }: Document): boolean {
+  if (getComputedStyle(documentElement).getPropertyValue(ON_EVERY_STYLED_PAGE) !== '') return false
+  if (!isWarned) console.warn(NO_STYLES)
+  isWarned = true
+  return true
 }
