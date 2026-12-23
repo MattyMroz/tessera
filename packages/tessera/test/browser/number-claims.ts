@@ -2,7 +2,7 @@ import { COLOR, FORMULA, sortCells, type Cell } from './number-cells'
 import { evaluate, type Meaning } from './number-formulas'
 import { claimLetters, readRange, readRoles } from './number-letters'
 import { readNames, readPillarTables, variableOf, type NameOfVariable, type PillarTable } from './number-names'
-import { lengthOf, onGround, readCell, readLevel, type Claim, type Expect, type Part } from './number-words'
+import { lengthOf, onGround, readCell, readLevel, roundingOf, type Claim, type Expect, type Part } from './number-words'
 import { CORNERS, MODES, SIZES } from './open'
 
 type Contract = {
@@ -68,17 +68,18 @@ function claimParts(cell: Cell, names: NameOfVariable): Claim[] {
   const { pillar, name, at, column, text } = cell
   const places = column === COLOR ? MODES.map((mode) => ({ mode })) : [cell.place]
   const parts = readParts(cell, names) ?? []
-  return parts.flatMap(({ suffix, expect }) => places.map((place) => ({ pillar, at, column, says: text, variable: variableOf(pillar, `${name}${suffix}`), place, expect })))
+  const claim = { pillar, at, column, says: text, slack: roundingOf(text) }
+  return parts.flatMap(({ suffix, expect }) => places.map((place) => ({ ...claim, variable: variableOf(pillar, `${name}${suffix}`), place, expect })))
 }
 
-function readParts({ pillar, name, column, text, unit }: Cell, names: NameOfVariable): readonly Part[] | undefined {
+function readParts({ pillar, rule, name, column, text, unit }: Cell, names: NameOfVariable): readonly Part[] | undefined {
   if (text === '') return column === COLOR ? [{ suffix: '-color', expect: () => ({ kind: 'nothing' }) }] : undefined
   if (pillar === 'depth') return readLevel(text)
   if (pillar === 'type' && unit === 'length') return readPair(text)
   const expect = readCell(text, unit) ?? readName(text, pillar, names)
   if (!expect) return undefined
   if (column === COLOR) return [{ suffix: '-color', expect }]
-  if (pillar === 'type') return [{ suffix: '-weight', expect }]
+  if (rule === ROLES) return [{ suffix: '-weight', expect }]
   if (pillar === 'state' && /^\d$/.test(name)) return [{ suffix: '', expect }, { suffix: '-solid', expect: onGround(expect) }]
   return [{ suffix: '', expect }]
 }

@@ -11,7 +11,7 @@ const CLOSE = 2
 const SEEN = 'transparent'
 const COMPUTED = '--ts-own-ground'
 const INK = '--ts-color-ink'
-const SOLID = /^--ts-(?:depth-tile|state-\d-solid)$/
+const SOLID = /^--ts-(?:depth-(?:tile|raised)|state-\d-solid)$/
 
 export function pickSolids(claims: readonly Claim[]): Claim[] {
   return claims.filter(({ variable }) => SOLID.test(variable))

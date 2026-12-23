@@ -42,6 +42,7 @@ const MIXED = new RegExp(`^(${NUMBER}) % ${WORD}$`)
 const SHADOW = new RegExp(`^(${NUMBER}) (${NUMBER}) (${NUMBER})(?: (${NUMBER}))? / (${NUMBER}) %$`)
 const LIGHT = new RegExp(`^światło u góry (${NUMBER}) %$`)
 const EDGE = new RegExp(`^krawędź (${NUMBER}) %(?: bieli)?$`)
+const DIGITS_AFTER_COMMA = /\d,(\d+)/
 
 const READERS: readonly Reader[] = [
   [new RegExp(`^(${NUMBER})$`), ([amount], unit) => just(unit, amount)],
@@ -76,6 +77,11 @@ export function readLevel(text: string): readonly Part[] | undefined {
     { suffix: '', expect: MIXED.test(first) ? onGround(color) : color },
     { suffix: '-shadow', expect: shadow },
   ]
+}
+
+export function roundingOf(text: string): number {
+  const digits = DIGITS_AFTER_COMMA.exec(text)?.[1]
+  return digits === undefined ? 0 : 10 ** -digits.length / 2
 }
 
 export function onGround(expect: Expect): Expect {
