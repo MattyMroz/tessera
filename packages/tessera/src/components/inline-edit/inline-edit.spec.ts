@@ -25,6 +25,15 @@ test('inline edit brings the old text back with Escape and when a needed text is
   await expect(page.getByText('Click the title and write.')).toBeVisible()
 })
 
+test('inline edit that is off stays still under the cursor', async ({ page }) => {
+  await open(page, 'inline-edit/Extremes')
+  const plateOf = (name: string) => page.locator("[data-typed]", { has: page.getByRole('textbox', { name }) }).locator("[data-part='plate']")
+  await page.getByRole('textbox', { name: 'Off' }).hover()
+  await expect(plateOf('Off')).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+  await page.getByRole('textbox', { name: 'Empty' }).hover()
+  await expect(plateOf('Empty')).not.toHaveCSS('background-color', 'rgba(0, 0, 0, 0)')
+})
+
 test('inline edit moves nothing when the writing starts', async ({ page }) => {
   await open(page, 'inline-edit/InHeadings')
   const places = () => page.locator('input, main *').evaluateAll((things) => things.map((thing) => JSON.stringify(thing.getBoundingClientRect())))

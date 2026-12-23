@@ -16,6 +16,7 @@ export type Thing = Kind & {
   readonly isBusy: boolean
   readonly isDisabled: boolean
   readonly isBending: boolean
+  readonly isQuiet: boolean
   readonly hasEnd: boolean
 }
 
@@ -26,6 +27,7 @@ type Found = Omit<Thing, 'box' | 'handle' | 'letters' | 'key'> & {
 }
 
 const BOXES = "[data-block='box'], [data-block='row'], [data-block='mark'][data-frame]"
+const QUIET = "[data-block='track'][data-look='well'] *, [data-height='inner'] > [data-block='cell'] > [data-slot='cellsEnd'] > [data-look='ghost']"
 const WORDS = 'xpath=ancestor::label'
 const ON_ACCENT = 'var(--ts-color-on-accent)'
 
@@ -37,7 +39,7 @@ export async function listThings(page: Page): Promise<Thing[]> {
 }
 
 export async function readThing(box: Locator): Promise<Thing | undefined> {
-  const found = await box.evaluateAll(describeThing, TARGETS)
+  const found = await box.evaluateAll(describeThing, { targets: TARGETS, quiet: QUIET })
   if (!found || found.isCovered) return undefined
   const { isColored, hasWords, ...thing } = found
   const [onAccent] = isColored ? await readColors(box, [ON_ACCENT]) : []
@@ -45,7 +47,7 @@ export async function readThing(box: Locator): Promise<Thing | undefined> {
   return { ...thing, box, letters, handle: hasWords ? box.locator(WORDS) : box, key: JSON.stringify({ ...thing, letters, hasWords, name: '' }) }
 }
 
-function describeThing([box]: readonly Element[], targets: string): Found | undefined {
+function describeThing([box]: readonly Element[], { targets, quiet }: Readonly<Record<'targets' | 'quiet', string>>): Found | undefined {
   if (!box) return undefined
   const isOn = (state: string): boolean => box.getAttribute(`aria-${state}`) === 'true'
   const accent = box.closest('[data-accent]')?.getAttribute('data-accent') ?? 'ink'
@@ -74,6 +76,7 @@ function describeThing([box]: readonly Element[], targets: string): Found | unde
     isBusy,
     isDisabled: box.matches(":disabled, [aria-disabled='true'], [data-disabled]") && !isBusy,
     isBending: box.hasAttribute('data-press') && !isRow && frame !== 'capsule' && box.getAttribute('role') !== 'combobox' && !box.closest("[data-block='track']"),
+    isQuiet: box.matches(quiet),
     hasEnd: box.querySelector("[data-slot='end']") !== null,
     isColored: look === 'solid' && accent !== 'ink',
     isCovered: !box.contains(document.elementFromPoint(left + width / 2, top + height / 2)),

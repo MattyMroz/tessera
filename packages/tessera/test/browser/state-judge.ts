@@ -112,13 +112,13 @@ async function judgeLetters(thing: Thing, { letters, quiets }: Sight, state: Sta
   ]
 }
 
-function inkOf({ frame, look, tone, letters }: Thing, state: State | 'disabled'): string {
+function inkOf({ frame, look, tone, letters, isQuiet }: Thing, state: State | 'disabled'): string {
   if (frame === CAPSULE && state === 'disabled') return look === 'solid' ? INKS.knobOn : INKS.knobOff
   if (state === 'disabled') return INKS.muted
   if (frame === CAPSULE) return look === 'solid' && letters === 'ink' ? INKS.onInk : INKS.knob
   if (tone === 'danger') return INKS.danger
   if (look === 'solid') return INKS.onAccent
-  return look === 'tile' && state === 'rest' ? INKS.quiet : INKS.ink
+  return isQuiet && state === 'rest' ? INKS.quiet : INKS.ink
 }
 
 async function judgePaint({ box, name }: Thing, sight: Sight, before: Sight | undefined, paint: Paint | undefined, state: string): Promise<string[]> {
