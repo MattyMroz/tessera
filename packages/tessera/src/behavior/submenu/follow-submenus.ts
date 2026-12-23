@@ -2,13 +2,12 @@ import { findThing, isUsable } from '../things'
 import { isHeadingInto, type Point } from './heading'
 import type { Submenus } from './submenus'
 
-export type SubmenuRules = { readonly submenus: Submenus; readonly readWait: () => number }
+export type SubmenuRules = { readonly submenus: Submenus; readonly readWait: () => number; readonly readSlack: () => number }
 
 const OPENS = '[aria-haspopup]'
-const STEP = 4
 const POINTED = ['pointermove', 'mousemove', 'mouseover', 'pointerover'] as const
 
-export function followSubmenus(list: HTMLElement, { submenus, readWait }: SubmenuRules): () => void {
+export function followSubmenus(list: HTMLElement, { submenus, readWait, readSlack }: SubmenuRules): () => void {
   const listening = new AbortController()
   const everywhere = { capture: true, signal: listening.signal }
   let last: Point | undefined
@@ -23,7 +22,7 @@ export function followSubmenus(list: HTMLElement, { submenus, readWait }: Submen
   const steer = (point: Point): void => {
     const target = findPopup(submenus.opened())
     if (!target || !last) isHeading = false
-    else if (Math.hypot(point.x - last.x, point.y - last.y) < STEP) return
+    else if (Math.hypot(point.x - last.x, point.y - last.y) < readSlack()) return
     else isHeading = isHeadingInto(last, point, target.getBoundingClientRect())
     last = point
   }

@@ -50,6 +50,7 @@
     --ts-size-target: 24px;
     --ts-size-slack: round(3px, var(--ts-size-pixel));
     --ts-size-slack-touch: round(8px, var(--ts-size-pixel));
+    --ts-size-rail-parts: 10;
 
     @media (pointer: coarse) {
       --_ts-size-finger: 8;

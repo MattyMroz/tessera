@@ -2,7 +2,7 @@
 
 import { Progress as BaseProgress } from '@base-ui/react/progress'
 import { toShare } from '../../behavior/range'
-import { Bar } from '../../blocks/bar/bar'
+import { Bar, RAIL_PARTS } from '../../blocks/bar/bar'
 import { BARE, type NativeProps } from '../../blocks/cell/native'
 import { Field, type FieldProps } from '../../blocks/field/field'
 import { Text } from '../../blocks/text/text'
@@ -22,13 +22,11 @@ type ProgressOwn = Pick<FieldProps, 'aside'> & {
 
 export type ProgressProps = NativeProps<'div', ProgressOwn>
 
-const PARTS = 10
-
 export function Progress({ label, value, min, max, variant, bare, aside, format, ...rest }: ProgressProps) {
   const range = { min: min ?? 0, max: max ?? 100 }
   const share = value === null ? 0 : toShare(value, range)
   const words = value === null ? undefined : (format?.(value) ?? `${Math.round(share * 100)}%`)
-  const parts = variant === 'line' || value === null ? undefined : PARTS
+  const parts = variant === 'line' || value === null ? undefined : RAIL_PARTS
   const number = (
     <Text quiet numeric>
       {words}

@@ -19,7 +19,10 @@ const LED_BY_THE_POINTER: ReadonlySet<string> = new Set(['focus-out', 'sibling-o
 
 export function SubmenuScope({ list, children }: { readonly list: HTMLElement | null; readonly children: ReactNode }) {
   const [submenus] = useState(createSubmenus)
-  useEffect(() => (list ? followSubmenus(list, { submenus, readWait: () => readPillar(list, '--ts-motion-submenu-wait') }) : undefined), [list, submenus])
+  useEffect(() => {
+    if (!list) return undefined
+    return followSubmenus(list, { submenus, readWait: () => readPillar(list, '--ts-motion-submenu-wait'), readSlack: () => readPillar(list, '--ts-size-slack') })
+  }, [list, submenus])
   return <SubmenusContext value={submenus}>{children}</SubmenusContext>
 }
 

@@ -1,10 +1,10 @@
 'use client'
 
 import type { ReactNode } from 'react'
-
 import { flag, isFilled, writeAxes, type NativeProps } from '../cell/native'
 
 export const BAR_LOOKS = ['rail', 'well'] as const
+export const RAIL_PARTS = 10
 
 type BarOwn = {
   readonly look: (typeof BAR_LOOKS)[number]
