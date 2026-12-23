@@ -76,6 +76,10 @@ Skutek:
 - „Masz kompletną strukturę folderową wymyśleć, jak to ma wyglądać i przepisać każdy element TypeScripta, żeby wyglądał według najlepszych zasad TypeScriptowych. Wszystko tam ma być w 100% poprawne, pisane super, bez żadnych komentarzy, nie obchodzą mnie komentarze.” Skutek: każdy plik `.ts` i `.tsx` powstaje od nowa, bez żadnego komentarza, także bez nagłówków części pliku.
 - „Chcę, żeby ta seria była piękna, chcę, żeby to było wzorowane na wszystkich filarach i chcę, żeby to miało najlepsze możliwe, wszystkie elementy, które są możliwe w UI.” Skutek: lista elementów obejmuje wszystko, co mają najlepsze biblioteki, a nie tylko to, co istnieje dziś.
 
+## Jedna całość
+
+- „Masz się wzorować na zasadach, które [są] poprawnie zrobione, czyli wszystko ma ze sobą się spinać […] Wszystko ma mieć jedno źródło prawdy lub mieć odpowiednie standardy […] Chodzi o to, że wszystko ma tworzyć tak naprawdę całość.” Skutek: pierwsza zasada specyfikacji i sekcja „Jedno źródło prawdy”.
+
 ## Logo: dwadzieścia wariantów
 
 - „Możesz zaproponować mi tak 20 różnych wariantów. Nie jeden. Agent ma się tym zająć. Ma zrobić taki […] super kreatywny. Nie patrz na nic. Wejdź po prostu na Pinterest, [znajdź] fajne logotypy, zrób to pomysłem z jajem.” Skutek: osobny agent, najpierw oglądanie prawdziwych znaków, potem 20 różnych pomysłów na jednej planszy.

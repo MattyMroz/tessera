@@ -10,6 +10,7 @@ Pliki: `R21`, `R22`, `R23` to docs/reviews/library-owner-2026-12-21.md, -22.md, 
 
 Obowiązuje:
 
+- Niech wszystko się spina w jedną całość, z jednym źródłem prawdy albo standardem | „wszystko ma ze sobą się spinać […] ma mieć jedno źródło prawdy lub mieć odpowiednie standardy […] wszystko ma tworzyć tak naprawdę całość” | 23.12 | R23, „Jedna całość”
 - Zbuduj filary od zera; stare to najwyżej materiał do porównania | „Nie, nie wracasz. Robisz filary od nowa” | 23.12 | R23:55
 - Buduj każdy element na filarach, wyrzuć wszystko, co nadmierne | „Wszystkie elementy mają być zrobione na filarach” | 23.12 | R23:38
 - Oprzyj filary i elementy na matematyce; jego źródła: interfaces.dev, designparser.de | „nie opiera się na matematyce” | 23.12 | R23:50; R22:67
@@ -266,6 +267,8 @@ Obowiązuje:
 - Wzoruj stronę na uiarc.dev: trzy kolumny, biało-czarno | „po prawej stronie ma być on this page” | 21.12 | L1:63; SP:71
 - Zrób logo jako część nazwy, kierunek wybierz sam | „logo ma być częścią nazwy tessera” | 23.12 | R23:22,31
 - Pokaż znakiem, czym jest tessera, bez litery T | „reprezentowała, czym jest tessera” | 22.12 | LB:93; L5:49
+- Zaproponuj dwadzieścia różnych, kreatywnych logo, które nawiązują do kafelka układającego się w mozaikę | „Możesz zaproponować mi tak 20 różnych wariantów […] zrób to pomysłem z jajem” | 23.12 | R23, „Logo”
+- Zrób strony Installation, Theming, Changelog i MCP oraz listę komponentów | „będzie tam MCP, będzie changelog, będzie theming, installation, będzie lista komponentów” | 21.12 | L1:63
 - Pokaż od razu, gdzie zmienia się kolory | „Gdzie ja mogę kolory zmieniać?” | 21.12 | R21:68
 - Podawaj linki do inspiracji | „Inspiracje fajnie byłoby zamieszczać” | 22.12 | R22:59
 
@@ -312,10 +315,22 @@ W każdej parze nowsza decyzja stoi po strzałce.
 - Strzałka tooltipa: jeden grot, zawsze taki sam (09.11, CH:198) → kapsuła bez strzałki (22.12, LB:15). To wybór prowadzącego; właściciel tooltipa nie przyjął (R22:39).
 - Wejście tooltipa: od razu (02.11, MO:383) → `Slide` (08.11, CH:168) → pokaż kilka wersji (21.12, R21:53).
 - Strzałki przy liczbie: „mi się akurat nie podobają” (09.11, CH:202) → „podobają mi się” w NumberField (22.12, R22:17).
-- Wybór ruchu: „albo mamy nasz styl, albo wyłączony” (03.11, MO:537) → cztery rodzaje slidingu (21.12, SP:104).
+- Wybór ruchu: „albo mamy nasz styl, albo wyłączony” (03.11, MO:537) → cztery rodzaje slidingu (21.12, SP:104) → „jeden styl ruchu” (23.12, R23:64), czyli jeden sliding, który da się tylko wyłączyć.
+- Zestawy krojów (31.10, SP:99), gęstość (≤31.10, SP:87) i odcienie szarości (22.12) → „jeden styl kolorystyczny […] jeden styl [wszystkich] rzeczy” (23.12, R23:64). Wypadają.
+- Logo: kierunek wybiera prowadzący (23.12, R23:31) → dwadzieścia wariantów, z których wybiera właściciel (23.12, później).
+- Tooltip: kapsuła Gracheva, która jedzie sztywno (08.11, CH:168) → „działać tak, jak działa teraz ten sliding prawo-lewo” (21.12, R21:53).
+- Kolory ze źródeł Apple i Radix (≤31.10, RA:48) → w ciemnym trybie wzór z internetu (23.12, R23:49). Zasada „wartości ze źródeł, nie z głowy” zostaje.
 - Wartość suwaka: w pigułce, „już idealny” (09.11, CH:249) → nad torem po prawej (21.12, L1:60).
 
-Bez decyzji właściciela: Breadcrumb jako linki czy przyciski (R21:55), siła włączonego Toggle (R21:56), ostrzeżenie „raczej żółty” (OR:32), akcent na dużych płaszczyznach (OR:35), wybrana pigułka w ciemnym trybie szara czy biała (LB:97), wyrównanie tekstu do etykiety przycisku `ghost` (OR:34), układ, o którym chciał jeszcze mówić (R23:24).
+Zmienione przez prowadzącego 23.12 z powodem, właściciel może to cofnąć jednym słowem:
+
+- Bok batona z v2 (18 px przy wysokości 32) → 16 px, bo tylko pół wysokości daje ten sam bok batonowi, kafelkowi w torze i wierszowi listy na każdym poziomie zagnieżdżenia.
+- Squircle przy każdych rogach → przy `full` łuki koła, bo okienko squircle ma wokół kapsuły w rogu dwa razy grubszą szczelinę niż na boku, a 22.12 właściciel kazał robić rogi „matematycznie, kółka”.
+- Róg wewnętrzny zawsze o margines mniejszy → nie mniej niż połowa zewnętrznego, według Haza, którego właściciel wskazał 22.12.
+- Puszczenie batona 224 ms → 240 ms, bo to jeden z czterech wspólnych czasów; różnica to jedna klatka.
+- Powierzchnie i pola bez żadnej krawędzi → w ciemnym trybie włosowa krawędź światła, bo ma ją wzór uiarc.dev i dziewięć z trzynastu zmierzonych produktów, a cienia na czerni nie widać.
+
+Bez decyzji właściciela: Breadcrumb jako linki czy przyciski (R21:55; prowadzący: linki), siła włączonego Toggle (R21:56; prowadzący: krok 2 drabinki stanów), ostrzeżenie „raczej żółty” (OR:32), akcent na dużych płaszczyznach (OR:35), wybrana pigułka w ciemnym trybie szara czy biała (LB:97), wyrównanie tekstu do etykiety przycisku `ghost` (OR:34), układ, o którym chciał jeszcze mówić (R23:24).
 
 ## Decyzje prowadzącego z mocnym powodem technicznym
 
