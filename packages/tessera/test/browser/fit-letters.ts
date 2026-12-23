@@ -78,8 +78,11 @@ function measureLetters(labels: readonly Element[]): Letter[] {
     words.selectNodeContents(document.createTreeWalker(label, NodeFilter.SHOW_TEXT).nextNode() ?? label)
     const isInput = label instanceof HTMLInputElement
     const { left, right, top, bottom } = (isInput ? label : words).getBoundingClientRect()
-    const host = (label.closest("[data-block='cell']") ?? label).getBoundingClientRect()
+    const cell = label.closest("[data-block='cell']")
+    const host = (cell ?? label).getBoundingClientRect()
+    const edge = cell ? 2 : 0
     const end = isInput ? left + Number.parseFloat(getComputedStyle(label).fontSize) / 2 : right
-    return { left: left + scrollX, right: end + scrollX, top: top + scrollY, bottom: bottom + scrollY, middle: (host.top + host.bottom) / 2 + scrollY }
+    const [above, below] = [Math.max(top, host.top + edge), Math.min(bottom, host.bottom - edge)]
+    return { left: left + scrollX, right: end + scrollX, top: above + scrollY, bottom: below + scrollY, middle: (host.top + host.bottom) / 2 + scrollY }
   })
 }
